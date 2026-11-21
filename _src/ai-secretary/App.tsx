@@ -4783,46 +4783,7 @@ function HubCard({
       )}
       {status === 'error' && !hub && <p className="mb-3 text-sm text-slate-400">허브에 연결하지 못했습니다. 잠시 후 새로고침을 눌러주세요.</p>}
 
-      {/* 세무장부 */}
-      <div className="mb-3 rounded-2xl bg-[#F2F3F5] p-3">
-        <p className="mb-1 flex justify-between text-[11px] font-bold text-slate-300">
-          <span>📒 세무장부 · {m}월 장부</span>
-          {hub?.ledger?.updatedAt && <span className="font-normal text-slate-500">{agoText(hub.ledger.updatedAt)} 갱신</span>}
-        </p>
-        {L ? (
-          <>
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="text-xs text-slate-400">매출 {cur.salesCount}건</p>
-                <p className="text-2xl font-num font-normal tabular-nums text-[#191919]">{fmtSales(cur.sales)}</p>
-              </div>
-              {prev.sales > 0 && (
-                <p className="text-right text-xs text-slate-400">
-                  지난달 {fmtSales(prev.sales)}
-                  <br />
-                  <b className={cur.sales >= prev.sales ? 'text-emerald-300' : 'text-slate-300'}>{Math.round((cur.sales / prev.sales) * 100)}%</b>
-                </p>
-              )}
-            </div>
-            <div className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[11px]">
-              <div className="rounded-xl bg-white p-2">
-                <p className="text-slate-400">매입</p>
-                <p className="font-bold text-slate-100">{fmtWon(cur.purchase)}</p>
-              </div>
-              <div className="rounded-xl bg-white p-2">
-                <p className="text-slate-400">인건비</p>
-                <p className="font-bold text-slate-100">{fmtWon(cur.labor)}</p>
-              </div>
-              <div className="rounded-xl bg-white p-2">
-                <p className="text-slate-400">예상 부가세</p>
-                <p className="font-bold text-amber-300">{fmtWon(Math.max(0, vatDue))}</p>
-              </div>
-            </div>
-          </>
-        ) : (
-          <p className="text-xs text-slate-400">세무장부 앱을 한 번 열면 월별 합계가 여기로 옵니다.</p>
-        )}
-      </div>
+      <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('gotab', { detail: 'routine' })); }} className="mb-3 block rounded-2xl bg-[#F2F3F5] px-3 py-2.5 text-[12px] font-bold text-slate-300">📒 세무장부(매출·매입·예상 부가세)는 <span className="text-[#1A73E8]">돈 탭</span>에서 볼 수 있어요 ›</a>
 
       {/* 자동콜백 */}
       <div className="mb-3 rounded-2xl bg-[#F2F3F5] p-3">
@@ -4869,37 +4830,40 @@ function HubCard({
           {hub?.rank?.updatedAt && <span className="font-normal text-slate-500">{agoText(hub.rank.updatedAt)} 갱신</span>}
         </p>
         {R?.keywords?.length && lastD ? (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-[11px] text-slate-500">
-                <th className="py-1 text-left font-normal">키워드</th>
-                {places.slice(0, 2).map((p) => (
-                  <th key={p} className="py-1 text-right font-normal">
-                    {p}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {R.keywords.slice(0, 8).map((k) => (
-                <tr key={k.id} className="border-t border-[#E9EAEE]">
-                  <td className="truncate py-1.5 pr-2 text-slate-200">{k.name}</td>
-                  {places.slice(0, 2).map((p, i) => {
-                    const v = rk(lastD, k.id, i);
-                    const pv = rk(prevD, k.id, i);
-                    const better = v !== null && pv !== null && v > 0 && (pv === 0 || v < pv);
-                    const worse = v !== null && pv !== null && pv > 0 && (v === 0 || v > pv);
-                    return (
-                      <td key={p} className={`py-1.5 text-right font-bold tabular-nums ${better ? 'text-emerald-300' : worse ? 'text-rose-300' : 'text-slate-100'}`}>
-                        {rt(v)}
-                        {better ? ' ▲' : worse ? ' ▼' : ''}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="space-y-3">
+            {[0, 1].map((pi) => {
+              const isSgp = pi === 1;
+              const kws = R.keywords.filter((k) => (isSgp ? k.name.startsWith('서귀포') : !k.name.startsWith('서귀포'))).slice(0, 8);
+              if (!kws.length) return null;
+              return (
+                <table key={pi} className="w-full text-sm">
+                  <thead>
+                    <tr className="text-[11px] text-slate-500">
+                      <th className="py-1 text-left font-bold">🧹 {places[pi] || (isSgp ? '서귀포점' : '제주시점')} 키워드</th>
+                      <th className="py-1 text-right font-normal">순위</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {kws.map((k) => {
+                      const v = rk(lastD, k.id, pi);
+                      const pv = rk(prevD, k.id, pi);
+                      const better = v !== null && pv !== null && v > 0 && (pv === 0 || v < pv);
+                      const worse = v !== null && pv !== null && pv > 0 && (v === 0 || v > pv);
+                      return (
+                        <tr key={k.id} className="border-t border-[#E9EAEE]">
+                          <td className="truncate py-1.5 pr-2 text-slate-200">{k.name}</td>
+                          <td className={`py-1.5 text-right font-bold tabular-nums ${better ? 'text-emerald-300' : worse ? 'text-rose-300' : 'text-slate-100'}`}>
+                            {rt(v)}
+                            {better ? ' ▲' : worse ? ' ▼' : ''}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              );
+            })}
+          </div>
         ) : (
           <p className="text-xs text-slate-400">순위노트 앱에 순위를 기록하면 여기에 함께 보입니다.</p>
         )}
@@ -5619,6 +5583,7 @@ export default function App() {
   const today = useToday();
 
   const [tab, setTab] = useLocal<Tab>('tab', 'brief');
+  useEffect(() => { const h = (e: Event) => { const t = (e as CustomEvent).detail as Tab; if (t) { setTab(t); window.scrollTo({ top: 0 }); } }; window.addEventListener('gotab', h); return () => window.removeEventListener('gotab', h); }, [setTab]);
   const [settings, setSettings] = useLocal<AppSettings>('settings', DEFAULT_SETTINGS);
   const iconStyle: IconStyle = ICON_STYLES.some((s) => s.key === settings.iconStyle) ? (settings.iconStyle as IconStyle) : 'vip';
   usePwaSetup(iconStyle);

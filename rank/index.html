@@ -181,7 +181,7 @@ main{padding:14px 14px 0}
   .fxk span { background:#191919; color:#FFD233; font-weight:800; border-radius:999px; padding:5px 10px; font-size:13px; }
   .fxl { font-size:13px; color:var(--mut); line-height:1.6; margin:4px 0 0; padding-left:18px; }
 </style>
-<script src="/v.js" data-v="v5" defer></script>
+<script src="/v.js" data-v="v6" defer></script>
 </head>
 <body>
 <div class="app">
@@ -302,7 +302,7 @@ const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 86400000);
 const WK = ['일','월','화','수','목','금','토'];
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-const DEFAULT_KW = ['제주 입주청소','제주 이사청소','제주 청소업체','서귀포 입주청소','제주 외벽청소','제주 준공청소','제주 유품정리','제주 특수청소'];
+const DEFAULT_KW = ['제주 입주청소','제주 이사청소','제주 청소업체','서귀포 입주청소','서귀포 청소업체','서귀포 이사청소','제주 외벽청소','제주 준공청소','제주 유품정리','제주 특수청소'];
 
 // ---------- 체크리스트 내용 ----------
 const CHECK = [
@@ -349,6 +349,8 @@ function fresh(){
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e) { S = fresh(); }
 S.ranks ||= {}; S.ads ||= {}; S.checks ||= {}; S.routine ||= {}; S.places ||= ['제주시점','서귀포점']; S.keywords ||= [];
+// 11/22 대표님: 서귀포점 키워드도 (서귀포 청소업체 등) — 없으면 한 번만 추가
+if (!S.sgpKw) { ['서귀포 청소업체','서귀포 이사청소'].forEach(n => { if (!S.keywords.some(k => k.name === n)) S.keywords.push({ id: uid(), name: n }); }); S.sgpKw = 1; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { toast('저장 공간 오류 — 백업을 받아주세요'); } hubPush(); }
 // 🔗 링크 허브: 순위 기록을 AI 비서실로 보냄 (최근 120일)
 let hubTimer = null;
