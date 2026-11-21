@@ -66,6 +66,20 @@
     </table>
   </div>
 
+  <h2>1-2. 네이버 플레이스(지도) 순위</h2>
+  <div class="card">
+    <ol>
+      <li>아래 키워드를 누르면 네이버 <b>지도(플레이스)</b> 검색이 열립니다.</li>
+      <li>광고(「광고」 표시)는 빼고 세어서 <b>링크클린 제주시점 · 링크클린 서귀포점 · 이케이클린</b>이 각각 몇 번째인지 적습니다. 50위 안에 없으면 <code>없음</code>.</li>
+      <li>맨 위 광고가 몇 개인지도 적습니다(0~4, 4개 이상이면 4).</li>
+      <li>누르기·저장·리뷰 쓰기는 하지 않습니다. 보기만 합니다.</li>
+    </ol>
+    <table>
+      <thead><tr><th>키워드</th><th>제주시점</th><th>서귀포점</th><th>이케이</th><th>광고</th></tr></thead>
+      <tbody id="placeRows"></tbody>
+    </table>
+  </div>
+
   <h2>2. 네이버 AI 브리핑 확인</h2>
   <div class="card">
     <ol>
@@ -146,6 +160,12 @@ async function load() {
       <td><input type="text" class="rank" id="rank-${i}" aria-label="${esc(kw)} 순위" placeholder="몇 위"></td>
       <td><input type="text" id="title-${i}" aria-label="${esc(kw)} 찾은 글 제목" placeholder="글 제목"></td>
     </tr>`).join('');
+  const pk = T.placeRanks || [];
+  $('placeRows').innerHTML = !pk.length ? '<tr><td colspan="5">오늘은 확인할 키워드가 없습니다.</td></tr>' : pk.map((kw, i) => `
+    <tr>
+      <td><a class="kw" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(kw)}">${esc(kw)}</a></td>
+      ${['j','s','e','ad'].map((c) => `<td><input type="text" class="rank" id="pr-${c}-${i}" aria-label="${esc(kw)} ${c}" placeholder="${c === 'ad' ? '0' : '몇 위'}"></td>`).join('')}
+    </tr>`).join('');
   const qs = T.aiQuestions || [];
   $('aiRows').innerHTML = !qs.length ? '<tr><td colspan="4">오늘은 확인할 질문이 없습니다.</td></tr>' : qs.map((q, i) => `
     <tr>
@@ -171,6 +191,7 @@ async function load() {
 $('send').onclick = async () => {
   if (!T) return;
   const ranks = (T.ranks || []).map((kw, i) => ({ kw, rank: $('rank-' + i).value.trim(), title: $('title-' + i).value.trim() }));
+  const placeRanks = (T.placeRanks || []).map((kw, i) => { const g = (c) => (($('pr-' + c + '-' + i) || {}).value || '').trim(); return { kw, jeju: g('j'), sgp: g('s'), ek: g('e'), ads: g('ad') }; });
   const drafts = (T.drafts || []).map((x, i) => ({ title: x.title, done: !!($('draft-' + i) || {}).checked }));
   const ai = (T.aiQuestions || []).map((q, i) => ({ q, has: $('aihas-' + i).value.trim(), mentioned: $('aimen-' + i).value.trim(), who: $('aiwho-' + i).value.trim() }));
   const bench = [];
@@ -179,7 +200,7 @@ $('send').onclick = async () => {
     if (g('title') || g('photos') || g('chars')) bench.push({ kw, rank: String(r), blog: g('blog'), title: g('title'), date: g('date'), chars: g('chars'), photos: g('photos'), videos: g('videos'), heads: g('heads'), map: g('map'), note: g('note') });
   }));
   const places = P.map((x, i) => ({ id: x.id, title: x.title, done: !!($('place-' + i) || {}).checked, note: (($('placenote-' + i) || {}).value || '').trim() }));
-  const body = { date: today(), task: T.date, ranks, ai, bench, drafts, places, memo: $('memo').value.trim() };
+  const body = { date: today(), task: T.date, ranks, placeRanks, ai, bench, drafts, places, memo: $('memo').value.trim() };
   $('send').disabled = true; $('sent').textContent = '보내는 중…';
   try {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
