@@ -4830,40 +4830,35 @@ function HubCard({
           {hub?.rank?.updatedAt && <span className="font-normal text-slate-500">{agoText(hub.rank.updatedAt)} 갱신</span>}
         </p>
         {R?.keywords?.length && lastD ? (
-          <div className="space-y-3">
-            {[0, 1].map((pi) => {
-              const isSgp = pi === 1;
-              const kws = R.keywords.filter((k) => (isSgp ? k.name.startsWith('서귀포') : !k.name.startsWith('서귀포'))).slice(0, 8);
-              if (!kws.length) return null;
-              return (
-                <table key={pi} className="w-full text-sm">
-                  <thead>
-                    <tr className="text-[11px] text-slate-500">
-                      <th className="py-1 text-left font-bold">🧹 {places[pi] || (isSgp ? '서귀포점' : '제주시점')} 키워드</th>
-                      <th className="py-1 text-right font-normal">순위</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {kws.map((k) => {
-                      const v = rk(lastD, k.id, pi);
-                      const pv = rk(prevD, k.id, pi);
-                      const better = v !== null && pv !== null && v > 0 && (pv === 0 || v < pv);
-                      const worse = v !== null && pv !== null && pv > 0 && (v === 0 || v > pv);
-                      return (
-                        <tr key={k.id} className="border-t border-[#E9EAEE]">
-                          <td className="truncate py-1.5 pr-2 text-slate-200">{k.name}</td>
-                          <td className={`py-1.5 text-right font-bold tabular-nums ${better ? 'text-emerald-300' : worse ? 'text-rose-300' : 'text-slate-100'}`}>
-                            {rt(v)}
-                            {better ? ' ▲' : worse ? ' ▼' : ''}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              );
-            })}
-          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-[11px] text-slate-500">
+                <th className="py-1 text-left font-normal">키워드</th>
+                {places.slice(0, 2).map((p) => (
+                  <th key={p} className="py-1 text-right font-normal">{p}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[...R.keywords].sort((x, y) => Number(x.name.startsWith('서귀포')) - Number(y.name.startsWith('서귀포'))).slice(0, 12).map((k) => (
+                <tr key={k.id} className="border-t border-[#E9EAEE]">
+                  <td className="truncate py-1.5 pr-2 text-slate-200">{k.name}</td>
+                  {places.slice(0, 2).map((p, i) => {
+                    const v = rk(lastD, k.id, i);
+                    const pv = rk(prevD, k.id, i);
+                    const better = v !== null && pv !== null && v > 0 && (pv === 0 || v < pv);
+                    const worse = v !== null && pv !== null && pv > 0 && (v === 0 || v > pv);
+                    return (
+                      <td key={p} className={`py-1.5 text-right font-bold tabular-nums ${better ? 'text-emerald-300' : worse ? 'text-rose-300' : 'text-slate-100'}`}>
+                        {rt(v)}
+                        {better ? ' ▲' : worse ? ' ▼' : ''}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : (
           <p className="text-xs text-slate-400">순위노트 앱에 순위를 기록하면 여기에 함께 보입니다.</p>
         )}
