@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="/v.js" data-v="v73" defer></script>
+<script src="/v.js" data-v="v74" defer></script>
 <style>
   /* 비서실 화면 — 앱 안에서 열림 (Claude 앱으로 넘어가지 않음). 대화만 Claude에서. */
   :root {
@@ -210,6 +210,10 @@ body { font-weight: 500; }
 .og5 > div { justify-items: center; }
 .og5 i { display: block; width: 78%; padding-bottom: 6px; border-bottom: 1px solid rgba(185,166,255,.45); }
 .og5 em { margin-top: 7px !important; }
+/* 업무 카드 설명 접기 (11/23 "접고 펼치기로 — 밑으로 짧게") */
+.task p.desc { display: none; } .task.open p.desc { display: block; }
+.task .meta .more { margin-left: auto; appearance: none; border: 0; background: none; color: #7C5CFF; font: 700 13px var(--sans); padding: 6px 2px; cursor: pointer; }
+.task { gap: 6px !important; }
 /* 상단 안전 영역 (11/22 "브리핑 글씨가 가려져"): 시계 줄 뒤 가림막 + 내려도 보이는 브리핑 버튼 */
 .sbar { position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: #1A1530; z-index: 60; }
 .top { padding-top: calc(env(safe-area-inset-top, 0px) + 14px) !important; }
@@ -376,10 +380,13 @@ body { font-weight: 500; }
       var left = el('div'); left.appendChild(el('div', 'who', t[0] + (d.person && /수석|실장/.test(t[0]) ? ' ' + d.person : ''))); left.appendChild(el('h3', null, t[1])); th.appendChild(left);
       th.appendChild(el('span', 'chip' + (t[4] ? ' pc' : ''), t[4] ? 'PC 켜져 있어야 함' : '자동'));
       card.appendChild(th);
-      card.appendChild(el('p', null, t[2]));
+      card.appendChild(el('p', 'desc', t[2]));
       var meta = el('div', 'meta');
+      var mo = el('button', 'more', '설명 ▾'); mo.type = 'button'; mo.setAttribute('aria-expanded', 'false');
+      (function (cd, b) { function tg() { var o = cd.classList.toggle('open'); b.textContent = o ? '접기 ▴' : '설명 ▾'; b.setAttribute('aria-expanded', o ? 'true' : 'false'); } b.addEventListener('click', tg); th.style.cursor = 'pointer'; th.addEventListener('click', tg); })(card, mo);
       var sched = el('span'); sched.append('정기 '); sched.appendChild(el('b', null, t[3])); meta.appendChild(sched);
       var dc = el('span', 'donechip', '확인 중…'); meta.appendChild(dc); chips.push({ el: dc, key: t[5], days: t[6], when: t[3] });
+      meta.appendChild(mo);
       card.appendChild(meta);
       sec.appendChild(card);
     });
