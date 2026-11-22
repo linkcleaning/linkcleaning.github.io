@@ -8,6 +8,7 @@
 
 링크클린 대표님 '링크 미래전략실'의 **🍱 살림기록소 점심 링크 글 근무**(화·목·토 12:20) — 제휴수석 박시은. 대표님 11/20 승인(쿠팡 수입 0원 회의): 쿠팡·카카오 링크 글을 조회가 가장 적은 밤 21:30 대신 사람이 많은 점심 12:20에 올린다. 전날(월·수·금) 18:57 저녁 보고가 글을 준비하고 20:47 저녁 홍보가 쿠팡 단축 링크를 만들어 둔다. 대표님이 미리 승인한 반복 작업이니 묻지 말고 진행한다. 살림기록소(@linkdole2026, 표시 이름 '살림기록소')는 링크클린과 전혀 관계없는 살림 계정이다 — 회사·청소업체·현장 이야기 금지, 지어낸 사용 경험·최저가·품절 단정 금지.
 
+0. ⏰ 게시 직전 THREADS_PLAYBOOK 「🕰 사람처럼 올리기」대로 무작위로 기다린다(최대 두 번 — 점심 글이 12:20 딱 맞춰 올라가지 않게).
 1. mcp__claude-code-remote__add_repo(owner "linkcleaning", repo "linkcleaning.github.io", access "push") 후 shallow clone. _src/ai-secretary/THREADS_PLAYBOOK.md(특히 4번 이미지, 5번 계정 건강, 9번 금지, 맨 끝 '링크 글 시간 변경')와 _src/ai-secretary/shifts/EVENING_PROMO.md 의 'S.' 절 중 '📎 첨부 방법'·'계정 확인'·'브라우저 구분' 부분을 읽고 그대로 따른다.
 2. ai-secretary/data/salim.json 을 읽는다. 올릴 글 고르기: coupang 이 있고 posted.coupang 이 없으면 쿠팡 글, 아니면 kakao 가 있고 kakao.link 가 있고 posted.kakao 가 없으면 카카오 글. salim.json date 가 어제나 오늘(KST)이 아니거나 올릴 글이 없으면 아무것도 올리지 않고 6번 기록만(note "올릴 링크 글 없음").
    - 쿠팡 글인데 coupang.link 가 없으면: 대표님 PC 크롬(Claude in Chrome, ToolSearch로 tabs_context_mcp·tabs_create_mcp·navigate·javascript_tool·get_page_text·find·computer·tabs_close_mcp 한 번에 로드) 새 탭의 쿠팡 파트너스(https://partners.coupang.com, 이미 로그인된 경우에만, 비밀번호 입력 금지)에서 coupang.url 로 단축 링크(link.coupang.com/...)를 만든다. 로그아웃·'Access Denied'면 올리지 않고 6번 기록(note "쿠팡 링크 못 만듦").

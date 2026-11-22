@@ -35,7 +35,7 @@
 - status: items.grants = {"done","at","note":"새 지원사업 N건" 또는 "새 지원사업 없음"}.
 
 ## 작업 3. 아침 스레드 올리기 — 소통수석 김기훈
-- 작업 1에서 쓴 today.json threads 를 링크클린 스레드 계정(@linkcleaning)에 올린다.
+- 작업 1에서 쓴 today.json threads 를 링크클린 스레드 계정(@linkcleaning)에 올린다. 화·금은 THREADS_PLAYBOOK 「🧹 청소 12년 속얘기」 형식으로 작업 1에서 써 둔다. 게시 직전 「🕰 사람처럼 올리기」대로 1~9분 무작위로 기다린다(한 번만).
 - 크롬으로 https://www.threads.com 에서 프로필 링크가 /@linkcleaning 인지 확인. 다른 계정(예: linkdole2026)이거나 로그아웃이면 올리지 않는다(비밀번호 입력 금지). 최근 글에 같은 글이 이미 있으면 다시 올리지 않는다.
 - 새 스레드 작성 창에서 본문은 contenteditable에 ClipboardEvent('paste')(DataTransfer text/plain)로 넣어 줄바꿈 유지. 주제 태그는 '커뮤니티 또는 주제' 칸에 입력 후 드롭다운 항목을 실제 클릭(없으면 태그 없이). 게시 후 프로필에서 확인.
 - 올렸으면 send_later(delay_minutes 30)로 이 세션에 "스레드 댓글 확인"을 예약해, 그때 그 글 댓글에 짧고 친근한 답글(영업 티 없이, 묻지 말고). 이때는 알림을 보내지 않지만, 단 답글은 status items.replies 의 detail 에 "@아이디: 받은 댓글 요약 → 단 답글" 한 줄씩 추가해 둔다(낮 근무가 이어서 보고).
@@ -64,6 +64,7 @@
 - status: items.neighbors = {"done","at","note":"댓글 N개","detail":댓글마다 한 줄씩 "@아이디 · 원글 한 줄 요약 → 단 댓글"}.
 
 ## 작업 6. 살림기록소 아침 글 (매일) — 제휴수석 박시은
+- 게시 직전 THREADS_PLAYBOOK 「🕰 사람처럼 올리기」대로 1~9분 무작위로 기다린다(작업 3과 다른 값이 나오게 따로 실행).
 - 대표님 결정(11/18): 살림기록소(스레드 @linkdole2026, 쿠팡파트너스·카카오 큐레이터 계정)는 아침 일반 글(이 근무) → 저녁 일반 글(20:50 저녁 홍보) → 월·수·금 링크 글(21:30 이후 저녁 홍보) 순서로 올린다. 이 계정은 링크클린과 전혀 관계없는 계정이므로 링크클린 이야기·말투를 섞지 않는다.
 - ai-secretary/data/salim.json 의 "morning"(전날 18:57 저녁 보고가 준비한 글)을 읽는다. morning 이 없거나 morning.for 가 오늘(KST) 날짜가 아니면 올리지 않고 status note "아침 글 없음". posted.morning 이 이미 있으면(오늘 이미 올림) 다시 올리지 않는다.
 - 📘 _src/ai-secretary/THREADS_PLAYBOOK.md 를 읽고 따른다(특히 6번 인지 작업, 9번 금지사항).
