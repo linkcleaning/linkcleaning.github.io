@@ -2,6 +2,8 @@
 
 📢 **시작 전 필수:** 먼저 `_src/ai-secretary/NOTICE.md`(전체 공지판)를 읽는다.
 
+🛡 **push 전 앱 점검 필수**(대표님 11/23 "앞으로는 이런 일이 없도록"): ai-secretary/data 의 파일을 고쳤으면 push 직전에 저장소 맨 위에서 `NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/check_app.cjs` 를 실행해 마지막 줄 "✅ 앱 점검 통과"를 확인한다. "❌"가 나오면 적힌 대로 고친 뒤 다시 실행(목록 칸은 꼭 배열 ["…"]). 끝까지 못 고치면 그 파일 변경은 push 하지 말고(git checkout -- 파일) status 에 fix 로 남긴다.
+
 🇰🇷 모든 글·기록은 한글. ✈️ **여행실**(비서실장 직속, 11/21 신설 — TRAVEL_PLAYBOOK.md) 담당. **알림·메시지는 보내지 않는다** — 결과는 ai-secretary/data/flight.json 에 남기면 07:17 아침 보고가 한 줄로 보고한다(대표님 11/20 "아침과 저녁 보고로만").
 
 ## 무엇을 찾나 (대표님이 바꾸라고 하면 이 절만 고친다)

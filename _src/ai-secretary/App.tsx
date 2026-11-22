@@ -2842,10 +2842,23 @@ async function fetchAgentJson<T>(file: string): Promise<T | null> {
   try {
     const res = await fetch(`./data/${file}?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return null;
-    return (await res.json()) as T;
+    return fixLists(await res.json()) as T;
   } catch {
     return null;
   }
+}
+
+// 근무가 목록 칸에 글자 하나를 넣어도 앱이 깨지지 않게 (11/23 하얀 화면 사고 재발 방지)
+const LIST_KEYS = new Set(['tags', 'todo', 'fieldMemo', 'items', 'actions', 'lines', 'images', 'photos', 'focus', 'done', 'tomorrow', 'approvals', 'discussion', 'attendees', 'related', 'rules', 'history', 'ladder', 'posts', 'drafts', 'aiQuestions', 'ourBlogs', 'ourNames', 'benchKeywords', 'issues', 'combos', 'events', 'news', 'proposals', 'added', 'used']);
+function fixLists(o: any, depth = 0): any {
+  if (depth > 8 || o == null || typeof o !== 'object') return o;
+  if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) o[i] = fixLists(o[i], depth + 1); return o; }
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    if (LIST_KEYS.has(k) && (typeof v === 'string' || typeof v === 'number')) o[k] = String(v).trim() ? [v] : [];
+    else o[k] = fixLists(v, depth + 1);
+  }
+  return o;
 }
 
 const normKw = (s: string) => s.replace(/\s+/g, '');
