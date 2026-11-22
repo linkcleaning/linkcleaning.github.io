@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="/v.js" data-v="v72" defer></script>
+<script src="/v.js" data-v="v73" defer></script>
 <style>
   /* 비서실 화면 — 앱 안에서 열림 (Claude 앱으로 넘어가지 않음). 대화만 Claude에서. */
   :root {
@@ -253,7 +253,7 @@ body { font-weight: 500; }
 (function () {
   // 뒤로: 앱에서 들어왔으면 그대로 되돌아가기(스크롤 위치 유지), 아니면 브리핑으로
   (function () { var fb = document.getElementById('fback'), bk = document.getElementById('back');
-    function chk() { var r = bk.getBoundingClientRect(); fb.classList.toggle('show', r.bottom < 40); }
+    var sb = document.querySelector('.sbar'); function chk() { var r = bk.getBoundingClientRect(), lim = (sb ? sb.offsetHeight : 0) + 6; fb.classList.toggle('show', r.top < lim); bk.style.visibility = r.top < lim ? 'hidden' : ''; }
     window.addEventListener('scroll', chk, { passive: true }); chk();
     fb.addEventListener('click', function (ev) { if (history.length > 1 && document.referrer && document.referrer.indexOf(location.origin + '/ai-secretary') === 0) { ev.preventDefault(); history.back(); } });
   })();
