@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="/v.js" data-v="v71" defer></script>
+<script src="/v.js" data-v="v72" defer></script>
 <style>
   /* 비서실 화면 — 앱 안에서 열림 (Claude 앱으로 넘어가지 않음). 대화만 Claude에서. */
   :root {
@@ -228,10 +228,11 @@ body { font-weight: 500; }
   <p class="lead" id="statusText">오늘 업무 기록 확인 중…</p>
   <a class="chiefchat" href="https://claude.ai/artifact/5NejHa4Rrzhpay23bbd97X" aria-label="비서실장과 대화하기"><span class="av">정호</span><span><b>💬 비서실장과 대화하기</b><small>보고·질문·지시 — 끝나면 이 화면으로 돌아와요</small></span><span class="ar">›</span></a>
   <div class="board" id="board" aria-label="비서실 오늘 업무 한눈에"></div>
-  <details class="orgc"><summary>🏛 조직도 보기 (11/21 개편)</summary>
+  <details class="orgc"><summary>🏛 조직도 보기 (11/23 총무부 신설)</summary>
     <div class="ot"><div class="on chair">회장 이은경 <small>이케이그룹</small></div><div class="ol"></div><div class="on ceo">대표 한승우</div><div class="ol"></div>
     <div class="og">
-      <div class="oc"><div class="on h">대표실 <small>나·가족</small></div><div class="on s">팀장 수행비서 서도윤</div><div class="ob">의전·수행팀<br>자금·세무팀<br>가족·생활팀</div></div>
+      <div class="oc" style="grid-column:1/-1"><div class="on h">총무부 <small>경리·세무 · 대표 직속</small></div><div class="on s">총무부장 강지원</div><div class="ob">경리과 (오늘 장부·기름값·카드·계좌) · 세무과</div></div>
+      <div class="oc"><div class="on h">대표실 <small>나·가족</small></div><div class="on s">팀장 수행비서 서도윤</div><div class="ob">의전·수행팀<br>가족·생활팀</div></div>
       <div class="oc"><div class="on h">미래전략실</div><div class="on s">비서실장 한정호</div><div class="ob">└ 디자인실 윤세라</div></div>
     </div>
     <div class="og5">
@@ -263,7 +264,8 @@ body { font-weight: 500; }
   // 2026-11-21 전면 개편 (ORG.md): 수석은 그대로, 수석실마다 팀. 대표실 = 나·가족
   var DEPTS = [
     { key: 'chief', person: '한정호', name: '비서실장실', short: '실장실', duty: '미래전략실 컨트롤타워 · 보고 · 영상 최종 승인', color: '#191919' },
-    { key: 'office', person: '서도윤', name: '대표실 (나·가족)', short: '대표실', duty: '팀장 수행비서 · 의전·수행 / 자금·세무 / 가족·생활', color: '#3A3A3A' },
+    { key: 'office', person: '서도윤', name: '대표실 (나·가족)', short: '대표실', duty: '팀장 수행비서 · 의전·수행 / 가족·생활', color: '#3A3A3A' },
+    { key: 'general', person: '강지원', name: '총무부 (경리·세무)', short: '총무부', duty: '대표 직속 · 경리과(오늘 장부·기름값·카드·계좌) / 세무과', color: '#0F5E5A' },
     { key: 'design', person: '윤세라', name: '디자인실', short: '디자인실', duty: '실장 직속 · 모든 사진·영상 (디자인회사 12년)', color: '#B8955C' },
     { key: 'pr', person: '한정민', name: '홍보수석실', short: '홍보수석', duty: '블로그·플레이스·홍보게시', color: '#FF6B00' },
     { key: 'sns', person: '김기훈', name: '소통수석실', short: '소통수석', duty: '스레드·이케이클린', color: '#1A73E8' },
@@ -283,11 +285,16 @@ body { font-weight: 500; }
     office: [
       ['의전·수행팀', '현장 동선·일정 조율', '오늘 견적·현장 일정의 이동 시간·빠듯한 구간·순서 바꾸면 절약되는 시간·준비물, 겹치는 일정 조율안을 아침 보고에 드립니다.', '매일 07:17', 0, 'aide', ALL],
       ['의전·수행팀', '경조사·선물·출장·해외 소통', '결혼식·돌잔치·장례는 일주일 전·하루 전에 챙기고, 선물 추천, 출장 시간표, 외국어 메시지 번역·답장 초안을 드려요. 내용은 공개 파일에 남기지 않아요.', '일정 있을 때', 0, '', []],
-      ['자금·세무팀', '영수증 모으기', '1/25 부가세 대비 — 매주 월요일 아침 보고에 「이번 주 영수증 사진 보내 주세요」 한 줄. 사진은 비서실장 대화창 📷로.', '매주 월 07:17', 1, 'tax', [1]],
-      ['자금·세무팀', '세무 마감 알림', '링크클린·이케이클린(일반)·크림어스(간이) 부가세, 종합소득세 마감을 D-14·D-3에 아침 보고로 알려 드려요. 신고·납부는 대표님.', '마감 전', 0, 'tax', []],
       ['가족·생활팀', '건강·약 체크', '약 체크·걸음·혈압·잠을 보고 아침 보고에 한 줄. 진단·약 조언은 하지 않아요.', '매일 07:17', 1, 'health', ALL],
       ['가족·생활팀', '항공권 지켜보기', '제주↔상해 왕복(2~4명) 최저가·특가·이벤트를 아침 보고에 한 줄로. 예약은 하지 않아요.', '화·금 06:43', 0, 'flight', [2,5]],
       ['가족·생활팀', '여행 비교·예약·지갑 카드', '말씀하시면 항공·호텔·렌트카를 총액으로 3개씩 비교하고, 고르시면 결제 직전까지 준비, 예약 후엔 아이폰 지갑 카드를 만들어 드려요.', '말씀하실 때', 0, '', []]
+    ],
+    general: [
+      ['경리과', '오늘 장부 정리', '현장관리 앱 「💰 오늘 장부」에 적은 현장별 금액·평수·인원과 점심·기름·기타 비용을 모아 저녁 보고에 「오늘 매출·비용·남는 돈」 한 줄로. 이번 달 누계도.', '매일 18:57', 0, 'daybook', ALL],
+      ['경리과', '기름값 자동 연동', '스마트차계부에 주유를 적으면 그날 기름값이 오늘 장부에 「비용에 넣기」로 바로 떠요.', '주유할 때', 0, '', []],
+      ['경리과', '카드·계좌 관리', '카드·통장을 별칭과 끝 4자리로만 등록해 어느 회사·어떤 용도인지 구분. 전체 번호·비밀번호는 저장하지 않아요.', '바뀔 때', 0, '', []],
+      ['세무과', '영수증 모으기', '1/25 부가세 대비 — 매주 월요일 아침 보고에 「이번 주 영수증 사진 보내 주세요」 한 줄. 사진은 비서실장 대화창 📷로.', '매주 월 07:17', 1, 'tax', [1]],
+      ['세무과', '세무 마감 알림', '링크클린·이케이클린(일반)·크림어스(간이) 부가세, 종합소득세 마감을 D-14·D-3에 아침 보고로 알려 드려요. 신고·납부는 대표님.', '마감 전', 0, 'tax', []],
     ],
     design: [
       ['디자인실장', '모든 사진·영상 디자인·1차 점검', '쇼츠·릴스·스레드·유튜브·인스타·블로그·플레이스에 들어가는 사진과 영상은 전부 디자인실이 기준표대로 만들고 1차 점검합니다. 비서실장 승인 후에만 올라가요.', '매일 18:57', 0, 'design', ALL],
@@ -347,7 +354,8 @@ body { font-weight: 500; }
     sns: [['🧵', '오늘의 스레드', G + 'threads/', '스레드'], ['📷', '인스타 영업 비서', G + 'insta/']],
     sales: [['📞', '콜백문자', G + 'callback/', '콜백'], ['🧾', '영수증·견적서', G + 'receipt/'], ['⭐', '후기부스터', G + 'review/'], ['🏠', '통합 현장관리', G + 'field/']],
     strategy: [['📈', '순위노트', G + 'rank/', '순위'], ['📱', '앱 현황판', G + 'apps/', '앱']],
-    office: [['💊', '약 체크·건강', './?action=health', '건강'], ['✈️', '여행 지갑 카드', G + 'pass/trip.html', '여행'], ['🧾', '세무장부', G + 'ledger/'], ['🌳', '족보', G + 'jokbo/']],
+    office: [['💊', '약 체크·건강', './?action=health', '건강'], ['✈️', '여행 지갑 카드', G + 'pass/trip.html', '여행'], ['🌳', '족보', G + 'jokbo/']],
+    general: [['💰', '오늘 장부', G + 'field/', '장부'], ['⛽', '스마트차계부', G + 'car-ledger/', '차계부'], ['🧾', '세무장부', G + 'ledger/'], ['🍰', '크림어스 세금노트', G + 'creamus-tax/']],
     design: [['🎬', '쇼츠 기준표', 'https://github.com/linkcleaning/linkcleaning.github.io/blob/main/_src/ai-secretary/DESIGN_PLAYBOOK.md', '기준표']],
     biz: [['🛒', '오늘의 스레드(쿠팡 글)', G + 'threads/', '쿠팡 글']]
   };
