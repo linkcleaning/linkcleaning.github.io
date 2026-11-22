@@ -4339,9 +4339,9 @@ function AgentCard({
         <div key={key} className="mb-3 rounded-2xl border border-[#E9EAEE] bg-[#F2F3F5] p-4">
           <p className="text-[11px] font-bold text-violet-300">{label}</p>
           <p className={`mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-200 ${open === key ? '' : 'line-clamp-4'}`}>{th!.text}</p>
-          {th!.tags && th!.tags.length > 0 && (
+          {th!.tags && (Array.isArray(th!.tags) ? th!.tags : [String(th!.tags)]).length > 0 && (
             <p className="mt-1.5 text-xs text-sky-300">
-              주제 태그: {th!.tags.map((t) => t.replace(/^#/, '')).join(', ')} <span className="text-slate-500">(게시할 때 따로 선택)</span>
+              주제 태그: {(Array.isArray(th!.tags) ? th!.tags : [String(th!.tags)]).map((t) => String(t).replace(/^#/, '')).join(', ')} <span className="text-slate-500">(게시할 때 따로 선택)</span>
             </p>
           )}
           <div className="mt-3 flex gap-2">

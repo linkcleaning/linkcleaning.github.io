@@ -14,6 +14,7 @@
 - 공개 저장소이므로 고객 정보·매출·전화번호·일정 상세·건강 정보는 절대 쓰지 않는다. 지어낸 현장 일화·통계 금지. '스카이차량'·'벌집클린' 단어 금지.
 
 ## 작업 1. 아침 보고 (today.json) — 비서실장 한정호
+- ⚠️ JSON 형식 지키기(11/23 하얀 화면 사고): threads.tags 처럼 목록 칸은 반드시 배열 ["청소"] — 글자 하나 "청소"로 쓰면 앱이 안 열린다. push 전에 python3 -c "import json;d=json.load(open('ai-secretary/data/today.json'));assert isinstance(d['threads'].get('tags',[]),list)" 로 확인.
 - Google Calendar 도구로 primary와 'iPhone' 캘린더(3fs34tl7fsg0uriiqr0m8hhjs0@group.calendar.google.com)의 오늘~내일 일정을 읽는다(읽기만). 일정 상세는 공개 파일에 쓰지 않고 마지막 SendUserMessage에만 쓴다("오늘 출장 중"처럼 뭉뚱그려서만 today.json에).
 - 견적 일정 규칙(대표님 11/18 승인): 견적은 'iPhone' 캘린더(3fs34tl7fsg0uriiqr0m8hhjs0@group.calendar.google.com)에 제목 "[견적] {동네} {건물} {청소종류}", 회색(colorId 8). 다녀온 뒤 지우지 않고 제목 앞만 바꾼다: 계약 "✅ …"(실제 청소 날짜엔 보라색 colorId 1 현장 일정을 따로 만든다, 알림 전날 20:00·1시간 전), 고민 중 "⏳ …", 안 됨 "❌ …"(메모에 이유 한 줄). 금액·고객 연락처는 제목이 아니라 메모 칸에. 오늘 [견적] 일정은 SendUserMessage ①에 시간·제목·장소와 지도 링크(https://map.naver.com/p/search/ + 장소 URL 인코딩, 장소가 없으면 생략)를 붙인다. 공개 파일(today.json)에는 "오늘 견적 N건"처럼만.
 - ai-secretary/data/archive/ 최근 7일과 keywords.json focus를 읽어 주제가 겹치지 않게, 집중 키워드를 우선 반영.
