@@ -82,6 +82,9 @@
 2. ArtifactData 도구(없으면 ToolSearch "select:ArtifactData")로 `get` url=https://claude.ai/artifact/5NejHa4Rrzhpay23bbd97X collection=brief doc_id=today → 나온 version으로 `set` (file_path=/tmp/brief.json, if_version=그 version).
 3. 도구가 없거나 실패하면 건너뛰고 보고에 쓰지 않는다(대표님께 알릴 일 아님).
 
+## 📝 블로그 발행 대기 (11/23 순위 회의)
+- ai-secretary/data/draft-queue.json 에서 status 가 "saved"(임시저장됨)인데 3일 넘은 글이 있으면 보고에 "📝 블로그 발행 대기 N개 — 네이버 앱 › 글쓰기 › 임시저장에서 사진 넣고 발행: {제목들}". 없으면 생략. (발행됐는지는 어사이드 순위 보고에 그 제목이 잡히면 status "published" 로 바꾼다.)
+
 ## 💼 총무부 경리과 (저녁 보고에 한 줄, ORG.md 총무부 — 11/23 신설)
 - Claude in Chrome 새 탭(또는 이미 연 허브 탭)에서 https://linkclean-promo.han0829.workers.dev/api/hub?hpin={허브 비밀번호} 를 읽어 daybook.data.days[오늘], car.data.fuel 을 본다(탭 닫기).
 - 보고 ④ 다음에 "💼 경리: 오늘 매출 ○원(현장 N곳·N평) · 비용 ○원(점심 ○·기름 ○·기타 ○) · 남는 돈 ○원 / 이번 달 누계 매출 ○ · 비용 ○". 오늘 장부가 비었으면 "💼 경리: 오늘 장부 비어 있음 — 현장관리 앱 💰 오늘 장부에 현장·비용을 넣어 주세요(1분)". 차계부에 오늘 주유가 있는데 장부에 기름값이 없으면 "⛽ 차계부 주유 ○원 — 장부에서 「비용에 넣기」".

@@ -3015,6 +3015,14 @@ function GoogleCard({ g }: { g: GoogleData | null }) {
   const prev = dates[dates.length - 2];
   const rows = last ? g!.byDate![last] : [];
   const prevOf = (kw: string) => (prev ? g!.byDate![prev].find((r) => r.kw === kw) : undefined);
+  // 블로그 칸: 구글엔 네이버 블로그가 거의 안 나와 늘 '권외'라 의미가 없음 → 어사이드가 본 네이버 블로그 순위로 (11/23)
+  const [nb, setNb] = useState<Record<string, number> | null>(null);
+  useEffect(() => { fetchAgentJson<{ byDate?: Record<string, { kw: string; rank: number }[]> }>('naver-blog.json').then((d) => {
+    const ds = Object.keys(d?.byDate || {}).sort(); const m: Record<string, number> = {};
+    ds.forEach((k) => (d!.byDate![k] || []).forEach((x) => { m[normKw(x.kw)] = Number(x.rank) || 0; }));
+    setNb(ds.length ? m : null);
+  }); }, []);
+  const nbOf = (kw: string) => (nb && normKw(kw) in nb ? nb[normKw(kw)] : null);
   const cell = (v?: number | null, pv?: number | null) => {
     const t = v == null ? '-' : v === 0 ? '권외' : `${v}위`;
     const up = v != null && pv != null && v > 0 && (pv === 0 || v < pv);
@@ -3030,7 +3038,7 @@ function GoogleCard({ g }: { g: GoogleData | null }) {
     <section className={`${card} mb-3`}>
       <SectionTitle
         icon={Search}
-        title="구글 순위 · 전략수석실"
+        title="검색 순위 · 전략수석실"
         right={last ? <span className="text-[11px] text-slate-400">{Number(last.slice(5, 7))}/{Number(last.slice(8))} 자동 확인</span> : undefined}
       />
       {!rows.length ? (
@@ -3041,9 +3049,9 @@ function GoogleCard({ g }: { g: GoogleData | null }) {
             <thead>
               <tr className="text-[11px] text-slate-500">
                 <th className="py-1 text-left font-normal">키워드</th>
-                <th className="py-1 text-right font-normal">지도</th>
-                <th className="py-1 text-right font-normal">홈페이지</th>
-                <th className="py-1 text-right font-normal">블로그</th>
+                <th className="py-1 text-right font-normal">구글지도</th>
+                <th className="py-1 text-right font-normal">구글웹</th>
+                <th className="py-1 text-right font-normal">네이버블로그</th>
               </tr>
             </thead>
             <tbody>
@@ -3052,15 +3060,15 @@ function GoogleCard({ g }: { g: GoogleData | null }) {
                 return (
                   <tr key={r.kw} className="border-t border-[#E9EAEE]">
                     <td className="max-w-[9rem] truncate py-1.5 pr-2 text-slate-200">{r.kw}</td>
-                    <td className="py-1.5 text-right">{cell(r.map, p?.map)}</td>
+                    <td className="py-1.5 text-right">{r.map == null ? <span className="text-slate-500">·</span> : cell(r.map, p?.map)}</td>
                     <td className="py-1.5 text-right">{cell(r.web, p?.web)}</td>
-                    <td className="py-1.5 text-right">{cell(r.blog, p?.blog)}</td>
+                    <td className="py-1.5 text-right">{nbOf(r.kw) == null ? <span className="text-slate-500">·</span> : cell(nbOf(r.kw))}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] leading-snug text-slate-500">지도 = 구글 지도 업체 목록 순서 · 홈페이지 = linkclean.co.kr 웹 순위 · 블로그 = 링크클린 네이버 블로그 글. {g?.note || ''}</p>
+          <p className="mt-2 text-[11px] leading-snug text-slate-500">구글지도 = 구글 지도 업체 칸 순서 · 구글웹 = linkclean.co.kr 순위 · 네이버블로그 = 어사이드가 본 네이버 블로그 탭 순위(광고 제외) · 「·」 = 그 검색엔 해당 칸이 없거나 아직 안 잼. {g?.note || ''}</p>
         </>
       )}
     </section>
