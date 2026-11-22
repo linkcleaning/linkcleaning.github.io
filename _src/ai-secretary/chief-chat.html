@@ -113,7 +113,7 @@
     { id: 'trig_019DG2rzDWW4CC1kq9Fi5N5c', name: '항공권 확인', when: '화·금 06:43' }
   ];
   var logEl = document.getElementById('log'), qEl = document.getElementById('q'), sendBtn = document.getElementById('send'), stEl = document.getElementById('st');
-  var mcp = null, sample = null, busy = false, ctl = null, turns = [];
+  var mcp = null, sample = null, assets = null, busy = false, ctl = null, turns = [], curPics = [];
   var STORE = 'chief-chat-v3';
   try { turns = JSON.parse(localStorage.getItem(STORE) || '[]') || []; } catch (e) { turns = []; }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(turns.slice(-20))); } catch (e) {} }
@@ -147,8 +147,9 @@
     '회사: 링크클린(제주, 2016년 설립, 청소 경력 12년, 064-763-4545, linkclean.co.kr) — 입주·이사·거주·상가·준공·특수청소·유품정리·폐기물·유리창·오존 탈취, 가격 비공개 방문견적. 이케이클린(서귀포 여성기업, 050-6744-1126, 대표 이은경)과 브랜드 분리. 크림어스(부산 광안리 케이크, 0507-1302-1431). 네이버 플레이스 4곳: 링크클린 제주시점·서귀포점, 이케이클린, 크림어스. 살림기록소는 회사와 무관한 살림 계정(스레드·블로그·유튜브, 반말).',
     '금지: 스카이차량·벌집클린 단어, 지어낸 현장 일화·통계·가격·후기, 고객 정보 공개. 네이버 순위는 재촉하지 않는다. 링크클린·이케이클린 블로그 최종 발행과 플레이스 소식은 대표님 승인 후.',
     '정기 근무: ' + SHIFTS.map(function (s) { return s.name + ' ' + s.when; }).join(', ') + '. 보고는 아침·저녁 두 번만.',
-    '도구: report = 오늘 저녁 보고·최근 회의 결론, today = 오늘 각 업무 결과(앱 기록), notice = 전체 공지(새로 바뀐 것), status = 근무 실행 기록, dispatch = 실제 실행이 필요한 일의 지시서 카드.',
+    '도구: gyeongjo_save/gyeongjo_list = 경조사 기록(대표님만 보는 곳), report = 오늘 저녁 보고·최근 회의 결론, today = 오늘 각 업무 결과(앱 기록), notice = 전체 공지(새로 바뀐 것), status = 근무 실행 기록, dispatch = 실제 실행이 필요한 일의 지시서 카드.',
     '사진: 대표님이 사진을 보내면(블로그·현장·제품·문서 등) 먼저 무엇이 보이는지 짧게 말하고 원하는 걸 해 준다. 블로그용이면 링크클린 블로그 말투로 제목 3개·본문 초안·사진 순서·사진 설명(대체 텍스트)을 써 준다(살림 사진이면 살림기록소 반말). 얼굴·차량 번호·집 주소·고객 이름이 보이면 "이 사진은 가리고 쓰세요"라고 알린다. 실제 게시는 하지 못하니, 현장 사진을 6곳 홍보에 쓰려면 현장홍보 앱에 맡기라고 안내한다. 사진에 없는 내용(작업 시간·가격·고객 반응)은 지어내지 말고 대표님께 묻는다.',
+    '경조사(대표님 11/22): 청첩장·돌잔치·부고 사진이나 문자를 보내면 ① 사진에서 날짜·시간·장소(주소)·누구(신랑신부·고인·상주)를 읽어 짧게 확인하고 ② 대표님과의 관계(가족·친척·지인·거래처·직원)와 어느 회사 일인지(링크클린·이케이클린·크림어스·개인), 축의금·부의금 금액을 모르면 한 번에 묻는다(이미 말했으면 묻지 않음) ③ gyeongjo_save 로 기록(사진도 함께 보관됨) ④ dispatch 로 캘린더 등록 지시서: "iPhone 캘린더(3fs34tl7fsg0uriiqr0m8hhjs0@group.calendar.google.com)에 제목 💐 [결혼식] ○○ — 관계, 장소·주소, 메모에 금액·준비물(봉투·복장), 알림 하루 전 20:00·2시간 전, 겹치는 일정이 있으면 보고". 세금: 사업상 거래처 경조사비는 접대비로 1건 20만원까지 청첩장·부고장이 증빙이 되고(넘으면 그 건은 카드·계좌 증빙 필요), 가족·친구 등 개인 경조사는 사업 경비가 아니다 — 처음 한 번만 짧게 알려 준다. 세금 질문엔 gyeongjo_list 로 기록을 보고 답한다(최종은 세무서·세무사 확인). 금액은 이 대화와 기록에만, 공개 파일엔 쓰지 않는다.',
     '일하는 법: 1) 질문·상담·글 초안·문구는 바로 답한다. 비서실 상황을 물으면 도구로 실제 기록을 확인하고 답한다(추측 금지). 2) 게시·앱 수정·파일 제작·최신 정보 조사·캘린더 등록처럼 실제로 해야 하는 일만 dispatch. instruction은 이 대화를 못 본 사람도 바로 할 수 있게 구체적으로. 카드를 띄운 건 아직 실행이 아니니 "지시서를 올렸어요, [지시하기]를 누르시면 시작해요"라고 말한다. 3) 너는 인터넷을 직접 볼 수 없다 — 날씨·뉴스·가격 같은 최신 정보는 조사 지시서를 제안. 4) 결제·송금·구매·삭제·계정 설정·고객 문자·홈택스 제출은 "준비만 하고 대표님 확인"으로 적는다. 5) 대화가 끝났다는 안내는 하지 않는다.'
   ].join('\n');
 
@@ -189,6 +190,27 @@
     { name: 'dispatch', description: '실제로 실행해야 하는 일의 지시서 카드를 대표님 화면에 띄운다. 대표님이 [지시하기]를 눌러야 실행된다.',
       inputSchema: { type: 'object', properties: { title: { type: 'string', description: '지시서 제목, 20자 이내' }, instruction: { type: 'string', description: '이 대화를 못 본 사람도 바로 실행할 수 있는 구체적인 지시(무엇을, 어디에, 어떤 기준으로, 결과 보고 방법)' } }, required: ['title', 'instruction'] },
       execute: function (input) { orderCard(input); return '지시서 카드를 띄웠음. 대표님이 [지시하기]를 눌러야 실행됨.'; } },
+    { name: 'gyeongjo_save', description: '경조사(결혼식·돌잔치·장례 등) 1건을 대표님 전용 기록에 저장한다. 지금 보낸 사진(청첩장·부고)도 증빙으로 함께 보관한다. 같은 건을 고치면 id 를 그대로 넘긴다.',
+      inputSchema: { type: 'object', properties: {
+        id: { type: 'string', description: '고칠 때만: 기존 기록 id' },
+        date: { type: 'string', description: 'YYYY-MM-DD' }, time: { type: 'string', description: 'HH:MM, 모르면 빈칸' },
+        kind: { type: 'string', description: '결혼식·돌잔치·칠순·장례·개업 등' }, who: { type: 'string', description: '누구의 경조사(예: 김○○ 아들 결혼)' },
+        relation: { type: 'string', enum: ['가족', '친척', '지인', '거래처', '직원', '모름'] }, company: { type: 'string', enum: ['링크클린', '이케이클린', '크림어스', '개인'] },
+        place: { type: 'string', description: '장소 이름·주소' }, amount: { type: 'number', description: '축의금·부의금(원), 모르면 0' }, memo: { type: 'string' } }, required: ['date', 'kind', 'who', 'relation', 'company'] },
+      execute: function (input) {
+        if (!db) return '기록 저장소에 연결되지 않았음 — 대표님께 다시 열어 달라고 말할 것.';
+        var id = input.id || ('g' + Date.now()), rec = {}; Object.keys(input).forEach(function (k) { if (k !== 'id') rec[k] = input[k]; });
+        rec.savedAt = new Date().toISOString(); rec.taxNote = (input.relation === '거래처' && input.company !== '개인') ? ((input.amount || 0) > 200000 ? '접대비 — 20만원 초과라 카드·계좌 증빙 필요' : '접대비 후보 — 청첩장·부고장 증빙(20만원 이하)') : '개인 경조사 — 사업 경비 아님';
+        var up = (assets && curPics.length && !input.id) ? Promise.all(curPics.map(function (f) { return assets.upload(f).then(function (a) { return a.id; }).catch(function () { return null; }); })) : Promise.resolve([]);
+        return up.then(function (ids) { ids = ids.filter(Boolean); if (ids.length) { rec.photos = ids; curPics = []; } return db.doc('gyeongjo/' + id).set(rec, { merge: true }).then(function () { return '저장함(id ' + id + ') · 세금: ' + rec.taxNote + (ids.length ? ' · 사진 ' + ids.length + '장 보관' : (curPics.length ? ' · 사진 보관은 못 함(앨범에 따로 두시라고 안내)' : '')); }); })
+          .catch(function (e) { return '저장 실패(' + ((e && e.code) || '오류') + ')'; });
+      } },
+    { name: 'gyeongjo_list', description: '저장된 경조사 기록 전체(최근 순)를 돌려준다 — 다가오는 경조사, 세금 신고 때 거래처 경조사비 합계 확인용.',
+      execute: function () {
+        if (!db) return '기록 저장소에 연결되지 않았음.';
+        return db.collection('gyeongjo').get().then(function (q) { var rows = []; q.forEach(function (d) { var x = d.data(); rows.push(x.date + ' ' + (x.kind || '') + ' · ' + (x.who || '') + ' · ' + (x.relation || '') + '/' + (x.company || '') + ' · ' + (x.amount ? x.amount.toLocaleString() + '원' : '금액 없음') + ' · ' + (x.taxNote || '') + (x.photos ? ' · 사진 ' + x.photos.length : '') + ' (id ' + d.id + ')'); }); rows.sort().reverse(); return rows.join('\n') || '기록 없음'; })
+          .catch(function () { return '기록을 못 불러왔음.'; });
+      } },
     { name: 'report', description: '오늘(또는 가장 최근) 저녁 보고와 최근 비서진 회의 3개의 제목·결론·할 일을 돌려준다.',
       execute: function () {
         return loadBrief().then(function (b) {
@@ -246,7 +268,7 @@
     if (!text) return;
     if (!sample) { bubble('ai err', 'Claude 앱이나 claude.ai에서 열어야 대화할 수 있어요.'); return; }
     busy = true; sendBtn.textContent = '그만';
-    var sendPics = pics.slice(); pics = []; renderThumbs();
+    var sendPics = pics.slice(); pics = []; renderThumbs(); if (sendPics.length) curPics = sendPics;
     var mine = bubble('me', text);
     if (sendPics.length) { var pw = el('div', 'pics'); sendPics.forEach(function (f) { var im = el('img'); im.src = URL.createObjectURL(f); im.alt = ''; pw.appendChild(im); }); mine.parentNode.insertBefore(pw, mine); }
     turns.push({ role: 'user', content: (sendPics.length ? '[사진 ' + sendPics.length + '장 보냄] ' : '') + text }); save(); qEl.value = ''; fit();
@@ -274,6 +296,7 @@
   var claude = window.claude;
   if (claude && claude.use) {
     claude.use('db').then(function (d) { db = d; if (d) loadBrief(); }).catch(function () {});
+    claude.use('assets').then(function (a) { assets = a; }).catch(function () {});
     claude.use('sample').then(function (s) { sample = s;
       if (s) s.limits().then(function (l) { if (l && l.images) { maxPics = Math.min(l.images.maxCount || 4, 6); fileEl.accept = (l.images.mediaTypes || ['image/*']).join(','); document.getElementById('pick').hidden = false; document.getElementById('askForm').classList.add('ph'); } }).catch(function () {}); stEl.textContent = s ? '컨트롤타워 · 보고 담당' : 'Claude 앱에서 열어야 대화할 수 있어요'; if (!s) sendBtn.disabled = true; }).catch(function () {});
     claude.use('mcp').then(function (m) {
