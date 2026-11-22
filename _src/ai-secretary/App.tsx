@@ -1996,22 +1996,6 @@ function KeywordTab(props: {
                 <li key={i} className="rounded-2xl border border-[#E9EAEE] bg-[#F2F3F5] p-4">
                   <p className="font-bold leading-snug text-slate-50">{t.title}</p>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">{t.intro}</p>
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      onClick={async () => toast((await copyText(t.title)) ? '제목을 복사했습니다.' : '복사에 실패했습니다.')}
-                      className={`${btnGhost} flex items-center gap-1 text-xs`}
-                    >
-                      <Copy className="h-3.5 w-3.5" /> 제목 복사
-                    </button>
-                    <button
-                      onClick={async () =>
-                        toast((await copyText(`${t.title}\n\n${t.intro}`)) ? '제목+도입부를 복사했습니다.' : '복사에 실패했습니다.')
-                      }
-                      className={`${btnGhost} flex items-center gap-1 text-xs`}
-                    >
-                      <Copy className="h-3.5 w-3.5" /> 전체 복사
-                    </button>
-                  </div>
                 </li>
               ))}
             </ul>
@@ -3093,15 +3077,14 @@ function EkCard({ data, toast, today, hubPin }: { data: EkData | null; toast: (m
   const [open, setOpen] = useState<string | null>(null);
   const copy = async (t: string, m: string) => toast((await copyText(t)) ? m : '복사에 실패했습니다.');
   const fresh = data?.date && daysBetween(data.date, today) <= 6;
-  const Block = ({ id, label, title, body }: { id: string; label: string; title?: string; body: string }) => (
+  const Block = ({ id, label, title, body, cp }: { id: string; label: string; title?: string; body: string; cp?: 'all' | 'body' }) => (
     <div className="rounded-2xl bg-[#FBF3EE] p-3">
       <p className="text-[11px] font-extrabold text-[#B5604D]">{label}</p>
       {title && <p className="mt-0.5 text-sm font-bold leading-snug text-slate-50">{title}</p>}
       <p className={`mt-1 whitespace-pre-line text-[13px] leading-relaxed text-slate-300 ${open === id ? '' : 'line-clamp-2'}`}>{body}</p>
       <div className="mt-2 flex gap-1.5">
         <button onClick={() => setOpen(open === id ? null : id)} className={`${btnGhost} flex-1 text-xs`}>{open === id ? '접기' : '전체'}</button>
-        {title && <button onClick={() => copy(title, '제목을 복사했어요.')} className={`${btnGhost} flex-1 text-xs`}>제목 복사</button>}
-        <button onClick={() => copy(body, '본문을 복사했어요.')} className="flex-1 rounded-full bg-[#D77C67] px-3 py-2 text-xs font-extrabold text-white active:scale-95">본문 복사</button>
+        {cp && <button onClick={() => copy(cp === 'all' && title ? `${title}\n\n${body}` : body, cp === 'all' ? '제목과 본문을 복사했어요. 네이버 블로그에 붙여넣으세요.' : '복사했어요.')} className="flex-1 rounded-full bg-[#D77C67] px-3 py-2 text-xs font-extrabold text-white active:scale-95">복사</button>}
       </div>
     </div>
   );
@@ -3112,10 +3095,10 @@ function EkCard({ data, toast, today, hubPin }: { data: EkData | null; toast: (m
         <p className="text-sm leading-relaxed text-slate-400">화·목 오후에 이케이클린 블로그·플레이스 소식·인스타 글을 링크클린과 다른 주제·말투로 준비해요. 제주도 전역을 다루고, 목요일엔 홈페이지에 동네 페이지도 하나씩 늘려요.</p>
       ) : (
         <div className="space-y-2">
-          {data?.blog && <Block id="b" label={`블로그${data.blog.keyword ? ` · #${data.blog.keyword}` : ''}`} title={data.blog.title} body={data.blog.body} />}
+          {data?.blog && <Block id="b" label={`블로그${data.blog.keyword ? ` · #${data.blog.keyword}` : ''}`} title={data.blog.title} body={data.blog.body} cp="all" />}
           {data?.place && <Block id="p" label="📍 이케이클린 플레이스 소식" title={data.place.title} body={data.place.body} />}
           {data?.place && <PlaceApprove id={`ek-${data.date}`} place="ek" title={data.place.title} body={data.place.body} hubPin={hubPin} toast={toast} />}
-          {data?.insta && <Block id="i" label="인스타 캡션" body={data.insta} />}
+          {data?.insta && <Block id="i" label="인스타 캡션" body={data.insta} cp="body" />}
           {data?.areaPage && (
             <a href={data.areaPage} target="_blank" rel="noreferrer" className="block rounded-full bg-[#191919] py-3 text-center text-sm font-extrabold text-cw">새 동네 페이지 보기 ›</a>
           )}
@@ -3212,16 +3195,8 @@ function PlaceNewsCard({ data, toast, hubPin }: { data: PlaceNewsData | null; to
           </p>
           <p className="font-bold leading-snug text-slate-50">{n.title}</p>
           <p className={`mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-300 ${open ? '' : 'line-clamp-3'}`}>{n.body}</p>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <button onClick={() => setOpen(!open)} className={`${btnGhost} text-xs`}>
-              {open ? '접기' : '전체 보기'}
-            </button>
-            <button onClick={() => copy(n.title, '소식 제목을 복사했어요.')} className={`${btnGhost} text-xs`}>
-              제목 복사
-            </button>
-            <button onClick={() => copy(n.body, '소식 본문을 복사했어요. 스마트플레이스 > 소식에 붙여넣으세요.')} className="rounded-full bg-cw px-3 py-2 text-xs font-extrabold text-[#191919] active:scale-95">
-              본문 복사
-            </button>
+          <div className="mt-3 flex gap-2">
+            <button onClick={() => setOpen(!open)} className={`${btnGhost} text-xs`}>{open ? '접기' : '전체 보기'}</button>
           </div>
           <PlaceApprove id={`pn-${n.date}-${n.place || 'jeju'}`} place={n.place === 'seogwipo' ? 'seogwipo' : 'jeju'} title={n.title} body={n.body} photos={Array.isArray(n.photos) ? n.photos : []} hubPin={hubPin} toast={toast} />
           {n.clip && (
@@ -4266,7 +4241,7 @@ function AgentCard({
         <SectionTitle icon={Sparkles} title="비서실장 아침 보고" />
         <p className="text-sm leading-relaxed text-slate-400">
           비서실장이 매일 <b className="text-amber-200">아침 8시 전</b>에 오늘 올릴 블로그 글 초안, 스레드 글, 황금키워드, 현장 메모를 직접 써서 여기에 올려둡니다.
-          대표님은 확인하고 복사만 하시면 됩니다.
+          블로그는 어사이드가 네이버 임시저장에, 스레드는 비서실이 직접 올려요.
         </p>
         <p className="mb-2 mt-4 text-xs font-bold text-slate-300">
           비서들이 한 일 <b className="text-emerald-300">{secDone}</b>/{jobs.length}
@@ -4338,12 +4313,7 @@ function AgentCard({
             <button onClick={() => setOpen(open === 'blog' ? null : 'blog')} className={`${btnGhost} text-xs`}>
               {open === 'blog' ? '접기' : '전체 보기'}
             </button>
-            <button
-              onClick={() => copy(`${a.blog!.title}\n\n${a.blog!.body}`, '블로그 초안을 복사했습니다. 네이버 블로그 앱에 붙여넣고 현장 사진만 넣으세요.')}
-              className="flex items-center gap-1 rounded-xl bg-cw px-3 py-2 text-xs font-bold text-[#191919] active:scale-95"
-            >
-              <Copy className="h-3.5 w-3.5" /> 전체 복사
-            </button>
+            <span className="self-center text-[11px] leading-snug text-slate-500">어사이드가 네이버 블로그 <b>임시저장</b>에 넣어 둬요 — 네이버 앱 › 글쓰기 › 임시저장에서 사진 넣고 발행</span>
           </div>
         </div>
       )}
@@ -4354,19 +4324,14 @@ function AgentCard({
           <p className={`mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-200 ${open === key ? '' : 'line-clamp-4'}`}>{th!.text}</p>
           {th!.tags && (Array.isArray(th!.tags) ? th!.tags : [String(th!.tags)]).length > 0 && (
             <p className="mt-1.5 text-xs text-sky-300">
-              주제 태그: {(Array.isArray(th!.tags) ? th!.tags : [String(th!.tags)]).map((t) => String(t).replace(/^#/, '')).join(', ')} <span className="text-slate-500">(게시할 때 따로 선택)</span>
+              주제 태그: {(Array.isArray(th!.tags) ? th!.tags : [String(th!.tags)]).map((t) => String(t).replace(/^#/, '')).join(', ')} 
             </p>
           )}
           <div className="mt-3 flex gap-2">
             <button onClick={() => setOpen(open === key ? null : key)} className={`${btnGhost} text-xs`}>
               {open === key ? '접기' : '전체 보기'}
             </button>
-            <button
-              onClick={() => copy(threadOf(th), '스레드 글을 복사했습니다.')}
-              className="flex items-center gap-1 rounded-xl bg-violet-300 px-3 py-2 text-xs font-bold text-white active:scale-95"
-            >
-              <Copy className="h-3.5 w-3.5" /> 복사
-            </button>
+            <span className="self-center text-[11px] text-slate-500">비서실이 스레드에 올려요</span>
           </div>
         </div>
       ))}
