@@ -3379,6 +3379,10 @@ function MoneyTab({ hub, hasPin, today, onOpenSettings, stats, grants, salim, go
     .reduce((a, [, v]) => { const x = v as { click?: number; buy?: number }; return { click: a.click + (x.click || 0), buy: a.buy + (x.buy || 0) }; }, { click: 0, buy: 0 });
   const extras = (
     <>
+      <div className="grid grid-cols-2 gap-2">
+        <a href="https://linkcleaning.github.io/field/" className="rounded-2xl bg-[#0F5E5A] px-3 py-3 text-center text-[14px] font-extrabold text-white active:scale-95">💰 오늘 장부 쓰기</a>
+        <a href="https://linkcleaning.github.io/car-ledger/" className="rounded-2xl bg-[#E8590C] px-3 py-3 text-center text-[14px] font-extrabold text-white active:scale-95">⛽ 차계부</a>
+      </div>
       {exec}
       <section className={card}>
         <SectionTitle icon={Sparkles} title="받을 수 있는 돈 · 지원사업" right={grants?.date ? <span className="text-[11px] text-slate-400">{Number(grants.date.slice(5, 7))}/{Number(grants.date.slice(8))} 확인</span> : undefined} />
@@ -4761,7 +4765,7 @@ function HubCard({
       )}
       {status === 'error' && !hub && <p className="mb-3 text-sm text-slate-400">허브에 연결하지 못했습니다. 잠시 후 새로고침을 눌러주세요.</p>}
 
-      {!only && <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('gotab', { detail: 'routine' })); }} className="mb-3 block rounded-2xl bg-[#F2F3F5] px-3 py-2.5 text-[12px] font-bold text-slate-300">📒 세무장부(매출·매입·예상 부가세)는 <span className="text-[#1A73E8]">돈 탭</span>에서 볼 수 있어요 ›</a>}
+      {!only && <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('gotab', { detail: 'routine' })); }} className="mb-3 block rounded-2xl bg-[#F2F3F5] px-3 py-2.5 text-[12px] font-bold text-slate-300">📒 세무장부(매출·매입·예상 부가세)는 <span className="text-[#1A73E8]">총무부 탭</span>에서 볼 수 있어요 ›</a>}
 
       {/* 자동콜백 */}
       {!only && <div className="mb-3 rounded-2xl bg-[#F2F3F5] p-3">
@@ -5541,7 +5545,7 @@ function SettingsModal({
  * ========================================================= */
 const TABS: { key: Tab; label: string; Icon: LucideIcon }[] = [
   { key: 'brief', label: '브리핑', Icon: Newspaper },
-  { key: 'routine', label: '돈', Icon: Wallet },
+  { key: 'routine', label: '총무부', Icon: Wallet },
   { key: 'sales', label: '고객', Icon: Phone },
   { key: 'keyword', label: '키워드', Icon: KeyRound },
   { key: 'memo', label: '서랍', Icon: LayoutGrid },
