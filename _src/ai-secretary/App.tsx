@@ -3372,27 +3372,14 @@ function GrowthCard({ hub, today }: { hub: HubData | null; today: string }) {
 }
 
 interface SalimStats { stats?: Record<string, { click?: number; buy?: number } | unknown> }
-function MoneyTab({ hub, hasPin, today, onOpenSettings, stats, grants, salim, goBrief }: { hub: HubData | null; hasPin: boolean; today: string; onOpenSettings: () => void; stats: SalesStats; grants: BidsData | null; salim: SalimStats | null; goBrief: () => void }) {
+function MoneyTab({ hub, hasPin, today, onOpenSettings, stats, grants, salim, goBrief, exec }: { hub: HubData | null; hasPin: boolean; today: string; onOpenSettings: () => void; stats: SalesStats; grants: BidsData | null; salim: SalimStats | null; goBrief: () => void; exec?: ReactNode }) {
   const grantItems = (grants?.items || []).filter((g) => !g.deadline || g.deadline >= today).slice(0, 4);
   const week = Object.entries(salim?.stats || {})
     .filter(([k]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && daysBetween(k, today) < 7)
     .reduce((a, [, v]) => { const x = v as { click?: number; buy?: number }; return { click: a.click + (x.click || 0), buy: a.buy + (x.buy || 0) }; }, { click: 0, buy: 0 });
   const extras = (
     <>
-      <section className={card}>
-        <SectionTitle icon={TrendingUp} title={`${Number(today.slice(5, 7))}월 계약 매출 · 목표`} />
-        <div className="flex items-end justify-between">
-          <p className="font-num text-[28px]">{fmtSales(stats.revenue)}</p>
-          <p className="text-right text-xs text-slate-400">{stats.target > 0 ? <>목표 {fmtSales(stats.target)}<br /><b className="text-lg text-amber-300">{stats.pct}%</b></> : '목표 없음'}</p>
-        </div>
-        {stats.target > 0 && <div className="mt-2"><ProgressBar pct={stats.pct} /></div>}
-        {stats.target > 0 && stats.revenue < stats.target && (
-          <p className="mt-2 text-[12px] text-slate-400">
-            남은 {fmtSales(stats.target - stats.revenue)} · 이달 남은 날 {daysBetween(today, `${today.slice(0, 7)}-${new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0).getDate()}`) + 1}일
-          </p>
-        )}
-        <button onClick={goBrief} className="mt-2 text-[12px] font-bold text-[#1A73E8]">계약 금액 넣기 (브리핑 › 경영 현황) ›</button>
-      </section>
+      {exec}
       <section className={card}>
         <SectionTitle icon={Sparkles} title="받을 수 있는 돈 · 지원사업" right={grants?.date ? <span className="text-[11px] text-slate-400">{Number(grants.date.slice(5, 7))}/{Number(grants.date.slice(8))} 확인</span> : undefined} />
         {grantItems.length === 0 ? (
@@ -3539,7 +3526,7 @@ function MoneyTab({ hub, hasPin, today, onOpenSettings, stats, grants, salim, go
   );
 }
 
-function CallsTab({ hub, hasPin, toast, onOpenSettings }: { hub: HubData | null; hasPin: boolean; toast: (m: string) => void; onOpenSettings: () => void }) {
+function CallsTab({ hub, hasPin, toast, onOpenSettings, onAddDeal }: { hub: HubData | null; hasPin: boolean; toast: (m: string) => void; onOpenSettings: () => void; onAddDeal?: (c: HubCall) => void }) {
   const [filter, setFilter] = useState<'all' | 'missed' | 'today'>('all');
   if (!hasPin) return <HubNeedPin what="자동콜백 통화 기록" onOpen={onOpenSettings} />;
   const now = Date.now();
@@ -3609,6 +3596,9 @@ function CallsTab({ hub, hasPin, toast, onOpenSettings }: { hub: HubData | null;
                 >
                   번호 복사
                 </button>
+                {onAddDeal && g.last.k !== '발신' && (
+                  <button onClick={() => onAddDeal(g.last)} className="shrink-0 rounded-full bg-[#191919] px-3 py-2 text-[12px] font-bold text-white active:scale-95">문의 등록</button>
+                )}
               </div>
             );
           })}
@@ -4683,6 +4673,7 @@ function HubCard({
   onRefresh,
   onAddDeal,
   onOpenSettings,
+  only,
 }: {
   hub: HubData | null;
   hasPin: boolean;
@@ -4692,6 +4683,7 @@ function HubCard({
   onRefresh: () => void;
   onAddDeal: (c: HubCall) => void;
   onOpenSettings: () => void;
+  only?: 'rank';
 }) {
   const [showAll, setShowAll] = useState(false);
   if (!hasPin) {
@@ -4751,7 +4743,7 @@ function HubCard({
     <section className={`${card} border-[#191919]/20`}>
       <SectionTitle
         icon={Sparkles}
-        title="🔗 링크 허브 · 연결된 앱"
+        title={only ? "📍 네이버 플레이스 순위" : "🔗 링크 허브 · 연결된 앱"}
         right={
           <button onClick={onRefresh} className="flex items-center gap-1 text-[11px] text-slate-400" aria-label="허브 새로고침">
             <RefreshCw className={`h-3.5 w-3.5 ${status === 'loading' ? 'animate-spin' : ''}`} />
@@ -4769,10 +4761,10 @@ function HubCard({
       )}
       {status === 'error' && !hub && <p className="mb-3 text-sm text-slate-400">허브에 연결하지 못했습니다. 잠시 후 새로고침을 눌러주세요.</p>}
 
-      <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('gotab', { detail: 'routine' })); }} className="mb-3 block rounded-2xl bg-[#F2F3F5] px-3 py-2.5 text-[12px] font-bold text-slate-300">📒 세무장부(매출·매입·예상 부가세)는 <span className="text-[#1A73E8]">돈 탭</span>에서 볼 수 있어요 ›</a>
+      {!only && <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('gotab', { detail: 'routine' })); }} className="mb-3 block rounded-2xl bg-[#F2F3F5] px-3 py-2.5 text-[12px] font-bold text-slate-300">📒 세무장부(매출·매입·예상 부가세)는 <span className="text-[#1A73E8]">돈 탭</span>에서 볼 수 있어요 ›</a>}
 
       {/* 자동콜백 */}
-      <div className="mb-3 rounded-2xl bg-[#F2F3F5] p-3">
+      {!only && <div className="mb-3 rounded-2xl bg-[#F2F3F5] p-3">
         <p className="mb-1.5 flex justify-between text-[11px] font-bold text-slate-300">
           <span>📞 자동콜백 · 최근 3일 걸려온 전화</span>
           {hub?.calls?.updatedAt && <span className="font-normal text-slate-500">{agoText(hub.calls.updatedAt)} 갱신</span>}
@@ -4807,7 +4799,7 @@ function HubCard({
             {showAll ? '접기' : `${uniq.length - 5}건 더 보기`}
           </button>
         )}
-      </div>
+      </div>}
 
       {/* 순위노트 */}
       <div className="rounded-2xl bg-[#F2F3F5] p-3">
@@ -6296,36 +6288,8 @@ export default function App() {
                   <PlaceNewsCard data={placeNews} toast={toast} hubPin={hubPin} />
                   <EkCard data={ekData} toast={toast} today={today} hubPin={hubPin} />
                 </Section>
-                <Section id="sec-money" label="💼 영업·돈·공고">
-                  <ExecBrief stats={salesStats} moves={rankMoves} goTab={setTab} deals={deals} setDeals={setDeals} setTarget={(w) => setSettings((p) => ({ ...p, monthlyTarget: w }))} today={today} toast={toast} />
+                <Section id="sec-money" label="📋 입찰·공고">
                   <BidsCard bids={bids} today={today} />
-                  <BidsCard
-                    bids={grants}
-                    today={today}
-                    title="소상공인 지원사업"
-                    intro={<>월·목 아침에 제주도·경제통상진흥원·소상공인시장진흥공단·기업마당에서 <b className="text-slate-200">제주 소상공인 지원금·융자·교육·판로 지원</b>을 찾아 올려 둡니다.</>}
-                    empty="지금 신청할 수 있는 지원사업이 없어요."
-                  />
-                </Section>
-                <Section id="sec-etc" label="🌤 현장·연결">
-                <HubCard
-                  hub={hub}
-                  hasPin={!!hubPin}
-                  status={hubStatus}
-                  today={today}
-                  deals={deals}
-                  onRefresh={() => loadHub(hubPin)}
-                  onOpenSettings={() => setShowSettings(true)}
-                  onAddDeal={(c) => {
-                    const d = new Date(c.t);
-                    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                    setDeals((l) => [
-                      { id: uid(), createdAt: Date.now(), date, name: '', phone: prettyPhone(c.n), service: '전화 문의', channel: '전화', stage: 'inquiry', stageAt: today, note: `${c.k} 전화 (자동콜백)` },
-                      ...l,
-                    ]);
-                    toast('영업 탭 문의 목록에 등록했습니다. 고객명·서비스만 채워주세요.');
-                  }}
-                />
                 </Section>
               </>
             }
@@ -6343,10 +6307,36 @@ export default function App() {
             )}
           />
         )}
-        {tab === 'routine' && <MoneyTab hub={hub} hasPin={!!hubPin} today={today} onOpenSettings={() => setShowSettings(true)} stats={salesStats} grants={grants} salim={salim} goBrief={() => setTab('brief')} />}
-        {tab === 'sales' && <CallsTab hub={hub} hasPin={!!hubPin} toast={toast} onOpenSettings={() => setShowSettings(true)} />}
+        {tab === 'routine' && <MoneyTab hub={hub} hasPin={!!hubPin} today={today} onOpenSettings={() => setShowSettings(true)} stats={salesStats} grants={grants} salim={salim} goBrief={() => setTab('brief')} exec={<ExecBrief stats={salesStats} moves={rankMoves} goTab={setTab} deals={deals} setDeals={setDeals} setTarget={(w) => setSettings((p) => ({ ...p, monthlyTarget: w }))} today={today} toast={toast} />} />}
+        {tab === 'sales' && <CallsTab hub={hub} hasPin={!!hubPin} toast={toast} onOpenSettings={() => setShowSettings(true)} onAddDeal={(c) => {
+                    const d = new Date(c.t);
+                    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    setDeals((l) => [
+                      { id: uid(), createdAt: Date.now(), date, name: '', phone: prettyPhone(c.n), service: '전화 문의', channel: '전화', stage: 'inquiry', stageAt: today, note: `${c.k} 전화 (자동콜백)` },
+                      ...l,
+                    ]);
+                    toast('영업 탭 문의 목록에 등록했습니다. 고객명·서비스만 채워주세요.');
+                  }} />}
         {tab === 'keyword' && <GrowthCard hub={hub} today={today} />}
         {tab === 'keyword' && <GoogleCard g={gRank} />}
+        {tab === 'keyword' && <HubCard only="rank"
+                  hub={hub}
+                  hasPin={!!hubPin}
+                  status={hubStatus}
+                  today={today}
+                  deals={deals}
+                  onRefresh={() => loadHub(hubPin)}
+                  onOpenSettings={() => setShowSettings(true)}
+                  onAddDeal={(c) => {
+                    const d = new Date(c.t);
+                    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    setDeals((l) => [
+                      { id: uid(), createdAt: Date.now(), date, name: '', phone: prettyPhone(c.n), service: '전화 문의', channel: '전화', stage: 'inquiry', stageAt: today, note: `${c.k} 전화 (자동콜백)` },
+                      ...l,
+                    ]);
+                    toast('영업 탭 문의 목록에 등록했습니다. 고객명·서비스만 채워주세요.');
+                  }}
+        />}
         {tab === 'keyword' && (
           <KeywordTab
             today={today}
