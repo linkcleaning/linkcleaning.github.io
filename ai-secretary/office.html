@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="/v.js" data-v="v75" defer></script>
+<script src="/v.js" data-v="v76" defer></script>
 <style>
   /* 비서실 화면 — 앱 안에서 열림 (Claude 앱으로 넘어가지 않음). 대화만 Claude에서. */
   :root {
@@ -219,6 +219,21 @@ body { font-weight: 500; }
 .top { padding-top: calc(env(safe-area-inset-top, 0px) + 14px) !important; }
 .fback { position: fixed; left: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 61; display: none; align-items: center; gap: 4px; padding: 8px 14px 8px 10px; border-radius: 999px; background: rgba(26,21,48,.92); color: #E6DEFF; border: 1px solid rgba(185,166,255,.5); font: 700 14px var(--sans); text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.25); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .fback.show { display: inline-flex; }
+/* 조직도 + 오늘 업무 합침 (11/23) */
+.ocl{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocl:active{opacity:.8}
+.osub{display:grid;justify-items:center;gap:2px;width:100%;padding:4px 0}
+.osub+.osub{border-top:1px dashed rgba(185,166,255,.3);margin-top:2px;padding-top:6px}
+.oslot{display:grid;justify-items:center;gap:4px;margin:4px 0 2px;width:100%}
+.osum{font-size:12px;font-weight:700;color:#E2DBF5;white-space:nowrap}
+.osum b{color:#8FE0B0;font-weight:800}.osum b.todo{color:#fff}.osum .bad{color:#FF9A8C;font-weight:800}
+.osum.rest{color:#9F97BD;font-weight:600}
+.oapp{display:inline-block;text-decoration:none;white-space:nowrap;border:1px solid #B9A6FF;color:#E6DEFF;border-radius:7px;padding:5px 9px;font-weight:800;font-size:12px;background:rgba(124,92,255,.14)}
+.oapp:active{transform:scale(.96)}
+.og5 .osum{font-size:10.5px;letter-spacing:-.03em}
+.og5 .osum .bad{display:block}
+.og5 .oapp{font-size:10.5px;padding:4px 5px;letter-spacing:-.04em;border-radius:6px}
+.og5 .oslot{margin-top:6px}
 </style>
 </head>
 <body>
@@ -231,20 +246,23 @@ body { font-weight: 500; }
   <h1>비서실</h1>
   <p class="lead" id="statusText">오늘 업무 기록 확인 중…</p>
   <a class="chiefchat" href="https://claude.ai/artifact/5NejHa4Rrzhpay23bbd97X" aria-label="비서실장과 대화하기"><span class="av">정호</span><span><b>💬 비서실장과 대화하기</b><small>보고·질문·지시 — 끝나면 이 화면으로 돌아와요</small></span><span class="ar">›</span></a>
-  <div class="board" id="board" aria-label="비서실 오늘 업무 한눈에"></div>
-  <details class="orgc"><summary>🏛 조직도 보기 (11/23 총무부 신설)</summary>
+  <!-- 11/23: 한눈에 보기 판을 조직도 안으로 합침 — 칸마다 오늘 n/m 완료 + 앱 바로가기, 칸을 누르면 그 부서로 -->
+  <details class="orgc" open><summary>🏛 조직도 · 오늘 업무</summary>
     <div class="ot"><div class="on chair">회장 이은경 <small>이케이그룹</small></div><div class="ol"></div><div class="on ceo">대표 한승우</div><div class="ol"></div>
     <div class="og">
-      <div class="oc" style="grid-column:1/-1"><div class="on h">총무부 <small>경리·세무 · 대표 직속</small></div><div class="on s">총무부장 강지원</div><div class="ob">경리과 (오늘 장부·기름값·카드·계좌) · 세무과</div></div>
-      <div class="oc"><div class="on h">대표실 <small>나·가족</small></div><div class="on s">팀장 수행비서 서도윤</div><div class="ob">의전·수행팀<br>가족·생활팀</div></div>
-      <div class="oc"><div class="on h">미래전략실</div><div class="on s">비서실장 한정호</div><div class="ob">└ 디자인실 윤세라</div></div>
+      <div class="oc ocl" data-k="general" style="grid-column:1/-1"><div class="on h">총무부 <small>경리·세무 · 대표 직속</small></div><div class="on s">총무부장 강지원</div><div class="oslot"></div><div class="ob">경리과 (오늘 장부·기름값·카드·계좌) · 세무과</div></div>
+      <div class="oc ocl" data-k="office"><div class="on h">대표실 <small>나·가족</small></div><div class="on s">팀장 수행비서 서도윤</div><div class="oslot"></div><div class="ob">의전·수행팀<br>가족·생활팀</div></div>
+      <div class="oc"><div class="on h">미래전략실</div>
+        <div class="ocl osub" data-k="chief"><div class="on s">비서실장 한정호</div><div class="oslot"></div></div>
+        <div class="ocl osub" data-k="design"><div class="ob">└ 디자인실 윤세라</div><div class="oslot"></div></div>
+      </div>
     </div>
     <div class="og5">
-      <div><b>홍보수석</b><i>한정민</i><em>블로그팀<br>플레이스팀<br>홍보게시팀</em></div>
-      <div><b>소통수석</b><i>김기훈</i><em>스레드팀<br>이케이클린팀</em></div>
-      <div><b>영업수석</b><i>안규태</i><em>입찰팀<br>지원사업팀<br>고객관리팀</em></div>
-      <div><b>전략수석</b><i>최영길</i><em>검색순위팀<br>AI노출팀<br>홈페이지팀<br>앱관리팀<br>정보팀</em></div>
-      <div><b>제휴수석</b><i>박시은</i><em>살림기록소팀<br>부수입팀<br>크림어스팀</em></div>
+      <div class="ocl" data-k="pr"><b>홍보수석</b><i>한정민</i><div class="oslot"></div><em>블로그팀<br>플레이스팀<br>홍보게시팀</em></div>
+      <div class="ocl" data-k="sns"><b>소통수석</b><i>김기훈</i><div class="oslot"></div><em>스레드팀<br>이케이클린팀</em></div>
+      <div class="ocl" data-k="sales"><b>영업수석</b><i>안규태</i><div class="oslot"></div><em>입찰팀<br>지원사업팀<br>고객관리팀</em></div>
+      <div class="ocl" data-k="strategy"><b>전략수석</b><i>최영길</i><div class="oslot"></div><em>검색순위팀<br>AI노출팀<br>홈페이지팀<br>앱관리팀<br>정보팀</em></div>
+      <div class="ocl" data-k="biz"><b>제휴수석</b><i>박시은</i><div class="oslot"></div><em>살림기록소팀<br>부수입팀<br>크림어스팀</em></div>
     </div></div>
   </details>
 </div></header>
@@ -353,7 +371,6 @@ body { font-weight: 500; }
   // 부서별 연결 앱 (대표님 11/19: 홍보수석 누르면 찰칵블로그처럼, 다른 수석실도 맞는 앱으로)
   var G = 'https://linkcleaning.github.io/';
   var APPS = {
-    chief: [['📊', '미래전략실 브리핑', './', '브리핑']],
     pr: [['📸', '찰칵블로그', 'https://linkclean-blog-writer.vercel.app/', '블로그'], ['🧹', '현장홍보', 'https://linkclean-promo.han0829.workers.dev/']],
     sns: [['🧵', '오늘의 스레드', G + 'threads/', '스레드'], ['📷', '인스타 영업 비서', G + 'insta/']],
     sales: [['📞', '콜백문자', G + 'callback/', '콜백'], ['🧾', '영수증·견적서', G + 'receipt/'], ['⭐', '후기부스터', G + 'review/'], ['🏠', '통합 현장관리', G + 'field/']],
@@ -401,22 +418,15 @@ body { font-weight: 500; }
     root.appendChild(sec);
   });
 
-  // 한눈에 보기 판 — 부서마다 한 줄: 이름 · 오늘 몇 개 했나 · 대표 앱 (대표님 11/19 "너무 정신이 없다")
-  var board = document.getElementById('board'), ci = 0, SUM = {};
-  DEPTS.forEach(function (d) {
-    var list = NOW[d.key] || []; if (!list.length) return;
-    var row = el('div', 'brow'); row.setAttribute('data-k', d.key); if (d.color) row.style.setProperty('--dc', d.color);
-    var main = el('a', 'bmain'); main.href = '#' + d.key;
-    main.addEventListener('click', function (ev) { ev.preventDefault(); document.getElementById(d.key).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    main.appendChild(el('span', 'bdot'));
-    var txt = el('div'); var nm = el('div', 'bname', d.short); if (d.person) nm.appendChild(el('small', null, d.person)); txt.appendChild(nm);
-    var sum = el('div', 'bsum', '확인 중…'); txt.appendChild(sum); main.appendChild(txt);
-    row.appendChild(main);
-    SUM[d.key] = sum;
-    list.forEach(function () { chips[ci++].dept = d.key; });
-    var A0 = APPS[d.key] && APPS[d.key][0];
-    if (A0) { var ab = el('a', 'bapp', A0[0] + ' ' + (A0[3] || A0[1]) + ' ›'); ab.href = A0[2]; row.appendChild(ab); }
-    board.appendChild(row);
+  // 조직도 칸마다: 오늘 몇 개 했나 · 대표 앱 (11/23 한눈에 보기 판을 조직도에 합침)
+  var ci = 0, SUM = {};
+  DEPTS.forEach(function (d) { (NOW[d.key] || []).forEach(function () { chips[ci++].dept = d.key; }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.orgc [data-k]'), function (box) {
+    var k = box.getAttribute('data-k'), slot = box.querySelector('.oslot'); if (!slot || !document.getElementById(k)) return;
+    var sum = el('div', 'osum', '확인 중…'); slot.appendChild(sum); SUM[k] = sum;
+    var A0 = APPS[k] && APPS[k][0];
+    if (A0) { var ab = el('a', 'oapp', A0[0] + ' ' + (A0[3] || A0[1])); ab.href = A0[2]; slot.appendChild(ab); }
+    box.addEventListener('click', function (ev) { if (ev.target.closest('.oapp')) return; document.getElementById(k).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   });
 
   var statusText = document.getElementById('statusText');
@@ -434,8 +444,8 @@ body { font-weight: 500; }
     });
     Object.keys(SUM).forEach(function (k) {
       var g = per[k] || { ok: 0, due: 0, bad: 0 }, e = SUM[k]; e.textContent = '';
-      if (!g.due && !g.ok) { e.textContent = '오늘은 쉬는 날'; return; }
-      e.append('오늘 '); e.appendChild(el('b', g.ok >= g.due ? null : 'todo', g.ok + '/' + Math.max(g.due, g.ok) + ' 완료'));
+      if (!g.due && !g.ok) { e.textContent = '오늘 쉬는 날'; e.className = 'osum rest'; return; }
+      e.className = 'osum'; e.appendChild(el('b', g.ok >= g.due ? null : 'todo', g.ok + '/' + Math.max(g.due, g.ok) + ' 완료'));
       if (g.bad) e.appendChild(el('span', 'bad', ' · 못 함 ' + g.bad));
     });
     if (st) { statusText.textContent = '오늘 비서실 업무 ' + n + '/' + m + ' 완료 · 결과는 아침·저녁 보고로 와요'; }
