@@ -23,7 +23,7 @@ note는 15자 이내, 고객 이름·전화번호·매출 금지. 못 했으면 
 { "date", "updatedAt", "note", "items": [{ "title", "org", "kind": "입찰|수의견적|모집|소식", "deadline", "amount", "url", "why", "new", "found" }] }
 공공 공고 정보만. status.json 키: bids.
 
-## data/google.json — 구글 순위 (전략수석실, 매일 11:17, 키워드 탭 '구글 순위' 카드)
+## data/google.json — 구글 순위 (전략수석실, 매일 11:17, 홍보지원팀 탭 '구글 순위' 카드)
 { "date", "checkedAt", "note", "byDate": { "YYYY-MM-DD": [ { "kw", "map": 지도 업체칸 순위|0=권외|null, "web": linkclean.co.kr 웹 순위, "blog": 링크클린 블로그 글 순위 } ] } } — 60일 보관. status 키: google.
 
 ## data/place-news.json — 플레이스 소식·짧은 영상 (홍보수석, 월·수·금 15:43, 브리핑 '플레이스 소식' 카드)

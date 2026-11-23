@@ -5546,8 +5546,8 @@ function SettingsModal({
 const TABS: { key: Tab; label: string; Icon: LucideIcon }[] = [
   { key: 'brief', label: '브리핑', Icon: Newspaper },
   { key: 'routine', label: '총무부', Icon: Wallet },
-  { key: 'sales', label: '고객', Icon: Phone },
-  { key: 'keyword', label: '키워드', Icon: KeyRound },
+  { key: 'sales', label: '고객지원팀', Icon: Phone },
+  { key: 'keyword', label: '홍보지원팀', Icon: KeyRound },
   { key: 'memo', label: '서랍', Icon: LayoutGrid },
 ];
 
