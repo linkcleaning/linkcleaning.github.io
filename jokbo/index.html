@@ -126,7 +126,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
       <button class="fbtn text-[19px]" data-fs="2" title="아주 크게">가</button>
     </div>
   </div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v12</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v13</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -175,7 +175,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
   <section id="tab-search" class="tab">
     <div class="card p-4 mb-4">
       <h2 class="font-serif font-bold text-lg mb-2">족보 검색</h2>
-      <input id="q" class="inp" placeholder="이름 · 한자 · 세수(예: 31세) · 묘소/행적 키워드" oninput="renderSearch()">
+      <input id="q" class="inp" placeholder="이름 · 한자 · 세수(31세) · '판종 자녀'처럼도 찾기" oninput="renderSearch()">
       <div id="qInfo" class="text-xs text-muk mt-2"></div>
       <div id="qList" class="mt-2 space-y-2"></div>
     </div>
@@ -488,6 +488,10 @@ function openPerson(id){
       <button class="btn btn-r" onclick="delPerson('${id}')">삭제</button>
     </div>`);
 }
+function shortName(p){return p.name.replace(/^한/,'')}
+function lineText(p,n){const a=ancestors(p.id).slice(0,n||3).reverse();return a.length?a.map(x=>shortName(x)).join(' › ')+' › <b>'+esc(shortName(p))+'</b>':'<b>'+esc(shortName(p))+'</b>';}
+function sameNameCount(p){return S.people.filter(x=>x.name===p.name).length;}
+function kinText(p){if(!S.meId)return '';const r=relTo(S.meId,p.id);return r?(r.chon?r.chon+'촌 · ':'')+r.title:'';}
 function pickMeModal(first){
   modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">이 족보에서 본인을 찾아 주세요</h3>${first?'':'<button class="fbtn" onclick="closeModal()">✕</button>'}</div>
   <p class="text-sm text-muk mb-3">본인 이름을 누르면 「나의 직계」와 촌수가 모두 본인 기준으로 바뀝니다. 이 휴대폰에만 적용됩니다.</p>
@@ -501,7 +505,8 @@ function renderPick(){
   const list=S.people.filter(p=>p.generation>=33&&!/○/.test(p.name)&&(!q||p.name.includes(q)||p.hanja.includes(q))).sort((a,b)=>b.generation-a.generation||a.name.localeCompare(b.name));
   $('#plist').innerHTML=list.map(p=>{const pa=P(p.parentId);return `<button class="w-full text-left border border-line rounded-xl px-3 py-2.5 bg-white flex items-center gap-2 ${p.id===S.meId?'!border-seal':''}" onclick="savePref({picked:1});setMe('${p.id}')">
     <span class="ngen">${p.generation}세</span><b class="font-serif text-lg">${esc(p.name)}</b><span class="font-serif text-sm text-muk">${esc(p.hanja)}</span>
-    <span class="ml-auto text-xs text-muk">${pa?'부 '+esc(pa.name.replace(/^한/,'')):''}${p.birthYear?' · '+esc(p.birthYear.slice(0,4)):''}</span></button>`}).join('')||'<p class="text-sm text-muk p-3">찾는 이름이 없습니다. 계보도에서 직접 추가할 수 있습니다.</p>';
+    ${sameNameCount(p)>1?'<span class="badge b-me !text-[10px]">동명이인</span>':''}
+    <span class="ml-auto text-[11px] text-muk text-right leading-tight">${lineText(p,3)}${p.birthYear?'<br>'+esc(p.birthYear.slice(0,4))+'년생':''}</span></button>`}).join('')||'<p class="text-sm text-muk p-3">찾는 이름이 없습니다. 계보도에서 직접 추가할 수 있습니다.</p>';
 }
 function setMe(id){S.meId=id;recomputeDirect();save();closeModal();renderAll();if(curTab==='line')scrollToMe(true);toast('"나"로 지정하고 직계를 정리했습니다');}
 function chonWithMe(id){if(!S.meId){toast('먼저 「나로 지정」을 해 주세요');return;}closeModal();showTab('search');$('#selA').value=S.meId;$('#selB').value=id;renderChon();setTimeout(()=>$('#chonOut').scrollIntoView({behavior:'smooth',block:'center'}),60);}
@@ -556,23 +561,28 @@ function submitEdit(e,id){
 function renderSearch(){
   const q=$('#q').value.trim();
   if(!q){$('#qInfo').textContent=`전체 ${S.people.length}명 · 이름, 한자, 세수, 파명, 묘소·행적으로 찾을 수 있습니다.`;$('#qList').innerHTML='';return;}
+  const km=q.match(/^(\S+?)(?:의)?\s*(자녀|아들|딸|자식)$/);
+  if(km){const ps=S.people.filter(x=>x.name.replace(/^한/,'')===km[1].replace(/^한/,''));const res=ps.flatMap(x=>childrenOf(x.id)).filter(c=>km[2]==='아들'?c.gender==='M':km[2]==='딸'?c.gender==='F':true);
+    $('#qInfo').textContent=`${km[1]}의 ${km[2]} ${res.length}명`;$('#qList').innerHTML=res.map(searchCard).join('');return;}
   const gm=q.match(/^(\d+)\s*세?$/);
   const res=S.people.filter(p=>gm?p.generation===+gm[1]:[p.name,p.hanja,p.branch,p.memo,p.courtesyName,p.birthYear,p.spouses.join(' '),p.generation+'세'].join(' ').toLowerCase().includes(q.toLowerCase()))
     .sort((a,b)=>a.generation-b.generation);
   $('#qInfo').textContent=`검색 결과 ${res.length}명`;
-  $('#qList').innerHTML=res.slice(0,100).map(p=>`
+  $('#qList').innerHTML=res.slice(0,100).map(searchCard).join('');
+}
+function searchCard(p){return `
     <div class="flex items-center gap-2 border border-line rounded-xl p-2.5 bg-hanji">
       <button class="flex-1 text-left min-w-0" onclick="openPerson('${p.id}')">
         <div class="flex items-center gap-1.5 flex-wrap"><span class="ngen">${p.generation}세</span><b class="font-serif text-lg">${nameHTML(p)}</b><span class="font-serif text-sm text-muk">${esc(p.hanja)}</span>${p.id===S.meId?'<span class="badge b-me">나</span>':''}</div>
-        <div class="text-xs text-muk truncate mt-0.5">${esc(p.branch)} ${p.memo?'· '+esc(p.memo.split('\n')[0]):''}</div>
+        <div class="text-xs text-muk mt-0.5">계보: ${lineText(p,4)}${sameNameCount(p)>1?' <span class="text-seal font-bold">· 동명이인</span>':''}</div>
+        <div class="text-xs mt-0.5"><span class="text-seal font-bold">${esc(kinText(p))}</span>${p.birthYear?' <span class="text-muk">· '+esc(p.birthYear)+'</span>':''}</div>
       </button>
       <button class="fbtn !w-auto px-2 text-xs" onclick="pickAB('A','${p.id}')">A</button>
       <button class="fbtn !w-auto px-2 text-xs" onclick="pickAB('B','${p.id}')">B</button>
-    </div>`).join('');
-}
+    </div>`;}
 function fillSelects(){
   const a=$('#selA').value,b=$('#selB').value;
-  const o=S.people.slice().sort((x,y)=>x.generation-y.generation||birthNum(x)-birthNum(y)).map(p=>`<option value="${p.id}">${p.generation}세 ${esc(p.name)}${p.id===S.meId?' (나)':''} · ${esc(p.branch)}</option>`).join('');
+  const o=S.people.slice().sort((x,y)=>x.generation-y.generation||birthNum(x)-birthNum(y)).map(p=>{const pa=P(p.parentId);return `<option value="${p.id}">${p.generation}세 ${esc(p.name)}${p.id===S.meId?' (나)':''}${pa?' · 부 '+esc(shortName(pa)):''}</option>`}).join('');
   $('#selA').innerHTML=o;$('#selB').innerHTML=o;
   $('#selA').value=P(a)?a:(S.meId||S.people[0]?.id||'');
   $('#selB').value=P(b)?b:(S.people.find(p=>p.id==='g14')?.id||S.people[1]?.id||'');
