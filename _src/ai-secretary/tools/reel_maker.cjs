@@ -1,4 +1,4 @@
-// 디자인실 쇼츠·릴스 템플릿 v1 (2026-11-21) — 클릭하고 싶게 만드는 세로 영상
+// 디자인실 쇼츠·릴스 템플릿 v1.1 (2026-11-24: 노란 박스 0.3초 전에 다 보이게) — 클릭하고 싶게 만드는 세로 영상
 // 사용: node _src/ai-secretary/tools/reel_maker.cjs spec.json out.mp4
 // spec 예시는 DESIGN_PLAYBOOK.md 참고. 소리 없음(업로드 때 유튜브 오디오 라이브러리 음악 권장).
 const { chromium } = require('playwright');
@@ -54,7 +54,7 @@ function frame(t) {
     inner = `<div class="c" style="transform:translateX(${shake}px)">
       <div class="emo" style="transform:scale(${pop(t / 0.35)}) rotate(${Math.sin(t * 7) * 6}deg)">${spec.emoji || '😮'}</div>
       <div class="l1" style="opacity:${ease(t / 0.15)};transform:translateY(${(1 - ease(t / 0.25)) * 40}px)">${esc(spec.hook[0])}</div>
-      <div class="l2" style="transform:scale(${pop((t - 0.25) / 0.35)});transform-origin:left center">${esc(spec.hook[1])}</div>
+      <div class="l2" style="transform:scale(${pop((t - 0.05) / 0.22)});transform-origin:left center">${esc(spec.hook[1])}</div>
       ${spec.hookSub ? `<div class="sub" style="opacity:${ease((t - 0.9) / 0.3)}">${esc(spec.hookSub)}</div>` : ''}
     </div>`;
     inner = `<div class="bar">${barFill(0, p)}</div>` + inner;
