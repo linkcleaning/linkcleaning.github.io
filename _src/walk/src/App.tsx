@@ -4,7 +4,9 @@
 // ───────────────────────────────────────────────
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import HomeScreen, { ClosetSheet } from './components/HomeScreen';
+import AdminPanel from './components/AdminPanel';
+import ClosetScreen from './components/ClosetScreen';
+import HomeScreen from './components/HomeScreen';
 import MyScreen from './components/MyScreen';
 import StatsScreen from './components/StatsScreen';
 import TerritoryMapScreen from './components/TerritoryMapScreen';
@@ -19,6 +21,7 @@ function Shell() {
   const { backend, me, snap } = useFamily();
   const [tab, setTab] = useState<TabId>('home');
   const [closet, setCloset] = useState(false);
+  const [admin, setAdmin] = useState(false);
   const [bot, setBot] = useState(() => localStorage.getItem('bdj_bot') !== '0');
 
   const health = useWatchHealthSync(backend, me);
@@ -56,13 +59,14 @@ function Shell() {
             {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} />}
             {tab === 'map' && <TerritoryMapScreen tracker={tracker} />}
             {tab === 'stats' && <StatsScreen />}
-            {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} />}
+            {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} />}
           </motion.div>
         </AnimatePresence>
       </main>
       <WalkBar session={tracker.session} onPlay={tracker.startSession} onPause={tracker.pauseSession} onFinish={tracker.finishSession} />
       <BottomNav tab={tab} onChange={setTab} />
-      <ClosetSheet open={closet} onClose={() => setCloset(false)} />
+      <ClosetScreen open={closet} onClose={() => setCloset(false)} />
+      <AdminPanel open={admin} onClose={() => setAdmin(false)} />
     </div>
   );
 }

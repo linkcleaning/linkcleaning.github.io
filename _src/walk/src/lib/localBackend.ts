@@ -4,10 +4,10 @@
 //  → 탭 2개를 열고 MY에서 각각 '아빠' '엄마'로 바꾸면 가족 대결 테스트 가능
 // ───────────────────────────────────────────────
 import {
-  computeBuy, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
+  computeBuyItem, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
 } from './game';
 import { DEFAULT_CENTER, neighborTiles, tileIdOf } from './grid';
-import { FamilyBackend, FamilyEvent, OutfitId, RoleId, ROLE_ORDER, Snapshot } from './types';
+import { FamilyBackend, FamilyEvent, Look, RoleId, ROLE_ORDER, Snapshot } from './types';
 
 const MAX_EVENTS = 60;
 
@@ -19,7 +19,7 @@ function seedState(lat: number, lng: number, base?: Snapshot): Snapshot {
       // 지난 7일 가짜 기록 (통계 화면 확인용)
       for (const k of lastNDays(7)) {
         const isToday = k === dateKey();
-        const steps = isToday ? (id === 'dad' ? 0 : 1500 + Math.floor(Math.random() * 5000)) : 3000 + Math.floor(Math.random() * 7000);
+        const steps = isToday ? (id === 'link' ? 0 : 1500 + Math.floor(Math.random() * 5000)) : 3000 + Math.floor(Math.random() * 7000);
         m.daily[k] = { ...emptyDay(), steps, meters: Math.round(steps * 0.72), captured: isToday ? 0 : Math.floor(Math.random() * 4) };
       }
       m.coins = 150 + Math.floor(Math.random() * 200);
@@ -27,9 +27,9 @@ function seedState(lat: number, lng: number, base?: Snapshot): Snapshot {
     }
   }
   const center = tileIdOf(lat, lng);
-  const around = neighborTiles(center, 5).filter((t) => t !== center);
+  const around = neighborTiles(center, 6).filter((t) => t !== center);
   const tiles: Snapshot['tiles'] = { ...(base?.tiles ?? {}) };
-  const plan: [RoleId, number][] = [['mom', 9], ['daughter', 6], ['son', 5], ['dad', 4]];
+  const plan: [RoleId, number][] = ROLE_ORDER.map((id, i) => [id, [4, 6, 5, 4, 3, 7, 6, 4][i] ?? 3]);
   const shuffled = around.sort(() => Math.random() - 0.5);
   let i = 0;
   for (const [role, n] of plan) {
@@ -50,7 +50,7 @@ export class LocalBackend implements FamilyBackend {
   private bc: BroadcastChannel | null = null;
 
   constructor(familyId: string) {
-    this.key = `baldojang_family_${familyId}`;
+    this.key = `baldojang2_family_${familyId}`;
     this.state = this.load() ?? seedState(...DEFAULT_CENTER);
     this.persist(false);
     try {
@@ -127,13 +127,13 @@ export class LocalBackend implements FamilyBackend {
     this.persist();
   }
 
-  async updateMember(me: RoleId, patch: { name?: string; outfit?: OutfitId }) {
+  async updateMember(me: RoleId, patch: { name?: string; look?: Look }) {
     this.state = { ...this.state, members: { ...this.state.members, [me]: { ...this.state.members[me], ...patch } } };
     this.persist();
   }
 
-  async buyOutfit(me: RoleId, outfit: OutfitId) {
-    const m = computeBuy(this.state.members[me], outfit);
+  async buyItem(me: RoleId, itemId: string) {
+    const m = computeBuyItem(this.state.members[me], itemId);
     if (!m) return false;
     this.state = { ...this.state, members: { ...this.state.members, [me]: m } };
     this.persist();
@@ -143,6 +143,37 @@ export class LocalBackend implements FamilyBackend {
   async cheer(me: RoleId, target: RoleId) {
     this.pushEvents([makeCheer(me, target)]);
     this.persist();
+  }
+
+  async adminCoins(id: RoleId, delta: number) {
+    const m = this.state.members[id];
+    this.state = { ...this.state, members: { ...this.state.members, [id]: { ...m, coins: Math.max(0, m.coins + delta) } } };
+    this.persist();
+  }
+
+  async adminSetCoins(id: RoleId, value: number) {
+    const m = this.state.members[id];
+    this.state = { ...this.state, members: { ...this.state.members, [id]: { ...m, coins: Math.max(0, Math.round(value)) } } };
+    this.persist();
+  }
+
+  async adminGiveItem(id: RoleId, itemId: string) {
+    const m = this.state.members[id];
+    if (m.owned.includes(itemId)) return;
+    this.state = { ...this.state, members: { ...this.state.members, [id]: { ...m, owned: [...m.owned, itemId] } } };
+    this.persist();
+  }
+
+  async adminClearTiles(id: RoleId | null) {
+    const tiles = { ...this.state.tiles };
+    let n = 0;
+    for (const t of Object.values(tiles)) if (!id || t.owner === id) {
+      delete tiles[t.id];
+      n++;
+    }
+    this.state = { ...this.state, tiles };
+    this.persist();
+    return n;
   }
 
   async seedAround(lat: number, lng: number) {

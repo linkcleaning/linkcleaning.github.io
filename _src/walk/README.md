@@ -1,4 +1,4 @@
-# 발도장 · 우리가족 땅따먹기 걷기 앱 (v1)
+# 발도장 · 우리가족 땅따먹기 걷기 앱 (v2)
 
 가족이 함께 걸으면서 실제 지도를 100m × 100m 칸으로 나눠 땅을 칠하고 뺏는 걷기 앱입니다.
 React + Vite + TypeScript + Tailwind + Leaflet + Framer Motion 으로 만든 PWA이고,
@@ -20,6 +20,13 @@ Firebase 설정이 없으면 **이 기기 데모 모드**로 실행돼요 (가�
 - 칸을 누르면 그 칸으로 순간이동 + 25걸음, `+100걸음` 버튼은 지금 칸에서 100걸음.
 - 탭 2개를 열고 MY → "이 폰은 누구 거예요?"를 아빠/엄마로 각각 바꾸면 실시간 대결 시험.
 - MY → 가족 봇 움직이기: 다른 가족이 25초마다 내 주변 땅을 밟거나 뺏어요.
+
+## 1-1. v2 바뀐 점
+- **가족 8명** = 길쭈기 맞고 · 링크 더비와 같은 이름 (링크돌이·하나토탈이·리턴팩토리·기훈짱·까스돌이·링크순이·핑크공주·크림어스) — `src/lib/types.ts` 의 ROSTER
+- **가족 공유 저장소**: 맞고·링크 더비가 쓰는 link-derby 온라인 저장소의 `/derby/walk/{가족코드}` 에 자동 저장 → Firebase 따로 안 만들어도 가족끼리 실시간 공유 (4초마다 새로 읽음)
+- **옷장**: 헤어 20 · 상의 22 · 하의 13 · 신발 9 · 소품 19 = 83종 (`src/lib/items.ts`), 코인으로 사서 입기, New 탭
+- **관리인 메뉴**: MY 맨 아래 버전 옆 작은 '관리' (링크돌이로 골랐을 때만 보임) → 맞고·링크 더비와 같은 관리인 비밀번호 → 코인 넣기/빼기/맞추기, 아이템 선물, 땅 비우기, 새 시즌(모든 땅 초기화). 내역은 `/derby/walk/{가족코드}/log` 에 남음
+- MY → 혼자 연습 모드: 가족 데이터에 안 섞이게 이 폰에서만 연습 (가족 봇·주변 땅 깔기 가능)
 
 ## 2. 게임 규칙 (src/lib/types.ts 의 RULES 에서 숫자 변경)
 
@@ -59,13 +66,9 @@ src/
 
 ## 4. 캐릭터 이미지 교체
 
-`public/characters/` 에 투명 배경 PNG를 넣으면 자동으로 바뀝니다. 찾는 순서:
-1. `characters/dad/raincoat/walking.png` (가족/의상/상태)
-2. `characters/dad/idle.png` (가족/상태)
-3. `characters/hanbok/idle.png` (의상/상태)
-4. `characters/idle.png`
-
-가족: `dad` `mom` `daughter` `son` / 의상: `basic` `sporty` `raincoat` `hanbok` `santa` / 상태: `idle` `walking`
+v2부터는 옷장 조립식 캐릭터가 기본이에요. `public/characters/{가족id}/idle.png`, `walking.png` 를 넣으면
+그 사람은 홈 화면에서 통째로 그 그림이 나와요 (옷장 미리보기는 계속 조립식).
+가족id: link · hana · return · kihun · gas · soon · pink · cream
 
 ## 5. Firebase (가족끼리 실시간 공유)
 

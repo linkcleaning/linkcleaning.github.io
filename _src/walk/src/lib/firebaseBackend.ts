@@ -10,9 +10,9 @@ import { getAuth, signInAnonymously } from 'firebase/auth';
 import {
   collection, doc, getDoc, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, Firestore,
 } from 'firebase/firestore';
-import { computeBuy, computeDaily, computeWalk, defaultMember, makeCheer } from './game';
+import { computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
 import { firebaseConfig } from './firebaseConfig';
-import { FamilyBackend, Member, OutfitId, RoleId, ROLE_ORDER, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
+import { FamilyBackend, Look, Member, RoleId, ROLE_ORDER, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
 
 export async function createFirebaseBackend(familyId: string): Promise<FamilyBackend> {
   const app = getApps()[0] ?? initializeApp(firebaseConfig);
@@ -34,7 +34,7 @@ class FirebaseBackend implements FamilyBackend {
     this.unsubs.push(
       onSnapshot(collection(db, base, 'members'), (qs) => {
         const members = { ...this.snap.members };
-        qs.forEach((d) => (members[d.id as RoleId] = { ...defaultMember(d.id as RoleId), ...(d.data() as Member), id: d.id as RoleId }));
+        qs.forEach((d) => (members[d.id] = normalizeMember(d.id, d.data() as Member)));
         this.snap = { ...this.snap, members };
         this.emit();
       }),
@@ -86,7 +86,7 @@ class FirebaseBackend implements FamilyBackend {
   async walk(me: RoleId, tileId: string, steps: number, meters: number, countDaily: boolean): Promise<WalkResult> {
     return runTransaction(this.db, async (tx) => {
       const [ms, ts] = await Promise.all([tx.get(this.m(me)), tx.get(this.t(tileId))]);
-      const member = { ...defaultMember(me), ...(ms.data() as Member | undefined), id: me };
+      const member = normalizeMember(me, ms.data() as Member | undefined);
       const tile = ts.exists() ? ({ ...(ts.data() as Tile), id: tileId }) : undefined;
       const r = computeWalk(member, tile, tileId, steps, meters, countDaily);
       tx.set(this.m(me), r.member);
@@ -103,20 +103,20 @@ class FirebaseBackend implements FamilyBackend {
   async setDaily(me: RoleId, date: string, steps: number, meters: number) {
     await runTransaction(this.db, async (tx) => {
       const ms = await tx.get(this.m(me));
-      const member = { ...defaultMember(me), ...(ms.data() as Member | undefined), id: me };
+      const member = normalizeMember(me, ms.data() as Member | undefined);
       tx.set(this.m(me), computeDaily(member, date, steps, meters));
     });
   }
 
-  async updateMember(me: RoleId, patch: { name?: string; outfit?: OutfitId }) {
+  async updateMember(me: RoleId, patch: { name?: string; look?: Look }) {
     await updateDoc(this.m(me), patch);
   }
 
-  async buyOutfit(me: RoleId, outfit: OutfitId) {
+  async buyItem(me: RoleId, itemId: string) {
     return runTransaction(this.db, async (tx) => {
       const ms = await tx.get(this.m(me));
-      const member = { ...defaultMember(me), ...(ms.data() as Member | undefined), id: me };
-      const next = computeBuy(member, outfit);
+      const member = normalizeMember(me, ms.data() as Member | undefined);
+      const next = computeBuyItem(member, itemId);
       if (!next) return false;
       tx.set(this.m(me), next);
       return true;
@@ -127,6 +127,30 @@ class FirebaseBackend implements FamilyBackend {
     const { id: _id, ...rest } = makeCheer(me, target);
     void _id;
     await setDoc(this.e(), rest);
+  }
+
+  async adminCoins(id: RoleId, delta: number) {
+    await runTransaction(this.db, async (tx) => {
+      const ms = await tx.get(this.m(id));
+      const m = normalizeMember(id, ms.data() as Member | undefined);
+      tx.set(this.m(id), { ...m, coins: Math.max(0, m.coins + delta) });
+    });
+  }
+
+  async adminSetCoins(id: RoleId, value: number) {
+    await updateDoc(this.m(id), { coins: Math.max(0, Math.round(value)) });
+  }
+
+  async adminGiveItem(id: RoleId, itemId: string) {
+    const m = this.snap.members[id];
+    if (!m.owned.includes(itemId)) await updateDoc(this.m(id), { owned: [...m.owned, itemId] });
+  }
+
+  async adminClearTiles(id: RoleId | null) {
+    const ids = Object.values(this.snap.tiles).filter((t) => (id ? t.owner === id : true)).map((t) => t.id);
+    const { deleteDoc } = await import('firebase/firestore');
+    await Promise.all(ids.map((t) => deleteDoc(this.t(t))));
+    return ids.length;
   }
 
   dispose() {

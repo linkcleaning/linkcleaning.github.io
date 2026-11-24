@@ -13,33 +13,43 @@ import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
 import { sortedMembers, tileCounts } from '../lib/game';
 import { tileBounds, tileCenter, tilesInBounds } from '../lib/grid';
-import { RoleId, ROLES, RULES, Snapshot } from '../lib/types';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Look, RoleId, roleOf, RULES, Snapshot } from '../lib/types';
+import { HeadSvg } from './CharacterAvatar';
 
 const FOOT_SVG = (c: string) =>
   `<svg viewBox="0 0 24 24" width="13" height="13"><g fill="${c}"><ellipse cx="9" cy="15" rx="3.6" ry="5"/><circle cx="6" cy="8.4" r="1.4"/><circle cx="8.6" cy="7.2" r="1.4"/><circle cx="11.2" cy="7.6" r="1.3"/><ellipse cx="16.5" cy="10" rx="3" ry="4.2"/><circle cx="14.6" cy="4.4" r="1.1"/><circle cx="16.8" cy="3.6" r="1.1"/><circle cx="19" cy="4.4" r="1"/></g></svg>`;
 
+const headCache = new Map<string, string>();
+function headHtml(look: Look) {
+  const k = JSON.stringify(look);
+  if (!headCache.has(k)) headCache.set(k, renderToStaticMarkup(<HeadSvg look={look} />).replace(/drop-shadow\([^)]*\)\)?/g, ''));
+  return headCache.get(k)!;
+}
+
 const iconCache = new Map<string, L.DivIcon>();
-function ownerIcon(role: RoleId) {
-  if (!iconCache.has(role)) {
-    const r = ROLES[role];
+function ownerIcon(role: RoleId, look: Look) {
+  const key = role + JSON.stringify(look);
+  if (!iconCache.has(key)) {
+    const r = roleOf(role);
     iconCache.set(
-      role,
+      key,
       L.divIcon({
         className: 'bdj-owner',
-        html: `<div class="bdj-owner-in" style="--c:${r.color};--s:${r.soft}"><span class="e">${r.emoji}</span><span class="f">${FOOT_SVG(r.color)}</span></div>`,
+        html: `<div class="bdj-owner-in" style="--c:${r.color};--s:${r.soft}"><span class="e">${headHtml(look)}</span><span class="f">${FOOT_SVG(r.color)}</span></div>`,
         iconSize: [34, 34],
         iconAnchor: [17, 17],
       }),
     );
   }
-  return iconCache.get(role)!;
+  return iconCache.get(key)!;
 }
 
-function meIcon(role: RoleId, moving: boolean) {
-  const r = ROLES[role];
+function meIcon(role: RoleId, look: Look, moving: boolean) {
+  const r = roleOf(role);
   return L.divIcon({
     className: 'bdj-me',
-    html: `<div class="bdj-me-in ${moving ? 'moving' : ''}" style="--c:${r.color};--s:${r.soft}"><span class="pulse"></span><span class="face">${r.emoji}</span></div>`,
+    html: `<div class="bdj-me-in ${moving ? 'moving' : ''}" style="--c:${r.color};--s:${r.soft}"><span class="pulse"></span><span class="face">${headHtml(look)}</span></div>`,
     iconSize: [48, 48],
     iconAnchor: [24, 40],
   });
@@ -79,7 +89,7 @@ export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
   useEffect(() => {
     const r = tracker.lastResult;
     if (!r || !snap) return;
-    if (r.outcome === 'claimed') setToast({ text: `🚩 새 구역 점령! +${r.coins}🪙`, color: ROLES[me].color });
+    if (r.outcome === 'claimed') setToast({ text: `🚩 새 구역 점령! +${r.coins}🪙`, color: roleOf(me).color });
     else if (r.outcome === 'stolen') setToast({ text: `⚔️ ${snap.members[r.victim!]?.name} 구역 뺏기 성공! +${r.coins}🪙`, color: '#F59E0B' });
     else return;
     const t = setTimeout(() => setToast(null), 2200);
@@ -110,7 +120,7 @@ export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
         <ViewWatcher onChange={onView} onDrag={() => setFollow(false)} />
         <Follow lat={tracker.pos.lat} lng={tracker.pos.lng} follow={follow} />
         {view && <GridLayer snap={snap} view={view} me={me} currentTileId={tracker.currentTileId} testMode={testMode} onTileClick={(id) => tracker.simWalkInTile(id, 25)} />}
-        <Marker position={[tracker.pos.lat, tracker.pos.lng]} icon={meIcon(me, tracker.isMoving)} zIndexOffset={1000} interactive={false} />
+        <Marker position={[tracker.pos.lat, tracker.pos.lng]} icon={meIcon(me, snap.members[me].look, tracker.isMoving)} zIndexOffset={1000} interactive={false} />
       </MapContainer>
 
       {/* 상단 대결 게이지 */}
@@ -119,7 +129,7 @@ export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
       </div>
 
       {/* 오른쪽 버튼 */}
-      <div className="absolute right-3 top-[108px] z-[1000] flex flex-col gap-2">
+      <div className="absolute right-3 top-[150px] z-[1000] flex flex-col gap-2">
         <button
           onClick={async () => {
             setFollow(true);
@@ -138,7 +148,7 @@ export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
       {/* 토스트 */}
       <AnimatePresence>
         {toast && (
-          <div className="pointer-events-none absolute inset-x-0 top-[124px] z-[1100] flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 top-[150px] z-[1100] flex justify-center">
             <motion.div
               initial={{ y: -20, opacity: 0, scale: 0.9 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -159,7 +169,7 @@ export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
           <div className="flex-1 rounded-[24px] bg-paper/95 p-3.5 shadow-card backdrop-blur">
             <div className="flex items-center justify-between text-[13px]">
               <span className="font-bold text-ink">
-                {cur?.owner ? (cur.owner === me ? '🟢 내 구역' : `${ROLES[cur.owner].emoji} ${snap.members[cur.owner].name} 구역`) : '⬜ 빈 구역'}
+                {cur?.owner ? (cur.owner === me ? '🟢 내 구역' : `🚩 ${snap.members[cur.owner].name} 구역`) : '⬜ 빈 구역'}
               </span>
               <span className="text-[11px] text-sub">{tracker.currentTileId}</span>
             </div>
@@ -168,7 +178,7 @@ export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
                 <div className="h-2 overflow-hidden rounded-full bg-cloud">
                   <motion.div
                     className="h-full rounded-full"
-                    style={{ background: curProgress.owner ? '#F59E0B' : ROLES[me].color }}
+                    style={{ background: curProgress.owner ? '#F59E0B' : roleOf(me).color }}
                     animate={{ width: `${Math.min(100, (curProgress.p / curProgress.need) * 100)}%` }}
                   />
                 </div>
@@ -243,7 +253,7 @@ function GridLayer({
     <>
       {owned &&
         owned.map((t) => (
-          <Rectangle key={t.id} bounds={tileBounds(t.id)} pathOptions={{ color: ROLES[t.owner!].color, weight: 0, fillColor: ROLES[t.owner!].color, fillOpacity: 0.5 }} />
+          <Rectangle key={t.id} bounds={tileBounds(t.id)} pathOptions={{ color: roleOf(t.owner!).color, weight: 0, fillColor: roleOf(t.owner!).color, fillOpacity: 0.5 }} />
         ))}
       {ids.map((id) => {
         const t = snap.tiles[id];
@@ -255,18 +265,18 @@ function GridLayer({
               key={id}
               bounds={tileBounds(id)}
               pathOptions={{
-                color: isCur ? ROLES[me].color : '#9AA3B2',
+                color: isCur ? roleOf(me).color : '#9AA3B2',
                 weight: isCur ? 2.5 : 0.6,
                 opacity: isCur ? 0.9 : 0.35,
                 dashArray: isCur ? undefined : '3 4',
-                fillColor: isCur ? ROLES[me].color : '#FFFFFF',
+                fillColor: isCur ? roleOf(me).color : '#FFFFFF',
                 fillOpacity: isCur ? 0.1 : 0.02,
               }}
               eventHandlers={testMode ? { click: () => onTileClick(id) } : undefined}
             />
           );
         }
-        const c = ROLES[t.owner].color;
+        const c = roleOf(t.owner).color;
         return (
           <Rectangle
             key={id}
@@ -280,7 +290,7 @@ function GridLayer({
         ids.map((id) => {
           const t = snap.tiles[id];
           if (!t?.owner) return null;
-          return <Marker key={`m${id}`} position={tileCenter(id)} icon={ownerIcon(t.owner)} interactive={false} />;
+          return <Marker key={`m${id}`} position={tileCenter(id)} icon={ownerIcon(t.owner, snap.members[t.owner]?.look ?? roleOf(t.owner).look)} interactive={false} />;
         })}
     </>
   );
@@ -298,14 +308,15 @@ function BattleGauge({ snap, counts, me }: { snap: Snapshot; counts: Record<Role
       </div>
       <div className="flex h-3.5 overflow-hidden rounded-full bg-cloud">
         {members.map((m) => (
-          <motion.div key={m.id} style={{ background: ROLES[m.id].color }} animate={{ width: `${(counts[m.id] / total) * 100}%` }} transition={{ type: 'spring', damping: 20 }} />
+          <motion.div key={m.id} style={{ background: roleOf(m.id).color }} animate={{ width: `${(counts[m.id] / total) * 100}%` }} transition={{ type: 'spring', damping: 20 }} />
         ))}
       </div>
-      <div className="mt-2 flex justify-between">
-        {members.map((m) => (
-          <div key={m.id} className={`flex items-center gap-1 text-[12px] ${m.id === me ? 'font-extrabold' : 'font-semibold'}`} style={{ color: ROLES[m.id].color }}>
-            <span>{ROLES[m.id].emoji}</span>
-            {m.name} {counts[m.id]}칸
+      <div className="mt-2 grid grid-cols-4 gap-x-1 gap-y-1">
+        {[...members].sort((a, b) => counts[b.id] - counts[a.id]).map((m) => (
+          <div key={m.id} className={`flex min-w-0 items-center gap-1 text-[11px] ${m.id === me ? 'font-extrabold' : 'font-semibold'}`} style={{ color: roleOf(m.id).color }}>
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: roleOf(m.id).color }} />
+            <span className="truncate">{m.name}</span>
+            <span className="shrink-0">{counts[m.id]}</span>
           </div>
         ))}
       </div>

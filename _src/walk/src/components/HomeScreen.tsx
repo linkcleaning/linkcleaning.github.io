@@ -8,7 +8,7 @@ import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
 import type { HealthSync } from '../hooks/useWatchHealthSync';
 import { dateKey, emptyDay, formatEvent, sortedMembers, tileCounts } from '../lib/game';
-import { OUTFITS, OutfitId, RoleId, ROLES, RULES } from '../lib/types';
+import { RoleId, roleOf, RULES } from '../lib/types';
 import CharacterAvatar, { MiniAvatar } from './CharacterAvatar';
 import { Card, CoinBadge, fmtKm, fmtNum, OutlineBtn, Sheet } from './ui';
 
@@ -72,10 +72,10 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset }: { tra
   else if (!tile?.owner) {
     const p = tile?.progress[me] ?? 0;
     footBadge = { text: `빈 구역 · 점령까지 ${Math.max(0, RULES.CLAIM_STEPS - p)}걸음`, color: '#8A90A0' };
-  } else if (tile.owner === me) footBadge = { text: '내 구역 위에 있어요', color: ROLES[me].color };
+  } else if (tile.owner === me) footBadge = { text: '내 구역 위에 있어요', color: roleOf(me).color };
   else {
     const p = tile.progress[me] ?? 0;
-    footBadge = { text: `${snap.members[tile.owner].name} 구역 · 뺏기 ${p}/${RULES.STEAL_STEPS}`, color: ROLES[tile.owner].color };
+    footBadge = { text: `${snap.members[tile.owner].name} 구역 · 뺏기 ${p}/${RULES.STEAL_STEPS}`, color: roleOf(tile.owner).color };
   }
 
   const leaders = sortedMembers(snap)
@@ -126,7 +126,7 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset }: { tra
       {/* 아바타 + 발밑 배지 */}
       <div className="relative mt-4 flex flex-col items-center">
         <div className="absolute bottom-[38px] h-10 w-44 rounded-[50%] bg-[#E9F1EE]" />
-        <CharacterAvatar member={me} outfit={my.outfit} state={tracker.isMoving || tracker.session.state === 'walking' ? 'walking' : 'idle'} size={200} shadow={false} />
+        <CharacterAvatar member={me} look={my.look} state={tracker.isMoving || tracker.session.state === 'walking' ? 'walking' : 'idle'} size={200} shadow={false} />
         <button onClick={onGoMap} className="mt-1 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold" style={{ color: footBadge.color, background: `${footBadge.color}14` }}>
           <MapPin size={14} /> {footBadge.text}
         </button>
@@ -171,14 +171,14 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset }: { tra
           {leaders.map(({ m, day, tiles }, i) => (
             <li key={m.id} className="flex items-center gap-3 py-2.5">
               <span className={`w-5 text-center font-display font-extrabold tracking-tight text-[17px] ${i === 0 ? 'text-gold' : 'text-sub'}`}>{i + 1}</span>
-              <MiniAvatar member={m.id} size={38} />
+              <MiniAvatar member={m.id} look={m.look} size={38} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-[15px] font-bold text-ink">
                   {m.name}
                   {m.id === me && <span className="rounded-full bg-mint-soft px-1.5 py-0.5 text-[10px] text-mint-deep">나</span>}
                 </div>
                 <div className="text-[12px] text-sub">
-                  {unit === 'steps' ? `${fmtNum(day.steps)}걸음` : `${fmtKm(day.meters)}km`} · 땅 <b style={{ color: ROLES[m.id].color }}>{tiles}칸</b>
+                  {unit === 'steps' ? `${fmtNum(day.steps)}걸음` : `${fmtKm(day.meters)}km`} · 땅 <b style={{ color: roleOf(m.id).color }}>{tiles}칸</b>
                 </div>
               </div>
               {m.id !== me && (
@@ -208,21 +208,21 @@ function RankingSheet({ open, onClose, counts }: { open: boolean; onClose: () =>
   if (!snap) return null;
   const rows = sortedMembers(snap).sort((a, b) => counts[b.id] - counts[a.id]);
   const max = Math.max(1, ...rows.map((r) => counts[r.id]));
-  const medals = ['🥇', '🥈', '🥉', '4'];
+  const medals = ['🥇', '🥈', '🥉'];
   return (
     <Sheet open={open} onClose={onClose} title="가족 땅따먹기 순위">
       <div className="space-y-3">
         {rows.map((m, i) => (
           <div key={m.id} className={`flex items-center gap-3 rounded-2xl p-3 ${m.id === me ? 'bg-mint-soft' : 'bg-mist'}`}>
-            <span className="w-7 text-center font-display font-extrabold tracking-tight text-[20px] text-sub">{medals[i]}</span>
-            <MiniAvatar member={m.id} size={40} />
+            <span className="w-7 text-center font-display font-extrabold tracking-tight text-[20px] text-sub">{medals[i] ?? i + 1}</span>
+            <MiniAvatar member={m.id} look={m.look} size={40} />
             <div className="flex-1">
               <div className="flex justify-between text-[15px] font-bold text-ink">
                 <span>{m.name}</span>
-                <span style={{ color: ROLES[m.id].color }}>{counts[m.id]}칸</span>
+                <span style={{ color: roleOf(m.id).color }}>{counts[m.id]}칸</span>
               </div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-paper">
-                <motion.div className="h-full rounded-full" style={{ background: ROLES[m.id].color }} initial={{ width: 0 }} animate={{ width: `${(counts[m.id] / max) * 100}%` }} />
+                <motion.div className="h-full rounded-full" style={{ background: roleOf(m.id).color }} initial={{ width: 0 }} animate={{ width: `${(counts[m.id] / max) * 100}%` }} />
               </div>
             </div>
           </div>
@@ -231,47 +231,6 @@ function RankingSheet({ open, onClose, counts }: { open: boolean; onClose: () =>
       <p className="mt-4 text-center text-[12px] text-sub">
         빈 구역은 {RULES.CLAIM_STEPS}걸음이면 점령(+{RULES.CLAIM_COINS}🪙), 가족 구역은 {RULES.STEAL_STEPS}걸음이면 뺏기(+{RULES.STEAL_COINS}🪙)
       </p>
-    </Sheet>
-  );
-}
-
-export function ClosetSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { snap, me, backend } = useFamily();
-  const [msg, setMsg] = useState('');
-  if (!snap) return null;
-  const my = snap.members[me];
-  const pick = async (id: OutfitId) => {
-    if (!backend) return;
-    const o = OUTFITS.find((x) => x.id === id)!;
-    if (!my.owned.includes(id) && my.coins < o.price) {
-      setMsg(`코인이 ${o.price - my.coins}개 부족해요. 조금 더 걸어볼까요?`);
-      return;
-    }
-    await backend.buyOutfit(me, id);
-    setMsg(my.owned.includes(id) ? `${o.name} 입었어요!` : `${o.name} 구매 완료! 🎉`);
-  };
-  return (
-    <Sheet open={open} onClose={onClose} title="옷장">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-[13px] text-sub">걸어서 모은 코인으로 옷을 사요</span>
-        <CoinBadge coins={my.coins} />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        {OUTFITS.map((o) => {
-          const owned = my.owned.includes(o.id);
-          const wearing = my.outfit === o.id;
-          return (
-            <button key={o.id} onClick={() => pick(o.id)} className={`flex flex-col items-center rounded-2xl border-2 p-2 pb-3 transition active:scale-95 ${wearing ? 'border-mint bg-mint-soft' : 'border-transparent bg-mist'}`}>
-              <CharacterAvatar member={me} outfit={o.id} size={110} shadow={false} />
-              <span className="mt-1 text-[14px] font-bold text-ink">{o.name}</span>
-              <span className={`mt-0.5 text-[12px] font-bold ${wearing ? 'text-mint-deep' : owned ? 'text-sub' : 'text-gold-deep'}`}>
-                {wearing ? '입는 중' : owned ? '보유 · 입기' : `🪙 ${o.price}`}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      {msg && <p className="mt-3 text-center text-[13px] font-semibold text-mint-deep">{msg}</p>}
     </Sheet>
   );
 }

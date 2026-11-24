@@ -4,7 +4,8 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { firebaseEnabled } from '../lib/firebaseConfig';
 import { LocalBackend } from '../lib/localBackend';
-import { FamilyBackend, RoleId, Snapshot } from '../lib/types';
+import { createSharedBackend } from '../lib/sharedBackend';
+import { FamilyBackend, RoleId, ROLE_ORDER, Snapshot } from '../lib/types';
 
 interface FamilyCtx {
   familyId: string;
@@ -12,6 +13,8 @@ interface FamilyCtx {
   me: RoleId;
   setMe: (r: RoleId) => void;
   backend: FamilyBackend | null;
+  practice: boolean;
+  setPractice: (v: boolean) => void;
   snap: Snapshot | null;
   error: string | null;
 }
@@ -36,8 +39,12 @@ const ls = {
 };
 
 export function FamilyProvider({ children }: { children: ReactNode }) {
-  const [familyId, setFamilyIdState] = useState(() => ls.get('bdj_family', 'our-family'));
-  const [me, setMeState] = useState<RoleId>(() => ls.get('bdj_me', 'dad') as RoleId);
+  const [familyId, setFamilyIdState] = useState(() => ls.get('bdj_family', 'link-family'));
+  const [me, setMeState] = useState<RoleId>(() => {
+    const v = ls.get('bdj_me2', 'link');
+    return ROLE_ORDER.includes(v) ? v : 'link';
+  });
+  const [practice, setPracticeState] = useState(() => ls.get('bdj_practice', '0') === '1');
   const [backend, setBackend] = useState<FamilyBackend | null>(null);
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,16 +56,18 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     setSnap(null);
     (async () => {
       try {
-        if (firebaseEnabled) {
+        if (practice) {
+          b = new LocalBackend(familyId);
+        } else if (firebaseEnabled) {
           const { createFirebaseBackend } = await import('../lib/firebaseBackend');
           b = await createFirebaseBackend(familyId);
         } else {
-          b = new LocalBackend(familyId);
+          b = await createSharedBackend(familyId);
         }
         setError(null);
       } catch (e) {
-        console.warn('Firebase 연결 실패 → 데모 모드로 전환', e);
-        setError('가족 서버(Firebase) 연결에 실패해서 이 기기 데모 모드로 실행 중이에요.');
+        console.warn('가족 저장소 연결 실패 → 연습 모드로 전환', e);
+        setError('인터넷이 불안정해서 가족 저장소에 연결하지 못했어요. 지금은 이 폰에서만 저장되는 연습 모드예요.');
         b = new LocalBackend(familyId);
       }
       if (disposed) {
@@ -73,26 +82,31 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       unsub?.();
       b?.dispose();
     };
-  }, [familyId]);
+  }, [familyId, practice]);
 
   const value = useMemo<FamilyCtx>(
     () => ({
       familyId,
+      practice,
+      setPractice: (v) => {
+        ls.set('bdj_practice', v ? '1' : '0');
+        setPracticeState(v);
+      },
       setFamilyId: (id) => {
-        const clean = id.trim().toLowerCase().replace(/[^a-z0-9가-힣_-]/g, '') || 'our-family';
+        const clean = id.trim().toLowerCase().replace(/[^a-z0-9가-힣_-]/g, '') || 'link-family';
         ls.set('bdj_family', clean);
         setFamilyIdState(clean);
       },
       me,
       setMe: (r) => {
-        ls.set('bdj_me', r);
+        ls.set('bdj_me2', r);
         setMeState(r);
       },
       backend,
       snap,
       error,
     }),
-    [familyId, me, backend, snap, error],
+    [familyId, me, backend, snap, error, practice],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

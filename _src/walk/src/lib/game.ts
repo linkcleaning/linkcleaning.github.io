@@ -1,8 +1,9 @@
 // ───────────────────────────────────────────────
 // 땅따먹기 핵심 규칙 (로컬·Firebase 공통으로 사용하는 순수 함수)
 // ───────────────────────────────────────────────
+import { ITEM_BY_ID, isOwned } from './items';
 import {
-  FamilyEvent, Member, OUTFITS, RoleId, ROLES, ROLE_ORDER, RULES, Snapshot, Tile, WalkResult, DayStat,
+  FamilyEvent, Look, Member, RoleId, roleOf, ROLE_ORDER, RULES, Snapshot, Tile, WalkResult, DayStat,
 } from './types';
 
 export function dateKey(d = new Date()) {
@@ -26,7 +27,18 @@ export function lastNDays(n: number): string[] {
 export const emptyDay = (): DayStat => ({ steps: 0, meters: 0, captured: 0, stolen: 0 });
 
 export function defaultMember(id: RoleId): Member {
-  return { id, name: ROLES[id].label, coins: 100, outfit: 'basic', owned: ['basic'], daily: {}, lastTileId: null, lastSeen: 0 };
+  return { id, name: roleOf(id).nick, coins: RULES.START_COINS, look: { ...roleOf(id).look }, owned: [], daily: {}, lastTileId: null, lastSeen: 0 };
+}
+
+/** 서버에서 읽은 값에 빠진 칸 채우기 */
+export function normalizeMember(id: RoleId, raw: Partial<Member> | null | undefined): Member {
+  const d = defaultMember(id);
+  const m = { ...d, ...(raw ?? {}), id } as Member;
+  m.look = { ...d.look, ...(raw?.look ?? {}) };
+  m.owned = Array.isArray(raw?.owned) ? raw!.owned : Object.values((raw?.owned as unknown as Record<string, string>) ?? {});
+  m.daily = raw?.daily ?? {};
+  m.coins = typeof raw?.coins === 'number' ? raw.coins : d.coins;
+  return m;
 }
 
 export function pruneDaily(daily: Record<string, DayStat>) {
@@ -115,12 +127,14 @@ export function computeDaily(member: Member, date: string, steps: number, meters
   return m;
 }
 
-export function computeBuy(member: Member, outfit: string) {
-  const o = OUTFITS.find((x) => x.id === outfit);
-  if (!o) return null;
-  if (member.owned.includes(o.id)) return { ...member, outfit: o.id };
-  if (member.coins < o.price) return null;
-  return { ...member, coins: member.coins - o.price, owned: [...member.owned, o.id], outfit: o.id };
+/** 아이템 사기 (산 뒤 바로 입음) */
+export function computeBuyItem(member: Member, itemId: string): Member | null {
+  const it = ITEM_BY_ID[itemId];
+  if (!it) return null;
+  const look: Look = { ...member.look, [it.cat]: it.id };
+  if (isOwned(member.owned, it.id)) return { ...member, look };
+  if (member.coins < it.price) return null;
+  return { ...member, coins: member.coins - it.price, owned: [...member.owned, it.id], look };
 }
 
 export function makeCheer(me: RoleId, target: RoleId): FamilyEvent {
@@ -129,7 +143,7 @@ export function makeCheer(me: RoleId, target: RoleId): FamilyEvent {
 
 // ── 화면용 헬퍼 ──
 export function tileCounts(s: Snapshot): Record<RoleId, number> {
-  const c = { dad: 0, mom: 0, daughter: 0, son: 0 } as Record<RoleId, number>;
+  const c = Object.fromEntries(ROLE_ORDER.map((id) => [id, 0])) as Record<RoleId, number>;
   for (const t of Object.values(s.tiles)) if (t.owner) c[t.owner] = (c[t.owner] ?? 0) + 1;
   return c;
 }
@@ -143,7 +157,7 @@ export function josa(word: string, a: '이' | '은' | '을' | '과' = '이') {
 }
 
 export function formatEvent(e: FamilyEvent, me: RoleId, members: Record<RoleId, Member>): string {
-  const n = (id?: RoleId | null) => (id ? members[id]?.name ?? ROLES[id].label : '');
+  const n = (id?: RoleId | null) => (id ? members[id]?.name ?? roleOf(id).nick : '');
   const actorSubj = e.actor === me ? '내가' : josa(n(e.actor));
   const targetOwn = e.target === me ? '내' : `${n(e.target)}의`;
   switch (e.type) {

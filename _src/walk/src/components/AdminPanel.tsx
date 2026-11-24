@@ -1,0 +1,216 @@
+// ───────────────────────────────────────────────
+// 관리인 메뉴 (한승우 전용 · 맞고/링크 더비와 같은 비밀번호)
+//  · 코인 넣기 · 빼기 · 금액 맞추기 · 아이템 선물 · 땅 비우기(새 시즌)
+// ───────────────────────────────────────────────
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronLeft, Gift, Lock, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useFamily } from '../hooks/useFamily';
+import { tileCounts } from '../lib/game';
+import { ITEMS } from '../lib/items';
+import { checkAdmin, setAdminPin } from '../lib/sharedBackend';
+import { RoleId, roleOf, ROLE_ORDER } from '../lib/types';
+import { MiniAvatar } from './CharacterAvatar';
+import { Coin } from './ui';
+
+let unlockedThisSession = false;
+
+export default function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return <AnimatePresence>{open && <Panel onClose={onClose} />}</AnimatePresence>;
+}
+
+function Panel({ onClose }: { onClose: () => void }) {
+  const [unlocked, setUnlocked] = useState(unlockedThisSession);
+  return (
+    <motion.div
+      className="safe-top fixed inset-0 z-[1900] mx-auto flex max-w-md flex-col bg-paper"
+      initial={{ x: '100%' }}
+      animate={{ x: 0 }}
+      exit={{ x: '100%' }}
+      transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+    >
+      <div className="flex items-center justify-between px-5 pt-3">
+        <button onClick={onClose} className="flex h-[46px] w-[46px] items-center justify-center rounded-2xl border-[1.5px] border-line" aria-label="뒤로">
+          <ChevronLeft size={24} />
+        </button>
+        <h1 className="text-[19px] font-extrabold text-ink">👑 관리인</h1>
+        <span className="w-[46px]" />
+      </div>
+      {unlocked ? (
+        <Manage />
+      ) : (
+        <Unlock
+          onOk={() => {
+            unlockedThisSession = true;
+            setUnlocked(true);
+          }}
+        />
+      )}
+    </motion.div>
+  );
+}
+
+function Unlock({ onOk }: { onOk: () => void }) {
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [state, setState] = useState<'ask' | 'new'>('ask');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const go = async () => {
+    setBusy(true);
+    setErr('');
+    if (state === 'new') {
+      if (pw.length < 4) setErr('4자리 이상으로 정해 주세요');
+      else if (pw !== pw2) setErr('두 번 입력한 비밀번호가 달라요');
+      else if (await setAdminPin(pw)) onOk();
+      else setErr('인터넷 연결을 확인해 주세요');
+      setBusy(false);
+      return;
+    }
+    const r = await checkAdmin(pw);
+    setBusy(false);
+    if (r === 'ok') onOk();
+    else if (r === 'wrong') setErr('비밀번호가 달라요');
+    else if (r === 'none') setState('new');
+    else setErr('관리인 메뉴는 인터넷이 연결돼야 열려요');
+  };
+
+  return (
+    <div className="flex flex-1 flex-col items-center px-6 pt-16">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gold-soft text-gold-deep">
+        <Lock size={28} />
+      </div>
+      <p className="mt-4 text-center text-[15px] text-sub">
+        {state === 'new' ? '처음이에요! 관리인 비밀번호를 정해 주세요.\n(맞고 · 링크 더비와 같이 쓰여요)' : '길쭈기 맞고 · 링크 더비와 같은 관리인 비밀번호를 넣어 주세요.'}
+      </p>
+      <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} autoFocus placeholder="비밀번호" className="mt-6 w-full rounded-2xl bg-mist px-4 py-4 text-center text-[18px] tracking-widest outline-none focus:ring-2 focus:ring-gold" />
+      {state === 'new' && (
+        <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="한 번 더" className="mt-2 w-full rounded-2xl bg-mist px-4 py-4 text-center text-[18px] tracking-widest outline-none focus:ring-2 focus:ring-gold" />
+      )}
+      {err && <p className="mt-3 text-[13px] font-semibold text-[#E5484D]">{err}</p>}
+      <button onClick={go} disabled={busy || !pw} className="mt-5 w-full rounded-2xl bg-ink py-4 text-[16px] font-bold text-white disabled:opacity-40">
+        {busy ? '확인 중…' : state === 'new' ? '비밀번호 정하기' : '열기'}
+      </button>
+    </div>
+  );
+}
+
+function Manage() {
+  const { snap, backend } = useFamily();
+  const [open, setOpen] = useState<RoleId | null>(null);
+  const [amt, setAmt] = useState('');
+  const [gift, setGift] = useState('');
+  const [toast, setToast] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!snap || !backend) return null;
+  const counts = tileCounts(snap);
+
+  const run = async (label: string, fn: () => Promise<unknown>) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await fn();
+      setToast(label);
+    } catch {
+      setToast('실패했어요. 인터넷 연결을 확인해 주세요');
+    }
+    setBusy(false);
+    setTimeout(() => setToast(''), 1600);
+  };
+
+  const n = Math.round(Number(amt.replace(/[^0-9]/g, '')) || 0);
+  const paid = ITEMS.filter((i) => i.price > 0);
+
+  return (
+    <div className="flex-1 overflow-y-auto px-5 pb-10 pt-4">
+      <p className="mb-3 text-[13px] text-sub">
+        {backend.mode === 'local' ? '⚠️ 지금은 이 폰 연습 모드라 이 폰에만 반영돼요.' : '가족 모두에게 바로 반영돼요. 바뀐 내역은 기록으로 남아요.'}
+      </p>
+      <div className="space-y-2.5">
+        {ROLE_ORDER.map((id) => {
+          const m = snap.members[id];
+          const r = roleOf(id);
+          const isOpen = open === id;
+          return (
+            <div key={id} className="overflow-hidden rounded-[20px] bg-mist">
+              <button onClick={() => setOpen(isOpen ? null : id)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                <MiniAvatar member={id} look={m.look} size={40} />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[16px] font-bold text-ink">{m.name}</div>
+                  <div className="text-[12px] text-sub">
+                    {r.real} · 땅 {counts[id]}칸
+                  </div>
+                </div>
+                <span className="flex items-center gap-1 text-[18px] font-extrabold text-gold-deep">
+                  <Coin size={18} />
+                  {m.coins.toLocaleString()}
+                </span>
+              </button>
+              {isOpen && (
+                <div className="border-t border-line px-4 pb-4 pt-3">
+                  <div className="grid grid-cols-4 gap-2">
+                    {[-100, 100, 500, 1000].map((d) => (
+                      <button
+                        key={d}
+                        onClick={() => run(`${m.name} ${d > 0 ? '+' : ''}${d} 코인`, () => backend.adminCoins(id, d))}
+                        className={`rounded-xl py-2.5 text-[14px] font-extrabold ${d < 0 ? 'bg-[#FDE8E8] text-[#C53030]' : 'bg-paper text-mint-deep'}`}
+                      >
+                        {d > 0 ? '+' : ''}
+                        {d}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    <input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="numeric" placeholder="직접 금액" className="min-w-0 flex-1 rounded-xl bg-paper px-3 py-2.5 text-[15px] outline-none focus:ring-2 focus:ring-gold" />
+                    <button disabled={!n} onClick={() => run(`${m.name} +${n} 코인`, () => backend.adminCoins(id, n))} className="rounded-xl bg-mint px-3 text-[13px] font-bold text-white disabled:opacity-40">
+                      넣기
+                    </button>
+                    <button disabled={!n} onClick={() => run(`${m.name} -${n} 코인`, () => backend.adminCoins(id, -Math.min(n, m.coins)))} className="rounded-xl bg-[#E5484D] px-3 text-[13px] font-bold text-white disabled:opacity-40">
+                      빼기
+                    </button>
+                    <button disabled={!amt} onClick={() => run(`${m.name} ${n} 코인으로 맞춤`, () => backend.adminSetCoins(id, n))} className="rounded-xl bg-ink px-3 text-[13px] font-bold text-white disabled:opacity-40">
+                      맞추기
+                    </button>
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    <select value={gift} onChange={(e) => setGift(e.target.value)} className="min-w-0 flex-1 rounded-xl bg-paper px-3 py-2.5 text-[14px] outline-none">
+                      <option value="">아이템 선물 고르기</option>
+                      {paid.filter((i) => !m.owned.includes(i.id)).map((i) => (
+                        <option key={i.id} value={i.id}>
+                          {i.name} ({i.price})
+                        </option>
+                      ))}
+                    </select>
+                    <button disabled={!gift} onClick={() => run('아이템 선물 완료 🎁', async () => { await backend.adminGiveItem(id, gift); setGift(''); })} className="flex items-center gap-1 rounded-xl bg-gold px-3 text-[13px] font-bold text-white disabled:opacity-40">
+                      <Gift size={14} /> 선물
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => confirm(`${m.name}의 땅 ${counts[id]}칸을 모두 빈칸으로 만들까요?`) && run(`${m.name} 땅 비움`, () => backend.adminClearTiles(id))}
+                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-paper py-2.5 text-[13px] font-bold text-sub"
+                  >
+                    <Trash2 size={14} /> 이 사람 땅 모두 비우기
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <button
+        onClick={() => confirm('모든 가족의 땅을 다 지우고 새 시즌을 시작할까요? (코인·옷은 그대로)') && run('새 시즌 시작! 땅이 모두 비었어요', () => backend.adminClearTiles(null))}
+        className="mt-6 w-full rounded-2xl border-[1.5px] border-[#F5C2C2] py-3.5 text-[14px] font-bold text-[#C53030]"
+      >
+        모든 땅 초기화 (새 시즌)
+      </button>
+
+      {toast && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-10 z-[2000] flex justify-center">
+          <div className="rounded-full bg-ink px-4 py-2 text-[13px] font-bold text-white">{toast}</div>
+        </div>
+      )}
+    </div>
+  );
+}

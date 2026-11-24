@@ -1,14 +1,11 @@
 [ 캐릭터 이미지 넣는 곳 ]
 
-투명 배경 PNG(정사각형, 1024x1024 권장)를 아래 이름 규칙으로 넣으면 앱이 자동으로 찾아서 바꿔 끼웁니다.
-없는 파일은 건너뛰고, 아무 것도 없으면 앱에 내장된 3D 클레이 캐릭터가 나옵니다.
+기본은 옷장에서 고른 헤어·상의·하의·신발·소품으로 조립된 캐릭터예요.
+가족 한 사람을 통째로 다른 그림(예: 미드저니 3D 캐릭터)으로 바꾸고 싶으면
+투명 배경 PNG(정사각형, 1024x1024 권장)를 아래처럼 넣으세요.
 
-찾는 순서 (위에서부터 먼저 있는 파일 사용)
-  1) characters/{가족}/{의상}/{상태}.png   예) characters/dad/raincoat/walking.png
-  2) characters/{가족}/{상태}.png          예) characters/mom/idle.png
-  3) characters/{의상}/{상태}.png          예) characters/hanbok/idle.png
-  4) characters/{상태}.png                 예) characters/idle.png
+  characters/{가족id}/idle.png      서 있을 때
+  characters/{가족id}/walking.png   걸을 때
 
-  {가족}  dad(아빠) · mom(엄마) · daughter(딸) · son(아들)
-  {의상}  basic · sporty · raincoat · hanbok · santa
-  {상태}  idle(서 있기) · walking(걷기)
+  가족id: link(링크돌이) hana(하나토탈이) return(리턴팩토리) kihun(기훈짱)
+          gas(까스돌이) soon(링크순이) pink(핑크공주) cream(크림어스)

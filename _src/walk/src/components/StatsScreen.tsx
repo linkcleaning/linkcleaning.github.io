@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import { loadSessions } from '../hooks/useTerritoryTracker';
 import { dateKey, emptyDay, formatEvent, sortedMembers, tileCounts } from '../lib/game';
-import { Member, RoleId, ROLES, RULES } from '../lib/types';
+import { Member, RoleId, roleOf, RULES } from '../lib/types';
 import { MiniAvatar } from './CharacterAvatar';
 import { Card, fmtDuration, fmtNum, PageTitle } from './ui';
 
@@ -60,7 +60,7 @@ export default function StatsScreen() {
   const range = `${first.getMonth() + 1}월 ${first.getDate()}일 – ${first.getMonth() === last.getMonth() ? '' : `${last.getMonth() + 1}월 `}${last.getDate()}일`;
   const sum = rows.reduce((a, r) => ({ meters: a.meters + r.meters, captured: a.captured + r.captured, stolen: a.stolen + r.stolen }), { meters: 0, captured: 0, stolen: 0 });
   const counts = tileCounts(snap);
-  const color = ROLES[who].color;
+  const color = roleOf(who).color;
   const hasData = prev.some((r) => r.steps > 0);
 
   return (
@@ -75,7 +75,7 @@ export default function StatsScreen() {
             onClick={() => setWho(x.id)}
             className={`flex shrink-0 items-center gap-1.5 rounded-full border-[1.5px] py-1 pl-1 pr-3 text-[13px] font-bold transition ${who === x.id ? 'border-ink text-ink' : 'border-line text-sub'}`}
           >
-            <MiniAvatar member={x.id} size={26} ring={false} />
+            <MiniAvatar member={x.id} look={x.look} size={26} ring={false} />
             {x.id === me ? '나' : x.name}
           </button>
         ))}
@@ -174,7 +174,7 @@ export default function StatsScreen() {
       <ul className="mt-2 divide-y divide-line">
         {snap.events.slice(0, 20).map((e) => (
           <li key={e.id} className="flex items-center gap-3 py-3">
-            <MiniAvatar member={e.actor} size={32} ring={false} />
+            <MiniAvatar member={e.actor} look={snap.members[e.actor]?.look} size={32} ring={false} />
             <span className="flex-1 text-[14px] text-ink">{formatEvent(e, me, snap.members)}</span>
             <span className="shrink-0 text-[12px] text-sub">{timeAgo(e.at)}</span>
           </li>

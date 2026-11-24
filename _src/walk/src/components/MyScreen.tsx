@@ -6,8 +6,8 @@ import { ReactNode, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import type { HealthSync } from '../hooks/useWatchHealthSync';
 import { dateKey, emptyDay } from '../lib/game';
-import { RoleId, ROLES, ROLE_ORDER } from '../lib/types';
-import CharacterAvatar from './CharacterAvatar';
+import { RoleId, roleOf, ROLE_ORDER } from '../lib/types';
+import CharacterAvatar, { MiniAvatar } from './CharacterAvatar';
 import { APP_VERSION, Coin, PageTitle, Sheet } from './ui';
 
 type Panel = null | 'name' | 'who' | 'family' | 'watch' | 'test';
@@ -30,8 +30,8 @@ function Row({ icon, title, value, onClick, right, dot }: { icon?: ReactNode; ti
   );
 }
 
-export default function MyScreen({ health, bot, setBot, onCloset }: { health: HealthSync; bot: boolean; setBot: (v: boolean) => void; onCloset: () => void }) {
-  const { snap, me, setMe, familyId, setFamilyId, backend, error } = useFamily();
+export default function MyScreen({ health, bot, setBot, onCloset, onAdmin }: { health: HealthSync; bot: boolean; setBot: (v: boolean) => void; onCloset: () => void; onAdmin: () => void }) {
+  const { snap, me, setMe, familyId, setFamilyId, backend, error, practice, setPractice } = useFamily();
   const [panel, setPanel] = useState<Panel>(null);
   const [code, setCode] = useState(familyId);
   const [name, setName] = useState('');
@@ -57,8 +57,8 @@ export default function MyScreen({ health, bot, setBot, onCloset }: { health: He
       </Group>
 
       <Group>
-        <Row icon={<div className="-m-3"><CharacterAvatar member={me} outfit={my.outfit} size={52} shadow={false} /></div>} title="미니미 꾸미기" onClick={onCloset} />
-        <Row icon={<span className="text-[28px]">{ROLES[me].emoji}</span>} title="이 폰은 누구 거예요?" value={ROLES[me].label} onClick={() => setPanel('who')} />
+        <Row icon={<div className="-m-3"><CharacterAvatar member={me} look={my.look} size={52} shadow={false} noImage /></div>} title="미니미 꾸미기" onClick={onCloset} />
+        <Row icon={<MiniAvatar member={me} look={my.look} size={34} ring={false} />} title="나는 누구?" value={roleOf(me).real} onClick={() => setPanel('who')} />
       </Group>
 
       <Group>
@@ -67,8 +67,17 @@ export default function MyScreen({ health, bot, setBot, onCloset }: { health: He
       </Group>
 
       <Group>
-        <Row title="가족 코드" value={familyId} onClick={() => setPanel('family')} dot={backend.mode === 'local'} />
+        <Row title="가족 코드" value={familyId} onClick={() => setPanel('family')} dot={backend.mode === 'local' && !practice} />
         <Row title={watchName} value={watchValue} onClick={() => setPanel('watch')} dot={health.isNative && !health.authorized} />
+        <Row
+          title="혼자 연습 모드"
+          onClick={() => setPractice(!practice)}
+          right={
+            <span className={`relative h-8 w-14 rounded-full transition ${practice ? 'bg-gold' : 'bg-line'}`}>
+              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${practice ? 'left-7' : 'left-1'}`} />
+            </span>
+          }
+        />
         {backend.mode === 'local' && (
           <Row
             title="가족 봇 움직이기"
@@ -88,7 +97,14 @@ export default function MyScreen({ health, bot, setBot, onCloset }: { health: He
         </Group>
       )}
 
-      <p className="mt-8 text-center text-[10px] text-sub/50">발도장 {APP_VERSION}</p>
+      <div className="mt-8 flex items-center justify-center gap-2 text-[10px] text-sub/50">
+        <span>발도장 {APP_VERSION}</span>
+        {me === 'link' && (
+          <button onClick={onAdmin} className="text-sub/50 underline-offset-2 active:underline">
+            관리
+          </button>
+        )}
+      </div>
 
       {/* ── 패널들 ── */}
       <Sheet open={panel === 'name'} onClose={() => setPanel(null)} title="이름 편집">
@@ -108,22 +124,31 @@ export default function MyScreen({ health, bot, setBot, onCloset }: { health: He
         </button>
       </Sheet>
 
-      <Sheet open={panel === 'who'} onClose={() => setPanel(null)} title="이 폰은 누구 거예요?">
-        <div className="grid grid-cols-2 gap-3">
-          {ROLE_ORDER.map((r: RoleId) => (
-            <button
-              key={r}
-              onClick={() => {
-                setMe(r);
-                setPanel(null);
-              }}
-              className="flex flex-col items-center gap-1 rounded-2xl py-4 text-[15px] font-bold"
-              style={{ background: me === r ? ROLES[r].soft : '#F7F7F8', color: me === r ? ROLES[r].color : '#1F2430', boxShadow: me === r ? `inset 0 0 0 2px ${ROLES[r].color}` : undefined }}
-            >
-              <span className="text-[34px]">{ROLES[r].emoji}</span>
-              {ROLES[r].label} · {snap.members[r]?.name}
-            </button>
-          ))}
+      <Sheet open={panel === 'who'} onClose={() => setPanel(null)} title="나는 누구?">
+        <div className="grid grid-cols-2 gap-2.5">
+          {ROLE_ORDER.map((r: RoleId) => {
+            const ro = roleOf(r);
+            const on = me === r;
+            return (
+              <button
+                key={r}
+                onClick={() => {
+                  setMe(r);
+                  setPanel(null);
+                }}
+                className="flex items-center gap-2.5 rounded-2xl p-2.5 text-left"
+                style={{ background: on ? ro.soft : '#F7F7F8', boxShadow: on ? `inset 0 0 0 2px ${ro.color}` : undefined }}
+              >
+                <MiniAvatar member={r} look={snap.members[r]?.look} size={40} ring={false} />
+                <span className="min-w-0">
+                  <span className="block truncate text-[15px] font-extrabold" style={{ color: on ? ro.color : '#1F2430' }}>
+                    {snap.members[r]?.name ?? ro.nick}
+                  </span>
+                  <span className="block text-[12px] text-sub">{ro.real}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </Sheet>
 
@@ -141,8 +166,8 @@ export default function MyScreen({ health, bot, setBot, onCloset }: { health: He
           적용
         </button>
         <div className="mt-4 flex items-center gap-2 rounded-2xl bg-mist px-4 py-3 text-[13px] text-ink">
-          {backend.mode === 'firebase' ? <Cloud size={16} className="text-mint" /> : <HardDrive size={16} className="text-gold" />}
-          {backend.mode === 'firebase' ? '가족 서버(Firebase) 실시간 연결됨' : '지금은 이 기기에만 저장되는 데모 모드예요. 가족끼리 공유하려면 Firebase 설정이 필요해요.'}
+          {backend.mode !== 'local' ? <Cloud size={16} className="text-mint" /> : <HardDrive size={16} className="text-gold" />}
+          {backend.mode !== 'local' ? '가족 저장소(맞고·링크 더비와 같은 곳)에 실시간 연결됨' : practice ? '혼자 연습 모드예요. 이 폰에만 저장돼요.' : '연결이 안 돼서 이 폰에만 저장 중이에요.'}
         </div>
         {error && <p className="mt-2 text-[12px] text-[#E11D48]">{error}</p>}
       </Sheet>

@@ -1,0 +1,236 @@
+// ───────────────────────────────────────────────
+// 가족 공유 저장소 (길쭈기 맞고 · 링크 더비와 같은 link-derby 온라인 저장소)
+//  · 경로: /derby/walk/{가족코드}/members · tiles · events
+//  · 4초마다 새로 읽어 가족 화면을 맞추고, 코인은 '변한 만큼만' 더해서 덮어쓰기 방지
+// ───────────────────────────────────────────────
+import { computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
+import { FamilyBackend, FamilyEvent, Look, Member, RoleId, ROLE_ORDER, Snapshot, Tile, WalkResult } from './types';
+
+export const SHARED_URL = 'https://link-derby-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+const inc = (n: number) => ({ '.sv': { increment: n } });
+
+export async function createSharedBackend(familyId: string): Promise<FamilyBackend> {
+  const b = new SharedBackend(familyId);
+  await b.init();
+  return b;
+}
+
+class SharedBackend implements FamilyBackend {
+  readonly mode = 'shared' as const;
+  private base: string;
+  private snap: Snapshot = { members: {}, tiles: {}, events: [] };
+  private listeners = new Set<(s: Snapshot) => void>();
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private disposed = false;
+
+  constructor(fid: string) {
+    this.base = `${SHARED_URL}/derby/walk/${encodeURIComponent(fid)}`;
+  }
+
+  private async req<T = unknown>(path: string, method = 'GET', body?: unknown, query = ''): Promise<T> {
+    const ac = new AbortController();
+    const tm = setTimeout(() => ac.abort(), 8000);
+    try {
+      const r = await fetch(`${this.base}/${path}.json${query}`, {
+        method,
+        cache: 'no-store',
+        signal: ac.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      if (!r.ok) throw new Error(`저장소 응답 ${r.status}`);
+      return (await r.json()) as T;
+    } finally {
+      clearTimeout(tm);
+    }
+  }
+
+  async init() {
+    await this.pull();
+    const missing = ROLE_ORDER.filter((id) => !this.rawMembers?.[id]);
+    if (missing.length) {
+      const patch: Record<string, unknown> = {};
+      for (const id of missing) patch[id] = normalizeMember(id, null);
+      await this.req('members', 'PATCH', patch);
+      await this.pull();
+    }
+    this.loop();
+  }
+
+  private rawMembers: Record<string, Partial<Member>> | null = null;
+
+  private async pull() {
+    const [members, tiles, events] = await Promise.all([
+      this.req<Record<string, Partial<Member>> | null>('members'),
+      this.req<Record<string, Tile> | null>('tiles'),
+      this.req<Record<string, Omit<FamilyEvent, 'id'>> | null>('events', 'GET', undefined, '?orderBy=%22$key%22&limitToLast=60'),
+    ]);
+    this.rawMembers = members;
+    const m: Snapshot['members'] = {};
+    for (const id of ROLE_ORDER) m[id] = normalizeMember(id, members?.[id]);
+    const t: Snapshot['tiles'] = {};
+    for (const [k, v] of Object.entries(tiles ?? {})) t[k] = { id: k, owner: v.owner ?? null, capturedAt: v.capturedAt ?? 0, progress: v.progress ?? {} };
+    const e: FamilyEvent[] = Object.entries(events ?? {})
+      .map(([k, v]) => ({ ...v, id: k }))
+      .sort((a, b) => b.at - a.at);
+    this.snap = { members: m, tiles: t, events: e };
+    this.emit();
+  }
+
+  private loop() {
+    if (this.disposed) return;
+    const wait = document.visibilityState === 'visible' ? 4000 : 30000;
+    this.timer = setTimeout(async () => {
+      try {
+        await this.pull();
+      } catch {
+        /* 잠깐 끊김 — 다음에 다시 */
+      }
+      this.loop();
+    }, wait);
+  }
+
+  private emit() {
+    const s = { ...this.snap };
+    this.listeners.forEach((l) => l(s));
+  }
+
+  subscribe(cb: (s: Snapshot) => void) {
+    this.listeners.add(cb);
+    cb({ ...this.snap });
+    return () => this.listeners.delete(cb);
+  }
+
+  private async postEvents(evs: FamilyEvent[]) {
+    for (const ev of evs) {
+      const { id: _id, ...rest } = ev;
+      void _id;
+      await this.req('events', 'POST', rest);
+    }
+  }
+
+  async walk(me: RoleId, tileId: string, steps: number, meters: number, countDaily: boolean): Promise<WalkResult> {
+    // 그 칸은 최신 상태로 다시 읽고 판정 (다른 가족이 방금 뺏었을 수도 있음)
+    const fresh = await this.req<Tile | null>(`tiles/${tileId}`);
+    const tile = fresh ? { id: tileId, owner: fresh.owner ?? null, capturedAt: fresh.capturedAt ?? 0, progress: fresh.progress ?? {} } : undefined;
+    const before = this.snap.members[me];
+    const r = computeWalk(before, tile, tileId, steps, meters, countDaily);
+    const today = dateKey();
+    const delta = r.member.coins - before.coins;
+    const patch: Record<string, unknown> = {
+      [`tiles/${tileId}`]: r.tile,
+      [`members/${me}/daily/${today}`]: r.member.daily[today],
+      [`members/${me}/lastTileId`]: tileId,
+      [`members/${me}/lastSeen`]: Date.now(),
+    };
+    if (delta) patch[`members/${me}/coins`] = inc(delta);
+    await this.req('', 'PATCH', patch);
+    await this.postEvents(r.events);
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: r.member }, tiles: { ...this.snap.tiles, [tileId]: r.tile }, events: [...r.events, ...this.snap.events] };
+    this.emit();
+    return r.result;
+  }
+
+  async setDaily(me: RoleId, date: string, steps: number, meters: number) {
+    const before = this.snap.members[me];
+    const m = computeDaily(before, date, steps, meters);
+    const delta = m.coins - before.coins;
+    const patch: Record<string, unknown> = { [`members/${me}/daily/${date}`]: m.daily[date] };
+    if (delta) patch[`members/${me}/coins`] = inc(delta);
+    await this.req('', 'PATCH', patch);
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: m } };
+    this.emit();
+  }
+
+  async updateMember(me: RoleId, patch: { name?: string; look?: Look }) {
+    await this.req(`members/${me}`, 'PATCH', patch);
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: { ...this.snap.members[me], ...patch } } };
+    this.emit();
+  }
+
+  async buyItem(me: RoleId, itemId: string) {
+    const fresh = normalizeMember(me, await this.req<Partial<Member> | null>(`members/${me}`));
+    const next = computeBuyItem(fresh, itemId);
+    if (!next) return false;
+    const delta = next.coins - fresh.coins;
+    const patch: Record<string, unknown> = { look: next.look, owned: next.owned };
+    if (delta) patch.coins = inc(delta);
+    await this.req(`members/${me}`, 'PATCH', patch);
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: next } };
+    this.emit();
+    return true;
+  }
+
+  async cheer(me: RoleId, target: RoleId) {
+    const ev = makeCheer(me, target);
+    await this.postEvents([ev]);
+    this.snap = { ...this.snap, events: [ev, ...this.snap.events] };
+    this.emit();
+  }
+
+  // ── 관리인 ──
+  private log(what: string, target: string, amount: number) {
+    return this.req('log', 'POST', { what, target, amount, ts: Date.now() }).catch(() => null);
+  }
+
+  async adminCoins(id: RoleId, delta: number) {
+    await this.req(`members/${id}`, 'PATCH', { coins: inc(delta) });
+    await this.log('coins', id, delta);
+    await this.pull();
+  }
+
+  async adminSetCoins(id: RoleId, value: number) {
+    await this.req(`members/${id}`, 'PATCH', { coins: Math.max(0, Math.round(value)) });
+    await this.log('set', id, value);
+    await this.pull();
+  }
+
+  async adminGiveItem(id: RoleId, itemId: string) {
+    const m = normalizeMember(id, await this.req<Partial<Member> | null>(`members/${id}`));
+    if (!m.owned.includes(itemId)) await this.req(`members/${id}`, 'PATCH', { owned: [...m.owned, itemId] });
+    await this.log('item:' + itemId, id, 0);
+    await this.pull();
+  }
+
+  async adminClearTiles(id: RoleId | null) {
+    const ids = Object.values(this.snap.tiles).filter((t) => (id ? t.owner === id : true)).map((t) => t.id);
+    if (!ids.length) return 0;
+    const patch: Record<string, null> = {};
+    for (const t of ids) patch[`tiles/${t}`] = null;
+    await this.req('', 'PATCH', patch);
+    await this.log('clear', id ?? 'all', ids.length);
+    await this.pull();
+    return ids.length;
+  }
+
+  dispose() {
+    this.disposed = true;
+    if (this.timer) clearTimeout(this.timer);
+    this.listeners.clear();
+  }
+}
+
+// ── 관리인 비밀번호 (길쭈기 맞고 · 링크 더비와 같은 비밀번호) ──
+async function sha(t: string) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('LD|' + t));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+/** 'ok' 맞음 · 'wrong' 틀림 · 'none' 아직 비밀번호 없음 · 'offline' 연결 안 됨 */
+export async function checkAdmin(password: string): Promise<'ok' | 'wrong' | 'none' | 'offline'> {
+  try {
+    const r = await fetch(`${SHARED_URL}/derby/admin.json`, { cache: 'no-store' });
+    if (!r.ok) return 'offline';
+    const ad = (await r.json()) as { pin?: string } | null;
+    if (!ad?.pin) return 'none';
+    return ad.pin === (await sha(password)) ? 'ok' : 'wrong';
+  } catch {
+    return 'offline';
+  }
+}
+
+export async function setAdminPin(password: string) {
+  const r = await fetch(`${SHARED_URL}/derby/admin.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: await sha(password) }) });
+  return r.ok;
+}
