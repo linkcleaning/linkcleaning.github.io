@@ -5,9 +5,12 @@
 // ───────────────────────────────────────────────
 export type ItemCat = 'hair' | 'top' | 'bottom' | 'shoes' | 'acc';
 
+export type Gender = 'm' | 'f' | 'u';
+
 export interface Item {
   id: string;
   cat: ItemCat;
+  g?: Gender; // m 남자 · f 여자 · 없으면 공용
   name: string;
   price: number;
   style: string;
@@ -120,6 +123,94 @@ export const ITEMS: Item[] = [
   A('a_santa', '산타 모자', 300, 'santahat', '#DC2626', '#FFFFFF'),
   A('a_halo', '천사 링', 350, 'halo', '#FCD34D', '#F59E0B', true),
 ];
+
+// ── 남자 · 여자 구분 (없는 건 공용) ──
+const GENDER: Record<string, Gender> = {
+  h_wavy_br: 'm', h_wavy_bk: 'm', h_wavy_blond: 'm', h_short_bk: 'm', h_short_br: 'm', h_side_bk: 'm', h_side_ash: 'm', h_buzz: 'm', h_mohawk: 'm',
+  h_bun_br: 'f', h_bun_bk: 'f', h_long_br: 'f', h_long_bk: 'f', h_long_pink: 'f', h_bob_br: 'f', h_bob_blond: 'f', h_pig_br: 'f', h_pony_bk: 'f', h_twin_pink: 'f',
+  t_hanbok: 'f', b_cargo: 'm', b_skirt: 'f', b_pleat: 'f', b_skirt_pink: 'f', b_hanbok: 'f', s_mary: 'f', a_bow: 'f', a_crown: 'f', a_flower: 'f',
+};
+
+const MORE: Item[] = [
+  // 헤어 · 남자
+  { id: 'h_twoblock_bk', cat: 'hair', g: 'm', name: '투블럭 · 흑발', price: 80, style: 'twoblock', c1: BK },
+  { id: 'h_twoblock_br', cat: 'hair', g: 'm', name: '투블럭 · 갈색', price: 80, style: 'twoblock', c1: BR },
+  { id: 'h_dandy_bk', cat: 'hair', g: 'm', name: '댄디컷 · 흑발', price: 0, style: 'dandy', c1: BK },
+  { id: 'h_dandy_br', cat: 'hair', g: 'm', name: '댄디컷 · 갈색', price: 60, style: 'dandy', c1: BR },
+  { id: 'h_slick_bk', cat: 'hair', g: 'm', name: '포마드 올백', price: 150, style: 'slick', c1: BK, isNew: true },
+  { id: 'h_gray_m', cat: 'hair', g: 'm', name: '은발 신사', price: 200, style: 'side', c1: '#C9C6C2' },
+  // 헤어 · 여자
+  { id: 'h_wave_br', cat: 'hair', g: 'f', name: '긴 웨이브 · 갈색', price: 0, style: 'wavelong', c1: BR },
+  { id: 'h_wave_choco', cat: 'hair', g: 'f', name: '긴 웨이브 · 초코', price: 100, style: 'wavelong', c1: CHOCO },
+  { id: 'h_hime_bk', cat: 'hair', g: 'f', name: '히메컷', price: 120, style: 'hime', c1: BK },
+  { id: 'h_halfup_br', cat: 'hair', g: 'f', name: '반묶음', price: 90, style: 'halfup', c1: BR },
+  { id: 'h_braid_br', cat: 'hair', g: 'f', name: '한쪽 땋은 머리', price: 120, style: 'braid', c1: BR, isNew: true },
+  { id: 'h_highpony_br', cat: 'hair', g: 'f', name: '높이 묶은 포니테일', price: 90, style: 'highpony', c1: BR },
+  { id: 'h_short_f', cat: 'hair', g: 'f', name: '여자 숏컷 + 핀', price: 80, style: 'shortf', c1: CHOCO },
+
+  // 상의 · 남자
+  { id: 't_shirt_tie', cat: 'top', g: 'm', name: '와이셔츠 + 넥타이', price: 120, style: 'shirt', c1: '#F7F8FA', c2: '#2F3E66' },
+  { id: 't_shirt_blue', cat: 'top', g: 'm', name: '하늘 셔츠 + 빨간 넥타이', price: 120, style: 'shirt', c1: '#CFE3F7', c2: '#C0392B' },
+  { id: 't_suit_navy', cat: 'top', g: 'm', name: '네이비 정장 재킷', price: 300, style: 'suit', c1: '#26355C', c2: '#B03A2E', isNew: true },
+  { id: 't_suit_gray', cat: 'top', g: 'm', name: '회색 정장 재킷', price: 300, style: 'suit', c1: '#6B7280', c2: '#2F3E66' },
+  { id: 't_polo_navy', cat: 'top', g: 'm', name: '네이비 카라티', price: 80, style: 'polo', c1: '#2F3E66', c2: '#FFFFFF' },
+  { id: 't_polo_green', cat: 'top', g: 'm', name: '골프 카라티', price: 100, style: 'polo', c1: '#3E8E5B', c2: '#FFFFFF' },
+  { id: 't_vest_m', cat: 'top', g: 'm', name: '셔츠 + 니트 조끼', price: 150, style: 'vest', c1: '#8A6E4B', c2: '#F7F8FA' },
+  { id: 't_jersey', cat: 'top', g: 'm', name: '농구 유니폼 23', price: 180, style: 'jersey', c1: '#E5484D', c2: '#FFFFFF' },
+  { id: 't_aloha', cat: 'top', g: 'm', name: '제주 알로하 셔츠', price: 160, style: 'aloha', c1: '#1E9AA8', c2: '#FFD54F', isNew: true },
+  // 상의 · 여자
+  { id: 't_blouse_white', cat: 'top', g: 'f', name: '프릴 블라우스', price: 120, style: 'blouse', c1: '#FFFFFF', c2: '#F3C6D7' },
+  { id: 't_blouse_pink', cat: 'top', g: 'f', name: '분홍 리본 블라우스', price: 140, style: 'blouse', c1: '#F9D2E1', c2: '#E9468F' },
+  { id: 't_puff_lav', cat: 'top', g: 'f', name: '퍼프소매 티', price: 90, style: 'puff', c1: '#C9B6F2' },
+  { id: 't_cardigan_y', cat: 'top', g: 'f', name: '노란 가디건', price: 130, style: 'cardigan', c1: '#F7D774', c2: '#FFFFFF' },
+  { id: 't_cardigan_p', cat: 'top', g: 'f', name: '연분홍 가디건', price: 130, style: 'cardigan', c1: '#F6B8CF', c2: '#FFFFFF' },
+  { id: 't_sailor', cat: 'top', g: 'f', name: '세일러 카라 티', price: 150, style: 'sailor', c1: '#FFFFFF', c2: '#2F3E66' },
+  { id: 't_dress_flower', cat: 'top', g: 'f', name: '꽃무늬 원피스', price: 250, style: 'dress', c1: '#F7C6D9', c2: '#E9468F', isNew: true },
+  { id: 't_dress_dot', cat: 'top', g: 'f', name: '물방울 원피스', price: 220, style: 'dressdot', c1: '#2F3E66', c2: '#FFFFFF' },
+  { id: 't_dress_white', cat: 'top', g: 'f', name: '흰 레이스 원피스', price: 280, style: 'dress', c1: '#FFFFFF', c2: '#F3C6D7' },
+  { id: 't_dress_yellow', cat: 'top', g: 'f', name: '유채꽃 원피스', price: 240, style: 'dress', c1: '#FFE27A', c2: '#7CB342', isNew: true },
+  // 상의 · 공용
+  { id: 't_puffer', cat: 'top', name: '롱패딩', price: 260, style: 'puffer', c1: '#1F2937', c2: '#374151' },
+
+  // 하의
+  { id: 'b_suit_navy', cat: 'bottom', g: 'm', name: '정장 바지 · 네이비', price: 120, style: 'suitpants', c1: '#26355C' },
+  { id: 'b_suit_gray', cat: 'bottom', g: 'm', name: '정장 바지 · 회색', price: 120, style: 'suitpants', c1: '#6B7280' },
+  { id: 'b_wide_beige', cat: 'bottom', name: '와이드 슬랙스', price: 90, style: 'wide', c1: '#D8C7A5' },
+  { id: 'b_leggings', cat: 'bottom', g: 'f', name: '검정 레깅스', price: 70, style: 'leggings', c1: '#22252B' },
+  { id: 'b_long_skirt', cat: 'bottom', g: 'f', name: '롱 플리츠 치마', price: 130, style: 'longskirt', c1: '#B9A6E0' },
+  { id: 'b_denim_skirt', cat: 'bottom', g: 'f', name: '청치마', price: 90, style: 'skirt', c1: '#5A7BB0' },
+  { id: 'b_tennis', cat: 'bottom', g: 'f', name: '테니스 치마', price: 110, style: 'pleat', c1: '#FFFFFF' },
+
+  // 신발
+  { id: 's_loafer', cat: 'shoes', g: 'm', name: '갈색 로퍼', price: 110, style: 'loafer', c1: '#7A4A2A', c2: '#3D2414' },
+  { id: 's_dress_m', cat: 'shoes', g: 'm', name: '검정 구두', price: 150, style: 'loafer', c1: '#1F1F22', c2: '#000000' },
+  { id: 's_heel_pink', cat: 'shoes', g: 'f', name: '분홍 하이힐', price: 160, style: 'heel', c1: '#F28DB5', c2: '#D0457F', isNew: true },
+  { id: 's_heel_red', cat: 'shoes', g: 'f', name: '빨간 하이힐', price: 180, style: 'heel', c1: '#D93636', c2: '#9E1E1E' },
+  { id: 's_flat', cat: 'shoes', g: 'f', name: '리본 플랫슈즈', price: 90, style: 'flat', c1: '#F5E6C8', c2: '#C58B4E' },
+  { id: 's_sandal', cat: 'shoes', name: '여름 샌들', price: 70, style: 'sandal', c1: '#8D6E63' },
+  { id: 's_navy', cat: 'shoes', name: '네이비 스니커즈', price: 50, style: 'sneaker', c1: '#2F3E66', c2: '#FFFFFF' },
+
+  // 소품 · 남자
+  { id: 'a_mustache', cat: 'acc', g: 'm', name: '신사 콧수염', price: 120, style: 'mustache', c1: '#3A2A22', isNew: true },
+  { id: 'a_beard', cat: 'acc', g: 'm', name: '덥수룩 턱수염', price: 150, style: 'beard', c1: '#3A2A22' },
+  { id: 'a_bowtie', cat: 'acc', g: 'm', name: '나비넥타이', price: 90, style: 'bowtie', c1: '#C0392B', c2: '#8E1F14' },
+  { id: 'a_fedora', cat: 'acc', g: 'm', name: '중절모', price: 200, style: 'fedora', c1: '#5D4A3A', c2: '#2B211A' },
+  { id: 'a_horn', cat: 'acc', g: 'm', name: '뿔테 안경', price: 80, style: 'squareglasses', c1: '#2B211A' },
+  // 소품 · 여자
+  { id: 'a_earring', cat: 'acc', g: 'f', name: '진주 귀걸이', price: 100, style: 'earring', c1: '#FFFFFF', c2: '#E8E1D6' },
+  { id: 'a_necklace', cat: 'acc', g: 'f', name: '하트 목걸이', price: 130, style: 'necklace', c1: '#F2C14E', c2: '#E9468F' },
+  { id: 'a_ribbonband', cat: 'acc', g: 'f', name: '리본 머리띠', price: 110, style: 'ribbonband', c1: '#E9468F', c2: '#F9A8D4', isNew: true },
+  { id: 'a_pearlband', cat: 'acc', g: 'f', name: '진주 머리띠', price: 150, style: 'pearlband', c1: '#FFFFFF', c2: '#E8E1D6' },
+  { id: 'a_beret', cat: 'acc', g: 'f', name: '베레모', price: 140, style: 'beret', c1: '#C0392B' },
+  { id: 'a_hairpin', cat: 'acc', g: 'f', name: '똑딱핀 세트', price: 50, style: 'hairpin', c1: '#FFD54F', c2: '#80CBC4' },
+  // 소품 · 공용
+  { id: 'a_scarf', cat: 'acc', name: '체크 목도리', price: 120, style: 'scarf', c1: '#C0392B', c2: '#2F3E66' },
+];
+
+ITEMS.push(...MORE);
+for (const it of ITEMS) if (!it.g) it.g = GENDER[it.id] ?? 'u';
+
+export const GENDER_LABEL: Record<Gender, string> = { m: '남자', f: '여자', u: '공용' };
 
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 export const itemOf = (id: string | undefined, cat: ItemCat): Item => (id && ITEM_BY_ID[id]?.cat === cat ? ITEM_BY_ID[id] : ITEMS.find((i) => i.cat === cat && i.price === 0)!);

@@ -38,7 +38,7 @@ function weekSteps(m: Member, offset: number) {
   return weekDays(offset).map((d) => ({ d, key: dateKey(d), ...(m.daily[dateKey(d)] ?? emptyDay()) }));
 }
 
-export default function StatsScreen() {
+export default function StatsScreen({ onViewLand }: { onViewLand: (id: RoleId) => void }) {
   const { snap, me } = useFamily();
   const [who, setWho] = useState<RoleId>(me);
   const [offset, setOffset] = useState(0);
@@ -139,7 +139,9 @@ export default function StatsScreen() {
       <div className="mt-3 grid grid-cols-3 gap-2">
         <Mini label="새로 점령" value={sum.captured} unit="칸" color={color} />
         <Mini label="뺏은 구역" value={sum.stolen} unit="칸" color="#F59E0B" />
-        <Mini label="지금 내 땅" value={counts[who]} unit="칸" color={color} />
+        <button onClick={() => onViewLand(who)} className="text-left">
+          <Mini label={who === me ? '지금 내 땅 ›' : '지금 가진 땅 ›'} value={counts[who]} unit="칸" color={color} />
+        </button>
       </div>
       <p className="mt-2 text-center text-[12px] text-sub">이번 주 {(sum.meters / 1000).toFixed(1)}km · 하루 목표 {fmtNum(RULES.DAILY_GOAL)}걸음</p>
 

@@ -109,7 +109,9 @@ export function CharacterSvg({
   const sw = (dir: 1 | -1) => (animate ? (walking ? { rotate: [22 * dir, -22 * dir, 22 * dir] } : { rotate: [3 * dir, -3 * dir, 3 * dir] }) : undefined);
   const tr = { duration: dur, repeat: Infinity, ease: 'easeInOut' as const };
   const g = (id: string) => `url(#${id}${uid})`;
-  const hatHidesHair = ['chef', 'santahat', 'beanie', 'bucket'].includes(acc.style);
+  const hatHidesHair = ['chef', 'santahat', 'beanie', 'bucket', 'fedora', 'beret'].includes(acc.style);
+  const isDress = top.style === 'dress' || top.style === 'dressdot';
+  const legBottom = isDress ? null : bottom;
   const showBody = on('body');
 
   return (
@@ -142,7 +144,7 @@ export function CharacterSvg({
       {(on('bottom') || on('shoes') || showBody) &&
         ([-1, 1] as const).map((d) => (
           <motion.g key={d} style={limb} animate={sw(d === -1 ? 1 : -1)} transition={tr}>
-            <Leg x={d === -1 ? 79 : 102} bottom={on('bottom') || showBody ? bottom : null} showSkin={showBody || on('bottom')} />
+            <Leg x={d === -1 ? 79 : 102} bottom={(on('bottom') || showBody) && !(isDress && showBody) ? (on('bottom') && !showBody ? bottom : legBottom) : null} showSkin={showBody || on('bottom')} />
             {(on('shoes') || showBody) && <Shoe cx={d === -1 ? 88 : 112} item={shoes} />}
           </motion.g>
         ))}
@@ -156,7 +158,7 @@ export function CharacterSvg({
         ))}
 
       {/* 하의 (엉덩이 · 치마) */}
-      {(on('bottom') || showBody) && <Hips item={bottom} />}
+      {(on('bottom') || showBody) && !(isDress && showBody) && <Hips item={bottom} />}
       {/* 상의 */}
       {(on('top') || showBody) && <Torso item={top} fill={g('top')} />}
 
@@ -219,6 +221,32 @@ function HairBack({ item, fill }: { item: Item; fill: string }) {
       return <path d="M146 58 Q186 70 176 130 Q170 152 160 150 Q168 110 140 80 Z" fill={fill} />;
     case 'bun':
       return <circle cx="100" cy="26" r="24" fill={fill} />;
+    case 'wavelong':
+      return <path d="M42 90 Q30 130 44 150 Q34 170 54 184 Q70 192 86 184 L114 184 Q130 192 146 184 Q166 170 156 150 Q170 130 158 90 Z" fill={fill} />;
+    case 'hime':
+      return <path d="M42 92 Q40 180 70 184 L130 184 Q160 180 158 92 Z" fill={fill} />;
+    case 'halfup':
+      return (
+        <g fill={fill}>
+          <path d="M44 92 Q40 172 72 178 L128 178 Q160 172 156 92 Z" />
+          <circle cx="100" cy="30" r="15" />
+        </g>
+      );
+    case 'braid':
+      return (
+        <g fill={fill}>
+          <path d="M44 92 Q42 130 60 140 L140 140 Q158 130 156 92 Z" />
+          {[118, 134, 150, 166].map((y, i) => <ellipse key={y} cx={150 - i * 2} cy={y} rx="11" ry="9" />)}
+          <circle cx="146" cy="180" r="5" fill="#F28DB5" />
+        </g>
+      );
+    case 'highpony':
+      return (
+        <g fill={fill}>
+          <path d="M118 22 Q160 4 170 40 Q178 90 160 120 Q166 70 140 40 Z" />
+          <circle cx="116" cy="24" r="8" fill="#F28DB5" />
+        </g>
+      );
     case 'twin':
       return (
         <g fill={fill}>
@@ -270,6 +298,40 @@ function HairFront({ item, fill }: { item: Item; fill: string }) {
       );
     case 'bob':
       return <path d="M40 102 Q36 24 100 24 Q164 24 160 102 L152 72 Q100 58 48 72 Z" fill={fill} />;
+    case 'twoblock':
+      return (
+        <g fill={fill}>
+          <path d="M48 74 Q48 40 100 40 Q152 40 152 74 Q130 62 100 62 Q70 62 48 74 Z" opacity="0.45" />
+          <path d="M50 64 Q46 22 100 20 Q156 22 150 64 Q140 50 118 54 Q100 46 80 54 Q60 50 50 64 Z" />
+        </g>
+      );
+    case 'dandy':
+      return <path d="M40 90 Q34 24 100 22 Q166 24 160 90 Q154 64 140 62 Q124 76 110 70 Q96 80 80 72 Q66 80 58 66 Q46 70 40 90 Z" fill={fill} />;
+    case 'slick':
+      return (
+        <g>
+          <path d="M42 80 Q40 20 100 20 Q160 20 158 80 Q154 52 130 46 Q100 40 70 46 Q46 52 42 80 Z" fill={fill} />
+          {[70, 88, 106, 124].map((x) => <path key={x} d={`M${x} 26 Q${x + 4} 36 ${x + 2} 46`} stroke="#FFFFFF" strokeOpacity="0.25" strokeWidth="2" fill="none" />)}
+        </g>
+      );
+    case 'wavelong':
+      return <path d="M40 104 Q34 24 100 24 Q166 24 160 104 Q156 70 136 60 Q120 70 108 60 Q100 74 84 62 Q62 66 54 80 Q44 88 40 104 Z" fill={fill} />;
+    case 'hime':
+      return (
+        <g fill={fill}>
+          <path d="M42 80 Q40 24 100 24 Q160 24 158 80 L158 68 Q100 56 42 68 Z" />
+          <rect x="40" y="62" width="120" height="12" rx="3" />
+          <path d="M42 74 L42 128 L56 128 L56 74 Z" />
+          <path d="M144 74 L144 128 L158 128 L158 74 Z" />
+        </g>
+      );
+    case 'shortf':
+      return (
+        <g>
+          <path d="M40 104 Q34 22 100 22 Q166 22 160 104 Q156 70 140 58 Q118 70 96 58 Q70 68 52 70 Q44 84 40 104 Z" fill={fill} />
+          <rect x="128" y="54" width="18" height="6" rx="3" fill="#FFD54F" transform="rotate(-20 137 57)" />
+        </g>
+      );
     default: // long · bun · pig · pony · twin 앞머리
       return <path d="M42 96 Q38 26 100 26 Q162 26 158 96 Q152 62 128 54 Q112 70 84 62 Q60 66 42 96 Z" fill={fill} />;
   }
@@ -287,6 +349,7 @@ function HairUnderHat({ item, fill }: { item: Item; fill: string }) {
 
 // ── 상의 ──
 const TORSO = 'M70 140 Q70 130 84 130 L116 130 Q130 130 130 140 L132 180 Q132 185 127 185 L73 185 Q68 185 68 180 Z';
+const DRESS = 'M70 140 Q70 130 84 130 L116 130 Q130 130 130 140 L132 168 L146 202 Q100 212 54 202 L68 168 Z';
 
 function Torso({ item, fill }: { item: Item; fill: string }) {
   const c1 = item.c1;
@@ -294,7 +357,7 @@ function Torso({ item, fill }: { item: Item; fill: string }) {
   return (
     <g>
       {item.style === 'hood' && <path d="M72 136 Q66 118 84 116 L116 116 Q134 118 128 136 Q100 146 72 136 Z" fill={shade(c1, -0.1)} />}
-      <path d={TORSO} fill={fill} />
+      <path d={item.style === 'dress' || item.style === 'dressdot' ? DRESS : TORSO} fill={fill} />
       {item.style === 'tee' || item.style === 'long' ? <path d="M88 131 Q100 140 112 131" fill="none" stroke={shade(c1, -0.12)} strokeWidth="3" strokeLinecap="round" /> : null}
       {item.style === 'stripe' && [142, 152, 162, 172].map((y) => <rect key={y} x="69" y={y} width="62" height="4.5" fill={c2} opacity="0.9" />)}
       {item.style === 'hood' && (
@@ -308,6 +371,105 @@ function Torso({ item, fill }: { item: Item; fill: string }) {
           {[78, 86, 94, 102, 110, 118].map((x) => <path key={x} d={`M${x} 136 L${x} 176`} stroke={shade(c1, -0.08)} strokeWidth="2" opacity="0.6" />)}
           <rect x="68" y="177" width="64" height="8" rx="4" fill={shade(c1, -0.08)} />
           <path d="M86 131 Q100 141 114 131" fill="none" stroke={shade(c1, -0.12)} strokeWidth="4" />
+        </>
+      )}
+      {item.style === 'shirt' && (
+        <>
+          <path d="M86 130 L100 142 L114 130 L110 128 L100 136 L90 128 Z" fill="#FFFFFF" stroke={shade(c1, -0.15)} strokeWidth="1" />
+          <path d="M100 140 L94 146 L100 176 L106 146 Z" fill={c2} />
+          <path d="M96 140 L104 140 L102 146 L98 146 Z" fill={shade(c2, -0.15)} />
+          <path d="M118 150 L126 150" stroke={shade(c1, -0.15)} strokeWidth="2" />
+        </>
+      )}
+      {item.style === 'suit' && (
+        <>
+          <path d="M88 131 L100 160 L112 131 Z" fill="#FFFFFF" />
+          <path d="M100 140 L96 146 L100 160 L104 146 Z" fill={c2} />
+          <path d="M84 131 L100 166 L92 140 Z" fill={shade(c1, -0.12)} />
+          <path d="M116 131 L100 166 L108 140 Z" fill={shade(c1, -0.12)} />
+          {[170, 178].map((y) => <circle key={y} cx="100" cy={y} r="2.2" fill="#D4D4D8" />)}
+          <path d="M114 150 L124 148 L124 152 Z" fill="#FFFFFF" />
+        </>
+      )}
+      {item.style === 'polo' && (
+        <>
+          <path d="M84 130 L100 140 L116 130 L118 138 L100 146 L82 138 Z" fill={c2} />
+          <rect x="98" y="140" width="4" height="16" fill={shade(c1, -0.12)} />
+          {[146, 152].map((y) => <circle key={y} cx="100" cy={y} r="1.8" fill={c2} />)}
+        </>
+      )}
+      {item.style === 'vest' && (
+        <>
+          <path d="M70 140 Q70 130 84 130 L100 160 L116 130 Q130 130 130 140 L132 180 Q132 185 127 185 L73 185 Q68 185 68 180 Z" fill={c1} />
+          <path d="M86 130 L100 160 L114 130" fill={c2} />
+          {[0, 1, 2, 3].map((i) => <path key={i} d={`M74 ${150 + i * 8} L126 ${150 + i * 8}`} stroke={shade(c1, -0.1)} strokeWidth="1.5" strokeDasharray="3 3" />)}
+          <path d="M100 160 L100 184" stroke={shade(c1, -0.2)} strokeWidth="1.5" />
+        </>
+      )}
+      {item.style === 'jersey' && (
+        <>
+          <path d="M84 130 Q100 146 116 130" fill="none" stroke={c2} strokeWidth="4" />
+          <text x="100" y="170" textAnchor="middle" fontSize="22" fontWeight="900" fill={c2}>23</text>
+          <rect x="68" y="178" width="64" height="5" fill={c2} />
+        </>
+      )}
+      {item.style === 'aloha' && (
+        <>
+          {[[80, 146], [112, 142], [92, 166], [122, 172], [76, 176]].map(([x, y], i) => (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-4" rx="3" ry="4.5" fill={c2} transform={`rotate(${a})`} />)}
+              <circle r="2" fill="#FFFFFF" />
+            </g>
+          ))}
+          <path d="M86 130 L100 144 L114 130" fill="none" stroke="#FFFFFF" strokeWidth="3" />
+          <path d="M100 144 L100 184" stroke={shade(c1, -0.15)} strokeWidth="1.5" />
+        </>
+      )}
+      {item.style === 'blouse' && (
+        <>
+          <path d="M82 132 Q86 142 92 134 Q96 144 100 136 Q104 144 108 134 Q114 142 118 132 Q110 126 100 126 Q90 126 82 132 Z" fill={c2} />
+          <path d="M100 138 Q92 132 92 140 Q92 146 100 142 Q108 146 108 140 Q108 132 100 138 Z" fill={item.c2 === '#E9468F' ? c2 : '#E9A3BE'} />
+          {[152, 162, 172].map((y) => <circle key={y} cx="100" cy={y} r="2" fill={shade(c1, -0.15)} />)}
+        </>
+      )}
+      {item.style === 'puff' && <path d="M88 131 Q100 140 112 131" fill="none" stroke={shade(c1, -0.12)} strokeWidth="3" strokeLinecap="round" />}
+      {item.style === 'cardigan' && (
+        <>
+          <path d="M90 130 L100 150 L110 130 L110 185 L90 185 Z" fill={c2} />
+          <path d="M90 130 L100 150 L110 130" fill="none" stroke={shade(c1, -0.1)} strokeWidth="2" />
+          {[158, 168, 178].map((y) => <circle key={y} cx="88" cy={y} r="2.4" fill="#FFFFFF" stroke={shade(c1, -0.2)} />)}
+          <rect x="68" y="178" width="22" height="7" rx="3" fill={shade(c1, -0.08)} />
+          <rect x="110" y="178" width="22" height="7" rx="3" fill={shade(c1, -0.08)} />
+        </>
+      )}
+      {item.style === 'sailor' && (
+        <>
+          <path d="M76 132 L100 156 L124 132 L130 150 L100 164 L70 150 Z" fill={c2} />
+          <path d="M80 140 L100 158 L120 140" fill="none" stroke="#FFFFFF" strokeWidth="2" />
+          <path d="M100 158 L92 172 L100 168 L108 172 Z" fill="#E5484D" />
+        </>
+      )}
+      {(item.style === 'dress' || item.style === 'dressdot') && (
+        <>
+          <path d="M70 164 L130 164 L131 170 L69 170 Z" fill={c2} />
+          <path d="M100 164 L92 160 L92 172 Z M100 164 L108 160 L108 172 Z" fill={c2} />
+          <path d="M88 131 Q100 140 112 131" fill="none" stroke={shade(c1, -0.12)} strokeWidth="3" />
+          {item.style === 'dress' &&
+            [[80, 182], [104, 188], [124, 182], [92, 196], [118, 198], [84, 146], [116, 150]].map(([x, y], i) => (
+              <g key={i} transform={`translate(${x} ${y})`}>
+                {[0, 90, 180, 270].map((a) => <circle key={a} cx="0" cy="-3" r="2.6" fill={c2} transform={`rotate(${a})`} />)}
+                <circle r="1.6" fill="#FFD54F" />
+              </g>
+            ))}
+          {item.style === 'dressdot' && [[78, 180], [96, 186], [114, 180], [128, 194], [72, 196], [104, 198], [86, 148], [112, 146]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.4" fill={c2} />)}
+          <path d="M56 200 Q100 210 144 200" fill="none" stroke={shade(c1, -0.1)} strokeWidth="2" strokeDasharray="4 3" />
+        </>
+      )}
+      {item.style === 'puffer' && (
+        <>
+          {[146, 160, 174].map((y) => <path key={y} d={`M69 ${y} Q100 ${y + 4} 131 ${y}`} stroke={c2} strokeWidth="2.5" fill="none" />)}
+          <path d="M84 126 Q100 120 116 126 L118 136 Q100 132 82 136 Z" fill={c2} />
+          <path d="M100 136 L100 184" stroke="#9CA3AF" strokeWidth="2" />
         </>
       )}
       {item.style === 'sweat' && <rect x="68" y="178" width="64" height="7" rx="3.5" fill={shade(c1, -0.1)} />}
@@ -348,7 +510,23 @@ function Torso({ item, fill }: { item: Item; fill: string }) {
 }
 
 function Arm({ x, item, fill, skin }: { x: number; item: Item; fill: string; skin: string }) {
-  const short = item.style === 'tee' || item.style === 'stripe';
+  if (item.style === 'jersey')
+    return (
+      <g>
+        <rect x={x + 2} y="140" width="12" height="32" rx="6" fill={skin} />
+        <circle cx={x + 8} cy="174" r="8" fill={skin} />
+      </g>
+    );
+  if (item.style === 'puff' || item.style === 'dress' || item.style === 'dressdot' || item.style === 'sailor')
+    return (
+      <g>
+        <rect x={x + 2} y="148" width="12" height="24" rx="6" fill={skin} />
+        <ellipse cx={x + 8} cy="146" rx="11" ry="10" fill={fill} />
+        <circle cx={x + 8} cy="174" r="8" fill={skin} />
+      </g>
+    );
+  const short = item.style === 'tee' || item.style === 'stripe' || item.style === 'polo' || item.style === 'aloha';
+  const vestFill = item.style === 'vest' ? item.c2 ?? '#FFFFFF' : null;
   const cuff = item.style === 'hanbok' ? (x < 100 ? '#60A5FA' : '#F472B6') : item.style === 'santa' ? '#FFFFFF' : null;
   return (
     <g>
@@ -360,9 +538,11 @@ function Arm({ x, item, fill, skin }: { x: number; item: Item; fill: string; ski
         </>
       ) : (
         <>
-          <rect x={x} y="138" width="16" height="34" rx="8" fill={fill} />
+          <rect x={x} y="138" width="16" height="34" rx="8" fill={vestFill ?? fill} />
           {cuff && <rect x={x} y="164" width="16" height="7" rx="3" fill={cuff} />}
           {item.style === 'uniform' && <rect x={x} y="158" width="16" height="4" fill={item.c2} />}
+          {(item.style === 'shirt' || item.style === 'vest' || item.style === 'blouse') && <rect x={x} y="164" width="16" height="6" rx="2" fill={item.style === 'vest' ? item.c2 ?? '#FFF' : shade(item.c1, -0.06)} />}
+          {item.style === 'puffer' && [148, 158].map((y) => <path key={y} d={`M${x} ${y} L${x + 16} ${y}`} stroke={item.c2} strokeWidth="2" />)}
         </>
       )}
       <circle cx={x + 8} cy="174" r="8" fill={skin} />
@@ -378,6 +558,14 @@ function Hips({ item }: { item: Item }) {
       <g>
         <path d="M70 172 L130 172 L140 200 Q100 206 60 200 Z" fill={c1} />
         {item.style === 'pleat' && [78, 90, 100, 110, 122].map((x) => <path key={x} d={`M${x + (x - 100) * 0.05} 176 L${x + (x - 100) * 0.3} 202`} stroke={shade(c1, -0.15)} strokeWidth="2" />)}
+        <rect x="70" y="172" width="60" height="6" rx="3" fill={shade(c1, -0.08)} />
+      </g>
+    );
+  if (item.style === 'longskirt')
+    return (
+      <g>
+        <path d="M70 172 L130 172 L142 210 Q100 216 58 210 Z" fill={c1} />
+        {[80, 92, 100, 108, 120].map((x) => <path key={x} d={`M${x} 176 L${x + (x - 100) * 0.4} 210`} stroke={shade(c1, -0.12)} strokeWidth="1.6" />)}
         <rect x="70" y="172" width="60" height="6" rx="3" fill={shade(c1, -0.08)} />
       </g>
     );
@@ -413,7 +601,24 @@ function Leg({ x, bottom, showSkin }: { x: number; bottom: Item | null; showSkin
     case 'pleat':
       return <rect x={x + 1} y="190" width="17" height="16" rx="7" fill={skin} />;
     case 'hanbok':
-      return null;
+    case 'longskirt':
+      return <rect x={x + 3} y="202" width="13" height="4" fill={skin} />;
+    case 'leggings':
+      return <rect x={x + 1} y="184" width="17" height="22" rx="7" fill={c1} />;
+    case 'wide':
+      return (
+        <g>
+          <path d={`M${x - 2} 184 L${x + 21} 184 L${x + 23} 206 L${x - 4} 206 Z`} fill={c1} />
+          <path d={`M${x + 9.5} 186 L${x + 9.5} 205`} stroke={shade(c1, -0.12)} strokeWidth="1.2" />
+        </g>
+      );
+    case 'suitpants':
+      return (
+        <g>
+          <rect x={x} y="184" width="19" height="22" rx="6" fill={c1} />
+          <path d={`M${x + 9.5} 186 L${x + 9.5} 205`} stroke={shade(c1, 0.12)} strokeWidth="1.2" />
+        </g>
+      );
     default:
       return (
         <g>
@@ -454,6 +659,37 @@ function Shoe({ cx, item }: { cx: number; item: Item }) {
           <ellipse cx={cx} cy="208" rx="12" ry="7" fill={c1} />
           <path d={`M${cx - 8} 204 L${cx + 8} 204`} stroke={c2} strokeWidth="2.5" strokeLinecap="round" />
           <circle cx={cx + 6} cy="204" r="2" fill="#FFFFFF" />
+        </g>
+      );
+    case 'loafer':
+      return (
+        <g>
+          <ellipse cx={cx} cy="208" rx="13" ry="6.5" fill={c1} />
+          <path d={`M${cx - 6} 204 Q${cx} 200 ${cx + 6} 204`} stroke={c2} strokeWidth="2" fill="none" />
+          <ellipse cx={cx - 4} cy="206" rx="4" ry="1.6" fill="#FFFFFF" opacity="0.35" />
+          <rect x={cx - 13} y="211" width="26" height="2.5" rx="1.2" fill={c2} />
+        </g>
+      );
+    case 'heel':
+      return (
+        <g>
+          <path d={`M${cx - 11} 210 Q${cx - 12} 202 ${cx - 2} 202 L${cx + 10} 206 Q${cx + 13} 208 ${cx + 11} 211 Z`} fill={c1} />
+          <rect x={cx - 11} y="208" width="3" height="7" rx="1" fill={c2} />
+          <circle cx={cx + 3} cy="203.5" r="2" fill="#FFFFFF" opacity="0.6" />
+        </g>
+      );
+    case 'flat':
+      return (
+        <g>
+          <ellipse cx={cx} cy="209" rx="12" ry="5.5" fill={c1} />
+          <path d={`M${cx - 3} 205 L${cx - 7} 202 L${cx - 7} 208 Z M${cx - 3} 205 L${cx + 1} 202 L${cx + 1} 208 Z`} fill={c2} />
+        </g>
+      );
+    case 'sandal':
+      return (
+        <g>
+          <ellipse cx={cx} cy="210" rx="12" ry="4" fill={c1} />
+          <path d={`M${cx - 8} 206 L${cx + 8} 206 M${cx - 5} 202 L${cx + 5} 202`} stroke={c1} strokeWidth="3" strokeLinecap="round" />
         </g>
       );
     case 'slipper':
@@ -606,6 +842,100 @@ function Acc({ item }: { item: Item }) {
           <circle cx="178" cy="72" r="10" fill={c2} />
         </g>
       );
+    case 'mustache':
+      return <path d="M100 108 Q90 102 80 108 Q78 116 86 114 Q94 112 100 110 Q106 112 114 114 Q122 116 120 108 Q110 102 100 108 Z" fill={c1} />;
+    case 'beard':
+      return (
+        <g fill={c1}>
+          <path d="M54 104 Q56 150 100 150 Q144 150 146 104 Q138 128 124 126 Q112 136 100 130 Q88 136 76 126 Q62 128 54 104 Z" />
+          <path d="M100 108 Q90 104 82 110 Q90 114 100 111 Q110 114 118 110 Q110 104 100 108 Z" />
+        </g>
+      );
+    case 'bowtie':
+      return (
+        <g transform="translate(100 134)">
+          <path d="M0 0 L-14 -8 L-14 8 Z" fill={c1} />
+          <path d="M0 0 L14 -8 L14 8 Z" fill={c1} />
+          <rect x="-4" y="-4" width="8" height="8" rx="2" fill={c2} />
+        </g>
+      );
+    case 'fedora':
+      return (
+        <g>
+          <ellipse cx="100" cy="58" rx="74" ry="13" fill={c1} />
+          <path d="M54 58 Q54 16 100 14 Q146 16 146 58 Z" fill={c1} />
+          <path d="M86 18 Q100 30 114 18" stroke={c2} strokeWidth="3" fill="none" />
+          <rect x="54" y="44" width="92" height="9" fill={c2} />
+        </g>
+      );
+    case 'squareglasses':
+      return (
+        <g fill="none" stroke={c1} strokeWidth="4">
+          <rect x="62" y="86" width="30" height="24" rx="5" fill="#FFFFFF" fillOpacity="0.15" />
+          <rect x="108" y="86" width="30" height="24" rx="5" fill="#FFFFFF" fillOpacity="0.15" />
+          <path d="M92 96 L108 96 M62 94 L46 90 M138 94 L154 90" />
+        </g>
+      );
+    case 'earring':
+      return (
+        <g>
+          <circle cx="44" cy="106" r="5" fill={c1} stroke={c2} strokeWidth="1.5" />
+          <circle cx="156" cy="106" r="5" fill={c1} stroke={c2} strokeWidth="1.5" />
+          <circle cx="42.5" cy="104.5" r="1.5" fill="#FFFFFF" />
+          <circle cx="154.5" cy="104.5" r="1.5" fill="#FFFFFF" />
+        </g>
+      );
+    case 'necklace':
+      return (
+        <g>
+          <path d="M84 131 Q100 146 116 131" fill="none" stroke={c1} strokeWidth="2" />
+          <path d="M100 148 Q94 140 94 144 Q94 148 100 152 Q106 148 106 144 Q106 140 100 148 Z" fill={c2} />
+        </g>
+      );
+    case 'ribbonband':
+      return (
+        <g>
+          <path d="M44 74 Q46 28 100 26 Q154 28 156 74" fill="none" stroke={c1} strokeWidth="7" />
+          <g transform="translate(120 32) rotate(18)">
+            <path d="M0 0 L-18 -12 L-18 12 Z" fill={c1} />
+            <path d="M0 0 L18 -12 L18 12 Z" fill={c1} />
+            <circle r="5" fill={c2} />
+          </g>
+        </g>
+      );
+    case 'pearlband':
+      return (
+        <g>
+          {Array.from({ length: 11 }, (_, i) => {
+            const a = Math.PI + (i / 10) * Math.PI;
+            return <circle key={i} cx={100 + Math.cos(a) * 54} cy={74 + Math.sin(a) * 48} r="5" fill={c1} stroke={c2} />;
+          })}
+        </g>
+      );
+    case 'beret':
+      return (
+        <g>
+          <ellipse cx="96" cy="40" rx="62" ry="24" fill={c1} transform="rotate(-8 96 40)" />
+          <rect x="96" y="10" width="4" height="10" rx="2" fill={shade(c1, -0.2)} />
+        </g>
+      );
+    case 'hairpin':
+      return (
+        <g>
+          <rect x="54" y="62" width="20" height="6" rx="3" fill={c1} transform="rotate(30 64 65)" />
+          <rect x="126" y="58" width="20" height="6" rx="3" fill={c2} transform="rotate(-30 136 61)" />
+          <rect x="132" y="70" width="16" height="5" rx="2.5" fill={c1} transform="rotate(-30 140 72)" />
+        </g>
+      );
+    case 'scarf':
+      return (
+        <g>
+          <path d="M72 126 Q100 140 128 126 L130 138 Q100 152 70 138 Z" fill={c1} />
+          <rect x="108" y="136" width="13" height="30" rx="3" fill={c1} />
+          {[142, 150, 158].map((y) => <path key={y} d={`M108 ${y} L121 ${y}`} stroke={c2} strokeWidth="2" />)}
+          <path d="M80 130 L80 140 M100 134 L100 146 M118 130 L118 140" stroke={c2} strokeWidth="2" />
+        </g>
+      );
     case 'halo':
       return <ellipse cx="100" cy="10" rx="34" ry="9" fill="none" stroke={c1} strokeWidth="6" style={{ filter: `drop-shadow(0 0 6px ${c2})` }} />;
     default:
@@ -622,6 +952,17 @@ const THUMB_VIEW: Record<ItemCat, string> = {
   acc: '20 -10 160 150',
 };
 
+const NECK = ['bowtie', 'necklace', 'scarf'];
+const FACE = ['mustache', 'beard', 'earring', 'glasses', 'sunglasses', 'squareglasses'];
+function thumbView(item: Item) {
+  if (item.cat === 'top' && (item.style === 'dress' || item.style === 'dressdot')) return '40 114 120 100';
+  if (item.cat === 'hair' && ['long', 'wavelong', 'hime', 'halfup', 'braid', 'highpony', 'pony', 'pig'].includes(item.style)) return '20 -6 162 196';
+  if (item.cat === 'bottom' && (item.style === 'longskirt' || item.style === 'hanbok')) return '48 164 104 54';
+  if (item.cat === 'acc' && NECK.includes(item.style)) return '50 90 100 90';
+  if (item.cat === 'acc' && FACE.includes(item.style)) return '30 50 140 110';
+  return THUMB_VIEW[item.cat];
+}
+
 export function PartThumb({ item }: { item: Item }) {
   const base = { hair: 'h_short_br', top: 't_tee_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_none' };
   const look = { ...base, [item.cat]: item.id } as Look;
@@ -629,7 +970,7 @@ export function PartThumb({ item }: { item: Item }) {
     return <span className="text-[13px] font-bold text-sub">없음</span>;
   return (
     <div className="h-full w-full">
-      <CharacterSvg look={look} layers={[item.cat]} viewBox={THUMB_VIEW[item.cat]} animate={false} faintHead={item.cat === 'acc'} />
+      <CharacterSvg look={look} layers={[item.cat]} viewBox={thumbView(item)} animate={false} faintHead={item.cat === 'acc'} />
     </div>
   );
 }

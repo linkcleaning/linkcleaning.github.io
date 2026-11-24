@@ -36,7 +36,7 @@ function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) 
   return <span ref={ref}>{decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString()}</span>;
 }
 
-export default function HomeScreen({ tracker, health, onGoMap, onCloset }: { tracker: Tracker; health: HealthSync; onGoMap: () => void; onCloset: () => void }) {
+export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewLand }: { tracker: Tracker; health: HealthSync; onGoMap: () => void; onCloset: () => void; onViewLand: (id: RoleId) => void }) {
   const { snap, me, backend } = useFamily();
   const [unit, setUnit] = useState<'steps' | 'km'>('steps');
   const [rankOpen, setRankOpen] = useState(false);
@@ -162,7 +162,9 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset }: { tra
       {/* 가족 리더보드 */}
       <Card className="mt-8">
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="font-display font-extrabold tracking-tight text-[19px] text-ink">오늘 우리 가족</h3>
+          <h3 className="font-display font-extrabold tracking-tight text-[19px] text-ink">
+            오늘 우리 가족<span className="ml-2 text-[11px] font-semibold text-sub">누르면 그 사람 땅 보기</span>
+          </h3>
           <span className="flex items-center gap-1 text-[11px] text-mint">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-mint" /> 실시간
           </span>
@@ -171,6 +173,7 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset }: { tra
           {leaders.map(({ m, day, tiles }, i) => (
             <li key={m.id} className="flex items-center gap-3 py-2.5">
               <span className={`w-5 text-center font-display font-extrabold tracking-tight text-[17px] ${i === 0 ? 'text-gold' : 'text-sub'}`}>{i + 1}</span>
+              <button onClick={() => onViewLand(m.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-70">
               <MiniAvatar member={m.id} look={m.look} size={38} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-[15px] font-bold text-ink">
@@ -181,6 +184,7 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset }: { tra
                   {unit === 'steps' ? `${fmtNum(day.steps)}걸음` : `${fmtKm(day.meters)}km`} · 땅 <b style={{ color: roleOf(m.id).color }}>{tiles}칸</b>
                 </div>
               </div>
+              </button>
               {m.id !== me && (
                 <button onClick={() => cheer(m.id)} className="relative rounded-full bg-paper p-2 text-[#F43F5E] active:scale-90" aria-label="응원하기">
                   <Heart size={16} fill={cheered === m.id ? '#F43F5E' : 'none'} />
@@ -198,12 +202,12 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset }: { tra
         </ul>
       </Card>
 
-      <RankingSheet open={rankOpen} onClose={() => setRankOpen(false)} counts={counts} />
+      <RankingSheet open={rankOpen} onClose={() => setRankOpen(false)} counts={counts} onPick={(id) => { setRankOpen(false); onViewLand(id); }} />
     </div>
   );
 }
 
-function RankingSheet({ open, onClose, counts }: { open: boolean; onClose: () => void; counts: Record<RoleId, number> }) {
+function RankingSheet({ open, onClose, counts, onPick }: { open: boolean; onClose: () => void; counts: Record<RoleId, number>; onPick: (id: RoleId) => void }) {
   const { snap, me } = useFamily();
   if (!snap) return null;
   const rows = sortedMembers(snap).sort((a, b) => counts[b.id] - counts[a.id]);
@@ -213,7 +217,7 @@ function RankingSheet({ open, onClose, counts }: { open: boolean; onClose: () =>
     <Sheet open={open} onClose={onClose} title="가족 땅따먹기 순위">
       <div className="space-y-3">
         {rows.map((m, i) => (
-          <div key={m.id} className={`flex items-center gap-3 rounded-2xl p-3 ${m.id === me ? 'bg-mint-soft' : 'bg-mist'}`}>
+          <button key={m.id} onClick={() => onPick(m.id)} className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left active:opacity-70 ${m.id === me ? 'bg-mint-soft' : 'bg-mist'}`}>
             <span className="w-7 text-center font-display font-extrabold tracking-tight text-[20px] text-sub">{medals[i] ?? i + 1}</span>
             <MiniAvatar member={m.id} look={m.look} size={40} />
             <div className="flex-1">
@@ -225,7 +229,7 @@ function RankingSheet({ open, onClose, counts }: { open: boolean; onClose: () =>
                 <motion.div className="h-full rounded-full" style={{ background: roleOf(m.id).color }} initial={{ width: 0 }} animate={{ width: `${(counts[m.id] / max) * 100}%` }} />
               </div>
             </div>
-          </div>
+          </button>
         ))}
       </div>
       <p className="mt-4 text-center text-[12px] text-sub">

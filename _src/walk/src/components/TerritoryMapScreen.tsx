@@ -15,7 +15,7 @@ import { sortedMembers, tileCounts } from '../lib/game';
 import { tileBounds, tileCenter, tilesInBounds } from '../lib/grid';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Look, RoleId, roleOf, RULES, Snapshot } from '../lib/types';
-import { HeadSvg } from './CharacterAvatar';
+import { HeadSvg, MiniAvatar } from './CharacterAvatar';
 
 const FOOT_SVG = (c: string) =>
   `<svg viewBox="0 0 24 24" width="13" height="13"><g fill="${c}"><ellipse cx="9" cy="15" rx="3.6" ry="5"/><circle cx="6" cy="8.4" r="1.4"/><circle cx="8.6" cy="7.2" r="1.4"/><circle cx="11.2" cy="7.6" r="1.3"/><ellipse cx="16.5" cy="10" rx="3" ry="4.2"/><circle cx="14.6" cy="4.4" r="1.1"/><circle cx="16.8" cy="3.6" r="1.1"/><circle cx="19" cy="4.4" r="1"/></g></svg>`;
@@ -77,7 +77,7 @@ function Follow({ lat, lng, follow }: { lat: number; lng: number; follow: boolea
   return null;
 }
 
-export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
+export default function TerritoryMapScreen({ tracker, focus, setFocus }: { tracker: Tracker; focus: RoleId | null; setFocus: (id: RoleId | null) => void }) {
   const { snap, me, backend } = useFamily();
   const [view, setView] = useState<{ b: L.LatLngBounds; z: number } | null>(null);
   const [testMode, setTestMode] = useState(false);
@@ -110,26 +110,34 @@ export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
 
   return (
     <div className="relative h-full w-full bg-cloud">
-      <MapContainer center={[tracker.pos.lat, tracker.pos.lng]} zoom={16} minZoom={12} maxZoom={19} zoomControl={false} attributionControl className="h-full w-full">
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
-          subdomains="abcd"
-          className="bdj-pastel"
-        />
+      <MapContainer center={[tracker.pos.lat, tracker.pos.lng]} zoom={16} minZoom={7} maxZoom={19} zoomControl={false} attributionControl className="h-full w-full">
+        <BaseTiles />
         <ViewWatcher onChange={onView} onDrag={() => setFollow(false)} />
-        <Follow lat={tracker.pos.lat} lng={tracker.pos.lng} follow={follow} />
-        {view && <GridLayer snap={snap} view={view} me={me} currentTileId={tracker.currentTileId} testMode={testMode} onTileClick={(id) => tracker.simWalkInTile(id, 25)} />}
+        <Follow lat={tracker.pos.lat} lng={tracker.pos.lng} follow={follow && !focus} />
+        {focus && <FocusFit snap={snap} focus={focus} />}
+        {view && <GridLayer snap={snap} view={view} me={me} focus={focus} currentTileId={tracker.currentTileId} testMode={testMode} onTileClick={(id) => tracker.simWalkInTile(id, 25)} />}
         <Marker position={[tracker.pos.lat, tracker.pos.lng]} icon={meIcon(me, snap.members[me].look, tracker.isMoving)} zIndexOffset={1000} interactive={false} />
       </MapContainer>
 
       {/* 상단 대결 게이지 */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] p-3">
-        <BattleGauge snap={snap} counts={counts} me={me} />
+        <BattleGauge snap={snap} counts={counts} me={me} onPick={(id) => { setFollow(false); setFocus(id); }} />
+        {focus && (
+          <div className="pointer-events-auto mt-2 flex items-center gap-2.5 rounded-full bg-paper/95 py-1.5 pl-1.5 pr-2 shadow-card">
+            <MiniAvatar member={focus} look={snap.members[focus]?.look} size={32} />
+            <span className="flex-1 text-[14px] font-bold text-ink">
+              {focus === me ? '내' : `${snap.members[focus]?.name}의`} 땅 <b style={{ color: roleOf(focus).color }}>{counts[focus] ?? 0}칸</b>
+              {!counts[focus] && <span className="ml-1 text-[12px] font-semibold text-sub">아직 없어요</span>}
+            </span>
+            <button onClick={() => { setFocus(null); setFollow(true); }} className="rounded-full bg-mist px-3 py-1.5 text-[12px] font-bold text-sub">
+              전체 보기
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 오른쪽 버튼 */}
-      <div className="absolute right-3 top-[150px] z-[1000] flex flex-col gap-2">
+      <div className={`absolute right-3 ${focus ? 'top-[200px]' : 'top-[150px]'} z-[1000] flex flex-col gap-2`}>
         <button
           onClick={async () => {
             setFollow(true);
@@ -226,10 +234,68 @@ export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
   );
 }
 
+// ── 바탕 지도: CARTO(연한 톤) → 안 되면 OpenStreetMap 으로 자동 전환 ──
+const TILE_SOURCES = [
+  {
+    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    subdomains: 'abcd',
+  },
+  {
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    subdomains: 'abc',
+  },
+];
+
+function BaseTiles() {
+  const [src, setSrc] = useState(() => Number(localStorage.getItem('bdj_tiles') || 0) % TILE_SOURCES.length);
+  const errors = useRef(0);
+  const loaded = useRef(0);
+  const t = TILE_SOURCES[src];
+  return (
+    <TileLayer
+      key={src}
+      url={t.url}
+      attribution={t.attribution}
+      subdomains={t.subdomains}
+      maxZoom={19}
+      opacity={0.9}
+      eventHandlers={{
+        tileload: () => {
+          loaded.current++;
+        },
+        tileerror: () => {
+          errors.current++;
+          if (errors.current >= 4 && loaded.current === 0 && src < TILE_SOURCES.length - 1) {
+            errors.current = 0;
+            localStorage.setItem('bdj_tiles', String(src + 1));
+            setSrc(src + 1);
+          }
+        },
+      }}
+    />
+  );
+}
+
 // ── 격자 그리기 ──
+function FocusFit({ snap, focus }: { snap: Snapshot; focus: RoleId }) {
+  const map = useMap();
+  useEffect(() => {
+    const own = Object.values(snap.tiles).filter((t) => t.owner === focus);
+    if (!own.length) return;
+    const b = L.latLngBounds(own.flatMap((t) => tileBounds(t.id)));
+    map.fitBounds(b, { padding: [60, 60], maxZoom: 17, animate: true });
+    // 처음 한 번만 맞추기
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus, map]);
+  return null;
+}
+
 function GridLayer({
-  snap, view, me, currentTileId, testMode, onTileClick,
+  snap, view, me, focus, currentTileId, testMode, onTileClick,
 }: {
+  focus: RoleId | null;
   snap: Snapshot;
   view: { b: L.LatLngBounds; z: number };
   me: RoleId;
@@ -247,7 +313,8 @@ function GridLayer({
   const showIcons = z >= 16;
 
   // 축소 상태: 점령된 칸만
-  const owned = z < 14 ? Object.values(snap.tiles).filter((t) => t.owner) : null;
+  const owned = z < 14 ? Object.values(snap.tiles).filter((t) => t.owner && (!focus || t.owner === focus)) : null;
+  const dim = (owner: RoleId) => focus && owner !== focus;
 
   return (
     <>
@@ -277,11 +344,12 @@ function GridLayer({
           );
         }
         const c = roleOf(t.owner).color;
+        const d = dim(t.owner);
         return (
           <Rectangle
             key={id}
             bounds={tileBounds(id)}
-            pathOptions={{ color: c, weight: isCur ? 3 : t.owner === me ? 1.6 : 1, opacity: 0.9, fillColor: c, fillOpacity: t.owner === me ? 0.42 : 0.32 }}
+            pathOptions={{ color: c, weight: isCur ? 3 : t.owner === focus ? 2.4 : t.owner === me ? 1.6 : 1, opacity: d ? 0.15 : 0.9, fillColor: c, fillOpacity: d ? 0.05 : t.owner === focus ? 0.55 : t.owner === me ? 0.42 : 0.32 }}
             eventHandlers={testMode ? { click: () => onTileClick(id) } : undefined}
           />
         );
@@ -289,7 +357,7 @@ function GridLayer({
       {showIcons &&
         ids.map((id) => {
           const t = snap.tiles[id];
-          if (!t?.owner) return null;
+          if (!t?.owner || dim(t.owner)) return null;
           return <Marker key={`m${id}`} position={tileCenter(id)} icon={ownerIcon(t.owner, snap.members[t.owner]?.look ?? roleOf(t.owner).look)} interactive={false} />;
         })}
     </>
@@ -297,7 +365,7 @@ function GridLayer({
 }
 
 // ── 가족 대결 게이지 ──
-function BattleGauge({ snap, counts, me }: { snap: Snapshot; counts: Record<RoleId, number>; me: RoleId }) {
+function BattleGauge({ snap, counts, me, onPick }: { snap: Snapshot; counts: Record<RoleId, number>; me: RoleId; onPick: (id: RoleId) => void }) {
   const members = sortedMembers(snap);
   const total = Math.max(1, members.reduce((a, m) => a + counts[m.id], 0));
   return (
@@ -313,11 +381,11 @@ function BattleGauge({ snap, counts, me }: { snap: Snapshot; counts: Record<Role
       </div>
       <div className="mt-2 grid grid-cols-4 gap-x-1 gap-y-1">
         {[...members].sort((a, b) => counts[b.id] - counts[a.id]).map((m) => (
-          <div key={m.id} className={`flex min-w-0 items-center gap-1 text-[11px] ${m.id === me ? 'font-extrabold' : 'font-semibold'}`} style={{ color: roleOf(m.id).color }}>
+          <button key={m.id} onClick={() => onPick(m.id)} className={`flex min-w-0 items-center gap-1 text-left text-[11px] active:opacity-60 ${m.id === me ? 'font-extrabold' : 'font-semibold'}`} style={{ color: roleOf(m.id).color }}>
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: roleOf(m.id).color }} />
             <span className="truncate">{m.name}</span>
             <span className="shrink-0">{counts[m.id]}</span>
-          </div>
+          </button>
         ))}
       </div>
     </div>

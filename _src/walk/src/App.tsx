@@ -22,6 +22,11 @@ function Shell() {
   const [tab, setTab] = useState<TabId>('home');
   const [closet, setCloset] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [focus, setFocus] = useState<string | null>(null);
+  const viewLand = (id: string) => {
+    setFocus(id);
+    setTab('map');
+  };
   const [bot, setBot] = useState(() => localStorage.getItem('bdj_bot') !== '0');
 
   const health = useWatchHealthSync(backend, me);
@@ -56,9 +61,9 @@ function Shell() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} />}
-            {tab === 'map' && <TerritoryMapScreen tracker={tracker} />}
-            {tab === 'stats' && <StatsScreen />}
+            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} />}
+            {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} />}
+            {tab === 'stats' && <StatsScreen onViewLand={viewLand} />}
             {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} />}
           </motion.div>
         </AnimatePresence>

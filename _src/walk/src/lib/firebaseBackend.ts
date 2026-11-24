@@ -12,7 +12,7 @@ import {
 } from 'firebase/firestore';
 import { computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
 import { firebaseConfig } from './firebaseConfig';
-import { FamilyBackend, Look, Member, RoleId, ROLE_ORDER, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
+import { addRosterEntries, FamilyBackend, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
 
 export async function createFirebaseBackend(familyId: string): Promise<FamilyBackend> {
   const app = getApps()[0] ?? initializeApp(firebaseConfig);
@@ -151,6 +151,16 @@ class FirebaseBackend implements FamilyBackend {
     const { deleteDoc } = await import('firebase/firestore');
     await Promise.all(ids.map((t) => deleteDoc(this.t(t))));
     return ids.length;
+  }
+
+  async adminAddMember(entry: RosterEntry) {
+    addRosterEntries([entry]);
+    await setDoc(this.m(entry.id), defaultMember(entry.id));
+  }
+
+  async adminRemoveMember(id: RoleId) {
+    removeRosterEntry(id);
+    await this.adminClearTiles(id);
   }
 
   dispose() {

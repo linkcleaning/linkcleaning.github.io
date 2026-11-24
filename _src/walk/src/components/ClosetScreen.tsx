@@ -6,8 +6,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
-import { CAT_LABEL, isOwned, Item, ItemCat, ITEM_BY_ID, ITEMS } from '../lib/items';
-import { Look } from '../lib/types';
+import { CAT_LABEL, Gender, isOwned, Item, ItemCat, ITEM_BY_ID, ITEMS } from '../lib/items';
+import { Look, roleOf } from '../lib/types';
 import CharacterAvatar, { PartThumb } from './CharacterAvatar';
 import { Coin, CoinBadge } from './ui';
 
@@ -28,6 +28,7 @@ function Closet({ onClose }: { onClose: () => void }) {
   const [trying, setTrying] = useState<Item | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [gf, setGf] = useState<'all' | Gender>(() => roleOf(me).g);
   const my = snap?.members[me];
 
   const list = useMemo(() => {
@@ -37,9 +38,10 @@ function Closet({ onClose }: { onClose: () => void }) {
       const bought = my.owned.map((id) => ITEM_BY_ID[id]).filter((i) => i && !Object.values(my.look).includes(i.id));
       return [...worn, ...bought];
     }
-    if (tab === 'new') return ITEMS.filter((i) => i.isNew);
-    return ITEMS.filter((i) => i.cat === tab);
-  }, [tab, my]);
+    const byG = (i: Item) => gf === 'all' || i.g === 'u' || i.g === gf;
+    if (tab === 'new') return ITEMS.filter((i) => i.isNew && byG(i));
+    return ITEMS.filter((i) => i.cat === tab && byG(i)).sort((a, b) => (a.g === b.g ? 0 : a.g === gf ? -1 : b.g === gf ? 1 : 0));
+  }, [tab, my, gf]);
 
   if (!snap || !my || !backend) return null;
   const preview: Look = trying ? { ...my.look, [trying.cat]: trying.id } : my.look;
@@ -124,9 +126,25 @@ function Closet({ onClose }: { onClose: () => void }) {
 
       {/* 목록 */}
       <div className="flex-1 overflow-y-auto border-t border-line bg-mist px-5 pb-28 pt-4">
-        <div className="mb-4 rounded-full bg-[#EEF0F2] py-2.5 text-center text-[16px] font-extrabold text-ink">
-          {TABS.find((t) => t.id === tab)?.label}
-          <span className="ml-1.5 text-[13px] font-semibold text-sub">{list.length}</span>
+        <div className="mb-4 flex items-center justify-between rounded-full bg-[#EEF0F2] py-1.5 pl-5 pr-1.5">
+          <span className="text-[16px] font-extrabold text-ink">
+            {TABS.find((t) => t.id === tab)?.label}
+            <span className="ml-1.5 text-[13px] font-semibold text-sub">{list.length}</span>
+          </span>
+          {tab !== 'my' && (
+            <div className="flex gap-1">
+              {([['all', '전체'], ['m', '남자'], ['f', '여자']] as const).map(([k, l]) => (
+                <button
+                  key={k}
+                  onClick={() => setGf(k)}
+                  className="rounded-full px-3 py-1.5 text-[13px] font-bold"
+                  style={gf === k ? { background: k === 'm' ? '#3B82F6' : k === 'f' ? '#E9468F' : '#16181D', color: '#FFF' } : { color: '#8A90A0' }}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="grid grid-cols-4 gap-2.5">
           {list.map((it) => {
@@ -137,15 +155,23 @@ function Closet({ onClose }: { onClose: () => void }) {
               <button
                 key={it.id}
                 onClick={() => pick(it)}
-                className="relative flex aspect-square flex-col items-center justify-center rounded-[18px] p-2 transition active:scale-95"
+                className="relative flex aspect-[4/5] flex-col items-center justify-start rounded-[18px] px-1.5 pb-1.5 pt-2 transition active:scale-95"
                 style={{ background: worn ? '#D3EEE5' : '#FFFFFF', boxShadow: sel ? 'inset 0 0 0 2.5px #F0C66B' : undefined }}
                 title={it.name}
               >
-                <PartThumb item={it} />
-                {!owned && (
-                  <span className="absolute bottom-1.5 flex items-center gap-0.5 rounded-full bg-paper/90 px-1.5 py-0.5 text-[10px] font-extrabold text-gold-deep shadow-sm">
-                    <Coin size={10} />
-                    {it.price}
+                <div className="relative w-full flex-1">
+                  <PartThumb item={it} />
+                  {!owned && (
+                    <span className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-paper/95 px-1.5 py-0.5 text-[10px] font-extrabold text-gold-deep shadow-sm">
+                      <Coin size={10} />
+                      {it.price}
+                    </span>
+                  )}
+                </div>
+                <span className="mt-1 line-clamp-2 w-full text-center text-[10px] font-semibold leading-[1.2] text-ink/80">{it.name}</span>
+                {it.g !== 'u' && (
+                  <span className="absolute left-1.5 top-1.5 rounded-md px-1 text-[9px] font-extrabold text-white" style={{ background: it.g === 'm' ? '#3B82F6' : '#E9468F' }}>
+                    {it.g === 'm' ? '남' : '여'}
                   </span>
                 )}
                 {it.isNew && !owned && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#E5484D]" />}

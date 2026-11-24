@@ -4,7 +4,7 @@
 //  · 4초마다 새로 읽어 가족 화면을 맞추고, 코인은 '변한 만큼만' 더해서 덮어쓰기 방지
 // ───────────────────────────────────────────────
 import { computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
-import { FamilyBackend, FamilyEvent, Look, Member, RoleId, ROLE_ORDER, Snapshot, Tile, WalkResult } from './types';
+import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
 
 export const SHARED_URL = 'https://link-derby-default-rtdb.asia-southeast1.firebasedatabase.app';
 
@@ -61,11 +61,16 @@ class SharedBackend implements FamilyBackend {
   private rawMembers: Record<string, Partial<Member>> | null = null;
 
   private async pull() {
-    const [members, tiles, events] = await Promise.all([
+    const [roster, members, tiles, events] = await Promise.all([
+      this.req<Record<string, RosterEntry> | null>('roster'),
       this.req<Record<string, Partial<Member>> | null>('members'),
       this.req<Record<string, Tile> | null>('tiles'),
       this.req<Record<string, Omit<FamilyEvent, 'id'>> | null>('events', 'GET', undefined, '?orderBy=%22$key%22&limitToLast=60'),
     ]);
+    const extra = Object.values(roster ?? {});
+    addRosterEntries(extra);
+    // 다른 폰에서 명단에서 뺀 사람 정리
+    for (const r of [...ROSTER]) if (!BASE_IDS.includes(r.id) && !roster?.[r.id]) removeRosterEntry(r.id);
     this.rawMembers = members;
     const m: Snapshot['members'] = {};
     for (const id of ROLE_ORDER) m[id] = normalizeMember(id, members?.[id]);
@@ -202,6 +207,22 @@ class SharedBackend implements FamilyBackend {
     await this.log('clear', id ?? 'all', ids.length);
     await this.pull();
     return ids.length;
+  }
+
+  async adminAddMember(entry: RosterEntry) {
+    await this.req('', 'PATCH', { [`roster/${entry.id}`]: entry, [`members/${entry.id}`]: normalizeMember(entry.id, null) });
+    addRosterEntries([entry]);
+    await this.log('add', entry.id, 0);
+    await this.pull();
+  }
+
+  async adminRemoveMember(id: RoleId) {
+    if (BASE_IDS.includes(id)) return;
+    await this.req(`roster/${id}`, 'DELETE');
+    removeRosterEntry(id);
+    await this.adminClearTiles(id);
+    await this.log('remove', id, 0);
+    await this.pull();
   }
 
   dispose() {

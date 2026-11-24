@@ -27,7 +27,7 @@ export function lastNDays(n: number): string[] {
 export const emptyDay = (): DayStat => ({ steps: 0, meters: 0, captured: 0, stolen: 0 });
 
 export function defaultMember(id: RoleId): Member {
-  return { id, name: roleOf(id).nick, coins: RULES.START_COINS, look: { ...roleOf(id).look }, owned: [], daily: {}, lastTileId: null, lastSeen: 0 };
+  return { id, name: roleOf(id).nick, coins: RULES.START_COINS, look: { ...roleOf(id).look }, owned: Object.values(roleOf(id).look), daily: {}, lastTileId: null, lastSeen: 0 };
 }
 
 /** 서버에서 읽은 값에 빠진 칸 채우기 */

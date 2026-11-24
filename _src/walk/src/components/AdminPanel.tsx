@@ -3,13 +3,13 @@
 //  · 코인 넣기 · 빼기 · 금액 맞추기 · 아이템 선물 · 땅 비우기(새 시즌)
 // ───────────────────────────────────────────────
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, Gift, Lock, Trash2 } from 'lucide-react';
+import { ChevronLeft, Gift, Lock, Trash2, UserMinus, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import { tileCounts } from '../lib/game';
 import { ITEMS } from '../lib/items';
 import { checkAdmin, setAdminPin } from '../lib/sharedBackend';
-import { RoleId, roleOf, ROLE_ORDER } from '../lib/types';
+import { BASE_IDS, newRosterEntry, RoleId, roleOf, ROLE_ORDER } from '../lib/types';
 import { MiniAvatar } from './CharacterAvatar';
 import { Coin } from './ui';
 
@@ -103,6 +103,9 @@ function Manage() {
   const [gift, setGift] = useState('');
   const [toast, setToast] = useState('');
   const [busy, setBusy] = useState(false);
+  const [nk, setNk] = useState('');
+  const [rn, setRn] = useState('');
+  const [gd, setGd] = useState<'m' | 'f'>('m');
   if (!snap || !backend) return null;
   const counts = tileCounts(snap);
 
@@ -192,11 +195,45 @@ function Manage() {
                   >
                     <Trash2 size={14} /> 이 사람 땅 모두 비우기
                   </button>
+                  {!BASE_IDS.includes(id) && (
+                    <button
+                      onClick={() => confirm(`${m.name}님을 가족 명단에서 뺄까요? (땅도 같이 비워져요)`) && run(`${m.name} 명단에서 뺐어요`, async () => { await backend.adminRemoveMember(id); setOpen(null); })}
+                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-paper py-2.5 text-[13px] font-bold text-[#C53030]"
+                    >
+                      <UserMinus size={14} /> 명단에서 빼기
+                    </button>
+                  )}
                 </div>
               )}
             </div>
           );
         })}
+      </div>
+
+      {/* 가족 추가 */}
+      <div className="mt-5 rounded-[20px] bg-mist p-4">
+        <div className="flex items-center gap-1.5 text-[16px] font-extrabold text-ink">
+          <UserPlus size={18} className="text-mint" /> 가족 추가
+        </div>
+        <p className="mt-1 text-[12px] text-sub">추가하면 모든 폰의 '나는 누구?' · 순위 · 지도에 바로 나와요. 색은 자동으로 정해져요.</p>
+        <div className="mt-3 flex gap-2">
+          <input value={nk} onChange={(e) => setNk(e.target.value)} maxLength={8} placeholder="별명 (예: 바다돌이)" className="min-w-0 flex-1 rounded-xl bg-paper px-3 py-2.5 text-[15px] outline-none focus:ring-2 focus:ring-mint" />
+          <input value={rn} onChange={(e) => setRn(e.target.value)} maxLength={6} placeholder="이름" className="w-[90px] rounded-xl bg-paper px-3 py-2.5 text-[15px] outline-none focus:ring-2 focus:ring-mint" />
+        </div>
+        <div className="mt-2 flex gap-2">
+          {(['m', 'f'] as const).map((g) => (
+            <button key={g} onClick={() => setGd(g)} className="flex-1 rounded-xl py-2.5 text-[14px] font-bold" style={gd === g ? { background: g === 'm' ? '#3B82F6' : '#E9468F', color: '#FFF' } : { background: '#FFF', color: '#8A90A0' }}>
+              {g === 'm' ? '남자' : '여자'}
+            </button>
+          ))}
+          <button
+            disabled={!nk.trim()}
+            onClick={() => run(`${nk.trim()}님 추가 완료!`, async () => { await backend.adminAddMember(newRosterEntry(nk.trim(), rn.trim(), gd)); setNk(''); setRn(''); })}
+            className="flex-[1.3] rounded-xl bg-mint py-2.5 text-[14px] font-bold text-white disabled:opacity-40"
+          >
+            추가하기
+          </button>
+        </div>
       </div>
 
       <button

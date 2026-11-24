@@ -7,7 +7,7 @@ import {
   computeBuyItem, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
 } from './game';
 import { DEFAULT_CENTER, neighborTiles, tileIdOf } from './grid';
-import { FamilyBackend, FamilyEvent, Look, RoleId, ROLE_ORDER, Snapshot } from './types';
+import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot } from './types';
 
 const MAX_EVENTS = 60;
 
@@ -108,6 +108,7 @@ export class LocalBackend implements FamilyBackend {
   }
 
   subscribe(cb: (s: Snapshot) => void) {
+    for (const id of ROLE_ORDER) if (!this.state.members[id]) this.state.members[id] = defaultMember(id);
     this.listeners.add(cb);
     cb({ ...this.state });
     return () => this.listeners.delete(cb);
@@ -174,6 +175,18 @@ export class LocalBackend implements FamilyBackend {
     this.state = { ...this.state, tiles };
     this.persist();
     return n;
+  }
+
+  async adminAddMember(entry: RosterEntry) {
+    addRosterEntries([entry]);
+    this.state = { ...this.state, members: { ...this.state.members, [entry.id]: defaultMember(entry.id) } };
+    this.persist();
+  }
+
+  async adminRemoveMember(id: RoleId) {
+    if (BASE_IDS.includes(id)) return;
+    removeRosterEntry(id);
+    await this.adminClearTiles(id);
   }
 
   async seedAround(lat: number, lng: number) {

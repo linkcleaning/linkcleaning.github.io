@@ -18,24 +18,86 @@ export interface RosterEntry {
   real: string; // 실명
   color: string; // 지도 땅 색
   soft: string;
+  g: 'm' | 'f';
   look: Look; // 처음 모습
 }
 
 /** 길쭈기 맞고 · 링크 더비와 같은 이름 그대로 */
 export const ROSTER: RosterEntry[] = [
-  { id: 'link', nick: '링크돌이', real: '한승우', color: '#0F9D8F', soft: '#D5F3EF', look: { hair: 'h_wavy_br', top: 't_long_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_leaf' } },
-  { id: 'hana', nick: '하나토탈이', real: '안영삼', color: '#6BA319', soft: '#E6F4D2', look: { hair: 'h_short_bk', top: 't_tee_green', bottom: 'b_cargo', shoes: 's_black', acc: 'a_bucket' } },
-  { id: 'return', nick: '리턴팩토리', real: '한정호', color: '#5C7584', soft: '#E1E8EC', look: { hair: 'h_side_bk', top: 't_hood_gray', bottom: 'b_jogger', shoes: 's_black', acc: 'a_cap_gray' } },
-  { id: 'kihun', nick: '기훈짱', real: '김기훈', color: '#F27A12', soft: '#FFE8D3', look: { hair: 'h_buzz', top: 't_tee_orange', bottom: 'b_shorts', shoes: 's_runner', acc: 'a_band' } },
-  { id: 'gas', nick: '까스돌이', real: '맹길이', color: '#1E88E5', soft: '#DCEBFC', look: { hair: 'h_short_br', top: 't_long_blue', bottom: 'b_slacks', shoes: 's_black', acc: 'a_flame' } },
-  { id: 'soon', nick: '링크순이', real: '이은경', color: '#8E63D9', soft: '#ECE3FA', look: { hair: 'h_bun_br', top: 't_knit_mint', bottom: 'b_skirt', shoes: 's_white', acc: 'a_bow' } },
-  { id: 'pink', nick: '핑크공주', real: '한정민', color: '#E9468F', soft: '#FDE0EE', look: { hair: 'h_long_br', top: 't_tee_pink', bottom: 'b_pleat', shoes: 's_mary', acc: 'a_crown' } },
-  { id: 'cream', nick: '크림어스', real: '박시은', color: '#C58B4E', soft: '#F7EBDD', look: { hair: 'h_bob_br', top: 't_knit_cream', bottom: 'b_slacks', shoes: 's_white', acc: 'a_chef' } },
+  { id: 'link', nick: '링크돌이', g: 'm', real: '한승우', color: '#0F9D8F', soft: '#D5F3EF', look: { hair: 'h_wavy_br', top: 't_long_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_leaf' } },
+  { id: 'hana', nick: '하나토탈이', g: 'm', real: '안영삼', color: '#6BA319', soft: '#E6F4D2', look: { hair: 'h_short_bk', top: 't_tee_green', bottom: 'b_cargo', shoes: 's_black', acc: 'a_bucket' } },
+  { id: 'return', nick: '리턴팩토리', g: 'm', real: '한정호', color: '#5C7584', soft: '#E1E8EC', look: { hair: 'h_side_bk', top: 't_hood_gray', bottom: 'b_jogger', shoes: 's_black', acc: 'a_cap_gray' } },
+  { id: 'kihun', nick: '기훈짱', g: 'm', real: '김기훈', color: '#F27A12', soft: '#FFE8D3', look: { hair: 'h_buzz', top: 't_tee_orange', bottom: 'b_shorts', shoes: 's_runner', acc: 'a_band' } },
+  { id: 'gas', nick: '까스돌이', g: 'm', real: '맹길이', color: '#1E88E5', soft: '#DCEBFC', look: { hair: 'h_short_br', top: 't_long_blue', bottom: 'b_slacks', shoes: 's_black', acc: 'a_flame' } },
+  { id: 'soon', nick: '링크순이', g: 'f', real: '이은경', color: '#8E63D9', soft: '#ECE3FA', look: { hair: 'h_bun_br', top: 't_cardigan_y', bottom: 'b_skirt', shoes: 's_flat', acc: 'a_earring' } },
+  { id: 'pink', nick: '핑크공주', g: 'f', real: '한정민', color: '#E9468F', soft: '#FDE0EE', look: { hair: 'h_long_br', top: 't_dress_flower', bottom: 'b_pleat', shoes: 's_mary', acc: 'a_crown' } },
+  { id: 'cream', nick: '크림어스', g: 'f', real: '박시은', color: '#C58B4E', soft: '#F7EBDD', look: { hair: 'h_wave_br', top: 't_blouse_white', bottom: 'b_long_skirt', shoes: 's_flat', acc: 'a_chef' } },
 ];
 
+export const BASE_IDS = ROSTER.map((r) => r.id);
 export const ROLE_ORDER: RoleId[] = ROSTER.map((r) => r.id);
 export const ROLES: Record<RoleId, RosterEntry> = Object.fromEntries(ROSTER.map((r) => [r.id, r]));
-export const roleOf = (id: RoleId): RosterEntry => ROLES[id] ?? ROSTER[0];
+
+/** 새로 늘어난 가족용 색 */
+export const EXTRA_COLORS: [string, string][] = [
+  ['#D9534F', '#FBE0DF'], ['#00A6A6', '#D2F1F1'], ['#B5651D', '#F4E3D3'], ['#4C6EF5', '#E0E7FF'],
+  ['#C2185B', '#F9D9E6'], ['#7B8D2A', '#ECF0D6'], ['#795548', '#EDE3DF'], ['#E67E22', '#FCE8D5'],
+  ['#2E7D32', '#DCEFDD'], ['#6A1B9A', '#EBDDF3'], ['#00838F', '#D3EEF0'], ['#AD1457', '#F6D5E3'],
+];
+
+export const DEFAULT_LOOK: Record<'m' | 'f', Look> = {
+  m: { hair: 'h_dandy_bk', top: 't_tee_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_none' },
+  f: { hair: 'h_wave_br', top: 't_long_white', bottom: 'b_skirt', shoes: 's_white', acc: 'a_none' },
+};
+
+/** 관리인이 추가한 가족을 명단에 넣기 (저장소에서 읽을 때마다 호출) */
+export function addRosterEntries(list: RosterEntry[]) {
+  let changed = false;
+  for (const r of list) {
+    if (!r?.id) continue;
+    if (!ROLES[r.id]) {
+      ROSTER.push(r);
+      ROLE_ORDER.push(r.id);
+      changed = true;
+    } else if (!BASE_IDS.includes(r.id)) {
+      Object.assign(ROSTER.find((x) => x.id === r.id)!, r);
+    }
+    ROLES[r.id] = ROSTER.find((x) => x.id === r.id)!;
+  }
+  try {
+    localStorage.setItem('bdj_roster_extra', JSON.stringify(ROSTER.filter((x) => !BASE_IDS.includes(x.id))));
+  } catch {
+    /* noop */
+  }
+  return changed;
+}
+
+/** 명단에서 빼기 (추가한 사람만) */
+export function removeRosterEntry(id: RoleId) {
+  if (BASE_IDS.includes(id)) return;
+  const i = ROSTER.findIndex((x) => x.id === id);
+  if (i >= 0) ROSTER.splice(i, 1);
+  const j = ROLE_ORDER.indexOf(id);
+  if (j >= 0) ROLE_ORDER.splice(j, 1);
+  delete ROLES[id];
+  localStorage.setItem('bdj_roster_extra', JSON.stringify(ROSTER.filter((x) => !BASE_IDS.includes(x.id))));
+}
+
+// 앱 시작 때 지난번에 받아 둔 추가 명단 불러오기
+try {
+  addRosterEntries(JSON.parse(localStorage.getItem('bdj_roster_extra') || '[]'));
+} catch {
+  /* noop */
+}
+
+export const roleOf = (id: RoleId): RosterEntry =>
+  ROLES[id] ?? { id, nick: '손님', real: '', g: 'm', color: '#9AA3B2', soft: '#EEF0F3', look: DEFAULT_LOOK.m };
+
+export function newRosterEntry(nick: string, real: string, g: 'm' | 'f'): RosterEntry {
+  const used = new Set(ROSTER.map((r) => r.color));
+  const [color, soft] = EXTRA_COLORS.find(([c]) => !used.has(c)) ?? EXTRA_COLORS[ROSTER.length % EXTRA_COLORS.length];
+  return { id: 'p' + Date.now().toString(36), nick, real, g, color, soft, look: { ...DEFAULT_LOOK[g] } };
+}
 
 /** 게임 규칙 */
 export const RULES = {
@@ -116,6 +178,8 @@ export interface FamilyBackend {
   adminSetCoins(id: RoleId, value: number): Promise<void>;
   adminGiveItem(id: RoleId, itemId: string): Promise<void>;
   adminClearTiles(id: RoleId | null): Promise<number>;
+  adminAddMember(entry: RosterEntry): Promise<void>;
+  adminRemoveMember(id: RoleId): Promise<void>;
   seedAround?(lat: number, lng: number): Promise<void>;
   resetDemo?(): Promise<void>;
   dispose(): void;
