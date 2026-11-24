@@ -623,7 +623,7 @@ small.zero,.seg small.mn.zero{color:#ff8a80!important}
 
 <script>
 'use strict';
-const VER='v81';
+const VER='v82';
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>Math.floor(Math.random()*n);
@@ -1249,7 +1249,7 @@ async function chooseCard(cards,title,cancel){
 /* =====================================================
    게임 진행
 ===================================================== */
-async function startGame(){
+async function startGame(){mark('game');
   if(!(await moneyCheck())){if(S&&S.over)goHome();return}
   SFX.init();
   if(!isBoss(DB.set.opp))addPlay(DB.set.opp);
@@ -1680,7 +1680,7 @@ function aiGo(sc){
 /* =====================================================
    게임 종료 · 정산
 ===================================================== */
-async function endGame(w,sp={}){
+async function endGame(w,sp={}){mark('end');
   if(S.over)return;S.over=true;S.busy=true;render();
   const L=1-w,a=scoreOf(S.caps[w]),lPi=calc(S.caps[L],true).pi,lG=S.caps[L].filter(c=>c.t==='G').length;
   const base=sp.chongtong?10:sp.ppuk3?Math.max(7,a.total):a.total;
@@ -1778,7 +1778,7 @@ async function moneyCheck(){
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 function goHome(){if(window._pendingUpd){location.replace(location.pathname+'?v='+window._pendingUpd);return}if(S)S.gid=-1;S=null;BGM.stop();show('home');renderHome();renderBestBox()}
 function moneyRank(){return allPlayers().slice().sort((a,b)=>assetOf(b.id)-assetOf(a.id))}
-function renderHome(){
+function renderHome(){mark('home');
   const me=curP(),rk=moneyRank(),myRank=rk.findIndex(p=>p.id===me.id)+1;
   $('#top3').innerHTML=`<div class="t3h"><span>TOP 3</span><small>전체 보기 ›</small></div><div class="t3r">${rk.slice(0,3).map((p,i)=>`<div class="t3 r${i+1}"><span class="md">${['🥇','🥈','🥉'][i]}</span><span class="av">${avaHTML(p)}</span><b>${esc(pName(p))}${p.id===me.id?' (나)':''}</b><small>${won(assetOf(p.id))}</small><i class="t3rec">${recTxt(p.id)}</i></div>`).join('')}</div>`;
   if(!RECS&&!window._recL){window._recL=1;loadRecs().then(()=>renderHome())}
@@ -1954,7 +1954,13 @@ async function openQuest(msg=''){
    matgo/rooms/{번호}: host, guest, per, seed, cfg, m/{A|B}/q0001…, hb/{A|B}, end, res/{판}
 ===================================================== */
 const PV={on:false};
-function pvErr(msg){try{if(!PV.on&&!/pv|PV|room/i.test(msg))return;const d=document.createElement('div');d.className='pverr';d.textContent='⚠️ '+VER+' '+String(msg).slice(0,140);document.body.appendChild(d);setTimeout(()=>d.remove(),9000);LG.req('matgo/errs','POST',{v:VER,m:String(msg).slice(0,300),u:DB.cur,pv:PV.on?PV.code+PV.me:'',ts:Date.now()})}catch(e){}}
+/* ---------- 튕김 진단: 화면이 보이는 중에 앱이 꺼졌는지 다음 실행 때 서버에 남김 ---------- */
+let STAGE='load';
+function mark(st){STAGE=st;try{localStorage.setItem('mg_alive',JSON.stringify({st,v:VER,ts:Date.now(),vis:document.visibilityState,n:(S&&S.deck)?S.deck.length:-1}))}catch(e){}}
+(function(){try{const a=JSON.parse(localStorage.getItem('mg_alive')||'null');
+  if(a&&a.vis==='visible'&&!/^(idle|home)$/.test(a.st)&&Date.now()-a.ts<15*60e3)setTimeout(()=>LG.req('matgo/errs','POST',{v:VER,m:'CRASH? 이전 실행이 '+a.st+' 단계에서 끊김 (deck '+a.n+', '+a.v+')',u:DB.cur,ua:navigator.userAgent.slice(-60),ts:Date.now(),prev:a.ts}),3000)}catch(e){}})();
+document.addEventListener('visibilitychange',()=>mark(STAGE));window.addEventListener('pagehide',()=>mark('idle'));
+let ERRN=0;function pvErr(msg){try{if(ERRN++<6)LG.req('matgo/errs','POST',{v:VER,m:String(msg).slice(0,300),u:DB.cur,st:STAGE,ua:navigator.userAgent.slice(-60),ts:Date.now()});if(!PV.on&&!/pv|PV|room/i.test(msg))return;const d=document.createElement('div');d.className='pverr';d.textContent='⚠️ '+VER+' '+String(msg).slice(0,140);document.body.appendChild(d);setTimeout(()=>d.remove(),9000);}catch(e){}}
 window.addEventListener('error',e=>pvErr(e.message+' @'+(e.lineno||'')));window.addEventListener('unhandledrejection',e=>pvErr((e.reason&&(e.reason.stack||e.reason.message))||e.reason));
 const PV_TIMEOUT=60000;
 const pvIdx=i=>PV.on&&PV.me==='B'?1-i:i;
