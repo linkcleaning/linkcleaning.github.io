@@ -1,0 +1,369 @@
+// ───────────────────────────────────────────────
+// 발자국 지도: 100m 격자 땅따먹기
+//  · Leaflet + OpenStreetMap(CARTO 파스텔 타일, API 키 불필요)
+//  · 가족별 색 칠하기 · 발자국 + 점령자 미니 아바타 표시
+//  · 상단 가족 대결 게이지 · 산책 모드(GPS) · 테스트 모드(조이스틱/타일 클릭)
+// ───────────────────────────────────────────────
+import L from 'leaflet';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Crosshair, Footprints, Gamepad2, Sparkles, Square } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MapContainer, Marker, Rectangle, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { useFamily } from '../hooks/useFamily';
+import type { Tracker } from '../hooks/useTerritoryTracker';
+import { sortedMembers, tileCounts } from '../lib/game';
+import { tileBounds, tileCenter, tilesInBounds } from '../lib/grid';
+import { RoleId, ROLES, RULES, Snapshot } from '../lib/types';
+
+const FOOT_SVG = (c: string) =>
+  `<svg viewBox="0 0 24 24" width="13" height="13"><g fill="${c}"><ellipse cx="9" cy="15" rx="3.6" ry="5"/><circle cx="6" cy="8.4" r="1.4"/><circle cx="8.6" cy="7.2" r="1.4"/><circle cx="11.2" cy="7.6" r="1.3"/><ellipse cx="16.5" cy="10" rx="3" ry="4.2"/><circle cx="14.6" cy="4.4" r="1.1"/><circle cx="16.8" cy="3.6" r="1.1"/><circle cx="19" cy="4.4" r="1"/></g></svg>`;
+
+const iconCache = new Map<string, L.DivIcon>();
+function ownerIcon(role: RoleId) {
+  if (!iconCache.has(role)) {
+    const r = ROLES[role];
+    iconCache.set(
+      role,
+      L.divIcon({
+        className: 'bdj-owner',
+        html: `<div class="bdj-owner-in" style="--c:${r.color};--s:${r.soft}"><span class="e">${r.emoji}</span><span class="f">${FOOT_SVG(r.color)}</span></div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+      }),
+    );
+  }
+  return iconCache.get(role)!;
+}
+
+function meIcon(role: RoleId, moving: boolean) {
+  const r = ROLES[role];
+  return L.divIcon({
+    className: 'bdj-me',
+    html: `<div class="bdj-me-in ${moving ? 'moving' : ''}" style="--c:${r.color};--s:${r.soft}"><span class="pulse"></span><span class="face">${r.emoji}</span></div>`,
+    iconSize: [48, 48],
+    iconAnchor: [24, 40],
+  });
+}
+
+function ViewWatcher({ onChange, onDrag }: { onChange: (b: L.LatLngBounds, z: number) => void; onDrag: () => void }) {
+  const map = useMapEvents({
+    dragstart: onDrag,
+    moveend: () => onChange(map.getBounds(), map.getZoom()),
+    zoomend: () => onChange(map.getBounds(), map.getZoom()),
+  });
+  useEffect(() => {
+    onChange(map.getBounds(), map.getZoom());
+    // 탭 전환 직후 지도 크기 재계산
+    setTimeout(() => map.invalidateSize(), 50);
+  }, [map, onChange]);
+  return null;
+}
+
+function Follow({ lat, lng, follow }: { lat: number; lng: number; follow: boolean }) {
+  const map = useMap();
+  useEffect(() => {
+    if (follow) map.panTo([lat, lng], { animate: true });
+  }, [lat, lng, follow, map]);
+  return null;
+}
+
+export default function TerritoryMapScreen({ tracker }: { tracker: Tracker }) {
+  const { snap, me, backend } = useFamily();
+  const [view, setView] = useState<{ b: L.LatLngBounds; z: number } | null>(null);
+  const [testMode, setTestMode] = useState(false);
+  const [follow, setFollow] = useState(true);
+  const [toast, setToast] = useState<{ text: string; color: string } | null>(null);
+  const onView = useMemo(() => (b: L.LatLngBounds, z: number) => setView({ b, z }), []);
+
+  // 결과 토스트
+  useEffect(() => {
+    const r = tracker.lastResult;
+    if (!r || !snap) return;
+    if (r.outcome === 'claimed') setToast({ text: `🚩 새 구역 점령! +${r.coins}🪙`, color: ROLES[me].color });
+    else if (r.outcome === 'stolen') setToast({ text: `⚔️ ${snap.members[r.victim!]?.name} 구역 뺏기 성공! +${r.coins}🪙`, color: '#F59E0B' });
+    else return;
+    const t = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracker.lastResult?.nonce]);
+
+  // 처음 들어오면 현재 위치 한 번 잡기
+  useEffect(() => {
+    if (!tracker.hasFix) tracker.locate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!snap) return null;
+  const counts = tileCounts(snap);
+  const cur = snap.tiles[tracker.currentTileId];
+  const curProgress = cur?.owner === me ? null : { p: cur?.progress[me] ?? 0, need: cur?.owner ? RULES.STEAL_STEPS : RULES.CLAIM_STEPS, owner: cur?.owner ?? null };
+
+  return (
+    <div className="relative h-full w-full bg-cloud">
+      <MapContainer center={[tracker.pos.lat, tracker.pos.lng]} zoom={16} minZoom={12} maxZoom={19} zoomControl={false} attributionControl className="h-full w-full">
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
+          subdomains="abcd"
+          className="bdj-pastel"
+        />
+        <ViewWatcher onChange={onView} onDrag={() => setFollow(false)} />
+        <Follow lat={tracker.pos.lat} lng={tracker.pos.lng} follow={follow} />
+        {view && <GridLayer snap={snap} view={view} me={me} currentTileId={tracker.currentTileId} testMode={testMode} onTileClick={(id) => tracker.simWalkInTile(id, 25)} />}
+        <Marker position={[tracker.pos.lat, tracker.pos.lng]} icon={meIcon(me, tracker.isMoving)} zIndexOffset={1000} interactive={false} />
+      </MapContainer>
+
+      {/* 상단 대결 게이지 */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] p-3">
+        <BattleGauge snap={snap} counts={counts} me={me} />
+      </div>
+
+      {/* 오른쪽 버튼 */}
+      <div className="absolute right-3 top-[108px] z-[1000] flex flex-col gap-2">
+        <button
+          onClick={async () => {
+            setFollow(true);
+            await tracker.locate();
+          }}
+          className={`rounded-2xl p-3 shadow-card ${follow ? 'bg-mint text-white' : 'bg-paper text-ink'}`}
+          aria-label="내 위치"
+        >
+          <Crosshair size={18} />
+        </button>
+        <button onClick={() => setTestMode((v) => !v)} className={`rounded-2xl p-3 shadow-card ${testMode ? 'bg-gold text-white' : 'bg-paper text-ink'}`} aria-label="테스트 모드">
+          <Gamepad2 size={18} />
+        </button>
+      </div>
+
+      {/* 토스트 */}
+      <AnimatePresence>
+        {toast && (
+          <div className="pointer-events-none absolute inset-x-0 top-[124px] z-[1100] flex justify-center">
+            <motion.div
+              initial={{ y: -20, opacity: 0, scale: 0.9 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="whitespace-nowrap rounded-full px-5 py-2.5 text-[16px] font-extrabold text-white shadow-pop"
+              style={{ background: toast.color }}
+            >
+              {toast.text}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* 하단 패널 */}
+      <div className="absolute inset-x-0 bottom-0 z-[1000] p-3">
+        {tracker.error && !testMode && <div className="mb-2 rounded-2xl bg-paper/95 px-4 py-2 text-[12px] text-[#E11D48] shadow-card">{tracker.error}</div>}
+        <div className="flex items-end gap-3">
+          <div className="flex-1 rounded-[24px] bg-paper/95 p-3.5 shadow-card backdrop-blur">
+            <div className="flex items-center justify-between text-[13px]">
+              <span className="font-bold text-ink">
+                {cur?.owner ? (cur.owner === me ? '🟢 내 구역' : `${ROLES[cur.owner].emoji} ${snap.members[cur.owner].name} 구역`) : '⬜ 빈 구역'}
+              </span>
+              <span className="text-[11px] text-sub">{tracker.currentTileId}</span>
+            </div>
+            {curProgress && (
+              <div className="mt-2">
+                <div className="h-2 overflow-hidden rounded-full bg-cloud">
+                  <motion.div
+                    className="h-full rounded-full"
+                    style={{ background: curProgress.owner ? '#F59E0B' : ROLES[me].color }}
+                    animate={{ width: `${Math.min(100, (curProgress.p / curProgress.need) * 100)}%` }}
+                  />
+                </div>
+                <div className="mt-1 text-[11px] text-sub">
+                  {curProgress.owner ? '뺏기' : '점령'}까지 {Math.max(0, curProgress.need - curProgress.p)}걸음
+                </div>
+              </div>
+            )}
+            <div className="mt-2.5 flex gap-2">
+              <button
+                onClick={() => (tracker.session.state === 'walking' ? tracker.pauseSession() : tracker.startSession())}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-3 text-[15px] font-bold text-white active:scale-95 ${tracker.session.state === 'walking' ? 'bg-ink' : 'bg-mint shadow-pop'}`}
+              >
+                {tracker.session.state === 'walking' ? <Square size={15} fill="white" /> : <Footprints size={16} />}
+                {tracker.session.state === 'walking' ? '잠깐 멈추기' : '산책하며 땅 칠하기'}
+              </button>
+              {testMode && (
+                <button onClick={() => tracker.simWalkInTile(tracker.currentTileId, 100)} className="rounded-2xl bg-gold px-3.5 py-3 text-[14px] font-bold text-white active:scale-95">
+                  +100걸음
+                </button>
+              )}
+            </div>
+            {testMode && (
+              <div className="mt-2 flex items-center justify-between text-[11px] text-sub">
+                <span>테스트: 조이스틱으로 이동 · 칸 누르면 25걸음</span>
+                {backend?.seedAround && (
+                  <button onClick={() => backend.seedAround!(tracker.pos.lat, tracker.pos.lng)} className="flex items-center gap-1 font-bold text-gold-deep">
+                    <Sparkles size={12} /> 주변에 가족 땅 깔기
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          {testMode && (
+            <Joystick
+              onMove={(dx, dy) => {
+                setFollow(true);
+                tracker.simMove(dx, dy);
+              }}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── 격자 그리기 ──
+function GridLayer({
+  snap, view, me, currentTileId, testMode, onTileClick,
+}: {
+  snap: Snapshot;
+  view: { b: L.LatLngBounds; z: number };
+  me: RoleId;
+  currentTileId: string;
+  testMode: boolean;
+  onTileClick: (id: string) => void;
+}) {
+  const { b, z } = view;
+  const pad = 0.002;
+  const ids = useMemo(
+    () => (z >= 14 ? tilesInBounds(b.getSouth() - pad, b.getWest() - pad, b.getNorth() + pad, b.getEast() + pad, 1600) : []),
+    [b, z],
+  );
+  const showEmpty = z >= 15 && ids.length < 1500;
+  const showIcons = z >= 16;
+
+  // 축소 상태: 점령된 칸만
+  const owned = z < 14 ? Object.values(snap.tiles).filter((t) => t.owner) : null;
+
+  return (
+    <>
+      {owned &&
+        owned.map((t) => (
+          <Rectangle key={t.id} bounds={tileBounds(t.id)} pathOptions={{ color: ROLES[t.owner!].color, weight: 0, fillColor: ROLES[t.owner!].color, fillOpacity: 0.5 }} />
+        ))}
+      {ids.map((id) => {
+        const t = snap.tiles[id];
+        const isCur = id === currentTileId;
+        if (!t?.owner) {
+          if (!showEmpty && !isCur) return null;
+          return (
+            <Rectangle
+              key={id}
+              bounds={tileBounds(id)}
+              pathOptions={{
+                color: isCur ? ROLES[me].color : '#9AA3B2',
+                weight: isCur ? 2.5 : 0.6,
+                opacity: isCur ? 0.9 : 0.35,
+                dashArray: isCur ? undefined : '3 4',
+                fillColor: isCur ? ROLES[me].color : '#FFFFFF',
+                fillOpacity: isCur ? 0.1 : 0.02,
+              }}
+              eventHandlers={testMode ? { click: () => onTileClick(id) } : undefined}
+            />
+          );
+        }
+        const c = ROLES[t.owner].color;
+        return (
+          <Rectangle
+            key={id}
+            bounds={tileBounds(id)}
+            pathOptions={{ color: c, weight: isCur ? 3 : t.owner === me ? 1.6 : 1, opacity: 0.9, fillColor: c, fillOpacity: t.owner === me ? 0.42 : 0.32 }}
+            eventHandlers={testMode ? { click: () => onTileClick(id) } : undefined}
+          />
+        );
+      })}
+      {showIcons &&
+        ids.map((id) => {
+          const t = snap.tiles[id];
+          if (!t?.owner) return null;
+          return <Marker key={`m${id}`} position={tileCenter(id)} icon={ownerIcon(t.owner)} interactive={false} />;
+        })}
+    </>
+  );
+}
+
+// ── 가족 대결 게이지 ──
+function BattleGauge({ snap, counts, me }: { snap: Snapshot; counts: Record<RoleId, number>; me: RoleId }) {
+  const members = sortedMembers(snap);
+  const total = Math.max(1, members.reduce((a, m) => a + counts[m.id], 0));
+  return (
+    <div className="pointer-events-auto rounded-[24px] bg-paper/95 p-3.5 shadow-card backdrop-blur">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="font-display font-extrabold tracking-tight text-[17px] text-ink">가족 땅따먹기 대결</span>
+        <span className="text-[11px] text-sub">총 {total}칸</span>
+      </div>
+      <div className="flex h-3.5 overflow-hidden rounded-full bg-cloud">
+        {members.map((m) => (
+          <motion.div key={m.id} style={{ background: ROLES[m.id].color }} animate={{ width: `${(counts[m.id] / total) * 100}%` }} transition={{ type: 'spring', damping: 20 }} />
+        ))}
+      </div>
+      <div className="mt-2 flex justify-between">
+        {members.map((m) => (
+          <div key={m.id} className={`flex items-center gap-1 text-[12px] ${m.id === me ? 'font-extrabold' : 'font-semibold'}`} style={{ color: ROLES[m.id].color }}>
+            <span>{ROLES[m.id].emoji}</span>
+            {m.name} {counts[m.id]}칸
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── 가상 조이스틱 ──
+function Joystick({ onMove }: { onMove: (dx: number, dy: number) => void }) {
+  const R = 52;
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const vec = useRef({ x: 0, y: 0 });
+  const box = useRef<HTMLDivElement>(null);
+  const cb = useRef(onMove);
+  cb.current = onMove;
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      const { x, y } = vec.current;
+      if (Math.hypot(x, y) > 0.15) cb.current(x * 9, -y * 9); // 최대 약 9m / 0.12초
+    }, 120);
+    return () => clearInterval(t);
+  }, []);
+
+  const update = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    let x = e.clientX - (r.left + r.width / 2);
+    let y = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(x, y);
+    if (d > R) {
+      x = (x / d) * R;
+      y = (y / d) * R;
+    }
+    setKnob({ x, y });
+    vec.current = { x: x / R, y: y / R };
+  };
+  const end = () => {
+    setKnob({ x: 0, y: 0 });
+    vec.current = { x: 0, y: 0 };
+  };
+
+  return (
+    <div
+      ref={box}
+      className="relative h-[124px] w-[124px] shrink-0 touch-none rounded-full border-4 border-paper bg-gold-soft/90 shadow-card"
+      onPointerDown={(e) => {
+        (e.target as HTMLElement).setPointerCapture(e.pointerId);
+        update(e);
+      }}
+      onPointerMove={(e) => e.buttons && update(e)}
+      onPointerUp={end}
+      onPointerCancel={end}
+    >
+      <span className="absolute left-1/2 top-1.5 -translate-x-1/2 text-[10px] font-bold text-gold-deep">북</span>
+      <div
+        className="absolute left-1/2 top-1/2 h-14 w-14 rounded-full bg-gold shadow-[inset_0_-4px_0_rgba(0,0,0,0.15),0_6px_12px_-4px_rgba(245,158,11,0.6)]"
+        style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}
+      />
+    </div>
+  );
+}

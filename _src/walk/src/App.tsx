@@ -1,0 +1,76 @@
+// ───────────────────────────────────────────────
+// 발도장 · 우리가족 땅따먹기 걷기 앱
+// 하단 탭 4개: 홈 | 발자국 지도 | 기록 | MY
+// ───────────────────────────────────────────────
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import HomeScreen, { ClosetSheet } from './components/HomeScreen';
+import MyScreen from './components/MyScreen';
+import StatsScreen from './components/StatsScreen';
+import TerritoryMapScreen from './components/TerritoryMapScreen';
+import { BottomNav, TabId, WalkBar } from './components/ui';
+import { FamilyProvider, useFamily } from './hooks/useFamily';
+import { useTerritoryTracker } from './hooks/useTerritoryTracker';
+import { useWatchHealthSync } from './hooks/useWatchHealthSync';
+import { neighborTiles } from './lib/grid';
+import { ROLE_ORDER } from './lib/types';
+
+function Shell() {
+  const { backend, me, snap } = useFamily();
+  const [tab, setTab] = useState<TabId>('home');
+  const [closet, setCloset] = useState(false);
+  const [bot, setBot] = useState(() => localStorage.getItem('bdj_bot') !== '0');
+
+  const health = useWatchHealthSync(backend, me);
+  // 워치 걸음 연결 시: 하루 걸음은 워치 기록 사용, GPS 걸음은 땅따먹기 진행에만 사용
+  const tracker = useTerritoryTracker(backend, me, !health.usesWatchSteps);
+
+  // 데모 모드 가족 봇: 25초마다 다른 가족이 내 주변 칸을 걸어다님
+  useEffect(() => {
+    localStorage.setItem('bdj_bot', bot ? '1' : '0');
+    if (!bot || backend?.mode !== 'local') return;
+    const t = setInterval(() => {
+      const others = ROLE_ORDER.filter((r) => r !== me);
+      const who = others[Math.floor(Math.random() * others.length)];
+      const near = neighborTiles(tracker.currentTileId, 3);
+      const mine = near.filter((id) => snap?.tiles[id]?.owner === me);
+      const pool = mine.length && Math.random() < 0.6 ? mine : near;
+      const tile = pool[Math.floor(Math.random() * pool.length)];
+      backend.walk(who, tile, 30 + Math.floor(Math.random() * 60), 40, true);
+    }, 25000);
+    return () => clearInterval(t);
+  }, [bot, backend, me, tracker.currentTileId, snap]);
+
+  return (
+    <div className="mx-auto flex h-[100dvh] max-w-md flex-col bg-paper">
+      <main className={`safe-top relative flex-1 ${tab === 'map' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            className="h-full"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} />}
+            {tab === 'map' && <TerritoryMapScreen tracker={tracker} />}
+            {tab === 'stats' && <StatsScreen />}
+            {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} />}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+      <WalkBar session={tracker.session} onPlay={tracker.startSession} onPause={tracker.pauseSession} onFinish={tracker.finishSession} />
+      <BottomNav tab={tab} onChange={setTab} />
+      <ClosetSheet open={closet} onClose={() => setCloset(false)} />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <FamilyProvider>
+      <Shell />
+    </FamilyProvider>
+  );
+}

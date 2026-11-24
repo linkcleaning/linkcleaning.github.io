@@ -1,0 +1,166 @@
+// ───────────────────────────────────────────────
+// 땅따먹기 핵심 규칙 (로컬·Firebase 공통으로 사용하는 순수 함수)
+// ───────────────────────────────────────────────
+import {
+  FamilyEvent, Member, OUTFITS, RoleId, ROLES, ROLE_ORDER, RULES, Snapshot, Tile, WalkResult, DayStat,
+} from './types';
+
+export function dateKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function lastNDays(n: number): string[] {
+  const out: string[] = [];
+  const now = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    out.push(dateKey(d));
+  }
+  return out;
+}
+
+export const emptyDay = (): DayStat => ({ steps: 0, meters: 0, captured: 0, stolen: 0 });
+
+export function defaultMember(id: RoleId): Member {
+  return { id, name: ROLES[id].label, coins: 100, outfit: 'basic', owned: ['basic'], daily: {}, lastTileId: null, lastSeen: 0 };
+}
+
+export function pruneDaily(daily: Record<string, DayStat>) {
+  const keep = new Set(lastNDays(21));
+  const out: Record<string, DayStat> = {};
+  for (const k of Object.keys(daily)) if (keep.has(k)) out[k] = daily[k];
+  return out;
+}
+
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+/** 한 구역에서 걸었을 때의 결과 계산 */
+export function computeWalk(
+  member: Member,
+  tileIn: Tile | undefined,
+  tileId: string,
+  steps: number,
+  meters: number,
+  countDaily: boolean,
+  now = Date.now(),
+) {
+  const me = member.id;
+  const today = dateKey(new Date(now));
+  const m: Member = { ...member, daily: { ...member.daily } };
+  const day = { ...(m.daily[today] ?? emptyDay()) };
+  const tile: Tile = tileIn
+    ? { ...tileIn, progress: { ...tileIn.progress } }
+    : { id: tileId, owner: null, capturedAt: 0, progress: {} };
+  const events: FamilyEvent[] = [];
+  let coins = 0;
+
+  if (countDaily) {
+    const before = day.steps;
+    day.steps += steps;
+    day.meters += meters;
+    coins += Math.floor(day.steps / RULES.STEPS_PER_COIN) - Math.floor(before / RULES.STEPS_PER_COIN);
+  }
+
+  let result: WalkResult;
+  if (tile.owner === me) {
+    result = { outcome: 'own', tileId, coins: 0, progress: 0, need: 0 };
+  } else {
+    const need = tile.owner ? RULES.STEAL_STEPS : RULES.CLAIM_STEPS;
+    const prev = tile.progress[me] ?? 0;
+    const next = prev + steps;
+    if (next >= need) {
+      const victim = tile.owner;
+      const bonus = victim ? RULES.STEAL_COINS : RULES.CLAIM_COINS;
+      coins += bonus;
+      if (victim) day.stolen += 1;
+      day.captured += 1;
+      tile.owner = me;
+      tile.capturedAt = now;
+      tile.progress = {};
+      events.push({ id: uid(), at: now, type: victim ? 'steal' : 'claim', actor: me, target: victim, tileId });
+      result = { outcome: victim ? 'stolen' : 'claimed', tileId, coins: bonus, progress: need, need, victim };
+    } else {
+      tile.progress[me] = next;
+      if (tile.owner && prev === 0) {
+        events.push({ id: uid(), at: now, type: 'trespass', actor: me, target: tile.owner, tileId });
+      }
+      result = { outcome: 'progress', tileId, coins: 0, progress: next, need, victim: tile.owner };
+    }
+  }
+
+  m.daily[today] = day;
+  m.daily = pruneDaily(m.daily);
+  m.coins = (m.coins ?? 0) + coins;
+  m.lastTileId = tileId;
+  m.lastSeen = now;
+  return { member: m, tile, events, result };
+}
+
+/** 헬스킷/헬스커넥트 걸음 수 반영 (줄어들지 않게 max) */
+export function computeDaily(member: Member, date: string, steps: number, meters: number) {
+  const m: Member = { ...member, daily: { ...member.daily } };
+  const day = { ...(m.daily[date] ?? emptyDay()) };
+  const before = day.steps;
+  day.steps = Math.max(day.steps, Math.round(steps));
+  day.meters = Math.max(day.meters, Math.round(meters));
+  if (date === dateKey()) {
+    m.coins += Math.max(0, Math.floor(day.steps / RULES.STEPS_PER_COIN) - Math.floor(before / RULES.STEPS_PER_COIN));
+  }
+  m.daily[date] = day;
+  m.daily = pruneDaily(m.daily);
+  return m;
+}
+
+export function computeBuy(member: Member, outfit: string) {
+  const o = OUTFITS.find((x) => x.id === outfit);
+  if (!o) return null;
+  if (member.owned.includes(o.id)) return { ...member, outfit: o.id };
+  if (member.coins < o.price) return null;
+  return { ...member, coins: member.coins - o.price, owned: [...member.owned, o.id], outfit: o.id };
+}
+
+export function makeCheer(me: RoleId, target: RoleId): FamilyEvent {
+  return { id: uid(), at: Date.now(), type: 'cheer', actor: me, target };
+}
+
+// ── 화면용 헬퍼 ──
+export function tileCounts(s: Snapshot): Record<RoleId, number> {
+  const c = { dad: 0, mom: 0, daughter: 0, son: 0 } as Record<RoleId, number>;
+  for (const t of Object.values(s.tiles)) if (t.owner) c[t.owner] = (c[t.owner] ?? 0) + 1;
+  return c;
+}
+
+/** 받침 유무에 따른 조사: 아빠가 / 아들이 */
+export function josa(word: string, a: '이' | '은' | '을' | '과' = '이') {
+  const ch = word.charCodeAt(word.length - 1);
+  const has = ch >= 0xac00 && ch <= 0xd7a3 ? (ch - 0xac00) % 28 !== 0 : false;
+  const pair = { 이: ['이', '가'], 은: ['은', '는'], 을: ['을', '를'], 과: ['과', '와'] }[a];
+  return word + (has ? pair[0] : pair[1]);
+}
+
+export function formatEvent(e: FamilyEvent, me: RoleId, members: Record<RoleId, Member>): string {
+  const n = (id?: RoleId | null) => (id ? members[id]?.name ?? ROLES[id].label : '');
+  const actorSubj = e.actor === me ? '내가' : josa(n(e.actor));
+  const targetOwn = e.target === me ? '내' : `${n(e.target)}의`;
+  switch (e.type) {
+    case 'claim':
+      return e.actor === me ? '새 구역을 점령했어! 🚩' : `${actorSubj} 새 구역을 점령했어!`;
+    case 'steal':
+      if (e.target === me) return `앗! ${actorSubj} 내 구역을 뺏어갔어! 😤`;
+      return e.actor === me ? `${n(e.target)} 구역을 뺏었어! +${RULES.STEAL_COINS}🪙` : `${actorSubj} ${targetOwn} 구역을 뺏었어!`;
+    case 'trespass':
+      if (e.target === me) return `${actorSubj} 내 구역을 밟고 지나갔어! 👣`;
+      return e.actor === me ? `${n(e.target)} 구역에 들어왔어. 계속 걸으면 뺏을 수 있어!` : `${actorSubj} ${targetOwn} 구역을 밟았어`;
+    case 'cheer':
+      if (e.target === me) return `${actorSubj} 나를 응원했어! 💚`;
+      return `${actorSubj} ${josa(n(e.target), '을')} 응원했어`;
+  }
+}
+
+export function sortedMembers(s: Snapshot) {
+  return ROLE_ORDER.map((id) => s.members[id]).filter(Boolean);
+}

@@ -1,0 +1,136 @@
+// ───────────────────────────────────────────────
+// Firebase Firestore 실시간 가족 동기화 백엔드
+// 구조:
+//   families/{가족코드}/members/{dad|mom|daughter|son}
+//   families/{가족코드}/tiles/{latIdx_lngIdx}
+//   families/{가족코드}/events/{자동ID}
+// ───────────────────────────────────────────────
+import { initializeApp, getApps } from 'firebase/app';
+import { getAuth, signInAnonymously } from 'firebase/auth';
+import {
+  collection, doc, getDoc, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, Firestore,
+} from 'firebase/firestore';
+import { computeBuy, computeDaily, computeWalk, defaultMember, makeCheer } from './game';
+import { firebaseConfig } from './firebaseConfig';
+import { FamilyBackend, Member, OutfitId, RoleId, ROLE_ORDER, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
+
+export async function createFirebaseBackend(familyId: string): Promise<FamilyBackend> {
+  const app = getApps()[0] ?? initializeApp(firebaseConfig);
+  await signInAnonymously(getAuth(app));
+  const db = getFirestore(app);
+  const b = new FirebaseBackend(db, familyId);
+  await b.ensureMembers();
+  return b;
+}
+
+class FirebaseBackend implements FamilyBackend {
+  readonly mode = 'firebase' as const;
+  private snap: Snapshot = { members: {} as Snapshot['members'], tiles: {}, events: [] };
+  private listeners = new Set<(s: Snapshot) => void>();
+  private unsubs: (() => void)[] = [];
+
+  constructor(private db: Firestore, private fid: string) {
+    const base = `families/${fid}`;
+    this.unsubs.push(
+      onSnapshot(collection(db, base, 'members'), (qs) => {
+        const members = { ...this.snap.members };
+        qs.forEach((d) => (members[d.id as RoleId] = { ...defaultMember(d.id as RoleId), ...(d.data() as Member), id: d.id as RoleId }));
+        this.snap = { ...this.snap, members };
+        this.emit();
+      }),
+      onSnapshot(collection(db, base, 'tiles'), (qs) => {
+        const tiles: Record<string, Tile> = {};
+        qs.forEach((d) => (tiles[d.id] = { ...(d.data() as Tile), id: d.id }));
+        this.snap = { ...this.snap, tiles };
+        this.emit();
+      }),
+      onSnapshot(query(collection(db, base, 'events'), orderBy('at', 'desc'), limit(60)), (qs) => {
+        const events: FamilyEvent[] = [];
+        qs.forEach((d) => events.push({ ...(d.data() as FamilyEvent), id: d.id }));
+        this.snap = { ...this.snap, events };
+        this.emit();
+      }),
+    );
+  }
+
+  private m(id: RoleId) {
+    return doc(this.db, 'families', this.fid, 'members', id);
+  }
+  private t(id: string) {
+    return doc(this.db, 'families', this.fid, 'tiles', id);
+  }
+  private e() {
+    return doc(collection(this.db, 'families', this.fid, 'events'));
+  }
+
+  async ensureMembers() {
+    await Promise.all(
+      ROLE_ORDER.map(async (id) => {
+        const s = await getDoc(this.m(id));
+        if (!s.exists()) await setDoc(this.m(id), defaultMember(id));
+      }),
+    );
+  }
+
+  private emit() {
+    if (Object.keys(this.snap.members).length < ROLE_ORDER.length) return;
+    this.listeners.forEach((l) => l(this.snap));
+  }
+
+  subscribe(cb: (s: Snapshot) => void) {
+    this.listeners.add(cb);
+    this.emit();
+    return () => this.listeners.delete(cb);
+  }
+
+  async walk(me: RoleId, tileId: string, steps: number, meters: number, countDaily: boolean): Promise<WalkResult> {
+    return runTransaction(this.db, async (tx) => {
+      const [ms, ts] = await Promise.all([tx.get(this.m(me)), tx.get(this.t(tileId))]);
+      const member = { ...defaultMember(me), ...(ms.data() as Member | undefined), id: me };
+      const tile = ts.exists() ? ({ ...(ts.data() as Tile), id: tileId }) : undefined;
+      const r = computeWalk(member, tile, tileId, steps, meters, countDaily);
+      tx.set(this.m(me), r.member);
+      tx.set(this.t(tileId), r.tile);
+      for (const ev of r.events) {
+        const { id: _id, ...rest } = ev;
+        void _id;
+        tx.set(this.e(), rest);
+      }
+      return r.result;
+    });
+  }
+
+  async setDaily(me: RoleId, date: string, steps: number, meters: number) {
+    await runTransaction(this.db, async (tx) => {
+      const ms = await tx.get(this.m(me));
+      const member = { ...defaultMember(me), ...(ms.data() as Member | undefined), id: me };
+      tx.set(this.m(me), computeDaily(member, date, steps, meters));
+    });
+  }
+
+  async updateMember(me: RoleId, patch: { name?: string; outfit?: OutfitId }) {
+    await updateDoc(this.m(me), patch);
+  }
+
+  async buyOutfit(me: RoleId, outfit: OutfitId) {
+    return runTransaction(this.db, async (tx) => {
+      const ms = await tx.get(this.m(me));
+      const member = { ...defaultMember(me), ...(ms.data() as Member | undefined), id: me };
+      const next = computeBuy(member, outfit);
+      if (!next) return false;
+      tx.set(this.m(me), next);
+      return true;
+    });
+  }
+
+  async cheer(me: RoleId, target: RoleId) {
+    const { id: _id, ...rest } = makeCheer(me, target);
+    void _id;
+    await setDoc(this.e(), rest);
+  }
+
+  dispose() {
+    this.unsubs.forEach((u) => u());
+    this.listeners.clear();
+  }
+}

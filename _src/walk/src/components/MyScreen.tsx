@@ -1,0 +1,198 @@
+// ───────────────────────────────────────────────
+// MY (설정 목록형): 프로필 · 미니미 꾸미기 · 나는 누구 · 가족 코드 · 워치 · 위치 · 테스트
+// ───────────────────────────────────────────────
+import { Check, ChevronRight, Cloud, HardDrive, RefreshCw, RotateCcw } from 'lucide-react';
+import { ReactNode, useState } from 'react';
+import { useFamily } from '../hooks/useFamily';
+import type { HealthSync } from '../hooks/useWatchHealthSync';
+import { dateKey, emptyDay } from '../lib/game';
+import { RoleId, ROLES, ROLE_ORDER } from '../lib/types';
+import CharacterAvatar from './CharacterAvatar';
+import { APP_VERSION, Coin, PageTitle, Sheet } from './ui';
+
+type Panel = null | 'name' | 'who' | 'family' | 'watch' | 'test';
+
+function Group({ children }: { children: ReactNode }) {
+  return <div className="mt-4 overflow-hidden rounded-[24px] bg-mist">{children}</div>;
+}
+
+function Row({ icon, title, value, onClick, right, dot }: { icon?: ReactNode; title: string; value?: string; onClick?: () => void; right?: ReactNode; dot?: boolean }) {
+  return (
+    <button onClick={onClick} className="flex w-full items-center gap-3.5 px-5 py-[18px] text-left active:bg-black/[0.03]">
+      {icon && <span className="flex h-9 w-9 shrink-0 items-center justify-center">{icon}</span>}
+      <span className="flex flex-1 items-center gap-2 text-[17px] font-semibold text-ink">
+        {title}
+        {dot && <span className="h-2 w-2 rounded-full bg-[#E5484D]" />}
+      </span>
+      {value && <span className="text-[15px] text-sub">{value}</span>}
+      {right ?? <ChevronRight size={20} className="text-sub" />}
+    </button>
+  );
+}
+
+export default function MyScreen({ health, bot, setBot, onCloset }: { health: HealthSync; bot: boolean; setBot: (v: boolean) => void; onCloset: () => void }) {
+  const { snap, me, setMe, familyId, setFamilyId, backend, error } = useFamily();
+  const [panel, setPanel] = useState<Panel>(null);
+  const [code, setCode] = useState(familyId);
+  const [name, setName] = useState('');
+  const [saved, setSaved] = useState('');
+  if (!snap || !backend) return null;
+  const my = snap.members[me];
+  const myDay = my.daily[dateKey()] ?? emptyDay();
+
+  const flash = (t: string) => {
+    setSaved(t);
+    setTimeout(() => setSaved(''), 1500);
+  };
+
+  const watchValue = !health.isNative ? '앱에서 연결' : health.authorized ? '연결됨' : '연결 안 됨';
+  const watchName = health.platform === 'healthkit' ? '애플워치 · 건강 앱' : health.platform === 'healthconnect' ? '갤럭시워치 · Health Connect' : '워치 걸음 수 연결';
+
+  return (
+    <div className="min-h-full bg-paper px-5 pb-10">
+      <PageTitle>MY</PageTitle>
+
+      <Group>
+        <Row title={my.name} value="편집" onClick={() => setPanel('name')} />
+      </Group>
+
+      <Group>
+        <Row icon={<div className="-m-3"><CharacterAvatar member={me} outfit={my.outfit} size={52} shadow={false} /></div>} title="미니미 꾸미기" onClick={onCloset} />
+        <Row icon={<span className="text-[28px]">{ROLES[me].emoji}</span>} title="이 폰은 누구 거예요?" value={ROLES[me].label} onClick={() => setPanel('who')} />
+      </Group>
+
+      <Group>
+        <Row icon={<Coin size={26} />} title="보유 코인" value={`${my.coins.toLocaleString()}개`} right={<span />} />
+        <Row icon={<span className="text-[24px]">👣</span>} title="오늘 걸음" value={`${myDay.steps.toLocaleString()}걸음`} right={<span />} />
+      </Group>
+
+      <Group>
+        <Row title="가족 코드" value={familyId} onClick={() => setPanel('family')} dot={backend.mode === 'local'} />
+        <Row title={watchName} value={watchValue} onClick={() => setPanel('watch')} dot={health.isNative && !health.authorized} />
+        {backend.mode === 'local' && (
+          <Row
+            title="가족 봇 움직이기"
+            onClick={() => setBot(!bot)}
+            right={
+              <span className={`relative h-8 w-14 rounded-full transition ${bot ? 'bg-mint' : 'bg-line'}`}>
+                <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${bot ? 'left-7' : 'left-1'}`} />
+              </span>
+            }
+          />
+        )}
+      </Group>
+
+      {backend.mode === 'local' && (
+        <Group>
+          <Row title="테스트 · 데모 데이터" onClick={() => setPanel('test')} />
+        </Group>
+      )}
+
+      <p className="mt-8 text-center text-[10px] text-sub/50">발도장 {APP_VERSION}</p>
+
+      {/* ── 패널들 ── */}
+      <Sheet open={panel === 'name'} onClose={() => setPanel(null)} title="이름 편집">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={my.name} maxLength={10} autoFocus className="w-full rounded-2xl bg-mist px-4 py-4 text-[17px] outline-none focus:ring-2 focus:ring-mint" />
+        <p className="mt-2 text-[12px] text-sub">가족들 화면에 이 이름으로 보여요. (예: 청소하는 아빠)</p>
+        <button
+          onClick={async () => {
+            if (!name.trim()) return;
+            await backend.updateMember(me, { name: name.trim() });
+            setName('');
+            setPanel(null);
+            flash('이름 저장!');
+          }}
+          className="mt-4 w-full rounded-2xl bg-ink py-4 text-[16px] font-bold text-white"
+        >
+          저장
+        </button>
+      </Sheet>
+
+      <Sheet open={panel === 'who'} onClose={() => setPanel(null)} title="이 폰은 누구 거예요?">
+        <div className="grid grid-cols-2 gap-3">
+          {ROLE_ORDER.map((r: RoleId) => (
+            <button
+              key={r}
+              onClick={() => {
+                setMe(r);
+                setPanel(null);
+              }}
+              className="flex flex-col items-center gap-1 rounded-2xl py-4 text-[15px] font-bold"
+              style={{ background: me === r ? ROLES[r].soft : '#F7F7F8', color: me === r ? ROLES[r].color : '#1F2430', boxShadow: me === r ? `inset 0 0 0 2px ${ROLES[r].color}` : undefined }}
+            >
+              <span className="text-[34px]">{ROLES[r].emoji}</span>
+              {ROLES[r].label} · {snap.members[r]?.name}
+            </button>
+          ))}
+        </div>
+      </Sheet>
+
+      <Sheet open={panel === 'family'} onClose={() => setPanel(null)} title="가족 코드">
+        <p className="text-[14px] text-sub">가족 모두 같은 코드를 넣으면 걸음·땅이 실시간으로 공유돼요.</p>
+        <input value={code} onChange={(e) => setCode(e.target.value)} className="mt-3 w-full rounded-2xl bg-mist px-4 py-4 text-[17px] outline-none focus:ring-2 focus:ring-mint" />
+        <button
+          onClick={() => {
+            setFamilyId(code);
+            setPanel(null);
+            flash('가족 코드 적용!');
+          }}
+          className="mt-3 w-full rounded-2xl bg-mint py-4 text-[16px] font-bold text-white"
+        >
+          적용
+        </button>
+        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-mist px-4 py-3 text-[13px] text-ink">
+          {backend.mode === 'firebase' ? <Cloud size={16} className="text-mint" /> : <HardDrive size={16} className="text-gold" />}
+          {backend.mode === 'firebase' ? '가족 서버(Firebase) 실시간 연결됨' : '지금은 이 기기에만 저장되는 데모 모드예요. 가족끼리 공유하려면 Firebase 설정이 필요해요.'}
+        </div>
+        {error && <p className="mt-2 text-[12px] text-[#E11D48]">{error}</p>}
+      </Sheet>
+
+      <Sheet open={panel === 'watch'} onClose={() => setPanel(null)} title="워치 걸음 수 연결">
+        {health.isNative ? (
+          <>
+            <p className="text-[14px] text-sub">
+              {health.platform === 'healthkit' ? '애플워치 걸음은 아이폰 "건강" 앱에 모여요. 허용하면 자동으로 가져와요.' : '갤럭시워치 → 삼성 헬스 → Health Connect 순서로 연결돼 있어야 해요.'}
+            </p>
+            {!health.authorized ? (
+              <button onClick={health.requestPermission} className="mt-4 w-full rounded-2xl bg-mint py-4 text-[16px] font-bold text-white">
+                걸음 수 읽기 허용하기
+              </button>
+            ) : (
+              <button onClick={health.refresh} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-mist py-4 text-[16px] font-bold text-ink">
+                <RefreshCw size={17} className={health.status === 'syncing' ? 'animate-spin' : ''} /> 지금 동기화
+              </button>
+            )}
+            <p className="mt-3 text-[12px] text-sub">
+              {health.lastSync ? `마지막 동기화 ${new Date(health.lastSync).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} · ` : ''}
+              {health.message}
+            </p>
+          </>
+        ) : (
+          <p className="rounded-2xl bg-mist px-4 py-3 text-[14px] text-sub">워치 연결은 아이폰·안드로이드 앱으로 설치했을 때 쓸 수 있어요. 웹에서는 지도 테스트 모드와 산책 바의 걸음이 기록돼요.</p>
+        )}
+      </Sheet>
+
+      <Sheet open={panel === 'test'} onClose={() => setPanel(null)} title="테스트 · 데모 데이터">
+        <p className="text-[14px] text-sub">PC에서 탭을 2개 열고 한쪽은 아빠, 한쪽은 엄마로 바꾸면 실시간 대결을 시험할 수 있어요.</p>
+        <button
+          onClick={async () => {
+            if (confirm('데모 데이터를 처음 상태로 되돌릴까요?')) {
+              await backend.resetDemo?.();
+              setPanel(null);
+              flash('초기화 완료');
+            }
+          }}
+          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-mist py-4 text-[15px] font-bold text-ink"
+        >
+          <RotateCcw size={16} /> 데모 데이터 초기화
+        </button>
+      </Sheet>
+
+      {saved && (
+        <div className="fixed bottom-40 left-1/2 z-[1500] flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-bold text-white">
+          <Check size={14} /> {saved}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,267 @@
+// ───────────────────────────────────────────────
+// 땅따먹기 위치 추적
+//  · Capacitor Geolocation(웹에서는 브라우저 GPS)으로 이동 경로 수신
+//  · 좌표 → 격자 ID(latIdx_lngIdx) 변환 → 이동 거리를 걸음으로 환산
+//  · 구역별로 걸음을 모았다가 Firestore에 기록(점령/뺏기 판정)
+//  · 테스트 모드: 조이스틱 이동 · 타일 클릭 순간이동
+// ───────────────────────────────────────────────
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Geolocation } from '@capacitor/geolocation';
+import { DEFAULT_CENTER, haversine, offsetMeters, tileCenter, tileIdOf } from '../lib/grid';
+import { FamilyBackend, RoleId, RULES, WalkResult } from '../lib/types';
+
+export interface Pos {
+  lat: number;
+  lng: number;
+  acc?: number;
+  source: 'gps' | 'sim' | 'default';
+}
+
+const LAST_POS = 'bdj_last_pos';
+const SESSIONS = 'bdj_sessions';
+
+export type SessionState = 'idle' | 'walking' | 'paused';
+export interface Session {
+  state: SessionState;
+  startedAt: number; // 처음 시작 시각
+  runningSince: number | null; // 현재 구간 시작 시각
+  elapsedMs: number; // 지난 구간 누적
+  meters: number;
+  steps: number;
+  tiles: string[]; // 지나간 구역
+}
+export interface SessionRecord {
+  id: string;
+  startedAt: number;
+  durationMs: number;
+  meters: number;
+  steps: number;
+  tiles: number;
+  me: RoleId;
+}
+const emptySession = (): Session => ({ state: 'idle', startedAt: 0, runningSince: null, elapsedMs: 0, meters: 0, steps: 0, tiles: [] });
+
+export function loadSessions(): SessionRecord[] {
+  try {
+    return JSON.parse(localStorage.getItem(SESSIONS) || '[]');
+  } catch {
+    return [];
+  }
+}
+const MAX_ACCURACY_M = 60; // 이보다 부정확한 GPS는 무시
+const MIN_MOVE_M = 4; // GPS 흔들림 무시
+const MAX_JUMP_M = 250; // 순간이동(터널·신호 끊김)은 걸음으로 치지 않음
+const FLUSH_STEPS = 10;
+
+function loadLastPos(): Pos {
+  try {
+    const p = JSON.parse(localStorage.getItem(LAST_POS) || 'null');
+    if (p && typeof p.lat === 'number') return { ...p, source: 'default' };
+  } catch {
+    /* noop */
+  }
+  return { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1], source: 'default' };
+}
+
+export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, countDaily: boolean) {
+  const [pos, setPos] = useState<Pos>(loadLastPos);
+  const [hasFix, setHasFix] = useState(false);
+  const [tracking, setTracking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastResult, setLastResult] = useState<(WalkResult & { nonce: number }) | null>(null);
+  const [isMoving, setIsMoving] = useState(false);
+  const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const markMoving = useCallback(() => {
+    setIsMoving(true);
+    if (moveTimer.current) clearTimeout(moveTimer.current);
+    moveTimer.current = setTimeout(() => setIsMoving(false), 2500);
+  }, []);
+
+  const [session, setSession] = useState<Session>(emptySession);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+  const watchId = useRef<string | null>(null);
+  const lastRef = useRef<Pos | null>(null);
+  const buffer = useRef<{ tileId: string; steps: number; meters: number } | null>(null);
+  const ctx = useRef({ backend, me, countDaily });
+  ctx.current = { backend, me, countDaily };
+
+  const flush = useCallback(async () => {
+    const b = buffer.current;
+    const { backend: be, me: who, countDaily: cd } = ctx.current;
+    if (!b || !be || b.steps < 1) return;
+    buffer.current = null;
+    try {
+      const r = await be.walk(who, b.tileId, Math.round(b.steps), Math.round(b.meters), cd);
+      setLastResult({ ...r, nonce: Date.now() });
+    } catch (e) {
+      console.warn('구역 기록 실패', e);
+    }
+  }, []);
+
+  const addWalk = useCallback(
+    async (tileId: string, steps: number, meters: number) => {
+      if (buffer.current && buffer.current.tileId !== tileId) await flush();
+      buffer.current ??= { tileId, steps: 0, meters: 0 };
+      buffer.current.steps += steps;
+      buffer.current.meters += meters;
+      if (buffer.current.steps >= FLUSH_STEPS) await flush();
+    },
+    [flush],
+  );
+
+  const handlePosition = useCallback(
+    (lat: number, lng: number, acc: number | undefined, source: 'gps' | 'sim') => {
+      if (source === 'gps' && acc && acc > MAX_ACCURACY_M) return;
+      const p: Pos = { lat, lng, acc, source };
+      const last = lastRef.current;
+      setPos(p);
+      setHasFix(true);
+      localStorage.setItem(LAST_POS, JSON.stringify({ lat, lng }));
+      if (!last) {
+        lastRef.current = p;
+        return;
+      }
+      const d = haversine(last.lat, last.lng, lat, lng);
+      if (source === 'gps' && d < MIN_MOVE_M) return;
+      lastRef.current = p;
+      if (d > MAX_JUMP_M) return;
+      markMoving();
+      const tid = tileIdOf(lat, lng);
+      if (sessionRef.current.state === 'walking') {
+        setSession((x) => ({ ...x, meters: x.meters + d, steps: x.steps + d / RULES.STRIDE_M, tiles: x.tiles.includes(tid) ? x.tiles : [...x.tiles, tid] }));
+      }
+      addWalk(tid, d / RULES.STRIDE_M, d);
+    },
+    [addWalk, markMoving],
+  );
+
+  /** 현재 위치 한 번 가져오기 (지도 중심 맞추기) */
+  const locate = useCallback(async () => {
+    try {
+      if (Capacitor.isNativePlatform()) await Geolocation.requestPermissions();
+      const r = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
+      const p: Pos = { lat: r.coords.latitude, lng: r.coords.longitude, acc: r.coords.accuracy, source: 'gps' };
+      setPos(p);
+      setHasFix(true);
+      lastRef.current = p;
+      localStorage.setItem(LAST_POS, JSON.stringify({ lat: p.lat, lng: p.lng }));
+      setError(null);
+      return p;
+    } catch (e) {
+      setError('위치 권한이 없거나 GPS를 찾지 못했어요. 테스트 모드로 체험해 보세요.');
+      return null;
+    }
+  }, []);
+
+  /** 산책 모드 시작: 실제 GPS로 걸으며 땅 칠하기 */
+  const startWalk = useCallback(async () => {
+    if (watchId.current) return;
+    try {
+      if (Capacitor.isNativePlatform()) {
+        const perm = await Geolocation.requestPermissions();
+        if (perm.location === 'denied') throw new Error('denied');
+      }
+      lastRef.current = null;
+      watchId.current = await Geolocation.watchPosition(
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 3000 },
+        (p, err) => {
+          if (err || !p) return;
+          handlePosition(p.coords.latitude, p.coords.longitude, p.coords.accuracy, 'gps');
+        },
+      );
+      setTracking(true);
+      setError(null);
+    } catch {
+      setError('위치 권한을 허용해야 산책 모드를 쓸 수 있어요.');
+    }
+  }, [handlePosition]);
+
+  const stopWalk = useCallback(async () => {
+    if (watchId.current) await Geolocation.clearWatch({ id: watchId.current });
+    watchId.current = null;
+    setTracking(false);
+    await flush();
+  }, [flush]);
+
+  /** 테스트: 조이스틱으로 dx(동), dy(북) 미터 이동 */
+  const simMove = useCallback(
+    (dx: number, dy: number) => {
+      const base = lastRef.current ?? pos;
+      const [lat, lng] = offsetMeters(base.lat, base.lng, dx, dy);
+      if (!lastRef.current) lastRef.current = { ...base, source: 'sim' };
+      handlePosition(lat, lng, 5, 'sim');
+    },
+    [handlePosition, pos],
+  );
+
+  /** 테스트: 타일로 순간이동 후 n걸음 걷기 */
+  const simWalkInTile = useCallback(
+    async (tileId: string, steps: number) => {
+      const [lat, lng] = tileCenter(tileId);
+      const p: Pos = { lat, lng, acc: 5, source: 'sim' };
+      lastRef.current = p;
+      setPos(p);
+      setHasFix(true);
+      markMoving();
+      await flush();
+      buffer.current = { tileId, steps, meters: steps * RULES.STRIDE_M };
+      await flush();
+    },
+    [flush, markMoving],
+  );
+
+  /** 하단 바: 산책 시작/다시 시작 */
+  const startSession = useCallback(async () => {
+    await startWalk();
+    setSession((x) => ({ ...x, state: 'walking', startedAt: x.startedAt || Date.now(), runningSince: Date.now() }));
+  }, [startWalk]);
+
+  /** 일시정지 */
+  const pauseSession = useCallback(async () => {
+    await stopWalk();
+    setSession((x) => ({ ...x, state: 'paused', elapsedMs: x.elapsedMs + (x.runningSince ? Date.now() - x.runningSince : 0), runningSince: null }));
+  }, [stopWalk]);
+
+  /** 종료 → 기록 저장 */
+  const finishSession = useCallback(async () => {
+    await stopWalk();
+    const x = sessionRef.current;
+    const durationMs = x.elapsedMs + (x.runningSince ? Date.now() - x.runningSince : 0);
+    if (x.meters > 5 || durationMs > 30_000) {
+      const rec: SessionRecord = { id: String(Date.now()), startedAt: x.startedAt, durationMs, meters: Math.round(x.meters), steps: Math.round(x.steps), tiles: x.tiles.length, me: ctx.current.me };
+      localStorage.setItem(SESSIONS, JSON.stringify([rec, ...loadSessions()].slice(0, 100)));
+    }
+    setSession(emptySession());
+  }, [stopWalk]);
+
+  useEffect(() => {
+    const t = setInterval(flush, 5000);
+    return () => {
+      clearInterval(t);
+      if (watchId.current) Geolocation.clearWatch({ id: watchId.current });
+    };
+  }, [flush]);
+
+  return {
+    pos,
+    hasFix,
+    currentTileId: tileIdOf(pos.lat, pos.lng),
+    tracking,
+    error,
+    lastResult,
+    isMoving,
+    session,
+    startSession,
+    pauseSession,
+    finishSession,
+    locate,
+    startWalk,
+    stopWalk,
+    simMove,
+    simWalkInTile,
+  };
+}
+
+export type Tracker = ReturnType<typeof useTerritoryTracker>;
