@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:540px;height:675px;overflow:hidden;background:#f6eedd}
+svg{display:block}
+.walk{animation:walk 2.4s ease-out forwards}
+@keyframes walk{from{transform:translateX(-330px)}to{transform:translateX(0)}}
+.bob{animation:bob .6s ease-in-out infinite alternate;transform-origin:270px 430px}
+@keyframes bob{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-8px) rotate(1.5deg)}}
+.steam path{stroke-dasharray:60;animation:st 1.6s linear infinite;opacity:.8}
+.steam path:nth-child(2){animation-delay:.5s}.steam path:nth-child(3){animation-delay:1s}
+@keyframes st{from{stroke-dashoffset:60;transform:translateY(8px);opacity:0}40%{opacity:.8}to{stroke-dashoffset:0;transform:translateY(-14px);opacity:0}}
+.blink{animation:bl 3s infinite}
+@keyframes bl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.spark{opacity:0;animation:sp 1.8s ease-in-out 2.4s infinite}
+@keyframes sp{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+.txt{opacity:0;animation:fi .8s ease 2.8s forwards}
+@keyframes fi{to{opacity:1}}
+</style></head><body>
+<svg width="540" height="675" viewBox="0 0 540 675">
+<defs><filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+<filter id="paper"><feTurbulence baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .38 0 0 0 .06 0"/></filter></defs>
+<rect width="540" height="675" fill="#f6eedd"/><rect width="540" height="675" filter="url(#paper)"/>
+<g filter="url(#r)" stroke="#3b332b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<g class="walk"><g class="bob">
+ <!-- body -->
+ <path d="M205 470 Q200 400 228 372 Q270 350 312 372 Q340 400 335 470 Z" fill="#e9dcc4"/>
+ <!-- scarf -->
+ <path d="M225 368 Q270 386 316 368 L318 384 Q270 402 222 384 Z" fill="#d98c6f"/>
+ <path d="M298 382 L310 432 L292 434 L284 386" fill="#d98c6f"/>
+ <!-- head -->
+ <ellipse cx="270" cy="318" rx="62" ry="56" fill="#fffaf0"/>
+ <!-- hat -->
+ <path d="M206 312 Q210 250 270 248 Q330 250 334 312 Q270 296 206 312 Z" fill="#c9a06a"/>
+ <path d="M204 312 Q270 296 336 312 L336 326 Q270 310 204 326 Z" fill="#b5864f"/>
+ <circle cx="270" cy="242" r="16" fill="#fffaf0"/>
+ <!-- face -->
+ <g class="blink" style="transform-origin:270px 336px"><path d="M246 336 q6 -6 12 0" fill="none"/><path d="M282 336 q6 -6 12 0" fill="none"/></g>
+ <ellipse cx="238" cy="350" rx="10" ry="6" fill="#f2b3a0" stroke="none"/><ellipse cx="302" cy="350" rx="10" ry="6" fill="#f2b3a0" stroke="none"/>
+ <path d="M262 352 q8 7 16 0" fill="none"/>
+ <!-- arms + mug -->
+ <path d="M228 400 Q236 430 262 430" fill="none"/><path d="M312 400 Q304 430 280 430" fill="none"/>
+ <rect x="248" y="412" width="44" height="40" rx="8" fill="#9fb48b"/><path d="M292 420 q14 2 12 14 q-2 10 -12 9" fill="none"/>
+ <g class="steam" fill="none" stroke-width="2.6"><path d="M258 404 q-8 -14 0 -26 q8 -12 0 -24"/><path d="M270 404 q-8 -14 0 -26 q8 -12 0 -24"/><path d="M282 404 q-8 -14 0 -26 q8 -12 0 -24"/></g>
+ <!-- legs -->
+ <path d="M244 470 L240 500" /><path d="M296 470 L300 500"/>
+ <ellipse cx="236" cy="503" rx="14" ry="7" fill="#3b332b"/><ellipse cx="304" cy="503" rx="14" ry="7" fill="#3b332b"/>
+</g></g>
+<g class="spark" style="transform-origin:380px 290px" stroke="#e2b24a" stroke-width="4"><path d="M372 270 l8 -16"/><path d="M386 284 l16 -6"/><path d="M388 302 l14 4"/></g>
+<g class="spark" style="transform-origin:160px 300px;animation-delay:2.9s" stroke="#e2b24a" stroke-width="4"><path d="M166 276 l-6 -16"/><path d="M152 290 l-16 -4"/></g>
+</g>
+<text class="txt" x="270" y="590" text-anchor="middle" font-family="Noto Sans CJK KR" font-size="30" font-weight="700" fill="#3b332b">따뜻한 한 잔, 배달 왔어</text>
+<text x="500" y="652" text-anchor="end" font-family="Noto Sans CJK KR" font-size="15" fill="#9a8c75">@linkdole2026</text>
+</svg></body></html>
