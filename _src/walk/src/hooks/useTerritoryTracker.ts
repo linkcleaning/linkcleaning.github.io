@@ -49,8 +49,9 @@ export function loadSessions(): SessionRecord[] {
     return [];
   }
 }
-const MAX_ACCURACY_M = 60; // 이보다 부정확한 GPS는 무시
-const MIN_MOVE_M = 4; // GPS 흔들림 무시
+const MAX_ACCURACY_M = 100; // 이보다 부정확한 GPS는 무시 (아이폰은 건물 근처에서 30~80m 흔함)
+// GPS 흔들림 무시: 정확할수록 조금만 움직여도 인정
+const minMove = (acc?: number) => Math.max(5, Math.min(20, (acc ?? 10) * 0.3));
 const MAX_JUMP_M = 250; // 순간이동(터널·신호 끊김)은 걸음으로 치지 않음
 const FLUSH_STEPS = 10;
 
@@ -71,6 +72,8 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   const [error, setError] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<(WalkResult & { nonce: number }) | null>(null);
   const [isMoving, setIsMoving] = useState(false);
+  const [gps, setGps] = useState<{ acc: number; at: number } | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const markMoving = useCallback(() => {
     setIsMoving(true);
@@ -95,8 +98,17 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     try {
       const r = await be.walk(who, b.tileId, Math.round(b.steps), Math.round(b.meters), cd);
       setLastResult({ ...r, nonce: Date.now() });
+      setSaveError(null);
     } catch (e) {
       console.warn('구역 기록 실패', e);
+      // 못 보낸 걸음은 다시 모아 두었다가 다음에 보내기
+      const cur = buffer.current as { tileId: string; steps: number; meters: number } | null;
+      if (!cur) buffer.current = b;
+      else if (cur.tileId === b.tileId) {
+        cur.steps += b.steps;
+        cur.meters += b.meters;
+      }
+      setSaveError('인터넷이 약해서 땅 기록을 못 보냈어요. 연결되면 자동으로 다시 보낼게요.');
     }
   }, []);
 
@@ -113,6 +125,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
 
   const handlePosition = useCallback(
     (lat: number, lng: number, acc: number | undefined, source: 'gps' | 'sim') => {
+      if (source === 'gps') setGps({ acc: Math.round(acc ?? 0), at: Date.now() });
       if (source === 'gps' && acc && acc > MAX_ACCURACY_M) return;
       const p: Pos = { lat, lng, acc, source };
       const last = lastRef.current;
@@ -124,7 +137,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
         return;
       }
       const d = haversine(last.lat, last.lng, lat, lng);
-      if (source === 'gps' && d < MIN_MOVE_M) return;
+      if (source === 'gps' && d < minMove(acc)) return;
       lastRef.current = p;
       if (d > MAX_JUMP_M) return;
       markMoving();
@@ -220,13 +233,13 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
 
   /** 일시정지 */
   const pauseSession = useCallback(async () => {
-    await stopWalk();
+    await flush();
     setSession((x) => ({ ...x, state: 'paused', elapsedMs: x.elapsedMs + (x.runningSince ? Date.now() - x.runningSince : 0), runningSince: null }));
-  }, [stopWalk]);
+  }, [flush]);
 
   /** 종료 → 기록 저장 */
   const finishSession = useCallback(async () => {
-    await stopWalk();
+    await flush();
     const x = sessionRef.current;
     const durationMs = x.elapsedMs + (x.runningSince ? Date.now() - x.runningSince : 0);
     if (x.meters > 5 || durationMs > 30_000) {
@@ -234,7 +247,28 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
       localStorage.setItem(SESSIONS, JSON.stringify([rec, ...loadSessions()].slice(0, 100)));
     }
     setSession(emptySession());
-  }, [stopWalk]);
+  }, [flush]);
+
+  // 앱을 열어 두면 항상 GPS로 땅 칠하기 (산책 바는 기록용)
+  useEffect(() => {
+    startWalk();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 산책 중에는 화면이 꺼지지 않게 (화면이 꺼지면 아이폰이 GPS를 멈춰요)
+  useEffect(() => {
+    if (session.state !== 'walking') return;
+    let lock: { release: () => Promise<void> } | null = null;
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
+    const get = () => nav.wakeLock?.request('screen').then((l) => (lock = l)).catch(() => null);
+    get();
+    const onVis = () => document.visibilityState === 'visible' && get();
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      lock?.release().catch(() => null);
+    };
+  }, [session.state]);
 
   useEffect(() => {
     const t = setInterval(flush, 5000);
@@ -250,6 +284,8 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     currentTileId: tileIdOf(pos.lat, pos.lng),
     tracking,
     error,
+    gps,
+    saveError,
     lastResult,
     isMoving,
     session,

@@ -172,6 +172,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus }: { track
 
       {/* 하단 패널 */}
       <div className="absolute inset-x-0 bottom-0 z-[1000] p-3">
+        {tracker.saveError && <div className="mb-2 rounded-2xl bg-paper/95 px-4 py-2 text-[12px] font-semibold text-[#C27C05] shadow-card">{tracker.saveError}</div>}
         {tracker.error && !testMode && <div className="mb-2 rounded-2xl bg-paper/95 px-4 py-2 text-[12px] text-[#E11D48] shadow-card">{tracker.error}</div>}
         <div className="flex items-end gap-3">
           <div className="flex-1 rounded-[24px] bg-paper/95 p-3.5 shadow-card backdrop-blur">
@@ -179,7 +180,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus }: { track
               <span className="font-bold text-ink">
                 {cur?.owner ? (cur.owner === me ? '🟢 내 구역' : `🚩 ${snap.members[cur.owner].name} 구역`) : '⬜ 빈 구역'}
               </span>
-              <span className="text-[11px] text-sub">{tracker.currentTileId}</span>
+              <GpsBadge gps={tracker.gps} />
             </div>
             {curProgress && (
               <div className="mt-2">
@@ -191,7 +192,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus }: { track
                   />
                 </div>
                 <div className="mt-1 text-[11px] text-sub">
-                  {curProgress.owner ? '뺏기' : '점령'}까지 {Math.max(0, curProgress.need - curProgress.p)}걸음
+                  {curProgress.owner ? '뺏기' : '점령'}까지 {Math.max(0, curProgress.need - curProgress.p)}걸음 · 앱을 켜 두고 걸으면 자동으로 칠해져요
                 </div>
               </div>
             )}
@@ -201,7 +202,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus }: { track
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-3 text-[15px] font-bold text-white active:scale-95 ${tracker.session.state === 'walking' ? 'bg-ink' : 'bg-mint shadow-pop'}`}
               >
                 {tracker.session.state === 'walking' ? <Square size={15} fill="white" /> : <Footprints size={16} />}
-                {tracker.session.state === 'walking' ? '잠깐 멈추기' : '산책하며 땅 칠하기'}
+                {tracker.session.state === 'walking' ? '산책 기록 멈추기' : '산책 기록 시작'}
               </button>
               {testMode && (
                 <button onClick={() => tracker.simWalkInTile(tracker.currentTileId, 100)} className="rounded-2xl bg-gold px-3.5 py-3 text-[14px] font-bold text-white active:scale-95">
@@ -231,6 +232,24 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus }: { track
         </div>
       </div>
     </div>
+  );
+}
+
+function GpsBadge({ gps }: { gps: { acc: number; at: number } | null }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((x) => x + 1), 3000);
+    return () => clearInterval(t);
+  }, []);
+  if (!gps) return <span className="text-[11px] font-semibold text-sub">📡 GPS 찾는 중…</span>;
+  const ago = Math.round((Date.now() - gps.at) / 1000);
+  const good = gps.acc <= 30;
+  const ok = gps.acc <= 100;
+  return (
+    <span className={`text-[11px] font-bold ${good ? 'text-mint-deep' : ok ? 'text-gold-deep' : 'text-[#E5484D]'}`}>
+      📡 ±{gps.acc}m{ago > 15 ? ` · ${ago}초 전` : ''}
+      {!ok && ' · 너무 부정확'}
+    </span>
   );
 }
 

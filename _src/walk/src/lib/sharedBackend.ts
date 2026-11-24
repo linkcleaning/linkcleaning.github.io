@@ -32,7 +32,7 @@ class SharedBackend implements FamilyBackend {
     const ac = new AbortController();
     const tm = setTimeout(() => ac.abort(), 8000);
     try {
-      const r = await fetch(`${this.base}/${path}.json${query}`, {
+      const r = await fetch(`${this.base}${path ? '/' + path : ''}.json${query}`, {
         method,
         cache: 'no-store',
         signal: ac.signal,
