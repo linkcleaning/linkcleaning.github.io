@@ -200,7 +200,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide }
                   />
                 </div>
                 <div className="mt-1 text-[11px] text-sub">
-                  {curProgress.owner ? '뺏기' : '점령'}까지 {Math.max(0, curProgress.need - curProgress.p)}걸음 · 앱을 켜 두고 걸으면 자동으로 칠해져요
+                  {curProgress.owner ? '뺏기' : '점령'}까지 {Math.max(0, curProgress.need - curProgress.p)}걸음
                 </div>
               </div>
             )}
