@@ -2,11 +2,11 @@
 // 발자국 지도: 100m 격자 땅따먹기
 //  · Leaflet + OpenStreetMap(CARTO 파스텔 타일, API 키 불필요)
 //  · 가족별 색 칠하기 · 발자국 + 점령자 미니 아바타 표시
-//  · 상단 가족 대결 게이지 · 산책 모드(GPS) · 테스트 모드(조이스틱/타일 클릭)
+//  · 상단 가족 대결 게이지 · 앱을 켜고 걸으면 자동으로 칠해짐 (조이스틱은 '혼자 연습 모드'에서만)
 // ───────────────────────────────────────────────
 import L from 'leaflet';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Crosshair, Footprints, Gamepad2, Sparkles, Square } from 'lucide-react';
+import { Crosshair, Gamepad2, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, Rectangle, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useFamily } from '../hooks/useFamily';
@@ -77,7 +77,7 @@ function Follow({ lat, lng, follow }: { lat: number; lng: number; follow: boolea
   return null;
 }
 
-export default function TerritoryMapScreen({ tracker, focus, setFocus }: { tracker: Tracker; focus: RoleId | null; setFocus: (id: RoleId | null) => void }) {
+export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide }: { tracker: Tracker; focus: RoleId | null; setFocus: (id: RoleId | null) => void; onGuide: () => void }) {
   const { snap, me, backend } = useFamily();
   const [view, setView] = useState<{ b: L.LatLngBounds; z: number } | null>(null);
   const [testMode, setTestMode] = useState(false);
@@ -148,9 +148,11 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus }: { track
         >
           <Crosshair size={18} />
         </button>
+        {backend?.mode === 'local' && (
         <button onClick={() => setTestMode((v) => !v)} className={`rounded-2xl p-3 shadow-card ${testMode ? 'bg-gold text-white' : 'bg-paper text-ink'}`} aria-label="테스트 모드">
           <Gamepad2 size={18} />
         </button>
+        )}
       </div>
 
       {/* 토스트 */}
@@ -173,14 +175,20 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus }: { track
       {/* 하단 패널 */}
       <div className="absolute inset-x-0 bottom-0 z-[1000] p-3">
         {tracker.saveError && <div className="mb-2 rounded-2xl bg-paper/95 px-4 py-2 text-[12px] font-semibold text-[#C27C05] shadow-card">{tracker.saveError}</div>}
-        {tracker.error && !testMode && <div className="mb-2 rounded-2xl bg-paper/95 px-4 py-2 text-[12px] text-[#E11D48] shadow-card">{tracker.error}</div>}
+        {tracker.permDenied && !testMode && (
+          <button onClick={onGuide} className="mb-2 w-full rounded-2xl bg-paper/95 px-4 py-2.5 text-left text-[13px] font-semibold text-[#E11D48] shadow-card">
+            📍 위치가 꺼져 있어요 · 눌러서 켜는 방법 보기
+          </button>
+        )}
         <div className="flex items-end gap-3">
           <div className="flex-1 rounded-[24px] bg-paper/95 p-3.5 shadow-card backdrop-blur">
             <div className="flex items-center justify-between text-[13px]">
               <span className="font-bold text-ink">
                 {cur?.owner ? (cur.owner === me ? '🟢 내 구역' : `🚩 ${snap.members[cur.owner].name} 구역`) : '⬜ 빈 구역'}
               </span>
-              <GpsBadge gps={tracker.gps} />
+              <button onClick={onGuide}>
+                <GpsBadge gps={tracker.gps} />
+              </button>
             </div>
             {curProgress && (
               <div className="mt-2">
@@ -196,14 +204,8 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus }: { track
                 </div>
               </div>
             )}
-            <div className="mt-2.5 flex gap-2">
-              <button
-                onClick={() => (tracker.session.state === 'walking' ? tracker.pauseSession() : tracker.startSession())}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-3 text-[15px] font-bold text-white active:scale-95 ${tracker.session.state === 'walking' ? 'bg-ink' : 'bg-mint shadow-pop'}`}
-              >
-                {tracker.session.state === 'walking' ? <Square size={15} fill="white" /> : <Footprints size={16} />}
-                {tracker.session.state === 'walking' ? '산책 기록 멈추기' : '산책 기록 시작'}
-              </button>
+            <p className="mt-2 text-[12px] text-sub">👣 앱을 켜 두고 걸으면 지나간 칸이 자동으로 칠해져요</p>
+            <div className="mt-2 flex gap-2">
               {testMode && (
                 <button onClick={() => tracker.simWalkInTile(tracker.currentTileId, 100)} className="rounded-2xl bg-gold px-3.5 py-3 text-[14px] font-bold text-white active:scale-95">
                   +100걸음
@@ -256,19 +258,21 @@ function GpsBadge({ gps }: { gps: { acc: number; at: number } | null }) {
 // ── 바탕 지도: CARTO(연한 톤) → 안 되면 OpenStreetMap 으로 자동 전환 ──
 const TILE_SOURCES = [
   {
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-    subdomains: 'abcd',
-  },
-  {
+    // OpenStreetMap 기본 지도 (열쇠 필요 없음)
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    subdomains: 'abc',
+  },
+  {
+    // 예비: Esri 거리 지도 (열쇠 필요 없음)
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri',
     subdomains: 'abc',
   },
 ];
 
 function BaseTiles() {
-  const [src, setSrc] = useState(() => Number(localStorage.getItem('bdj_tiles') || 0) % TILE_SOURCES.length);
+  const [src, setSrc] = useState(() => Number(localStorage.getItem('bdj_tiles2') || 0) % TILE_SOURCES.length);
   const errors = useRef(0);
   const loaded = useRef(0);
   const t = TILE_SOURCES[src];
@@ -279,7 +283,7 @@ function BaseTiles() {
       attribution={t.attribution}
       subdomains={t.subdomains}
       maxZoom={19}
-      opacity={0.9}
+      opacity={0.72}
       eventHandlers={{
         tileload: () => {
           loaded.current++;
@@ -288,7 +292,7 @@ function BaseTiles() {
           errors.current++;
           if (errors.current >= 4 && loaded.current === 0 && src < TILE_SOURCES.length - 1) {
             errors.current = 0;
-            localStorage.setItem('bdj_tiles', String(src + 1));
+            localStorage.setItem('bdj_tiles2', String(src + 1));
             setSrc(src + 1);
           }
         },

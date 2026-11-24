@@ -128,6 +128,7 @@ export interface Member {
   daily: Record<string, DayStat>;
   lastTileId?: string | null;
   lastSeen?: number;
+  challenge?: { week: string; claimed: number }; // 주간 챌린지 받은 회차
 }
 
 export interface Tile {
@@ -179,6 +180,7 @@ export interface FamilyBackend {
   adminGiveItem(id: RoleId, itemId: string): Promise<void>;
   adminClearTiles(id: RoleId | null): Promise<number>;
   adminAddMember(entry: RosterEntry): Promise<void>;
+  claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null): Promise<boolean>;
   adminRemoveMember(id: RoleId): Promise<void>;
   seedAround?(lat: number, lng: number): Promise<void>;
   resetDemo?(): Promise<void>;

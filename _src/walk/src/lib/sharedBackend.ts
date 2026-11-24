@@ -3,7 +3,7 @@
 //  · 경로: /derby/walk/{가족코드}/members · tiles · events
 //  · 4초마다 새로 읽어 가족 화면을 맞추고, 코인은 '변한 만큼만' 더해서 덮어쓰기 방지
 // ───────────────────────────────────────────────
-import { computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
+import { applyClaim, computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
 import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
 
 export const SHARED_URL = 'https://link-derby-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -161,6 +161,18 @@ class SharedBackend implements FamilyBackend {
     const delta = next.coins - fresh.coins;
     const patch: Record<string, unknown> = { look: next.look, owned: next.owned };
     if (delta) patch.coins = inc(delta);
+    await this.req(`members/${me}`, 'PATCH', patch);
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: next } };
+    this.emit();
+    return true;
+  }
+
+  async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {
+    const fresh = normalizeMember(me, await this.req<Partial<Member> | null>(`members/${me}`));
+    const next = applyClaim(fresh, week, round, coins, itemId);
+    if (!next) return false;
+    const patch: Record<string, unknown> = { challenge: next.challenge, owned: next.owned };
+    if (coins) patch.coins = inc(coins);
     await this.req(`members/${me}`, 'PATCH', patch);
     this.snap = { ...this.snap, members: { ...this.snap.members, [me]: next } };
     this.emit();

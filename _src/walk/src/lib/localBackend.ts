@@ -4,7 +4,7 @@
 //  → 탭 2개를 열고 MY에서 각각 '아빠' '엄마'로 바꾸면 가족 대결 테스트 가능
 // ───────────────────────────────────────────────
 import {
-  computeBuyItem, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
+  applyClaim, computeBuyItem, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
 } from './game';
 import { DEFAULT_CENTER, neighborTiles, tileIdOf } from './grid';
 import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot } from './types';
@@ -135,6 +135,14 @@ export class LocalBackend implements FamilyBackend {
 
   async buyItem(me: RoleId, itemId: string) {
     const m = computeBuyItem(this.state.members[me], itemId);
+    if (!m) return false;
+    this.state = { ...this.state, members: { ...this.state.members, [me]: m } };
+    this.persist();
+    return true;
+  }
+
+  async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {
+    const m = applyClaim(this.state.members[me], week, round, coins, itemId);
     if (!m) return false;
     this.state = { ...this.state, members: { ...this.state.members, [me]: m } };
     this.persist();

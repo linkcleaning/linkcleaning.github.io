@@ -9,6 +9,7 @@ import type { Tracker } from '../hooks/useTerritoryTracker';
 import type { HealthSync } from '../hooks/useWatchHealthSync';
 import { dateKey, emptyDay, formatEvent, sortedMembers, tileCounts } from '../lib/game';
 import { RoleId, roleOf, RULES } from '../lib/types';
+import ChallengeSheet, { useChallengeReady } from './ChallengeSheet';
 import CharacterAvatar, { MiniAvatar } from './CharacterAvatar';
 import { Card, CoinBadge, fmtKm, fmtNum, OutlineBtn, Sheet } from './ui';
 
@@ -40,6 +41,8 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
   const { snap, me, backend } = useFamily();
   const [unit, setUnit] = useState<'steps' | 'km'>('steps');
   const [rankOpen, setRankOpen] = useState(false);
+  const [chOpen, setChOpen] = useState(false);
+  const chReady = useChallengeReady();
   const [cheered, setCheered] = useState<RoleId | null>(null);
 
   const today = dateKey();
@@ -97,8 +100,12 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
       <div className="flex items-center justify-between">
         <CoinBadge coins={my.coins} />
         <div className="flex items-center gap-2.5">
+          <OutlineBtn onClick={() => setChOpen(true)} label="주간 챌린지">
+            챌린지
+            {chReady && <span className="-mr-1 -mt-4 h-2 w-2 rounded-full bg-[#E5484D]" />}
+          </OutlineBtn>
           <OutlineBtn onClick={() => setRankOpen(true)} label="가족 땅따먹기 순위">
-            <Trophy size={17} className="text-gold" /> 땅 순위
+            <Trophy size={20} className="text-gold" />
           </OutlineBtn>
           <OutlineBtn onClick={onCloset} label="옷장">
             <Shirt size={21} />
@@ -202,6 +209,7 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
         </ul>
       </Card>
 
+      <ChallengeSheet open={chOpen} onClose={() => setChOpen(false)} />
       <RankingSheet open={rankOpen} onClose={() => setRankOpen(false)} counts={counts} onPick={(id) => { setRankOpen(false); onViewLand(id); }} />
     </div>
   );

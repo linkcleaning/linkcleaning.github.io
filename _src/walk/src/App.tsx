@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import AdminPanel from './components/AdminPanel';
 import ClosetScreen from './components/ClosetScreen';
 import HomeScreen from './components/HomeScreen';
+import LocationGuide from './components/LocationGuide';
 import MyScreen from './components/MyScreen';
 import StatsScreen from './components/StatsScreen';
 import TerritoryMapScreen from './components/TerritoryMapScreen';
@@ -23,6 +24,8 @@ function Shell() {
   const [closet, setCloset] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
+  const [guideHidden, setGuideHidden] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const viewLand = (id: string) => {
     setFocus(id);
     setTab('map');
@@ -49,6 +52,17 @@ function Shell() {
     return () => clearInterval(t);
   }, [bot, backend, me, tracker.currentTileId, snap]);
 
+  // 위치가 막혀 있으면 안내 창 자동으로 띄우기 · 설정 다녀오면 다시 확인
+  useEffect(() => {
+    const onVis = async () => {
+      if (document.visibilityState !== 'visible' || !tracker.permDenied) return;
+      const ok = await tracker.retryLocation();
+      if (!ok) setGuideHidden(false);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [tracker]);
+
   return (
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col bg-paper">
       <main className={`safe-top relative flex-1 ${tab === 'map' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
@@ -62,7 +76,7 @@ function Shell() {
             transition={{ duration: 0.18 }}
           >
             {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} />}
-            {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} />}
+            {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} onGuide={() => setGuideOpen(true)} />}
             {tab === 'stats' && <StatsScreen onViewLand={viewLand} />}
             {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} />}
           </motion.div>
@@ -72,6 +86,14 @@ function Shell() {
       <BottomNav tab={tab} onChange={setTab} />
       <ClosetScreen open={closet} onClose={() => setCloset(false)} />
       <AdminPanel open={admin} onClose={() => setAdmin(false)} />
+      <LocationGuide
+        open={guideOpen || (tracker.permDenied && !guideHidden && backend?.mode !== 'local')}
+        onClose={() => {
+          setGuideOpen(false);
+          setGuideHidden(true);
+        }}
+        onRetry={tracker.retryLocation}
+      />
     </div>
   );
 }

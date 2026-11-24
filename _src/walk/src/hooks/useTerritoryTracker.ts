@@ -42,6 +42,20 @@ export interface SessionRecord {
 }
 const emptySession = (): Session => ({ state: 'idle', startedAt: 0, runningSince: null, elapsedMs: 0, meters: 0, steps: 0, tiles: [] });
 
+/** 오늘 걸은 분 (산책 바 기준, 이 폰) */
+export function loadMinutes(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem('bdj_minutes') || '{}');
+  } catch {
+    return {};
+  }
+}
+function addMinute(dateKeyStr: string, m: number) {
+  const all = loadMinutes();
+  all[dateKeyStr] = (all[dateKeyStr] ?? 0) + m;
+  localStorage.setItem('bdj_minutes', JSON.stringify(all));
+}
+
 export function loadSessions(): SessionRecord[] {
   try {
     return JSON.parse(localStorage.getItem(SESSIONS) || '[]');
@@ -74,6 +88,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   const [isMoving, setIsMoving] = useState(false);
   const [gps, setGps] = useState<{ acc: number; at: number } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [permDenied, setPermDenied] = useState(false);
   const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const markMoving = useCallback(() => {
     setIsMoving(true);
@@ -163,7 +178,8 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
       setError(null);
       return p;
     } catch (e) {
-      setError('위치 권한이 없거나 GPS를 찾지 못했어요. 테스트 모드로 체험해 보세요.');
+      setPermDenied(true);
+      setError('위치를 못 찾았어요. 아이폰 설정 → 개인정보 보호 → 위치 서비스에서 위치 사용을 허용해 주세요.');
       return null;
     }
   }, []);
@@ -180,16 +196,56 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
       watchId.current = await Geolocation.watchPosition(
         { enableHighAccuracy: true, timeout: 20000, maximumAge: 3000 },
         (p, err) => {
-          if (err || !p) return;
+          if (err) {
+            const code = (err as { code?: number }).code;
+            if (code === 1 || /denied|permission/i.test(String((err as { message?: string }).message ?? ''))) setPermDenied(true);
+            return;
+          }
+          if (!p) return;
+          setPermDenied(false);
           handlePosition(p.coords.latitude, p.coords.longitude, p.coords.accuracy, 'gps');
         },
       );
       setTracking(true);
       setError(null);
     } catch {
-      setError('위치 권한을 허용해야 산책 모드를 쓸 수 있어요.');
+      setPermDenied(true);
+      setError('위치 권한을 허용해야 땅을 칠할 수 있어요.');
     }
   }, [handlePosition]);
+
+  /** 위치 권한 다시 시도 (안내 창의 '다시 확인' 버튼) */
+  const retryLocation = useCallback(async () => {
+    if (watchId.current) await Geolocation.clearWatch({ id: watchId.current }).catch(() => null);
+    watchId.current = null;
+    setTracking(false);
+    const p = await locate();
+    if (p) setPermDenied(false);
+    await startWalk();
+    return !!p;
+  }, [locate, startWalk]);
+
+  // 브라우저가 알려 주는 위치 권한 상태 확인 (거부 → 안내 창)
+  useEffect(() => {
+    const perms = (navigator as Navigator & { permissions?: Permissions }).permissions;
+    if (!perms?.query) return;
+    let st: PermissionStatus | null = null;
+    perms
+      .query({ name: 'geolocation' as PermissionName })
+      .then((r) => {
+        st = r;
+        setPermDenied(r.state === 'denied');
+        r.onchange = () => {
+          setPermDenied(r.state === 'denied');
+          if (r.state === 'granted') startWalk();
+        };
+      })
+      .catch(() => null);
+    return () => {
+      if (st) st.onchange = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const stopWalk = useCallback(async () => {
     if (watchId.current) await Geolocation.clearWatch({ id: watchId.current });
@@ -255,6 +311,16 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 걷는 중 1분마다 오늘 걸은 시간 +1 (주간 챌린지용)
+  useEffect(() => {
+    if (session.state !== 'walking') return;
+    const t = setInterval(() => {
+      const d = new Date();
+      addMinute(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, 1);
+    }, 60_000);
+    return () => clearInterval(t);
+  }, [session.state]);
+
   // 산책 중에는 화면이 꺼지지 않게 (화면이 꺼지면 아이폰이 GPS를 멈춰요)
   useEffect(() => {
     if (session.state !== 'walking') return;
@@ -286,6 +352,8 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     error,
     gps,
     saveError,
+    permDenied,
+    retryLocation,
     lastResult,
     isMoving,
     session,

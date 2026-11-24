@@ -5,7 +5,7 @@ import type { Session } from '../hooks/useTerritoryTracker';
 
 export type TabId = 'home' | 'map' | 'stats' | 'my';
 
-export const APP_VERSION = 'v5';
+export const APP_VERSION = 'v7';
 
 export function BottomNav({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
   const items: { id: TabId; label: string; icon: typeof Home }[] = [
@@ -116,7 +116,7 @@ export function WalkBar({ session, onPlay, onPause, onFinish }: { session: Sessi
     return () => clearInterval(t);
   }, [session.state]);
   const ms = session.elapsedMs + (session.runningSince ? Date.now() - session.runningSince : 0);
-  const label = session.state === 'walking' ? '산책 중' : session.state === 'paused' ? '일시정지 중' : '산책 대기';
+  const label = session.state === 'walking' ? '걷는 중' : session.state === 'paused' ? '일시정지 중' : '걷기 시작';
   const dist = session.meters >= 1000 ? `${(session.meters / 1000).toFixed(2)}km` : `${Math.round(session.meters)}m`;
   return (
     <div className="px-4 pb-2 pt-1">

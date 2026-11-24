@@ -178,3 +178,45 @@ export function formatEvent(e: FamilyEvent, me: RoleId, members: Record<RoleId, 
 export function sortedMembers(s: Snapshot) {
   return ROLE_ORDER.map((id) => s.members[id]).filter(Boolean);
 }
+
+// ── 주간 챌린지: 5분(≈500걸음) 이상 걸은 날마다 한 칸 ──
+export const CHALLENGE_STEPS = 500;
+export const CHALLENGE_REWARDS: { coins: number; gift?: boolean }[] = [{ coins: 10 }, { coins: 30 }, { coins: 10 }, { coins: 50 }, { coins: 0, gift: true }];
+
+export function weekStart(d = new Date()) {
+  const m = new Date(d);
+  m.setHours(0, 0, 0, 0);
+  m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
+  return m;
+}
+
+export function weekKey(d = new Date()) {
+  return dateKey(weekStart(d));
+}
+
+export function challengeDays(member: Member, localMinutes: Record<string, number> = {}) {
+  const start = weekStart();
+  let n = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const k = dateKey(d);
+    if ((member.daily[k]?.steps ?? 0) >= CHALLENGE_STEPS || (localMinutes[k] ?? 0) >= 5) n++;
+  }
+  return Math.min(5, n);
+}
+
+export function claimedThisWeek(member: Member) {
+  return member.challenge?.week === weekKey() ? member.challenge.claimed : 0;
+}
+
+export function applyClaim(member: Member, week: string, round: number, coins: number, itemId: string | null): Member | null {
+  const already = member.challenge?.week === week ? member.challenge.claimed : 0;
+  if (round <= already) return null;
+  return {
+    ...member,
+    coins: member.coins + coins,
+    owned: itemId && !member.owned.includes(itemId) ? [...member.owned, itemId] : member.owned,
+    challenge: { week, claimed: round },
+  };
+}

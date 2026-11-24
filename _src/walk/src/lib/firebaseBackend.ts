@@ -10,7 +10,7 @@ import { getAuth, signInAnonymously } from 'firebase/auth';
 import {
   collection, doc, getDoc, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, Firestore,
 } from 'firebase/firestore';
-import { computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
+import { applyClaim, computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
 import { firebaseConfig } from './firebaseConfig';
 import { addRosterEntries, FamilyBackend, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
 
@@ -117,6 +117,16 @@ class FirebaseBackend implements FamilyBackend {
       const ms = await tx.get(this.m(me));
       const member = normalizeMember(me, ms.data() as Member | undefined);
       const next = computeBuyItem(member, itemId);
+      if (!next) return false;
+      tx.set(this.m(me), next);
+      return true;
+    });
+  }
+
+  async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {
+    return runTransaction(this.db, async (tx) => {
+      const ms = await tx.get(this.m(me));
+      const next = applyClaim(normalizeMember(me, ms.data() as Member | undefined), week, round, coins, itemId);
       if (!next) return false;
       tx.set(this.m(me), next);
       return true;
