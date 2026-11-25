@@ -623,7 +623,7 @@ small.zero,.seg small.mn.zero{color:#ff8a80!important}
 
 <script>
 'use strict';
-const VER='v82';
+const VER='v83';
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>Math.floor(Math.random()*n);
@@ -993,7 +993,7 @@ function silentWavURL(){const sr=8000,n=sr/2,buf=new ArrayBuffer(44+n*2),v=new D
 let koVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));const rank=v=>(/premium|enhanced|고급/i.test(v.name)?4:0)+(/yuna|유나|google|heami|sora|sunhi/i.test(v.name)?2:0)+(v.localService?1:0);vs.sort((a,b)=>rank(b)-rank(a));koVoice=vs[0]||null}catch(e){}}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,pitch=1,rate=1){pitch=1+(pitch-1)*.35;rate=1+(rate-1)*.4;
+function speak(t,pitch=1,rate=1){trace('V');pitch=1+(pitch-1)*.35;rate=1+(rate-1)*.4;
   if(!DB.set.sound||!DB.set.voice||!('speechSynthesis' in window))return;
   try{if(speechSynthesis.pending)return;   // 앞 멘트를 끊지 않고, 밀린 게 있으면 건너뜀
     const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.pitch=pitch;u.rate=rate;u.volume=1;
@@ -1292,7 +1292,7 @@ async function beginDeal(){
   say(S.opp.hi);if(first===1){oppTurn()}
 }
 
-async function playCard(p,card,pick){
+async function playCard(p,card,pick){trace(p+':'+(card?card.id:'-'));
   S.busy=true;S.sel=null;S.turn=p;
   if(PV.on&&p===0)send('play',{c:card.id,p:pick?pick.id:null});
   const hand=S.hands[p],o=1-p;
@@ -1454,7 +1454,7 @@ async function slotRun(tgt,startMsg,resText,kind,big){
   if(win){SFX.win();if(big){confetti();vib([40,40,40,40,120])}else vib([30,40,30]);for(let k=0;k<6;k++)setTimeout(()=>SFX.coin(),k*120)}else if(kind==='half')SFX.coin();else SFX.lose();
   await sleep(win?1600:1200);ov.classList.add('bye');await sleep(250);ov.remove();
 }
-async function luckyRoulette(p){
+async function luckyRoulette(p){trace('slot');
   document.querySelectorAll('.banner').forEach(x=>x.remove());
   let r=grnd(100),R=SLOT_PAY[SLOT_PAY.length-1];for(const x of SLOT_PAY){if(r<x[1]){R=x;break}r-=x[1]}
   const keys=Object.keys(SLOT_SYM),pick=()=>keys[grnd(keys.length)];
@@ -1473,7 +1473,7 @@ async function luckyRoulette(p){
 
 /* ---------- 🎴 새 보너스패 효과: 대청소 · 체인지 · 방패 · 선물상자 ---------- */
 async function decideV(p,k,local,ai){if(p===0){const v=await local();if(PV.on)send(k,v);return v}if(PV.on)return await recv(k);return ai()}
-async function bonusAct(p,c){
+async function bonusAct(p,c){trace('bA');
   const o=1-p,me=p===0,who=me?'':S.opp.nick+' ';
   if(c.act==='clean'){
     const fl=S.floor.filter(x=>x.t!=='B'&&S.ppukOwner[x.m]===undefined);if(!fl.length)return;
@@ -1955,10 +1955,11 @@ async function openQuest(msg=''){
 ===================================================== */
 const PV={on:false};
 /* ---------- 튕김 진단: 화면이 보이는 중에 앱이 꺼졌는지 다음 실행 때 서버에 남김 ---------- */
-let STAGE='load';
-function mark(st){STAGE=st;try{localStorage.setItem('mg_alive',JSON.stringify({st,v:VER,ts:Date.now(),vis:document.visibilityState,n:(S&&S.deck)?S.deck.length:-1}))}catch(e){}}
+var STAGE='load';
+var TRACE=[];function trace(x){TRACE.push(x);if(TRACE.length>14)TRACE.shift();mark(STAGE)}
+function mark(st){STAGE=st;try{localStorage.setItem('mg_alive',JSON.stringify({st,v:VER,ts:Date.now(),vis:document.visibilityState,n:(S&&S.deck)?S.deck.length:-1,tr:TRACE.join(' '),snd:DB.set.sound?1:0,bgm:DB.set.bgm?1:0,voice:DB.set.voice?1:0}))}catch(e){}}
 (function(){try{const a=JSON.parse(localStorage.getItem('mg_alive')||'null');
-  if(a&&a.vis==='visible'&&!/^(idle|home)$/.test(a.st)&&Date.now()-a.ts<15*60e3)setTimeout(()=>LG.req('matgo/errs','POST',{v:VER,m:'CRASH? 이전 실행이 '+a.st+' 단계에서 끊김 (deck '+a.n+', '+a.v+')',u:DB.cur,ua:navigator.userAgent.slice(-60),ts:Date.now(),prev:a.ts}),3000)}catch(e){}})();
+  if(a&&a.vis==='visible'&&!/^(idle|home)$/.test(a.st)&&Date.now()-a.ts<12*3600e3)setTimeout(()=>LG.req('matgo/errs','POST',{v:VER,m:'CRASH? 이전 실행이 '+a.st+' 단계에서 끊김 (deck '+a.n+', '+a.v+')',tr:a.tr||'',snd:a.snd,bgm:a.bgm,voice:a.voice,u:DB.cur,ua:navigator.userAgent.slice(-60),ts:Date.now(),prev:a.ts}),3000)}catch(e){}})();
 document.addEventListener('visibilitychange',()=>mark(STAGE));window.addEventListener('pagehide',()=>mark('idle'));
 let ERRN=0;function pvErr(msg){try{if(ERRN++<6)LG.req('matgo/errs','POST',{v:VER,m:String(msg).slice(0,300),u:DB.cur,st:STAGE,ua:navigator.userAgent.slice(-60),ts:Date.now()});if(!PV.on&&!/pv|PV|room/i.test(msg))return;const d=document.createElement('div');d.className='pverr';d.textContent='⚠️ '+VER+' '+String(msg).slice(0,140);document.body.appendChild(d);setTimeout(()=>d.remove(),9000);}catch(e){}}
 window.addEventListener('error',e=>pvErr(e.message+' @'+(e.lineno||'')));window.addEventListener('unhandledrejection',e=>pvErr((e.reason&&(e.reason.stack||e.reason.message))||e.reason));
