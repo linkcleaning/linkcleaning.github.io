@@ -8,6 +8,7 @@ import OrderDetail, { STATUS_STYLE } from './OrderDetail';
 import ManualOrder from './ManualOrder';
 import Calendar from '../components/Calendar';
 import { usePhotoUrl } from './usePhoto';
+import ScrollTop from '../components/ScrollTop';
 
 type Tab = 'orders' | 'calendar' | 'add' | 'settings';
 
@@ -201,6 +202,7 @@ export default function AdminApp({ onExit }: { onExit: () => void }) {
         </div>
       </nav>
 
+      <ScrollTop bottom={96} />
       {openOrder && <OrderDetail order={openOrder} onClose={() => setOpen(null)} onChange={reload} />}
     </div>
   );

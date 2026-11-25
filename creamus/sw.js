@@ -1,5 +1,5 @@
 /* 크림어스 서비스 워커 — 앱을 고칠 때마다 VERSION 숫자를 올려요 */
-const VERSION = 'creamus-v2';
+const VERSION = 'creamus-v3';
 const SHELL = ['/creamus/', '/creamus/index.html', '/creamus/manifest.webmanifest', '/creamus/icon-192.png', '/creamus/icon-512.png'];
 
 self.addEventListener('install', (e) => {
