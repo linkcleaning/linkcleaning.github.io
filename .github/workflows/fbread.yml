@@ -6,6 +6,8 @@ jobs:
     steps:
       - run: |
           B=https://link-derby-default-rtdb.asia-southeast1.firebasedatabase.app/derby/matgo
+          echo POSTTEST; curl -s -X POST -d '{"m":"test","ts":1}' "$B/errs.json"; echo
+          echo ONLINE; curl -s "$B/online.json"; echo
           echo ERRS; curl -s "$B/errs.json"; echo
           echo LOG; curl -s "$B/log.json?orderBy=%22%24key%22&limitToLast=15"; echo
           echo MONEY; curl -s "$B/money.json"; echo
