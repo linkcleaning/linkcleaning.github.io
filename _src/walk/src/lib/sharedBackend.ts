@@ -3,7 +3,8 @@
 //  · 경로: /derby/walk/{가족코드}/members · tiles · events
 //  · 4초마다 새로 읽어 가족 화면을 맞추고, 코인은 '변한 만큼만' 더해서 덮어쓰기 방지
 // ───────────────────────────────────────────────
-import { applyClaim, computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
+import { applyClaim, applySpot, computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
+import type { Spot } from './spots';
 import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
 
 /** 칸 크기별로 따로 저장 (50m 칸) */
@@ -64,7 +65,8 @@ class SharedBackend implements FamilyBackend {
   private rawMembers: Record<string, Partial<Member>> | null = null;
 
   private async pull() {
-    const [roster, members, tiles, events] = await Promise.all([
+    const [spots, roster, members, tiles, events] = await Promise.all([
+      this.req<Record<string, Spot> | null>('spots'),
       this.req<Record<string, RosterEntry> | null>('roster'),
       this.req<Record<string, Partial<Member>> | null>('members'),
       this.req<Record<string, Tile> | null>(TILES),
@@ -82,7 +84,7 @@ class SharedBackend implements FamilyBackend {
     const e: FamilyEvent[] = Object.entries(events ?? {})
       .map(([k, v]) => ({ ...v, id: k }))
       .sort((a, b) => b.at - a.at);
-    this.snap = { members: m, tiles: t, events: e };
+    this.snap = { members: m, tiles: t, events: e, spots: Object.values(spots ?? {}).map((x) => ({ ...x, custom: true })) };
     this.emit();
   }
 
@@ -175,6 +177,30 @@ class SharedBackend implements FamilyBackend {
     const m = this.snap.members[me];
     this.snap = { ...this.snap, members: { ...this.snap.members, [me]: { ...m, coins: m.coins + n } } };
     this.emit();
+  }
+
+  async claimSpot(me: RoleId, spot: Spot) {
+    const fresh = normalizeMember(me, await this.req<Partial<Member> | null>(`members/${me}`));
+    const r = applySpot(fresh, spot);
+    if (!r) return false;
+    await this.req(`members/${me}`, 'PATCH', { coins: inc(spot.coins), [`spots/${spot.id}`]: r.period });
+    await this.postEvents([r.event]);
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: r.member }, events: [r.event, ...this.snap.events] };
+    this.emit();
+    return true;
+  }
+
+  async adminSaveSpot(spot: Spot) {
+    const { custom: _c, ...rest } = spot;
+    void _c;
+    await this.req(`spots/${spot.id}`, 'PUT', rest);
+    await this.log('spot:' + spot.name, spot.id, spot.coins);
+    await this.pull();
+  }
+
+  async adminDeleteSpot(id: string) {
+    await this.req(`spots/${id}`, 'DELETE');
+    await this.pull();
   }
 
   async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {

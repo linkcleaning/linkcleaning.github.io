@@ -9,6 +9,8 @@ import ClosetScreen from './components/ClosetScreen';
 import HomeScreen from './components/HomeScreen';
 import LocationGuide from './components/LocationGuide';
 import WalkScreen from './components/WalkScreen';
+import { TreasureFound, TreasureSheet, useTreasureHunter } from './components/Treasure';
+import type { Spot } from './lib/spots';
 import MyScreen from './components/MyScreen';
 import StatsScreen from './components/StatsScreen';
 import TerritoryMapScreen from './components/TerritoryMapScreen';
@@ -28,6 +30,8 @@ function Shell() {
   const [guideHidden, setGuideHidden] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [walkOpen, setWalkOpen] = useState(false);
+  const [treasureOpen, setTreasureOpen] = useState(false);
+  const [spotFocus, setSpotFocus] = useState<{ spot: Spot; n: number } | null>(null);
   const viewLand = (id: string) => {
     setFocus(id);
     setTab('map');
@@ -37,6 +41,7 @@ function Shell() {
   const health = useWatchHealthSync(backend, me);
   // 워치 걸음 연결 시: 하루 걸음은 워치 기록 사용, GPS 걸음은 땅따먹기 진행에만 사용
   const tracker = useTerritoryTracker(backend, me, !health.usesWatchSteps);
+  const hunter = useTreasureHunter(tracker);
 
   // 데모 모드 가족 봇: 25초마다 다른 가족이 내 주변 칸을 걸어다님
   useEffect(() => {
@@ -77,8 +82,8 @@ function Shell() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} />}
-            {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} onGuide={() => setGuideOpen(true)} />}
+            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} onTreasure={() => setTreasureOpen(true)} />}
+            {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} onGuide={() => setGuideOpen(true)} onTreasure={() => setTreasureOpen(true)} spotFocus={spotFocus} />}
             {tab === 'stats' && <StatsScreen onViewLand={viewLand} />}
             {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} />}
           </motion.div>
@@ -95,9 +100,23 @@ function Shell() {
         onOpen={() => setWalkOpen(true)}
       />
       <WalkScreen open={walkOpen} onClose={() => setWalkOpen(false)} tracker={tracker} />
+      <TreasureSheet
+        open={treasureOpen}
+        onClose={() => setTreasureOpen(false)}
+        lat={tracker.pos.lat}
+        lng={tracker.pos.lng}
+        onPick={(spot) => {
+          setTreasureOpen(false);
+          setWalkOpen(false);
+          setFocus(null);
+          setSpotFocus({ spot, n: Date.now() });
+          setTab('map');
+        }}
+      />
+      <TreasureFound spot={hunter.found} onClose={hunter.close} />
       <BottomNav tab={tab} onChange={setTab} />
       <ClosetScreen open={closet} onClose={() => setCloset(false)} />
-      <AdminPanel open={admin} onClose={() => setAdmin(false)} />
+      <AdminPanel open={admin} onClose={() => setAdmin(false)} pos={tracker.pos} />
       <LocationGuide
         open={guideOpen || (tracker.permDenied && !guideHidden && backend?.mode !== 'local')}
         onClose={() => {

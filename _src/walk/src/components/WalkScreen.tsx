@@ -18,7 +18,8 @@ import { itemOf } from '../lib/items';
 import { pawSvg } from '../lib/paws';
 import { Look, roleOf } from '../lib/types';
 import { CharacterSvg } from './CharacterAvatar';
-import { BaseTiles, GridLayer, ViewWatcher } from './TerritoryMapScreen';
+import { BaseTiles, GridLayer, SpotLayer, ViewWatcher } from './TerritoryMapScreen';
+import { fmtDist, useNearestSpot } from './Treasure';
 
 const COIN_PICK_M = 25;
 const COIN_DAILY_MAX = 30;
@@ -173,6 +174,8 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
   const foot = my ? itemOf(my.look.foot, 'foot') : null;
   const footColor = foot && foot.id !== 'f_human' ? foot.c1 : color;
   const stamps = useMemo(() => stampsAlong(s.path, 18), [s.path]);
+  const near = useNearestSpot(pos.lat, pos.lng);
+  const nearText = near && near.d < 1500 ? `${near.spot.emoji} 보물 ${near.spot.name}까지 ${fmtDist(near.d)} · +${near.spot.coins}` : null;
 
   if (!snap || !my || !icon || !foot) return null;
 
@@ -191,6 +194,7 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
             ))}
           </>
         )}
+        <SpotLayer snap={snap} me={me} />
         {coins.map((c) => (
           <Marker key={c.id} position={[c.lat, c.lng]} icon={coinIcon} interactive={false} />
         ))}
@@ -205,6 +209,8 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
         <div className={`flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap rounded-2xl border-[1.5px] px-3.5 py-2.5 text-[13px] font-bold shadow-card ${tracker.inVehicle ? 'border-[#F5C2C2] bg-[#FFF1F1] text-[#C53030]' : 'border-[#EED9A6] bg-[#FFF8E6] text-ink'}`}>
           {tracker.inVehicle ? (
             '🚗 차로 이동 중엔 땅이 안 칠해져요'
+          ) : nearText ? (
+            <span className="truncate">{nearText}</span>
           ) : fiveDone ? (
             <>
               <Gift size={16} className="shrink-0 text-gold-deep" /> 오늘 챌린지 완료! 홈에서 선물 받기

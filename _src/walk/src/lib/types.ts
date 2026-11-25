@@ -1,3 +1,4 @@
+import type { Spot } from './spots';
 // ───────────────────────────────────────────────
 // 공통 타입 · 가족(맞고·링크 더비와 같은 8명) · 게임 규칙
 // ───────────────────────────────────────────────
@@ -130,6 +131,7 @@ export interface Member {
   lastTileId?: string | null;
   lastSeen?: number;
   challenge?: { week: string; claimed: number }; // 주간 챌린지 받은 회차
+  spots?: Record<string, string>; // 보물 장소 id → 받은 기간(달·날·once)
 }
 
 export interface Tile {
@@ -139,7 +141,7 @@ export interface Tile {
   progress: Record<string, number>;
 }
 
-export type EventType = 'claim' | 'steal' | 'trespass' | 'cheer';
+export type EventType = 'claim' | 'steal' | 'trespass' | 'cheer' | 'treasure';
 
 export interface FamilyEvent {
   id: string;
@@ -148,12 +150,15 @@ export interface FamilyEvent {
   actor: RoleId;
   target?: RoleId | null;
   tileId?: string | null;
+  spot?: string; // 보물 장소 이름
+  coins?: number;
 }
 
 export interface Snapshot {
   members: Record<RoleId, Member>;
   tiles: Record<string, Tile>;
-  events: FamilyEvent[];
+  events: FamilyEvent[]; // 최신순
+  spots?: Spot[]; // 관리인이 만든 보물 장소
 }
 
 export type WalkOutcome = 'claimed' | 'stolen' | 'progress' | 'own';
@@ -182,6 +187,9 @@ export interface FamilyBackend {
   adminClearTiles(id: RoleId | null): Promise<number>;
   adminAddMember(entry: RosterEntry): Promise<void>;
   addCoins(me: RoleId, n: number): Promise<void>;
+  claimSpot(me: RoleId, spot: Spot): Promise<boolean>;
+  adminSaveSpot(spot: Spot): Promise<void>;
+  adminDeleteSpot(id: string): Promise<void>;
   claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null): Promise<boolean>;
   adminRemoveMember(id: RoleId): Promise<void>;
   seedAround?(lat: number, lng: number): Promise<void>;

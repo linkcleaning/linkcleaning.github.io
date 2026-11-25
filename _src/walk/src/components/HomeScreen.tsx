@@ -10,6 +10,7 @@ import type { HealthSync } from '../hooks/useWatchHealthSync';
 import { dateKey, emptyDay, formatEvent, sortedMembers, tileCounts } from '../lib/game';
 import { RoleId, roleOf, RULES } from '../lib/types';
 import ChallengeSheet, { useChallengeReady } from './ChallengeSheet';
+import { fmtDist, useNearestSpot } from './Treasure';
 import CharacterAvatar, { MiniAvatar } from './CharacterAvatar';
 import { Card, CoinBadge, fmtKm, fmtNum, OutlineBtn, Sheet } from './ui';
 
@@ -37,12 +38,13 @@ function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) 
   return <span ref={ref}>{decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString()}</span>;
 }
 
-export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewLand }: { tracker: Tracker; health: HealthSync; onGoMap: () => void; onCloset: () => void; onViewLand: (id: RoleId) => void }) {
+export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewLand, onTreasure }: { tracker: Tracker; health: HealthSync; onGoMap: () => void; onCloset: () => void; onViewLand: (id: RoleId) => void; onTreasure: () => void }) {
   const { snap, me, backend } = useFamily();
   const [unit, setUnit] = useState<'steps' | 'km'>('steps');
   const [rankOpen, setRankOpen] = useState(false);
   const [chOpen, setChOpen] = useState(false);
   const chReady = useChallengeReady();
+  const near = useNearestSpot(tracker.pos.lat, tracker.pos.lng);
   const [cheered, setCheered] = useState<RoleId | null>(null);
 
   const today = dateKey();
@@ -166,8 +168,22 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
         </div>
       </div>
 
+      {/* 가까운 보물 */}
+      {near && (
+        <button onClick={onTreasure} className="mt-7 flex w-full items-center gap-3 rounded-[22px] bg-[#FFF5D9] px-4 py-3.5 text-left active:scale-[0.99]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-paper text-[24px]">{near.spot.emoji}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] font-bold text-gold-deep">🎁 가까운 보물 장소</span>
+            <span className="block truncate text-[15px] font-extrabold text-ink">
+              {near.spot.name} · {fmtDist(near.d)}
+            </span>
+          </span>
+          <span className="shrink-0 text-[17px] font-black text-gold-deep">+{near.spot.coins}</span>
+        </button>
+      )}
+
       {/* 가족 리더보드 */}
-      <Card className="mt-8">
+      <Card className={near ? 'mt-3' : 'mt-8'}>
         <div className="mb-2 flex items-center justify-between">
           <h3 className="font-display font-extrabold tracking-tight text-[19px] text-ink">
             오늘 우리 가족<span className="ml-2 text-[11px] font-semibold text-sub">누르면 그 사람 땅 보기</span>

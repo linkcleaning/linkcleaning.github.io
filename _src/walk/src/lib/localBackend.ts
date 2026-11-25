@@ -4,9 +4,10 @@
 //  → 탭 2개를 열고 MY에서 각각 '아빠' '엄마'로 바꾸면 가족 대결 테스트 가능
 // ───────────────────────────────────────────────
 import {
-  applyClaim, computeBuyItem, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
+  applyClaim, applySpot, computeBuyItem, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
 } from './game';
 import { DEFAULT_CENTER, neighborTiles, tileIdOf } from './grid';
+import type { Spot } from './spots';
 import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot } from './types';
 
 const MAX_EVENTS = 60;
@@ -143,6 +144,26 @@ export class LocalBackend implements FamilyBackend {
 
   async addCoins(me: RoleId, n: number) {
     await this.adminCoins(me, n);
+  }
+
+  async claimSpot(me: RoleId, spot: Spot) {
+    const r = applySpot(this.state.members[me], spot);
+    if (!r) return false;
+    this.state = { ...this.state, members: { ...this.state.members, [me]: r.member } };
+    this.pushEvents([r.event]);
+    this.persist();
+    return true;
+  }
+
+  async adminSaveSpot(spot: Spot) {
+    const spots = (this.state.spots ?? []).filter((x) => x.id !== spot.id);
+    this.state = { ...this.state, spots: [...spots, { ...spot, custom: true }] };
+    this.persist();
+  }
+
+  async adminDeleteSpot(id: string) {
+    this.state = { ...this.state, spots: (this.state.spots ?? []).filter((x) => x.id !== id) };
+    this.persist();
   }
 
   async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {

@@ -2,6 +2,7 @@
 // 땅따먹기 핵심 규칙 (로컬·Firebase 공통으로 사용하는 순수 함수)
 // ───────────────────────────────────────────────
 import { ITEM_BY_ID, isOwned } from './items';
+import { Spot, spotPeriod } from './spots';
 import {
   FamilyEvent, Look, Member, RoleId, roleOf, ROLE_ORDER, RULES, Snapshot, Tile, WalkResult, DayStat,
 } from './types';
@@ -169,6 +170,8 @@ export function formatEvent(e: FamilyEvent, me: RoleId, members: Record<RoleId, 
     case 'trespass':
       if (e.target === me) return `${actorSubj} 내 구역을 밟고 지나갔어! 👣`;
       return e.actor === me ? `${n(e.target)} 구역에 들어왔어. 계속 걸으면 뺏을 수 있어!` : `${actorSubj} ${targetOwn} 구역을 밟았어`;
+    case 'treasure':
+      return `${actorSubj} ${e.spot ?? '보물 장소'}에서 보물을 찾았어! +${e.coins ?? 0}🪙`;
     case 'cheer':
       if (e.target === me) return `${actorSubj} 나를 응원했어! 💚`;
       return `${actorSubj} ${josa(n(e.target), '을')} 응원했어`;
@@ -219,4 +222,17 @@ export function applyClaim(member: Member, week: string, round: number, coins: n
     owned: itemId && !member.owned.includes(itemId) ? [...member.owned, itemId] : member.owned,
     challenge: { week, claimed: round },
   };
+}
+
+// ── 보물 장소 ──
+export function applySpot(member: Member, spot: Spot, now = Date.now()) {
+  const period = spotPeriod(spot.repeat, new Date(now));
+  if (member.spots?.[spot.id] === period) return null;
+  const m: Member = { ...member, coins: member.coins + spot.coins, spots: { ...(member.spots ?? {}), [spot.id]: period } };
+  const ev: FamilyEvent = { id: uid(), at: now, type: 'treasure', actor: member.id, spot: spot.name, coins: spot.coins };
+  return { member: m, event: ev, period };
+}
+
+export function spotClaimed(member: Member, spot: Spot) {
+  return member.spots?.[spot.id] === spotPeriod(spot.repeat);
 }

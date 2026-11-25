@@ -9,17 +9,18 @@ import { useFamily } from '../hooks/useFamily';
 import { tileCounts } from '../lib/game';
 import { ITEMS } from '../lib/items';
 import { checkAdmin, setAdminPin } from '../lib/sharedBackend';
+import { BUILTIN_SPOTS, REPEAT_LABEL, Spot, SpotRepeat } from '../lib/spots';
 import { BASE_IDS, newRosterEntry, RoleId, roleOf, ROLE_ORDER } from '../lib/types';
 import { MiniAvatar } from './CharacterAvatar';
 import { Coin } from './ui';
 
 let unlockedThisSession = false;
 
-export default function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return <AnimatePresence>{open && <Panel onClose={onClose} />}</AnimatePresence>;
+export default function AdminPanel({ open, onClose, pos }: { open: boolean; onClose: () => void; pos: { lat: number; lng: number } }) {
+  return <AnimatePresence>{open && <Panel onClose={onClose} pos={pos} />}</AnimatePresence>;
 }
 
-function Panel({ onClose }: { onClose: () => void }) {
+function Panel({ onClose, pos }: { onClose: () => void; pos: { lat: number; lng: number } }) {
   const [unlocked, setUnlocked] = useState(unlockedThisSession);
   return (
     <motion.div
@@ -37,7 +38,7 @@ function Panel({ onClose }: { onClose: () => void }) {
         <span className="w-[46px]" />
       </div>
       {unlocked ? (
-        <Manage />
+        <Manage pos={pos} />
       ) : (
         <Unlock
           onOk={() => {
@@ -96,7 +97,7 @@ function Unlock({ onOk }: { onOk: () => void }) {
   );
 }
 
-function Manage() {
+function Manage({ pos }: { pos: { lat: number; lng: number } }) {
   const { snap, backend } = useFamily();
   const [open, setOpen] = useState<RoleId | null>(null);
   const [amt, setAmt] = useState('');
@@ -106,6 +107,7 @@ function Manage() {
   const [nk, setNk] = useState('');
   const [rn, setRn] = useState('');
   const [gd, setGd] = useState<'m' | 'f'>('m');
+  const [sp, setSp] = useState({ name: '', emoji: '🎁', coins: '300', r: '200', repeat: 'month' as SpotRepeat, coord: '' });
   if (!snap || !backend) return null;
   const counts = tileCounts(snap);
 
@@ -208,6 +210,77 @@ function Manage() {
             </div>
           );
         })}
+      </div>
+
+      {/* 보물 장소 */}
+      <div className="mt-5 rounded-[20px] bg-[#FFF8E6] p-4">
+        <div className="text-[16px] font-extrabold text-ink">🎁 보물 장소 만들기</div>
+        <p className="mt-1 text-[12px] text-sub">가족이 걸어서 지나가면 코인을 받는 장소예요. 기본 전국 {BUILTIN_SPOTS.length}곳에 더해서 우리 가족만의 장소를 만들 수 있어요.</p>
+        <input value={sp.name} onChange={(e) => setSp({ ...sp, name: e.target.value })} maxLength={20} placeholder="장소 이름 (예: 링크클린 사무실)" className="mt-3 w-full rounded-xl bg-paper px-3 py-2.5 text-[15px] outline-none focus:ring-2 focus:ring-gold" />
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {['🎁', '🏠', '🏢', '🧹', '🍰', '☕', '⛪', '🏫', '🌳', '⛰️', '🏖️', '🐶'].map((em) => (
+            <button key={em} onClick={() => setSp({ ...sp, emoji: em })} className={`h-9 w-9 rounded-xl text-[20px] ${sp.emoji === em ? 'bg-gold-soft ring-2 ring-gold' : 'bg-paper'}`}>
+              {em}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 flex gap-2">
+          <label className="flex-1 text-[11px] font-bold text-sub">
+            코인
+            <input value={sp.coins} onChange={(e) => setSp({ ...sp, coins: e.target.value.replace(/[^0-9]/g, '') })} inputMode="numeric" className="mt-1 w-full rounded-xl bg-paper px-3 py-2.5 text-[15px] font-bold text-ink outline-none" />
+          </label>
+          <label className="flex-1 text-[11px] font-bold text-sub">
+            반경
+            <select value={sp.r} onChange={(e) => setSp({ ...sp, r: e.target.value })} className="mt-1 w-full rounded-xl bg-paper px-2 py-2.5 text-[14px] text-ink outline-none">
+              {['50', '100', '200', '300', '500'].map((r) => (
+                <option key={r} value={r}>
+                  {r}m 안
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex-1 text-[11px] font-bold text-sub">
+            몇 번
+            <select value={sp.repeat} onChange={(e) => setSp({ ...sp, repeat: e.target.value as SpotRepeat })} className="mt-1 w-full rounded-xl bg-paper px-2 py-2.5 text-[14px] text-ink outline-none">
+              <option value="day">매일</option>
+              <option value="month">매달</option>
+              <option value="once">한 번만</option>
+            </select>
+          </label>
+        </div>
+        <input value={sp.coord} onChange={(e) => setSp({ ...sp, coord: e.target.value })} placeholder="좌표 (비우면 지금 내 위치) 예: 33.4996, 126.5312" className="mt-2 w-full rounded-xl bg-paper px-3 py-2.5 text-[13px] outline-none focus:ring-2 focus:ring-gold" />
+        <p className="mt-1 text-[11px] text-sub">구글 지도에서 장소를 꾹 누르면 나오는 숫자를 붙여 넣어도 돼요.</p>
+        <button
+          disabled={!sp.name.trim() || !Number(sp.coins)}
+          onClick={() => {
+            const m = sp.coord.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+            const lat = m ? Number(m[1]) : pos.lat;
+            const lng = m ? Number(m[2]) : pos.lng;
+            const spot: Spot = { id: 'c' + Date.now().toString(36), name: sp.name.trim(), emoji: sp.emoji, region: '우리 가족', lat, lng, r: Number(sp.r), coins: Number(sp.coins), repeat: sp.repeat, custom: true };
+            run(`보물 장소 '${spot.name}' 만들었어요`, async () => {
+              await backend.adminSaveSpot(spot);
+              setSp({ ...sp, name: '', coord: '' });
+            });
+          }}
+          className="mt-3 w-full rounded-xl bg-gold py-3 text-[15px] font-bold text-white disabled:opacity-40"
+        >
+          보물 장소 만들기
+        </button>
+        {(snap.spots ?? []).length > 0 && (
+          <ul className="mt-3 space-y-1.5">
+            {(snap.spots ?? []).map((x) => (
+              <li key={x.id} className="flex items-center gap-2 rounded-xl bg-paper px-3 py-2 text-[13px]">
+                <span className="text-[18px]">{x.emoji}</span>
+                <span className="min-w-0 flex-1 truncate font-bold text-ink">
+                  {x.name} <span className="font-semibold text-sub">· {x.coins}코인 · {x.r}m · {REPEAT_LABEL[x.repeat]}</span>
+                </span>
+                <button onClick={() => confirm(`'${x.name}' 보물 장소를 지울까요?`) && run('지웠어요', () => backend.adminDeleteSpot(x.id))} className="text-[#C53030]">
+                  <Trash2 size={15} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* 가족 추가 */}

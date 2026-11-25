@@ -10,8 +10,9 @@ import { getAuth, signInAnonymously } from 'firebase/auth';
 import {
   collection, doc, getDoc, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, Firestore,
 } from 'firebase/firestore';
-import { applyClaim, computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
+import { applyClaim, applySpot, computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
 import { firebaseConfig } from './firebaseConfig';
+import type { Spot } from './spots';
 import { addRosterEntries, FamilyBackend, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
 
 export async function createFirebaseBackend(familyId: string): Promise<FamilyBackend> {
@@ -125,6 +126,27 @@ class FirebaseBackend implements FamilyBackend {
 
   async addCoins(me: RoleId, n: number) {
     await this.adminCoins(me, n);
+  }
+
+  async claimSpot(me: RoleId, spot: Spot) {
+    return runTransaction(this.db, async (tx) => {
+      const ms = await tx.get(this.m(me));
+      const r = applySpot(normalizeMember(me, ms.data() as Member | undefined), spot);
+      if (!r) return false;
+      tx.set(this.m(me), r.member);
+      const { id: _id, ...ev } = r.event;
+      void _id;
+      tx.set(this.e(), ev);
+      return true;
+    });
+  }
+
+  async adminSaveSpot(_spot: Spot) {
+    void _spot; // Firestore 모드는 기본 보물 장소만 사용
+  }
+
+  async adminDeleteSpot(_id: string) {
+    void _id;
   }
 
   async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {

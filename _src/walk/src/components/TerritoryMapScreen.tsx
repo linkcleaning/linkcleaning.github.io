@@ -11,7 +11,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, Rectangle, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
-import { sortedMembers, tileCounts } from '../lib/game';
+import { sortedMembers, spotClaimed, tileCounts } from '../lib/game';
+import type { Spot } from '../lib/spots';
+import { spotIcon, useAllSpots } from './Treasure';
 import { tileBounds, tileCenter, tilesInBounds } from '../lib/grid';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { itemOf } from '../lib/items';
@@ -76,7 +78,7 @@ function Follow({ lat, lng, follow }: { lat: number; lng: number; follow: boolea
   return null;
 }
 
-export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide }: { tracker: Tracker; focus: RoleId | null; setFocus: (id: RoleId | null) => void; onGuide: () => void }) {
+export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, onTreasure, spotFocus }: { tracker: Tracker; focus: RoleId | null; setFocus: (id: RoleId | null) => void; onGuide: () => void; onTreasure: () => void; spotFocus: { spot: Spot; n: number } | null }) {
   const { snap, me, backend } = useFamily();
   const [view, setView] = useState<{ b: L.LatLngBounds; z: number } | null>(null);
   const [testMode, setTestMode] = useState(false);
@@ -114,6 +116,8 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide }
         <ViewWatcher onChange={onView} onDrag={() => setFollow(false)} />
         <Follow lat={tracker.pos.lat} lng={tracker.pos.lng} follow={follow && !focus} />
         {focus && <FocusFit snap={snap} focus={focus} />}
+        <SpotLayer snap={snap} me={me} />
+        {spotFocus && <FlyTo key={spotFocus.n} lat={spotFocus.spot.lat} lng={spotFocus.spot.lng} onDone={() => setFollow(false)} />}
         {view && <GridLayer snap={snap} view={view} me={me} focus={focus} currentTileId={tracker.currentTileId} testMode={testMode} onTileClick={(id) => tracker.simWalkInTile(id, 25)} />}
         <Marker position={[tracker.pos.lat, tracker.pos.lng]} icon={meIcon(me, snap.members[me].look, tracker.isMoving)} zIndexOffset={1000} interactive={false} />
       </MapContainer>
@@ -146,6 +150,9 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide }
           aria-label="내 위치"
         >
           <Crosshair size={18} />
+        </button>
+        <button onClick={onTreasure} className="rounded-2xl bg-[#FFF1C9] p-3 text-[18px] leading-none shadow-card" aria-label="보물 지도">
+          🎁
         </button>
         {backend?.mode === 'local' && (
         <button onClick={() => setTestMode((v) => !v)} className={`rounded-2xl p-3 shadow-card ${testMode ? 'bg-gold text-white' : 'bg-paper text-ink'}`} aria-label="테스트 모드">
@@ -301,6 +308,28 @@ export function BaseTiles() {
 }
 
 // ── 격자 그리기 ──
+function FlyTo({ lat, lng, onDone }: { lat: number; lng: number; onDone: () => void }) {
+  const map = useMap();
+  useEffect(() => {
+    onDone();
+    map.flyTo([lat, lng], 16, { duration: 1.2 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map]);
+  return null;
+}
+
+export function SpotLayer({ snap, me }: { snap: Snapshot; me: RoleId }) {
+  const spots = useAllSpots();
+  const my = snap.members[me];
+  return (
+    <>
+      {spots.map((s) => (
+        <Marker key={s.id} position={[s.lat, s.lng]} icon={spotIcon(s, my ? spotClaimed(my, s) : false)} zIndexOffset={500} interactive={false} />
+      ))}
+    </>
+  );
+}
+
 function FocusFit({ snap, focus }: { snap: Snapshot; focus: RoleId }) {
   const map = useMap();
   useEffect(() => {
