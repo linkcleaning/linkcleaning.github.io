@@ -40,7 +40,28 @@ export default function CustomerApp({ onAdmin }: { onAdmin: () => void }) {
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(rest)); } catch { /* 무시 */ }
   }, [d]);
 
-  const go = (n: number) => { setStep(n); setErrors([]); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' })); };
+  /* 단계마다 브라우저 기록을 남겨서, 휴대폰 '뒤로'(밀어서 뒤로 가기)도 이전 단계로 가게 해요 */
+  const show = (n: number) => { setStep(n); setErrors([]); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' })); };
+  const go = (n: number) => {
+    if (n > step) window.history.pushState({ creamusStep: n }, '');
+    else window.history.replaceState({ creamusStep: n }, '');
+    show(n);
+  };
+  const back = (n: number) => {
+    const diff = step - n;
+    if (diff > 0 && (window.history.state?.creamusStep ?? 0) === step && step < 3) window.history.go(-diff);
+    else go(n);
+  };
+  useEffect(() => {
+    if (window.history.state?.creamusStep === undefined) window.history.replaceState({ creamusStep: 0 }, '');
+    const onPop = (e: PopStateEvent) => {
+      if (window.location.hash.startsWith('#/admin')) return;
+      const n = e.state?.creamusStep;
+      if (typeof n === 'number') setStep((cur) => (cur === 3 ? 3 : n)), setErrors([]), window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   async function submit() {
     const errs = validatePickup(d);
@@ -90,7 +111,7 @@ export default function CustomerApp({ onAdmin }: { onAdmin: () => void }) {
 
   function newOrder() {
     d.photos.forEach((p) => URL.revokeObjectURL(p.url));
-    setD(emptyDraft()); setDone(null); go(0);
+    setD(emptyDraft()); setDone(null); window.history.replaceState({ creamusStep: 0 }, ''); show(0);
   }
 
   return (
@@ -100,7 +121,7 @@ export default function CustomerApp({ onAdmin }: { onAdmin: () => void }) {
           <Logo onSecret={onAdmin} />
           <a href={`tel:${SHOP.phone}`} className="rounded-full border border-line bg-white px-3 py-1.5 text-[12px] font-semibold text-mute">문의하기</a>
         </div>
-        <div className="mt-3.5"><Stepper step={step} /></div>
+        <div className="mt-3.5"><Stepper step={step} onJump={back} /></div>
       </header>
 
       {step === 0 && (
@@ -131,7 +152,7 @@ export default function CustomerApp({ onAdmin }: { onAdmin: () => void }) {
             cta={step === 2 ? (saving ? '저장 중…' : '주문서 완성') : '다음'}
             disabled={saving}
             onNext={next}
-            onBack={step > 0 ? () => go(step - 1) : undefined}
+            onBack={step > 0 ? () => back(step - 1) : undefined}
           />
         </>
       )}

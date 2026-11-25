@@ -21,7 +21,9 @@ export default function StickyBar({ label, total, lines, cta, onNext, onBack, di
         <div className="safe-b rounded-t-[26px] border border-b-0 border-line bg-white/95 px-4 pt-3.5 shadow-[0_-8px_30px_-12px_rgba(44,34,30,.25)] backdrop-blur">
           <div className="flex items-center gap-3">
             {onBack && (
-              <button type="button" onClick={onBack} className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-2xl bg-blush text-[20px]" aria-label="이전">‹</button>
+              <button type="button" onClick={onBack} className="flex h-[54px] shrink-0 items-center gap-0.5 rounded-2xl bg-blush px-3.5 text-[15px] font-bold" aria-label="이전 단계">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>이전
+              </button>
             )}
             <button type="button" onClick={() => setOpen((v) => !v)} className="min-w-0 flex-1 text-left">
               <div className="truncate text-[12px] font-medium text-mute">{label}{lines.length > 0 && <span className="ml-1 text-rose">{open ? '▾' : '▸'} 내역</span>}</div>
