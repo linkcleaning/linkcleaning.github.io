@@ -28,16 +28,16 @@ function walkerIcon(look: Look, walking: boolean) {
   return L.divIcon({
     className: 'bdj-walker',
     html: `<div class="bdj-walker-in ${walking ? 'go' : ''}">${svg}</div><span class="bdj-walker-shadow"></span>`,
-    iconSize: [64, 74],
-    iconAnchor: [32, 70],
+    iconSize: [46, 54],
+    iconAnchor: [23, 51],
   });
 }
 
 const coinIcon = L.divIcon({
   className: 'bdj-coinpin',
   html: `<div class="bdj-coinpin-in"><span></span></div>`,
-  iconSize: [40, 50],
-  iconAnchor: [20, 48],
+  iconSize: [30, 38],
+  iconAnchor: [15, 36],
 });
 
 function Follow({ lat, lng, on }: { lat: number; lng: number; on: boolean }) {
@@ -87,9 +87,9 @@ function stampIcon(style: string, color: string, deg: number) {
       k,
       L.divIcon({
         className: 'bdj-stamp',
-        html: `<div style="transform:rotate(${Math.round(deg / 10) * 10}deg)">${pawSvg(style, color, 22)}</div>`,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11],
+        html: `<div style="transform:rotate(${Math.round(deg / 10) * 10}deg)">${pawSvg(style, color, 17)}</div>`,
+        iconSize: [17, 17],
+        iconAnchor: [8, 8],
       }),
     );
   return stampCache.get(k)!;
@@ -199,19 +199,19 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
 
       {/* 위: 뒤로 · 안내 띠 */}
       <div className="safe-top pointer-events-none absolute inset-x-0 top-0 z-[1000] flex items-center gap-2.5 px-4 pt-3">
-        <button onClick={onClose} className="pointer-events-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-line bg-paper text-ink shadow-card" aria-label="뒤로">
-          <ChevronLeft size={24} />
+        <button onClick={onClose} className="pointer-events-auto flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-line bg-paper text-ink shadow-card" aria-label="뒤로">
+          <ChevronLeft size={22} />
         </button>
-        <div className={`flex flex-1 items-center gap-2 rounded-2xl border-[1.5px] px-4 py-3 text-[14px] font-bold shadow-card ${tracker.inVehicle ? 'border-[#F5C2C2] bg-[#FFF1F1] text-[#C53030]' : 'border-[#EED9A6] bg-[#FFF8E6] text-ink'}`}>
+        <div className={`flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap rounded-2xl border-[1.5px] px-3.5 py-2.5 text-[13px] font-bold shadow-card ${tracker.inVehicle ? 'border-[#F5C2C2] bg-[#FFF1F1] text-[#C53030]' : 'border-[#EED9A6] bg-[#FFF8E6] text-ink'}`}>
           {tracker.inVehicle ? (
-            '🚗 너무 빨라요! 차로 이동 중엔 땅이 안 칠해져요'
+            '🚗 차로 이동 중엔 땅이 안 칠해져요'
           ) : fiveDone ? (
             <>
-              <Gift size={18} className="shrink-0 text-gold-deep" /> 오늘 챌린지 한 칸 완료! 홈 [챌린지]에서 받아요
+              <Gift size={16} className="shrink-0 text-gold-deep" /> 오늘 챌린지 완료! 홈에서 선물 받기
             </>
           ) : (
             <>
-              <Gift size={18} className="shrink-0 text-gold-deep" /> 5분 이상 걸으면 선물을 받을 수 있어요!
+              <Gift size={16} className="shrink-0 text-gold-deep" /> 5분 이상 걸으면 선물을 받아요!
             </>
           )}
         </div>
@@ -229,44 +229,44 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
       {/* 내 위치 */}
       <button
         onClick={() => setFollow(true)}
-        className={`absolute bottom-[248px] right-4 z-[1000] flex h-14 w-14 items-center justify-center rounded-2xl border-[1.5px] border-line shadow-card ${follow ? 'bg-paper text-mint-deep' : 'bg-paper text-sub'}`}
+        className={`absolute bottom-[200px] right-4 z-[1000] flex h-12 w-12 items-center justify-center rounded-2xl border-[1.5px] border-line shadow-card ${follow ? 'bg-paper text-mint-deep' : 'bg-paper text-sub'}`}
         aria-label="내 위치로"
       >
-        <Crosshair size={24} />
+        <Crosshair size={21} />
       </button>
 
       {/* 아래 카드 */}
       <div className="safe-bottom absolute inset-x-0 bottom-0 z-[1000] px-4 pb-4">
-        <div className="rounded-[26px] bg-paper p-5 shadow-[0_-6px_30px_-12px_rgba(31,36,48,0.25)]">
+        <div className="rounded-[24px] bg-paper px-5 pb-4 pt-4 shadow-[0_-6px_30px_-12px_rgba(31,36,48,0.25)]">
           <div className="flex items-start justify-between">
-            <div className="text-[44px] font-black leading-none tracking-tight text-ink">{dist}</div>
-            <div className="mt-2 text-[16px] font-bold text-ink">
+            <div className="text-[34px] font-black leading-none tracking-tight text-ink">{dist}</div>
+            <div className="mt-1.5 text-[14px] font-bold text-ink">
               {s.state === 'paused' ? '일시정지 중' : `${mins < 1 ? 1 : mins + 1}분째 걷는 중`}
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 text-[22px] font-extrabold text-ink">
-            <Footprints size={22} /> {Math.round(s.steps).toLocaleString()}걸음
-            <span className="ml-auto text-[13px] font-bold" style={{ color }}>
+          <div className="mt-2 flex items-center gap-1.5 text-[18px] font-extrabold text-ink">
+            <Footprints size={18} /> {Math.round(s.steps).toLocaleString()}걸음
+            <span className="ml-auto text-[12px] font-bold" style={{ color }}>
               지나간 칸 {s.tiles.length}
             </span>
           </div>
           {s.state === 'walking' ? (
-            <button onClick={tracker.pauseSession} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-4 text-[18px] font-extrabold text-white active:scale-[0.98]">
-              <Pause size={20} fill="white" /> 일시정지
+            <button onClick={tracker.pauseSession} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-3 text-[16px] font-extrabold text-white active:scale-[0.98]">
+              <Pause size={17} fill="white" /> 일시정지
             </button>
           ) : (
-            <div className="mt-4 flex gap-2">
+            <div className="mt-3 flex gap-2">
               <button
                 onClick={async () => {
                   await tracker.finishSession();
                   onClose();
                 }}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-mist px-5 py-4 text-[16px] font-bold text-ink"
+                className="flex items-center justify-center gap-1.5 rounded-2xl bg-mist px-5 py-3 text-[15px] font-bold text-ink"
               >
                 <Square size={16} fill="currentColor" /> 종료
               </button>
-              <button onClick={tracker.startSession} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-4 text-[18px] font-extrabold text-white">
-                <Play size={20} fill="white" /> {s.state === 'idle' ? '걷기 시작' : '다시 걷기'}
+              <button onClick={tracker.startSession} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-3 text-[16px] font-extrabold text-white">
+                <Play size={17} fill="white" /> {s.state === 'idle' ? '걷기 시작' : '다시 걷기'}
               </button>
             </div>
           )}

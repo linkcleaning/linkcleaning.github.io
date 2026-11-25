@@ -35,9 +35,9 @@ function ownerIcon(role: RoleId, look: Look) {
       key,
       L.divIcon({
         className: 'bdj-owner',
-        html: `<div class="bdj-owner-in" style="--c:${r.color};--s:${r.soft}"><span class="e">${headHtml(look)}</span><span class="f">${pawSvg(itemOf(look.foot, 'foot').style, look.foot && look.foot !== 'f_human' ? itemOf(look.foot, 'foot').c1 : r.color, 13)}</span></div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
+        html: `<div class="bdj-owner-in" style="--c:${r.color};--s:${r.soft}"><span class="e">${headHtml(look)}</span><span class="f">${pawSvg(itemOf(look.foot, 'foot').style, look.foot && look.foot !== 'f_human' ? itemOf(look.foot, 'foot').c1 : r.color, 11)}</span></div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
       }),
     );
   }
