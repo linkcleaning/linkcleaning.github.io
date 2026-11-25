@@ -1,0 +1,18 @@
+# 🧯 PC 꺼진 날 대신 근무 (못 한 일 처리 14:37·18:37 근무가 수행)
+
+대표님 11/25: "컴퓨터 켜 두는 게 어렵다", "나는 매일 올리고 싶다". 대표님 PC가 꺼져 있거나 Claude 앱이 닫혀 있으면 아침 근무(07:17)·낮 근무(13:17)가 아예 시작되지 않는다. 그런 날에도 **블로그 초안만큼은 매일 나가도록** 클라우드에서 대신 만든다.
+
+## 언제
+- 14:37 근무에서 `ai-secretary/data/today.json` 의 date 가 오늘(KST)이 아니면 = 오늘 아침 근무가 못 돈 날.
+- 평일 14:37 에 `ai-secretary/data/ek.json` 의 blog 가 오늘 것이 아니면(updatedAt 날짜가 오늘이 아님) = 오늘 낮 근무가 못 돈 날.
+- 18:37 근무는 대신 근무를 하지 않는다(이미 늦음) — 14:37 에 못 했으면 fix 만 적는다.
+
+## 무엇을
+1. **링크클린 블로그 초안**: `_src/ai-secretary/shifts/MORNING.md` 의 today.json 규칙 중 blog(요일별 종류)·headline·todo 만 따라 만든다. today.json 은 다른 칸(issues·golden·threads 등)은 빈 값으로 두고 date=오늘, generatedAt, `"fallback": true` 를 넣는다. headline 은 "대표님, 오늘은 PC가 꺼져 있어 아침 근무 대신 블로그 초안만 준비했어요." 로 시작. archive/YYYY-MM-DD.json 도 저장. BLOG_PLAYBOOK 「🛡」「🏠」「🏷」 그대로.
+2. **이케이클린 블로그 초안(평일)**: `_src/ai-secretary/shifts/MIDDAY.md` 작업 D 그대로(요일별 검색형·홈판형, photoQueue 우선, 15:30 전 push). 동네 페이지·place·insta 도 작업 D 대로.
+3. PC가 필요한 일(스레드 게시·댓글·허브·순위·어사이드)은 하지 않는다.
+
+## 기록
+- status.json: date 가 오늘이 아니면 {"date": 오늘, "items": {}} 로 새로 시작(다른 근무가 이미 쓴 오늘 키는 지우지 않는다). items.blog / items.ekpromo = {"done": true, "at", "note": "PC 꺼짐 → 대신 작성", "detail": 제목}.
+- 못 돈 근무는 items.morning / items.midday 에 done:false, note "PC 꺼짐", fix = {"why":"그 시간에 대표님 컴퓨터가 꺼져 있거나 Claude 앱이 닫혀 있어서 근무가 시작되지 못했어요.","act":"블로그 초안은 14:37에 대신 만들어 뒀어요. 스레드·댓글처럼 PC가 꼭 필요한 일은 내일 근무 때 해요.","you":"(선택) 아침 7시~저녁 7시엔 컴퓨터와 Claude 앱을 켜 두시면 전부 돌아가요."}.
+- commit "PC 꺼진 날 대신 근무 {M/D}"(attribution 줄 포함) → push(거부되면 pull --rebase 후 다시).
