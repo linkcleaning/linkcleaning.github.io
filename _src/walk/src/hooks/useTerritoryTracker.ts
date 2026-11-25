@@ -33,6 +33,9 @@ export interface Session {
   tiles: string[]; // 지나간 구역
   path: [number, number][]; // 지나온 길 (지도에 선으로)
   rewarded?: boolean; // 이번 걷기로 횟수 보상 받았는지
+  mode: 'walk' | 'run'; // 걷기 · 달리기
+  splits: number[]; // 달리기: 1km마다 누적 시간(ms)
+  kmPaid: number; // 달리기: km 보상 받은 수
 }
 export interface SessionRecord {
   id: string;
@@ -42,8 +45,10 @@ export interface SessionRecord {
   steps: number;
   tiles: number;
   me: RoleId;
+  mode?: 'walk' | 'run';
+  splits?: number[];
 }
-const emptySession = (): Session => ({ state: 'idle', startedAt: 0, runningSince: null, elapsedMs: 0, meters: 0, steps: 0, tiles: [], path: [] });
+const emptySession = (): Session => ({ state: 'idle', startedAt: 0, runningSince: null, elapsedMs: 0, meters: 0, steps: 0, tiles: [], path: [], mode: 'walk', splits: [], kmPaid: 0 });
 
 /** 오늘 걸은 분 (산책 바 기준, 이 폰) */
 export function loadMinutes(): Record<string, number> {
@@ -70,7 +75,9 @@ const MAX_ACCURACY_M = 100; // 이보다 부정확한 GPS는 무시 (아이폰�
 // GPS 흔들림 무시: 정확할수록 조금만 움직여도 인정
 const minMove = (acc?: number) => Math.max(5, Math.min(20, (acc ?? 10) * 0.3));
 const MAX_JUMP_M = 250;
-const MAX_WALK_SPEED = 4.2; // m/s (약 15km/h) — 이보다 빠르면 차·자전거로 보고 안 칠함 // 순간이동(터널·신호 끊김)은 걸음으로 치지 않음
+const MAX_WALK_SPEED = 4.2;
+const MAX_RUN_SPEED = 5.6; // m/s (약 20km/h)
+const RUN_STRIDE_M = 1.1; // m/s (약 15km/h) — 이보다 빠르면 차·자전거로 보고 안 칠함 // 순간이동(터널·신호 끊김)은 걸음으로 치지 않음
 const FLUSH_STEPS = 10;
 
 function loadLastPos(): Pos {
@@ -94,6 +101,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   const [saveError, setSaveError] = useState<string | null>(null);
   const [permDenied, setPermDenied] = useState(false);
   const [inVehicle, setInVehicle] = useState(false);
+  const [speed, setSpeed] = useState(0); // m/s
   const vehTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const markMoving = useCallback(() => {
@@ -163,7 +171,9 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
       if (d > MAX_JUMP_M) return;
       // 차를 타고 가면 걸음·땅으로 치지 않기
       const dt = last.t ? (p.t! - last.t) / 1000 : 0;
-      if (source === 'gps' && dt > 0 && d / dt > MAX_WALK_SPEED) {
+      const running = sessionRef.current.state === 'walking' && sessionRef.current.mode === 'run';
+      if (dt > 0) setSpeed(d / dt);
+      if (source === 'gps' && dt > 0 && d / dt > (running ? MAX_RUN_SPEED : MAX_WALK_SPEED)) {
         setInVehicle(true);
         if (vehTimer.current) clearTimeout(vehTimer.current);
         vehTimer.current = setTimeout(() => setInVehicle(false), 20000);
@@ -171,16 +181,25 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
       }
       markMoving();
       const tid = tileIdOf(lat, lng);
+      const stride = running ? RUN_STRIDE_M : RULES.STRIDE_M;
       if (sessionRef.current.state === 'walking') {
-        setSession((x) => ({
-          ...x,
-          meters: x.meters + d,
-          steps: x.steps + d / RULES.STRIDE_M,
-          tiles: x.tiles.includes(tid) ? x.tiles : [...x.tiles, tid],
-          path: [...x.path, [lat, lng] as [number, number]].slice(-2000),
-        }));
+        setSession((x) => {
+          const meters = x.meters + d;
+          const splits = [...x.splits];
+          if (x.mode === 'run' && Math.floor(meters / 1000) > splits.length) {
+            splits.push(x.elapsedMs + (x.runningSince ? Date.now() - x.runningSince : 0));
+          }
+          return {
+            ...x,
+            meters,
+            splits,
+            steps: x.steps + d / stride,
+            tiles: x.tiles.includes(tid) ? x.tiles : [...x.tiles, tid],
+            path: [...x.path, [lat, lng] as [number, number]].slice(-2000),
+          };
+        });
       }
-      addWalk(tid, d / RULES.STRIDE_M, d);
+      addWalk(tid, d / stride, d);
     },
     [addWalk, markMoving],
   );
@@ -302,12 +321,14 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   );
 
   const markRewarded = useCallback(() => setSession((x) => ({ ...x, rewarded: true })), []);
+  const markKmPaid = useCallback((n: number) => setSession((x) => ({ ...x, kmPaid: Math.max(x.kmPaid, n) })), []);
 
   /** 하단 바: 산책 시작/다시 시작 */
-  const startSession = useCallback(async () => {
+  const startSession = useCallback(async (mode?: 'walk' | 'run') => {
     await startWalk();
     setSession((x) => ({
       ...x,
+      mode: x.state === 'idle' ? mode ?? 'walk' : x.mode,
       state: 'walking',
       startedAt: x.startedAt || Date.now(),
       runningSince: Date.now(),
@@ -327,7 +348,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     const x = sessionRef.current;
     const durationMs = x.elapsedMs + (x.runningSince ? Date.now() - x.runningSince : 0);
     if (x.meters > 5 || durationMs > 30_000) {
-      const rec: SessionRecord = { id: String(Date.now()), startedAt: x.startedAt, durationMs, meters: Math.round(x.meters), steps: Math.round(x.steps), tiles: x.tiles.length, me: ctx.current.me };
+      const rec: SessionRecord = { id: String(Date.now()), startedAt: x.startedAt, durationMs, meters: Math.round(x.meters), steps: Math.round(x.steps), tiles: x.tiles.length, me: ctx.current.me, mode: x.mode, splits: x.splits };
       localStorage.setItem(SESSIONS, JSON.stringify([rec, ...loadSessions()].slice(0, 100)));
     }
     setSession(emptySession());
@@ -387,6 +408,8 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     isMoving,
     session,
     markRewarded,
+    markKmPaid,
+    speed,
     startSession,
     pauseSession,
     finishSession,

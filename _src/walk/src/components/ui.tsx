@@ -5,7 +5,7 @@ import type { Session } from '../hooks/useTerritoryTracker';
 
 export type TabId = 'home' | 'map' | 'stats' | 'my';
 
-export const APP_VERSION = 'v12';
+export const APP_VERSION = 'v13';
 
 export function BottomNav({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
   const items: { id: TabId; label: string; icon: typeof Home }[] = [
@@ -116,12 +116,12 @@ export function WalkBar({ session, onPlay, onPause, onFinish, onOpen }: { sessio
     return () => clearInterval(t);
   }, [session.state]);
   const ms = session.elapsedMs + (session.runningSince ? Date.now() - session.runningSince : 0);
-  const label = session.state === 'walking' ? '걷는 중' : session.state === 'paused' ? '일시정지 중' : '걷기 시작';
+  const label = session.state === 'walking' ? (session.mode === 'run' ? '달리는 중' : '걷는 중') : session.state === 'paused' ? '일시정지 중' : '걷기·달리기';
   const dist = session.meters >= 1000 ? `${(session.meters / 1000).toFixed(2)}km` : `${Math.round(session.meters)}m`;
   return (
     <div className="px-4 pb-2 pt-1">
       <div onClick={onOpen} className="flex h-[60px] cursor-pointer items-center gap-3 rounded-[20px] bg-[#16181D] pl-5 pr-2 text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]">
-        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${session.state === 'walking' ? 'animate-pulse bg-mint' : 'bg-white/40'}`} />
+        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${session.state === 'walking' ? (session.mode === 'run' ? 'animate-pulse bg-[#F97316]' : 'animate-pulse bg-mint') : 'bg-white/40'}`} />
         <span className="shrink-0 text-[15px] font-bold">{label}</span>
         <span className="text-[17px] font-extrabold tabular-nums">{fmtDuration(ms)}</span>
         <span className="truncate text-[15px] font-semibold text-white/70">

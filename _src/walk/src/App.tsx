@@ -84,7 +84,7 @@ function Shell() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} onTreasure={() => setTreasureOpen(true)} onStartWalk={() => { tracker.startSession(); setWalkOpen(true); }} />}
+            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} onTreasure={() => setTreasureOpen(true)} onStartWalk={() => { tracker.startSession('walk'); setWalkOpen(true); }} />}
             {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} onGuide={() => setGuideOpen(true)} onTreasure={() => setTreasureOpen(true)} spotFocus={spotFocus} />}
             {tab === 'stats' && <StatsScreen onViewLand={viewLand} />}
             {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} />}
@@ -94,7 +94,8 @@ function Shell() {
       <WalkBar
         session={tracker.session}
         onPlay={() => {
-          tracker.startSession();
+          // 처음이면 걷기/달리기 고르는 화면, 일시정지 중이면 바로 이어서
+          if (tracker.session.state === 'paused') tracker.startSession();
           setWalkOpen(true);
         }}
         onPause={tracker.pauseSession}

@@ -8,12 +8,12 @@ import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
-import { WALK_GAP_MS, WALK_MIN_M, WALK_MIN_MS, WALK_REWARDS, walksToday } from '../lib/game';
+import { RUN_DAY_COINS, RUN_KM_COINS, WALK_GAP_MS, WALK_MIN_M, WALK_MIN_MS, WALK_REWARDS, walksToday } from '../lib/game';
 import { Coin } from './ui';
 
 export function useWalkReward(tracker: Tracker) {
   const { backend, me } = useFamily();
-  const [won, setWon] = useState<{ n: number; coins: number } | null>(null);
+  const [won, setWon] = useState<Won | null>(null);
   const busy = useRef(false);
   const ref = useRef(tracker);
   ref.current = tracker;
@@ -21,15 +21,36 @@ export function useWalkReward(tracker: Tracker) {
   useEffect(() => {
     const t = setInterval(async () => {
       const s = ref.current.session;
-      if (!backend || busy.current || s.state !== 'walking' || s.rewarded) return;
-      const ms = s.elapsedMs + (s.runningSince ? Date.now() - s.runningSince : 0);
-      if (ms < WALK_MIN_MS || s.meters < WALK_MIN_M) return;
+      if (!backend || busy.current || s.state !== 'walking') return;
       busy.current = true;
       try {
-        const r = await backend.claimWalk(me);
-        if (r) {
-          ref.current.markRewarded();
-          setWon(r);
+        // 달리기: 1km마다 +20, 오늘 첫 1km +50
+        const km = Math.floor(s.meters / 1000);
+        if (s.mode === 'run' && km > s.kmPaid) {
+          const n = km - s.kmPaid;
+          ref.current.markKmPaid(km);
+          await backend.addCoins(me, n * RUN_KM_COINS);
+          const first = await backend.claimRunDay(me).catch(() => false);
+          setWon({
+            emoji: '🏃',
+            title: `${km}km 달리기 성공!`,
+            coins: n * RUN_KM_COINS + (first ? RUN_DAY_COINS : 0),
+            sub: first ? `오늘 첫 1km 보너스 +${RUN_DAY_COINS} 포함! 1km 더 달리면 +${RUN_KM_COINS}` : `1km 더 달리면 +${RUN_KM_COINS}`,
+          });
+        } else if (!s.rewarded) {
+          const ms = s.elapsedMs + (s.runningSince ? Date.now() - s.runningSince : 0);
+          if (ms >= WALK_MIN_MS && s.meters >= WALK_MIN_M) {
+            const r = await backend.claimWalk(me);
+            if (r) {
+              ref.current.markRewarded();
+              setWon({
+                emoji: s.mode === 'run' ? '🏃' : '🚶',
+                title: `오늘 ${r.n}번째 ${s.mode === 'run' ? '운동' : '걷기'} 완료!`,
+                coins: r.coins,
+                sub: r.n < WALK_REWARDS.length ? `1시간 뒤 또 나가면 +${WALK_REWARDS[r.n]}!` : '오늘 횟수 보상을 다 받았어요. 최고예요!',
+              });
+            }
+          }
         }
       } catch {
         /* 다음에 다시 */
@@ -127,7 +148,9 @@ export function WalkProgressLine({ tracker }: { tracker: Tracker }) {
   );
 }
 
-export function WalkWon({ won, onClose }: { won: { n: number; coins: number } | null; onClose: () => void }) {
+export type Won = { emoji: string; title: string; coins: number; sub: string };
+
+export function WalkWon({ won, onClose }: { won: Won | null; onClose: () => void }) {
   return (
     <AnimatePresence>
       {won && (
@@ -140,15 +163,13 @@ export function WalkWon({ won, onClose }: { won: { n: number; coins: number } | 
             onClick={(e) => e.stopPropagation()}
           >
             <motion.div className="text-[64px] leading-none" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 1 }}>
-              🏃
+              {won.emoji}
             </motion.div>
-            <div className="mt-3 text-[22px] font-black text-ink">오늘 {won.n}번째 걷기 완료!</div>
+            <div className="mt-3 text-[22px] font-black text-ink">{won.title}</div>
             <div className="mt-3 flex items-center justify-center gap-2 text-[36px] font-black text-gold-deep">
               <Coin size={32} />+{won.coins}
             </div>
-            <p className="mt-2 text-[13px] text-sub">
-              {won.n < WALK_REWARDS.length ? `1시간 뒤 또 걸으면 +${WALK_REWARDS[won.n]}!` : '오늘 걷기 보상을 다 받았어요. 최고예요!'}
-            </p>
+            <p className="mt-2 text-[13px] text-sub">{won.sub}</p>
             <button onClick={onClose} className="mt-5 w-full rounded-2xl bg-ink py-3.5 text-[16px] font-bold text-white">
               좋아요!
             </button>

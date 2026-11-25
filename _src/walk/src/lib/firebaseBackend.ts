@@ -10,7 +10,7 @@ import { getAuth, signInAnonymously } from 'firebase/auth';
 import {
   collection, doc, getDoc, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, Firestore,
 } from 'firebase/firestore';
-import { applyClaim, applySpot, applyWalk, computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
+import { applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
 import { firebaseConfig } from './firebaseConfig';
 import type { Spot } from './spots';
 import { addRosterEntries, FamilyBackend, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
@@ -137,6 +137,16 @@ class FirebaseBackend implements FamilyBackend {
       const { id: _id, ...ev } = r.event;
       void _id;
       tx.set(this.e(), ev);
+      return true;
+    });
+  }
+
+  async claimRunDay(me: RoleId) {
+    return runTransaction(this.db, async (tx) => {
+      const ms = await tx.get(this.m(me));
+      const next = applyRunDay(normalizeMember(me, ms.data() as Member | undefined));
+      if (!next) return false;
+      tx.set(this.m(me), next);
       return true;
     });
   }

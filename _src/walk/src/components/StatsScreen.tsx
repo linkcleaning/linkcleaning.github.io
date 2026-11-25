@@ -44,6 +44,10 @@ export default function StatsScreen({ onViewLand }: { onViewLand: (id: RoleId) =
   const [offset, setOffset] = useState(0);
   const [info, setInfo] = useState(false);
   const sessions = useMemo(() => loadSessions().filter((x) => x.me === me), [me]);
+  const runs = sessions.filter((x) => x.mode === 'run');
+  const weekStartMs = weekDays(0)[0].getTime();
+  const runWeekKm = runs.filter((x) => x.startedAt >= weekStartMs).reduce((a, x) => a + x.meters, 0) / 1000;
+  const bestPace = runs.filter((x) => x.meters >= 1000).reduce((b, x) => Math.min(b, (x.durationMs / x.meters) * 1000), Infinity);
   if (!snap) return null;
 
   const m = snap.members[who];
@@ -145,8 +149,23 @@ export default function StatsScreen({ onViewLand }: { onViewLand: (id: RoleId) =
       </div>
       <p className="mt-2 text-center text-[12px] text-sub">이번 주 {(sum.meters / 1000).toFixed(1)}km · 하루 목표 {fmtNum(RULES.DAILY_GOAL)}걸음</p>
 
+      {/* 달리기 기록 */}
+      {runs.length > 0 && (
+        <>
+          <h2 className="mt-9 text-[22px] font-extrabold text-ink">🏃 나의 달리기</h2>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <Mini label="이번 주 거리" value={Number(runWeekKm.toFixed(1))} unit="km" color="#EA580C" />
+            <Mini label="달린 횟수" value={runs.length} unit="번" color="#EA580C" />
+            <div className="rounded-2xl bg-mist px-3 py-3 text-center">
+              <div className="text-[12px] font-semibold text-sub">최고 페이스</div>
+              <div className="mt-0.5 text-[20px] font-black text-[#EA580C]">{bestPace ? paceStr(bestPace) : '-'}</div>
+            </div>
+          </div>
+        </>
+      )}
+
       {/* 나의 걸기 기록 */}
-      <h2 className="mt-9 text-[22px] font-extrabold text-ink">나의 걸기 기록</h2>
+      <h2 className="mt-9 text-[22px] font-extrabold text-ink">나의 걷기·달리기 기록</h2>
       {sessions.length === 0 ? (
         <p className="mt-4 text-[15px] text-sub">아직 기록이 없어요. 걷기를 마치면 여기에 쌓여요.</p>
       ) : (
@@ -157,10 +176,12 @@ export default function StatsScreen({ onViewLand }: { onViewLand: (id: RoleId) =
               <li key={x.id} className="flex items-center justify-between rounded-2xl bg-mist px-4 py-3.5">
                 <div>
                   <div className="text-[15px] font-bold text-ink">
+                    {x.mode === 'run' ? '🏃 ' : '🚶 '}
                     {d.getMonth() + 1}월 {d.getDate()}일 {d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}
                   </div>
                   <div className="mt-0.5 text-[13px] text-sub">
-                    {fmtDuration(x.durationMs)} · {x.meters >= 1000 ? `${(x.meters / 1000).toFixed(2)}km` : `${x.meters}m`} · 구역 {x.tiles}칸
+                    {fmtDuration(x.durationMs)} · {x.meters >= 1000 ? `${(x.meters / 1000).toFixed(2)}km` : `${x.meters}m`}
+                    {x.mode === 'run' && x.meters >= 200 ? ` · 페이스 ${paceStr((x.durationMs / x.meters) * 1000)}` : ` · 구역 ${x.tiles}칸`}
                   </div>
                 </div>
                 <span className="text-[17px] font-extrabold text-ink">{fmtNum(x.steps)}걸음</span>
@@ -184,6 +205,12 @@ export default function StatsScreen({ onViewLand }: { onViewLand: (id: RoleId) =
       </ul>
     </div>
   );
+}
+
+function paceStr(msPerKm: number) {
+  if (!isFinite(msPerKm)) return '-';
+  const sec = Math.round(msPerKm / 1000);
+  return `${Math.floor(sec / 60)}'${String(sec % 60).padStart(2, '0')}"`;
 }
 
 function Mini({ label, value, unit, color }: { label: string; value: number; unit: string; color: string }) {

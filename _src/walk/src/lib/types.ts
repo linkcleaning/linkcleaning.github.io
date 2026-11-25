@@ -133,6 +133,7 @@ export interface Member {
   challenge?: { week: string; claimed: number }; // 주간 챌린지 받은 회차
   spots?: Record<string, string>; // 보물 장소 id → 받은 기간(달·날·once)
   walks?: { date: string; count: number; lastAt: number }; // 오늘의 걷기 횟수 보상
+  runDay?: string; // 오늘의 첫 1km 달리기 보상 받은 날
 }
 
 export interface Tile {
@@ -190,6 +191,7 @@ export interface FamilyBackend {
   addCoins(me: RoleId, n: number): Promise<void>;
   claimSpot(me: RoleId, spot: Spot): Promise<boolean>;
   claimWalk(me: RoleId): Promise<{ n: number; coins: number } | null>;
+  claimRunDay(me: RoleId): Promise<boolean>;
   adminSaveSpot(spot: Spot): Promise<void>;
   adminDeleteSpot(id: string): Promise<void>;
   claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null): Promise<boolean>;

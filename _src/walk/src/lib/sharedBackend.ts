@@ -3,7 +3,7 @@
 //  · 경로: /derby/walk/{가족코드}/members · tiles · events
 //  · 4초마다 새로 읽어 가족 화면을 맞추고, 코인은 '변한 만큼만' 더해서 덮어쓰기 방지
 // ───────────────────────────────────────────────
-import { applyClaim, applySpot, applyWalk, computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
+import { applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, RUN_DAY_COINS, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
 import type { Spot } from './spots';
 import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
 
@@ -186,6 +186,16 @@ class SharedBackend implements FamilyBackend {
     await this.req(`members/${me}`, 'PATCH', { coins: inc(spot.coins), [`spots/${spot.id}`]: r.period });
     await this.postEvents([r.event]);
     this.snap = { ...this.snap, members: { ...this.snap.members, [me]: r.member }, events: [r.event, ...this.snap.events] };
+    this.emit();
+    return true;
+  }
+
+  async claimRunDay(me: RoleId) {
+    const fresh = normalizeMember(me, await this.req<Partial<Member> | null>(`members/${me}`));
+    const next = applyRunDay(fresh);
+    if (!next) return false;
+    await this.req(`members/${me}`, 'PATCH', { coins: inc(RUN_DAY_COINS), runDay: next.runDay });
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: next } };
     this.emit();
     return true;
   }

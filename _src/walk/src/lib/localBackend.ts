@@ -4,7 +4,7 @@
 //  → 탭 2개를 열고 MY에서 각각 '아빠' '엄마'로 바꾸면 가족 대결 테스트 가능
 // ───────────────────────────────────────────────
 import {
-  applyClaim, applySpot, applyWalk, computeBuyItem, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
+  applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, computeDaily, computeWalk, dateKey, defaultMember, emptyDay, lastNDays, makeCheer,
 } from './game';
 import { DEFAULT_CENTER, neighborTiles, tileIdOf } from './grid';
 import type { Spot } from './spots';
@@ -151,6 +151,14 @@ export class LocalBackend implements FamilyBackend {
     if (!r) return false;
     this.state = { ...this.state, members: { ...this.state.members, [me]: r.member } };
     this.pushEvents([r.event]);
+    this.persist();
+    return true;
+  }
+
+  async claimRunDay(me: RoleId) {
+    const next = applyRunDay(this.state.members[me]);
+    if (!next) return false;
+    this.state = { ...this.state, members: { ...this.state.members, [me]: next } };
     this.persist();
     return true;
   }

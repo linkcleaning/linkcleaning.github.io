@@ -256,3 +256,12 @@ export function applyWalk(member: Member, now = Date.now()) {
   const walks = { date: dateKey(new Date(now)), count: w.count + 1, lastAt: now };
   return { member: { ...member, coins: member.coins + coins, walks }, n: walks.count, coins };
 }
+
+// ── 달리기 보상 ──
+export const RUN_KM_COINS = 20; // 달리기 1km마다
+export const RUN_DAY_COINS = 50; // 오늘 첫 1km 달리기
+export function applyRunDay(member: Member) {
+  const d = dateKey();
+  if (member.runDay === d) return null;
+  return { ...member, coins: member.coins + RUN_DAY_COINS, runDay: d };
+}

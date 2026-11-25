@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MapContainer, Marker, Polyline, useMap } from 'react-leaflet';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
-import { dateKey, emptyDay } from '../lib/game';
+import { dateKey, emptyDay, RUN_KM_COINS } from '../lib/game';
 import { haversine, offsetMeters } from '../lib/grid';
 import { itemOf } from '../lib/items';
 import { pawSvg } from '../lib/paws';
@@ -25,11 +25,11 @@ import { WalkProgressLine } from './WalkCount';
 const COIN_PICK_M = 25;
 const COIN_DAILY_MAX = 30;
 
-function walkerIcon(look: Look, walking: boolean) {
+function walkerIcon(look: Look, walking: boolean, running = false) {
   const svg = renderToStaticMarkup(<CharacterSvg look={look} walking={false} animate={false} />);
   return L.divIcon({
     className: 'bdj-walker',
-    html: `<div class="bdj-walker-in ${walking ? 'go' : ''}">${svg}</div><span class="bdj-walker-shadow"></span>`,
+    html: `<div class="bdj-walker-in ${walking ? (running ? 'go run' : 'go') : ''}">${svg}</div><span class="bdj-walker-shadow"></span>`,
     iconSize: [46, 54],
     iconAnchor: [23, 51],
   });
@@ -95,6 +95,26 @@ function stampIcon(style: string, color: string, deg: number) {
       }),
     );
   return stampCache.get(k)!;
+}
+
+function fmtPace(ms: number) {
+  const sec = Math.round(ms / 1000);
+  return `${Math.floor(sec / 60)}'${String(sec % 60).padStart(2, '0')}"`;
+}
+
+/** 1km에 걸린 시간 (평균 페이스) */
+function pace(ms: number, meters: number) {
+  if (meters < 50) return `-'--"`;
+  return fmtPace((ms / meters) * 1000);
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-mist px-1 py-2">
+      <div className="text-[10px] font-bold text-sub">{label}</div>
+      <div className="text-[16px] font-black tabular-nums text-ink">{value}</div>
+    </div>
+  );
 }
 
 type CoinSpot = { id: string; lat: number; lng: number; value: number };
@@ -170,12 +190,13 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
   const dist = s.meters >= 1000 ? `${(s.meters / 1000).toFixed(2)}km` : `${Math.round(s.meters)}m`;
   const todaySteps = my ? (my.daily[dateKey()] ?? emptyDay()).steps : 0;
   const fiveDone = ms >= 5 * 60000 || todaySteps >= 500;
-  const icon = useMemo(() => (my ? walkerIcon(my.look, walking && tracker.isMoving) : null), [my, walking, tracker.isMoving]);
+  const icon = useMemo(() => (my ? walkerIcon(my.look, walking && tracker.isMoving, s.mode === 'run') : null), [my, walking, tracker.isMoving, s.mode]);
   const color = roleOf(me).color;
   const foot = my ? itemOf(my.look.foot, 'foot') : null;
   const footColor = foot && foot.id !== 'f_human' ? foot.c1 : color;
   const stamps = useMemo(() => stampsAlong(s.path, 18), [s.path]);
   const near = useNearestSpot(pos.lat, pos.lng);
+  const run = s.mode === 'run';
   const nearText = near && near.d < 1500 ? `${near.spot.emoji} 보물 ${near.spot.name}까지 ${fmtDist(near.d)} · +${near.spot.coins}` : null;
 
   if (!snap || !my || !icon || !foot) return null;
@@ -210,6 +231,8 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
         <div className={`flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap rounded-2xl border-[1.5px] px-3.5 py-2.5 text-[13px] font-bold shadow-card ${tracker.inVehicle ? 'border-[#F5C2C2] bg-[#FFF1F1] text-[#C53030]' : 'border-[#EED9A6] bg-[#FFF8E6] text-ink'}`}>
           {tracker.inVehicle ? (
             '🚗 차로 이동 중엔 땅이 안 칠해져요'
+          ) : run && s.state !== 'idle' ? (
+            <span className="truncate">🏃 달리기 중 · 1km마다 +{RUN_KM_COINS}코인</span>
           ) : nearText ? (
             <span className="truncate">{nearText}</span>
           ) : fiveDone ? (
@@ -245,38 +268,87 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
       {/* 아래 카드 */}
       <div className="safe-bottom absolute inset-x-0 bottom-0 z-[1000] px-4 pb-4">
         <div className="rounded-[24px] bg-paper px-5 pb-4 pt-4 shadow-[0_-6px_30px_-12px_rgba(31,36,48,0.25)]">
-          <div className="flex items-start justify-between">
-            <div className="text-[34px] font-black leading-none tracking-tight text-ink">{dist}</div>
-            <div className="mt-1.5 text-[14px] font-bold text-ink">
-              {s.state === 'paused' ? '일시정지 중' : `${mins < 1 ? 1 : mins + 1}분째 걷는 중`}
-            </div>
-          </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[18px] font-extrabold text-ink">
-            <Footprints size={18} /> {Math.round(s.steps).toLocaleString()}걸음
-            <span className="ml-auto text-[12px] font-bold" style={{ color }}>
-              지나간 칸 {s.tiles.length}
-            </span>
-          </div>
-          <WalkProgressLine tracker={tracker} />
-          {s.state === 'walking' ? (
-            <button onClick={tracker.pauseSession} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-3 text-[16px] font-extrabold text-white active:scale-[0.98]">
-              <Pause size={17} fill="white" /> 일시정지
-            </button>
+          {s.state === 'idle' ? (
+            <>
+              <div className="text-[18px] font-extrabold text-ink">무엇을 할까요?</div>
+              <p className="mt-0.5 text-[12px] text-sub">걸어도, 달려도 지나간 칸이 내 땅이 돼요</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button onClick={() => tracker.startSession('walk')} className="flex flex-col items-center gap-0.5 rounded-2xl bg-[#05A85B] py-3.5 text-white active:scale-[0.98]">
+                  <span className="text-[26px] leading-none">🚶</span>
+                  <span className="text-[16px] font-extrabold">걷기 시작</span>
+                  <span className="text-[11px] font-semibold opacity-80">5분·200m마다 횟수 보상</span>
+                </button>
+                <button onClick={() => tracker.startSession('run')} className="flex flex-col items-center gap-0.5 rounded-2xl bg-[#F97316] py-3.5 text-white active:scale-[0.98]">
+                  <span className="text-[26px] leading-none">🏃</span>
+                  <span className="text-[16px] font-extrabold">달리기 시작</span>
+                  <span className="text-[11px] font-semibold opacity-80">1km마다 +{RUN_KM_COINS}코인</span>
+                </button>
+              </div>
+            </>
           ) : (
-            <div className="mt-3 flex gap-2">
-              <button
-                onClick={async () => {
-                  await tracker.finishSession();
-                  onClose();
-                }}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-mist px-5 py-3 text-[15px] font-bold text-ink"
-              >
-                <Square size={16} fill="currentColor" /> 종료
-              </button>
-              <button onClick={tracker.startSession} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-3 text-[16px] font-extrabold text-white">
-                <Play size={17} fill="white" /> {s.state === 'idle' ? '걷기 시작' : '다시 걷기'}
-              </button>
-            </div>
+            <>
+              <div className="flex items-start justify-between">
+                <div className="text-[34px] font-black leading-none tracking-tight text-ink">{run ? `${(s.meters / 1000).toFixed(2)}km` : dist}</div>
+                <div className="mt-1.5 text-[14px] font-bold" style={{ color: run ? '#EA580C' : '#1F2430' }}>
+                  {s.state === 'paused' ? '일시정지 중' : `${mins < 1 ? 1 : mins + 1}분째 ${run ? '달리는' : '걷는'} 중`}
+                </div>
+              </div>
+              {run ? (
+                <>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                    <Stat label="평균 페이스" value={pace(ms, s.meters)} />
+                    <Stat label="지금 속도" value={`${(tracker.speed * 3.6).toFixed(1)}km/h`} />
+                    <Stat label="걸음" value={Math.round(s.steps).toLocaleString()} />
+                  </div>
+                  {s.splits.length > 0 && (
+                    <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto">
+                      {s.splits.map((t, i) => (
+                        <span key={i} className="shrink-0 rounded-full bg-[#FFEDD5] px-2.5 py-1 text-[11px] font-bold text-[#C2410C]">
+                          {i + 1}km {fmtPace(t - (s.splits[i - 1] ?? 0))}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-2">
+                    <div className="flex justify-between text-[12px] font-semibold text-sub">
+                      <span>다음 1km까지 {Math.max(0, Math.round(1000 - (s.meters % 1000)))}m</span>
+                      <span className="font-extrabold text-gold-deep">+{RUN_KM_COINS}</span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-mist">
+                      <div className="h-full rounded-full bg-[#F97316] transition-all" style={{ width: `${((s.meters % 1000) / 1000) * 100}%` }} />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="mt-2 flex items-center gap-1.5 text-[18px] font-extrabold text-ink">
+                  <Footprints size={18} /> {Math.round(s.steps).toLocaleString()}걸음
+                  <span className="ml-auto text-[12px] font-bold" style={{ color }}>
+                    지나간 칸 {s.tiles.length}
+                  </span>
+                </div>
+              )}
+              <WalkProgressLine tracker={tracker} />
+              {s.state === 'walking' ? (
+                <button onClick={tracker.pauseSession} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-[16px] font-extrabold text-white active:scale-[0.98]" style={{ background: run ? '#F97316' : '#05A85B' }}>
+                  <Pause size={17} fill="white" /> 일시정지
+                </button>
+              ) : (
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={async () => {
+                      await tracker.finishSession();
+                      onClose();
+                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-2xl bg-mist px-5 py-3 text-[15px] font-bold text-ink"
+                  >
+                    <Square size={16} fill="currentColor" /> 종료
+                  </button>
+                  <button onClick={() => tracker.startSession()} className="flex flex-1 items-center justify-center gap-2 rounded-2xl py-3 text-[16px] font-extrabold text-white" style={{ background: run ? '#F97316' : '#05A85B' }}>
+                    <Play size={17} fill="white" /> {run ? '다시 달리기' : '다시 걷기'}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
