@@ -1,5 +1,5 @@
 /* 크림어스 서비스 워커 — 앱을 고칠 때마다 VERSION 숫자를 올려요 */
-const VERSION = 'creamus-v1';
+const VERSION = 'creamus-v2';
 const SHELL = ['/creamus/', '/creamus/index.html', '/creamus/manifest.webmanifest', '/creamus/icon-192.png', '/creamus/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -25,7 +25,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // 앱 파일·글꼴은 저장본 우선
-  if (url.pathname.startsWith('/creamus/') || url.hostname.includes('fonts') || url.hostname.includes('jsdelivr')) {
+  if (url.pathname.startsWith('/creamus/') || url.hostname.includes('fonts') || url.hostname.includes('jsdelivr') || url.hostname.includes('kakaocdn')) {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }

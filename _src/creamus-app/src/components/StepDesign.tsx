@@ -49,7 +49,7 @@ export default function StepDesign({ d, set }: Props) {
                   onChange={() => set({ extras: d.extras.includes(e.id) ? d.extras.filter((x) => x !== e.id) : [...d.extras, e.id] })} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[15px] font-bold">{e.name}</div>
-                  <div className="text-[12.5px] text-mute">{included ? '와인잔 케이크는 투명 상자가 기본 포함이에요' : e.desc}</div>
+                  <div className="text-[12.5px] text-mute">{included ? '이 케이크는 투명 상자가 기본 포함이에요' : e.desc}</div>
                 </div>
                 <span className="tnum shrink-0 text-[14px] font-semibold text-mocha">{included ? '포함' : `+${won(e.price)}`}</span>
               </label>

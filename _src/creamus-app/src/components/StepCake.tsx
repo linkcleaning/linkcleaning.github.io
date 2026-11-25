@@ -2,6 +2,8 @@ import { CATEGORIES, CHOCO_SHEET_FEE, DESIGNS, FLAVORS } from '../data/menu';
 import { flavorAllowed, getCat, type Draft } from '../lib/draft';
 import { won } from '../lib/format';
 import Section from './Section';
+import Photo, { PhotoViewer } from './Photo';
+import { useState } from 'react';
 
 type Props = { d: Draft; set: (p: Partial<Draft>) => void };
 
@@ -19,6 +21,7 @@ function Slice({ color, choco }: { color: string; choco: boolean }) {
 
 export default function StepCake({ d, set }: Props) {
   const cat = getCat(d);
+  const [view, setView] = useState<{ photos: string[]; i: number; title: string } | null>(null);
   return (
     <div className="space-y-4">
       <Section no="Step 01" title="어떤 케이크를 준비할까요?" hint="크림어스의 대표 라인업이에요.">
@@ -31,14 +34,18 @@ export default function StepCake({ d, set }: Props) {
                 key={c.id}
                 type="button"
                 onClick={() => set({ categoryId: c.id, sizeId: c.sizes.length === 1 ? c.sizes[0].id : null, designs: [], chocoSheet: false, extras: d.extras.filter((x) => x !== 'clearbox') })}
-                className={`relative flex flex-col items-start rounded-[18px] border p-3.5 text-left transition active:scale-[.98] ${on ? 'border-mocha bg-[#FBF3EF] ring-2 ring-mocha/20' : 'border-line bg-white'} ${i === 0 ? 'col-span-2' : ''}`}
+                className={`relative overflow-hidden rounded-[18px] border text-left transition active:scale-[.98] ${on ? 'border-mocha ring-2 ring-mocha/30' : 'border-line'} ${i === 0 ? 'col-span-2' : ''}`}
               >
-                <span className="text-[26px] leading-none">{c.emoji}</span>
-                <span className="mt-2.5 text-[16px] font-bold">{c.name}</span>
-                <span className="mt-0.5 text-[12.5px] leading-snug text-mute">{c.tagline}</span>
-                <span className="tnum mt-2 text-[13px] font-semibold text-mocha">{won(min)}원~</span>
-                {on && <span className="pop absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-mocha text-[13px] text-white">✓</span>}
-                {i === 0 && <span className="absolute right-3 bottom-3 rounded-full bg-rose/15 px-2.5 py-1 text-[11px] font-bold text-mocha">BEST</span>}
+                <Photo src={c.photos[0]} alt={c.name} className={`w-full ${i === 0 ? 'aspect-[16/10]' : 'aspect-[4/5]'}`} />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(44,34,30,0)_35%,rgba(44,34,30,.78))]" />
+                <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+                  <div className="text-[16px] font-bold leading-tight drop-shadow">{c.name}</div>
+                  <div className="mt-0.5 text-[12px] leading-snug text-white/85">{c.tagline}</div>
+                  <div className="tnum mt-1 text-[13px] font-bold">{won(min)}원~</div>
+                </div>
+                {on && <span className="pop absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-white text-[14px] font-bold text-mocha shadow">✓</span>}
+                {i === 0 && <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-mocha">BEST</span>}
+                {c.photos.length > 1 && <span className="absolute right-2.5 bottom-3 rounded-full bg-black/35 px-2 py-0.5 text-[10.5px] font-semibold text-white">📷 {c.photos.length}</span>}
               </button>
             );
           })}
@@ -46,7 +53,15 @@ export default function StepCake({ d, set }: Props) {
       </Section>
 
       {cat && (
-        <Section key={cat.id + 'size'} title="사이즈" hint={cat.note}>
+        <Section key={cat.id + 'size'} title={cat.name} hint={cat.note}>
+          <div className="no-scrollbar -mx-5 mb-4 flex snap-x gap-2 overflow-x-auto px-5">
+            {cat.photos.map((src, k) => (
+              <button key={src} type="button" onClick={() => setView({ photos: cat.photos, i: k, title: cat.name })} className="relative shrink-0 snap-start overflow-hidden rounded-2xl">
+                <Photo src={src} alt={`${cat.name} 사진 ${k + 1}`} className="h-[168px] w-[134px]" />
+              </button>
+            ))}
+          </div>
+          <div className="mb-2 text-[13px] font-semibold text-mute">사이즈</div>
           <div className="space-y-2">
             {cat.sizes.map((s) => {
               const on = d.sizeId === s.id;
@@ -116,6 +131,7 @@ export default function StepCake({ d, set }: Props) {
           </div>
         </Section>
       )}
+      {view && <PhotoViewer photos={view.photos} start={view.i} title={view.title} onClose={() => setView(null)} />}
     </div>
   );
 }

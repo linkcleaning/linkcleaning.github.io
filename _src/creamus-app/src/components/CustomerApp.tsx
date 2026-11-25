@@ -11,6 +11,8 @@ import StepDesign from './StepDesign';
 import StepPickup, { validatePickup } from './StepPickup';
 import StepDone from './StepDone';
 import StickyBar from './StickyBar';
+import Photo from './Photo';
+import { HERO } from '../data/photos';
 
 const DRAFT_KEY = 'creamus.draft.v1';
 
@@ -105,6 +107,9 @@ export default function CustomerApp({ onAdmin }: { onAdmin: () => void }) {
           <div className="rise mb-4 px-1">
             <h1 className="h-serif text-[27px] leading-[1.25]">당신의 하루에 꼭 맞는<br />케이크를 지어 드려요</h1>
             <p className="mt-2 text-[14px] leading-relaxed text-mute">광안리 작은 공방에서 주문받은 만큼만 손으로 만들어요.</p>
+          </div>
+          <div className="no-scrollbar rise -mx-4 mb-5 flex gap-2 overflow-x-auto px-4">
+            {HERO.map((src, k) => <Photo key={src} src={src} alt="" loading={k < 3 ? 'eager' : 'lazy'} className={`shrink-0 rounded-[20px] ${k % 3 === 0 ? 'h-[200px] w-[160px]' : 'h-[200px] w-[130px]'}`} />)}
           </div>
           <StepCake d={d} set={set} />
         </div>
