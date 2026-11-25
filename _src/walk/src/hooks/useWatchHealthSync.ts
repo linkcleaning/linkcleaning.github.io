@@ -37,10 +37,17 @@ function bucketByDay(samples: Sample[]) {
   return out;
 }
 
+const HEALTH_ON = false as boolean;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const loadHealth = async (): Promise<{ Health: any }> => {
+  throw new Error('워치 연결 준비 중');
+};
+
 const AUTH_KEY = 'bdj_health_authorized';
 
 export function useWatchHealthSync(backend: FamilyBackend | null, me: RoleId) {
-  const isNative = Capacitor.isNativePlatform();
+  // 워치(건강 앱) 연결은 다음 스토어 업데이트에서 켜요 — 지금은 GPS 걸음으로 기록
+  const isNative = HEALTH_ON && Capacitor.isNativePlatform();
   const platform: HealthPlatform = !isNative ? 'web' : Capacitor.getPlatform() === 'ios' ? 'healthkit' : 'healthconnect';
   const [status, setStatus] = useState<HealthStatus>(isNative ? 'idle' : 'unavailable');
   const [authorized, setAuthorized] = useState(() => isNative && localStorage.getItem(AUTH_KEY) === '1');
@@ -53,7 +60,7 @@ export function useWatchHealthSync(backend: FamilyBackend | null, me: RoleId) {
     busy.current = true;
     setStatus('syncing');
     try {
-      const { Health } = await import('@capgo/capacitor-health');
+      const { Health } = await loadHealth();
       const start = new Date();
       start.setHours(0, 0, 0, 0);
       start.setDate(start.getDate() - 6);
@@ -81,7 +88,7 @@ export function useWatchHealthSync(backend: FamilyBackend | null, me: RoleId) {
   const requestPermission = useCallback(async () => {
     if (!isNative) return false;
     try {
-      const { Health } = await import('@capgo/capacitor-health');
+      const { Health } = await loadHealth();
       const avail = await Health.isAvailable();
       if (!avail.available) {
         setStatus('unavailable');

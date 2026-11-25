@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
+import { startNativeWatch, stopNativeWatch } from '../lib/bgGeo';
 import { DEFAULT_CENTER, haversine, offsetMeters, tileCenter, tileIdOf } from '../lib/grid';
 import { FamilyBackend, RoleId, RULES, WalkResult } from '../lib/types';
 
@@ -90,6 +91,8 @@ function loadLastPos(): Pos {
   return { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1], source: 'default' };
 }
 
+const clearW = (id: string) => (Capacitor.isNativePlatform() ? stopNativeWatch(id) : Geolocation.clearWatch({ id }));
+
 export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, countDaily: boolean) {
   const [pos, setPos] = useState<Pos>(loadLastPos);
   const [hasFix, setHasFix] = useState(false);
@@ -153,10 +156,10 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   );
 
   const handlePosition = useCallback(
-    (lat: number, lng: number, acc: number | undefined, source: 'gps' | 'sim') => {
+    (lat: number, lng: number, acc: number | undefined, source: 'gps' | 'sim', at?: number) => {
       if (source === 'gps') setGps({ acc: Math.round(acc ?? 0), at: Date.now() });
       if (source === 'gps' && acc && acc > MAX_ACCURACY_M) return;
-      const p: Pos = { lat, lng, acc, source, t: Date.now() };
+      const p: Pos = { lat, lng, acc, source, t: at && at > 0 ? at : Date.now() };
       const last = lastRef.current;
       setPos(p);
       setHasFix(true);
@@ -227,11 +230,20 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   const startWalk = useCallback(async () => {
     if (watchId.current) return;
     try {
-      if (Capacitor.isNativePlatform()) {
-        const perm = await Geolocation.requestPermissions();
-        if (perm.location === 'denied') throw new Error('denied');
-      }
       lastRef.current = null;
+      if (Capacitor.isNativePlatform()) {
+        // 스토어 앱: 화면을 꺼도 계속 기록 (안드로이드는 알림 표시, 아이폰은 파란 표시)
+        watchId.current = await startNativeWatch(
+          (lat, lng, acc, at) => {
+            setPermDenied(false);
+            handlePosition(lat, lng, acc, 'gps', at);
+          },
+          () => setPermDenied(true),
+        );
+        setTracking(true);
+        setError(null);
+        return;
+      }
       watchId.current = await Geolocation.watchPosition(
         { enableHighAccuracy: true, timeout: 20000, maximumAge: 3000 },
         (p, err) => {
@@ -255,7 +267,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
 
   /** 위치 권한 다시 시도 (안내 창의 '다시 확인' 버튼) */
   const retryLocation = useCallback(async () => {
-    if (watchId.current) await Geolocation.clearWatch({ id: watchId.current }).catch(() => null);
+    if (watchId.current) await clearW(watchId.current).catch(() => null);
     watchId.current = null;
     setTracking(false);
     const p = await locate();
@@ -287,7 +299,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   }, []);
 
   const stopWalk = useCallback(async () => {
-    if (watchId.current) await Geolocation.clearWatch({ id: watchId.current });
+    if (watchId.current) await clearW(watchId.current);
     watchId.current = null;
     setTracking(false);
     await flush();
@@ -389,7 +401,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     const t = setInterval(flush, 5000);
     return () => {
       clearInterval(t);
-      if (watchId.current) Geolocation.clearWatch({ id: watchId.current });
+      if (watchId.current) clearW(watchId.current);
     };
   }, [flush]);
 
