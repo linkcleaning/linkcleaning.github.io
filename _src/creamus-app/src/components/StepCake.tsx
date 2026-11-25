@@ -1,5 +1,6 @@
 import { CATEGORIES, CHOCO_SHEET_FEE, DESIGNS, FLAVORS } from '../data/menu';
-import { OCCASIONS } from '../data/extras';
+import { OCCASIONS, SHOP_GALLERY } from '../data/extras';
+import { useToast } from '../lib/toast';
 import { flavorAllowed, getCat, type Draft } from '../lib/draft';
 import { won } from '../lib/format';
 import Section from './Section';
@@ -23,6 +24,7 @@ function Slice({ color, choco }: { color: string; choco: boolean }) {
 export default function StepCake({ d, set }: Props) {
   const cat = getCat(d);
   const [view, setView] = useState<{ photos: string[]; i: number; title: string } | null>(null);
+  const [mode, setMode] = useState<'type' | 'photo'>('type');
   return (
     <div className="space-y-4">
       <Section no="Step 01" title="어떤 날을 위한 케이크인가요?" hint="고르시면 어울리는 레터링 문구를 추천해 드려요. (선택)">
@@ -32,7 +34,13 @@ export default function StepCake({ d, set }: Props) {
           ))}
         </div>
       </Section>
-      <Section title="어떤 케이크를 준비할까요?" hint="사진을 보고 골라 주세요. 고르시면 아래에 사진이 더 나와요.">
+      <Section title="어떤 케이크를 준비할까요?" hint={mode === 'type' ? '종류를 고르시면 아래에 사진이 더 나와요.' : '마음에 드는 케이크 사진을 누르면 그 종류로 골라져요. (같은 종류에서 3장까지)'}>
+        <div className="mb-3.5 grid grid-cols-2 rounded-2xl bg-cream p-1">
+          {([['type', '종류로 고르기'], ['photo', '사진으로 고르기']] as const).map(([k, l]) => (
+            <button key={k} type="button" onClick={() => setMode(k)} className={`rounded-xl py-2.5 text-[14px] font-bold transition ${mode === k ? 'bg-white text-ink shadow-soft' : 'text-mute'}`}>{l}</button>
+          ))}
+        </div>
+        {mode === 'photo' ? <PhotoPick d={d} set={set} /> : (
         <div className="grid grid-cols-2 gap-2.5">
           {CATEGORIES.map((c, i) => {
             const on = d.categoryId === c.id;
@@ -57,7 +65,7 @@ export default function StepCake({ d, set }: Props) {
               </button>
             );
           })}
-        </div>
+        </div>)}
       </Section>
 
       {cat && (
@@ -140,6 +148,53 @@ export default function StepCake({ d, set }: Props) {
         </Section>
       )}
       {view && <PhotoViewer photos={view.photos} start={view.i} title={view.title} onClose={() => setView(null)} />}
+    </div>
+  );
+}
+
+/** 사진으로 고르기 — 전체 케이크 사진에서 바로 골라요 */
+function PhotoPick({ d, set }: Props) {
+  const toast = useToast();
+  const [filter, setFilter] = useState<string>('all');
+  const [view, setView] = useState<number | null>(null);
+  const list = filter === 'all' ? SHOP_GALLERY : SHOP_GALLERY.filter((p) => p.catId === filter);
+  function pick(tag: string, catId: string, catName: string) {
+    if (d.categoryId !== catId) {
+      const c = CATEGORIES.find((x) => x.id === catId)!;
+      set({ categoryId: catId, sizeId: c.sizes.length === 1 ? c.sizes[0].id : null, designs: [], chocoSheet: false, shopPicks: [tag], extras: d.extras.filter((x) => x !== 'clearbox') });
+      toast(`${catName} · ${tag} 골랐어요. 아래에서 사이즈를 골라 주세요`);
+      return;
+    }
+    const on = d.shopPicks.includes(tag);
+    if (!on && d.shopPicks.length >= 3) return toast('같은 종류에서 3장까지 고를 수 있어요');
+    set({ shopPicks: on ? d.shopPicks.filter((t) => t !== tag) : [...d.shopPicks, tag] });
+  }
+  return (
+    <div>
+      <div className="no-scrollbar -mx-5 mb-3 flex gap-1.5 overflow-x-auto px-5">
+        {[['all', '전체'], ...CATEGORIES.map((c) => [c.id, c.name])].map(([id, name]) => (
+          <button key={id} type="button" onClick={() => setFilter(id)} className={`chip shrink-0 py-1.5 text-[13px] ${filter === id ? 'chip-on' : ''}`}>{name}</button>
+        ))}
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {list.map((p, i) => {
+          const on = d.categoryId === p.catId && d.shopPicks.includes(p.tag);
+          return (
+            <div key={p.tag} className={`relative overflow-hidden rounded-2xl ring-offset-2 transition ${on ? 'ring-[3px] ring-mocha' : ''}`}>
+              <button type="button" onClick={() => pick(p.tag, p.catId, p.catName)} className="block w-full" aria-label={`${p.catName} ${p.tag} 고르기`}>
+                <Photo src={p.src} alt="" className="aspect-[4/5] w-full" />
+                {on && <span className="pop absolute left-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-mocha text-[12px] font-bold text-white shadow">✓</span>}
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-2 pb-1.5 pt-5 text-left leading-tight text-white">
+                  <span className="block text-[11px] font-bold">{p.catName}</span>
+                  <span className="block text-[10px] opacity-80">{p.tag}</span>
+                </span>
+              </button>
+              <button type="button" onClick={() => setView(i)} className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-black/35 text-[12px] text-white" aria-label="크게 보기">⤢</button>
+            </div>
+          );
+        })}
+      </div>
+      {view !== null && <PhotoViewer photos={list.map((p) => p.src)} start={view} title={`${list[view]?.catName} · ${list[view]?.tag}`} onClose={() => setView(null)} />}
     </div>
   );
 }

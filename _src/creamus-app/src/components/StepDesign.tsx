@@ -2,7 +2,6 @@ import { EXTRAS } from '../data/menu';
 import { getCat, type Draft } from '../lib/draft';
 import { letterLen, won } from '../lib/format';
 import { SHOP } from '../config';
-import PhotoUploader from './PhotoUploader';
 import Section from './Section';
 import ShopPicker from './ShopPicker';
 import { COLORS, LETTER_IDEAS, SUBSTITUTES } from '../data/extras';
@@ -15,12 +14,8 @@ export default function StepDesign({ d, set }: Props) {
   const over = n > SHOP.letterLimit;
   return (
     <div className="space-y-4">
-      <Section no="Step 02" title="크림어스 사진에서 고르기" hint="‘이 디자인처럼’ 하고 싶은 사진을 눌러 주세요. 사진마다 이름표(예: 생화-02)가 주문서에 같이 적혀요.">
+      <Section no="Step 02" title="크림어스 사진에서 고르기" hint="‘이 디자인처럼’ 하고 싶은 사진을 눌러 주세요. 앞에서 고른 사진도 여기 표시돼요. 다른 참고 사진은 주문서를 보낸 뒤 카톡으로 함께 보내 주세요.">
         <ShopPicker catId={d.categoryId} picks={d.shopPicks} onChange={(shopPicks) => set({ shopPicks })} />
-      </Section>
-
-      <Section title="내 사진 올리기" hint="인스타에서 저장한 디자인, 손그림 도안, 달력·포토 케이크에 넣을 사진도 좋아요. 큰 사진도 자동으로 가볍게 줄여서 올라가요.">
-        <PhotoUploader photos={d.photos} onChange={(photos) => set({ photos })} />
       </Section>
 
       <Section title="원하는 색감" hint="말로 설명하기 어려운 색은 눌러서 골라 주세요. (최대 3개)">
