@@ -1,0 +1,11 @@
+name: fbread
+on: workflow_dispatch
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://link-derby-default-rtdb.asia-southeast1.firebasedatabase.app/derby/matgo
+          echo ERRS; curl -s "$B/errs.json"; echo
+          echo LOG; curl -s "$B/log.json?orderBy=%22%24key%22&limitToLast=15"; echo
+          echo MONEY; curl -s "$B/money.json"; echo
