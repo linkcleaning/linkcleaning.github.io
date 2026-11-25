@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { word-break: keep-all; overflow-wrap: anywhere; @apply bg-cream text-ink font-sans antialiased; letter-spacing: -0.01em; }
+  input, textarea, select, button { font: inherit; color: inherit; }
+  input, textarea, select { font-size: 16px; } /* 아이폰 확대 방지 */
+  ::selection { background: #EBD3C9; }
+}
+@layer components {
+  .card { @apply bg-white rounded-[22px] shadow-soft border border-line/70; }
+  .field { @apply w-full rounded-2xl border border-line bg-white px-4 py-3.5 outline-none transition placeholder:text-mute/60 focus:border-mocha focus:ring-4 focus:ring-rose/15; }
+  .label { @apply block text-[13px] font-semibold text-mute mb-2 mt-5 first:mt-0; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-line bg-white px-3.5 py-2 text-[14px] font-medium transition active:scale-[.97]; }
+  .chip-on { @apply border-mocha bg-mocha text-white; }
+  .btn { @apply inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-bold transition active:scale-[.98] disabled:opacity-40; }
+  .btn-primary { @apply bg-ink text-cream; }
+  .btn-soft { @apply bg-blush text-ink; }
+  .btn-kakao { @apply bg-[#FEE500] text-[#191600]; }
+  .eyebrow { @apply font-en italic text-rose text-[15px] tracking-wide; }
+  .h-serif { @apply font-serif font-bold tracking-[-0.03em]; }
+}
+.tnum { font-variant-numeric: tabular-nums; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.safe-b { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.08) } 100% { transform: scale(1); opacity: 1 } }
+.pop { animation: pop .5s cubic-bezier(.2,.8,.2,1) both; }
