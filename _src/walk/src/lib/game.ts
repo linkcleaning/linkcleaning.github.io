@@ -236,3 +236,23 @@ export function applySpot(member: Member, spot: Spot, now = Date.now()) {
 export function spotClaimed(member: Member, spot: Spot) {
   return member.spots?.[spot.id] === spotPeriod(spot.repeat);
 }
+
+// ── 오늘의 걷기 횟수 보상 ──
+export const WALK_REWARDS = [20, 30, 50];
+export const WALK_MIN_MS = import.meta.env.VITE_WALK_TEST ? 10_000 : 5 * 60_000;
+export const WALK_MIN_M = 200;
+export const WALK_GAP_MS = 60 * 60_000; // 다음 회차까지 1시간
+
+export function walksToday(member: Member) {
+  const w = member.walks;
+  return w && w.date === dateKey() ? w : { date: dateKey(), count: 0, lastAt: 0 };
+}
+
+export function applyWalk(member: Member, now = Date.now()) {
+  const w = walksToday(member);
+  if (w.count >= WALK_REWARDS.length) return null;
+  if (w.lastAt && now - w.lastAt < WALK_GAP_MS) return null;
+  const coins = WALK_REWARDS[w.count];
+  const walks = { date: dateKey(new Date(now)), count: w.count + 1, lastAt: now };
+  return { member: { ...member, coins: member.coins + coins, walks }, n: walks.count, coins };
+}

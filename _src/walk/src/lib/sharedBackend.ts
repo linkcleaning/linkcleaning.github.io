@@ -3,7 +3,7 @@
 //  · 경로: /derby/walk/{가족코드}/members · tiles · events
 //  · 4초마다 새로 읽어 가족 화면을 맞추고, 코인은 '변한 만큼만' 더해서 덮어쓰기 방지
 // ───────────────────────────────────────────────
-import { applyClaim, applySpot, computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
+import { applyClaim, applySpot, applyWalk, computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
 import type { Spot } from './spots';
 import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
 
@@ -188,6 +188,16 @@ class SharedBackend implements FamilyBackend {
     this.snap = { ...this.snap, members: { ...this.snap.members, [me]: r.member }, events: [r.event, ...this.snap.events] };
     this.emit();
     return true;
+  }
+
+  async claimWalk(me: RoleId) {
+    const fresh = normalizeMember(me, await this.req<Partial<Member> | null>(`members/${me}`));
+    const r = applyWalk(fresh);
+    if (!r) return null;
+    await this.req(`members/${me}`, 'PATCH', { coins: inc(r.coins), walks: r.member.walks });
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: r.member } };
+    this.emit();
+    return { n: r.n, coins: r.coins };
   }
 
   async adminSaveSpot(spot: Spot) {

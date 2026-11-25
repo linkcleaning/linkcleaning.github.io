@@ -32,6 +32,7 @@ export interface Session {
   steps: number;
   tiles: string[]; // 지나간 구역
   path: [number, number][]; // 지나온 길 (지도에 선으로)
+  rewarded?: boolean; // 이번 걷기로 횟수 보상 받았는지
 }
 export interface SessionRecord {
   id: string;
@@ -300,6 +301,8 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     [flush, markMoving],
   );
 
+  const markRewarded = useCallback(() => setSession((x) => ({ ...x, rewarded: true })), []);
+
   /** 하단 바: 산책 시작/다시 시작 */
   const startSession = useCallback(async () => {
     await startWalk();
@@ -383,6 +386,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     lastResult,
     isMoving,
     session,
+    markRewarded,
     startSession,
     pauseSession,
     finishSession,

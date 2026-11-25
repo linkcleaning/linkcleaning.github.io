@@ -20,6 +20,7 @@ import { Look, roleOf } from '../lib/types';
 import { CharacterSvg } from './CharacterAvatar';
 import { BaseTiles, GridLayer, SpotLayer, ViewWatcher } from './TerritoryMapScreen';
 import { fmtDist, useNearestSpot } from './Treasure';
+import { WalkProgressLine } from './WalkCount';
 
 const COIN_PICK_M = 25;
 const COIN_DAILY_MAX = 30;
@@ -256,6 +257,7 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
               지나간 칸 {s.tiles.length}
             </span>
           </div>
+          <WalkProgressLine tracker={tracker} />
           {s.state === 'walking' ? (
             <button onClick={tracker.pauseSession} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-3 text-[16px] font-extrabold text-white active:scale-[0.98]">
               <Pause size={17} fill="white" /> 일시정지

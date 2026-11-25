@@ -11,6 +11,7 @@ import LocationGuide from './components/LocationGuide';
 import WalkScreen from './components/WalkScreen';
 import { TreasureFound, TreasureSheet, useTreasureHunter } from './components/Treasure';
 import type { Spot } from './lib/spots';
+import { useWalkReward, WalkWon } from './components/WalkCount';
 import MyScreen from './components/MyScreen';
 import StatsScreen from './components/StatsScreen';
 import TerritoryMapScreen from './components/TerritoryMapScreen';
@@ -42,6 +43,7 @@ function Shell() {
   // 워치 걸음 연결 시: 하루 걸음은 워치 기록 사용, GPS 걸음은 땅따먹기 진행에만 사용
   const tracker = useTerritoryTracker(backend, me, !health.usesWatchSteps);
   const hunter = useTreasureHunter(tracker);
+  const walkReward = useWalkReward(tracker);
 
   // 데모 모드 가족 봇: 25초마다 다른 가족이 내 주변 칸을 걸어다님
   useEffect(() => {
@@ -82,7 +84,7 @@ function Shell() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} onTreasure={() => setTreasureOpen(true)} />}
+            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} onTreasure={() => setTreasureOpen(true)} onStartWalk={() => { tracker.startSession(); setWalkOpen(true); }} />}
             {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} onGuide={() => setGuideOpen(true)} onTreasure={() => setTreasureOpen(true)} spotFocus={spotFocus} />}
             {tab === 'stats' && <StatsScreen onViewLand={viewLand} />}
             {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} />}
@@ -114,6 +116,7 @@ function Shell() {
         }}
       />
       <TreasureFound spot={hunter.found} onClose={hunter.close} />
+      <WalkWon won={walkReward.won} onClose={walkReward.close} />
       <BottomNav tab={tab} onChange={setTab} />
       <ClosetScreen open={closet} onClose={() => setCloset(false)} />
       <AdminPanel open={admin} onClose={() => setAdmin(false)} pos={tracker.pos} />
