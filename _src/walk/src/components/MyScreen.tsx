@@ -30,7 +30,7 @@ function Row({ icon, title, value, onClick, right, dot }: { icon?: ReactNode; ti
   );
 }
 
-export default function MyScreen({ health, bot, setBot, onCloset, onAdmin }: { health: HealthSync; bot: boolean; setBot: (v: boolean) => void; onCloset: () => void; onAdmin: () => void }) {
+export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex }: { health: HealthSync; bot: boolean; setBot: (v: boolean) => void; onCloset: () => void; onAdmin: () => void; onDex: () => void }) {
   const { snap, me, setMe, familyId, setFamilyId, backend, error, practice, setPractice } = useFamily();
   const [panel, setPanel] = useState<Panel>(null);
   const [code, setCode] = useState(familyId);
@@ -58,6 +58,7 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin }: { h
 
       <Group>
         <Row icon={<div className="-m-3"><CharacterAvatar member={me} look={my.look} size={52} shadow={false} noImage /></div>} title="미니미 꾸미기" onClick={onCloset} />
+        <Row icon={<span className="text-[26px]">📖</span>} title="몬스터 도감" value={`${Object.values(my.dex ?? {}).reduce((a, b) => a + b, 0)}마리`} onClick={onDex} />
         <Row icon={<MiniAvatar member={me} look={my.look} size={34} ring={false} />} title="나는 누구?" value={roleOf(me).real} onClick={() => setPanel('who')} />
       </Group>
 

@@ -14,6 +14,8 @@ import type { Tracker } from '../hooks/useTerritoryTracker';
 import { sortedMembers, spotClaimed, tileCounts } from '../lib/game';
 import type { Spot } from '../lib/spots';
 import { spotIcon, useAllSpots } from './Treasure';
+import { SpawnLayer, useSpawns } from './Dex';
+import { AR_NEAR_M, SPECIES_BY_ID, type Spawn } from '../lib/monsters';
 import { tileBounds, tileCenter, tilesInBounds } from '../lib/grid';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { itemOf } from '../lib/items';
@@ -78,12 +80,14 @@ function Follow({ lat, lng, follow }: { lat: number; lng: number; follow: boolea
   return null;
 }
 
-export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, onTreasure, spotFocus }: { tracker: Tracker; focus: RoleId | null; setFocus: (id: RoleId | null) => void; onGuide: () => void; onTreasure: () => void; spotFocus: { spot: Spot; n: number } | null }) {
+export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, onTreasure, spotFocus, onSpawn }: { tracker: Tracker; focus: RoleId | null; setFocus: (id: RoleId | null) => void; onGuide: () => void; onTreasure: () => void; spotFocus: { spot: Spot; n: number } | null; onSpawn: (s: Spawn, d: number) => void }) {
   const { snap, me, backend } = useFamily();
   const [view, setView] = useState<{ b: L.LatLngBounds; z: number } | null>(null);
   const [testMode, setTestMode] = useState(false);
   const [follow, setFollow] = useState(true);
   const [toast, setToast] = useState<{ text: string; color: string } | null>(null);
+  const spawns = useSpawns(tracker.pos.lat, tracker.pos.lng);
+  const nearSpawn = spawns.find((x) => x.d <= AR_NEAR_M) ?? null;
   const onView = useMemo(() => (b: L.LatLngBounds, z: number) => setView({ b, z }), []);
 
   // 결과 토스트
@@ -117,6 +121,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, 
         <Follow lat={tracker.pos.lat} lng={tracker.pos.lng} follow={follow && !focus} />
         {focus && <FocusFit snap={snap} focus={focus} />}
         <SpotLayer snap={snap} me={me} />
+        <SpawnLayer list={spawns} onOpen={onSpawn} />
         {spotFocus && <FlyTo key={spotFocus.n} lat={spotFocus.spot.lat} lng={spotFocus.spot.lng} onDone={() => setFollow(false)} />}
         {view && <GridLayer snap={snap} view={view} me={me} focus={focus} currentTileId={tracker.currentTileId} testMode={testMode} onTileClick={(id) => tracker.simWalkInTile(id, 25)} />}
         <Marker position={[tracker.pos.lat, tracker.pos.lng]} icon={meIcon(me, snap.members[me].look, tracker.isMoving)} zIndexOffset={1000} interactive={false} />
@@ -177,6 +182,17 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, 
           </div>
         )}
       </AnimatePresence>
+
+
+      {nearSpawn && (
+        <button
+          onClick={() => onSpawn(nearSpawn.s, nearSpawn.d)}
+          className="absolute inset-x-0 z-[1050] mx-auto flex w-fit items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-extrabold text-white shadow-pop"
+          style={{ bottom: '170px' }}
+        >
+          📷 {nearSpawn.s.kind === 'chest' ? '보물상자' : SPECIES_BY_ID[nearSpawn.s.species!].name}이(가) 근처에! 카메라로 보기
+        </button>
+      )}
 
       {/* 하단 패널 */}
       <div className="absolute inset-x-0 bottom-0 z-[1000] p-3">

@@ -21,6 +21,8 @@ import { CharacterSvg } from './CharacterAvatar';
 import { BaseTiles, GridLayer, SpotLayer, ViewWatcher } from './TerritoryMapScreen';
 import { fmtDist, useNearestSpot } from './Treasure';
 import { WalkProgressLine } from './WalkCount';
+import { SpawnLayer, useSpawns } from './Dex';
+import { AR_NEAR_M, SPECIES_BY_ID, type Spawn } from '../lib/monsters';
 
 const COIN_PICK_M = 25;
 const COIN_DAILY_MAX = 30;
@@ -132,11 +134,11 @@ function addTodayCoins(n: number) {
   localStorage.setItem('bdj_walkcoins', JSON.stringify(o));
 }
 
-export default function WalkScreen({ open, onClose, tracker }: { open: boolean; onClose: () => void; tracker: Tracker }) {
-  return <AnimatePresence>{open && <Walk onClose={onClose} tracker={tracker} />}</AnimatePresence>;
+export default function WalkScreen({ open, onClose, tracker, onSpawn }: { open: boolean; onClose: () => void; tracker: Tracker; onSpawn: (s: Spawn, d: number) => void }) {
+  return <AnimatePresence>{open && <Walk onClose={onClose} tracker={tracker} onSpawn={onSpawn} />}</AnimatePresence>;
 }
 
-function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
+function Walk({ onClose, tracker, onSpawn }: { onClose: () => void; tracker: Tracker; onSpawn: (s: Spawn, d: number) => void }) {
   const { snap, me, backend } = useFamily();
   const [follow, setFollow] = useState(true);
   const [view, setView] = useState<{ b: L.LatLngBounds; z: number } | null>(null);
@@ -197,6 +199,8 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
   const stamps = useMemo(() => stampsAlong(s.path, 18), [s.path]);
   const near = useNearestSpot(pos.lat, pos.lng);
   const run = s.mode === 'run';
+  const spawns = useSpawns(pos.lat, pos.lng);
+  const nearSpawn = spawns.find((x) => x.d <= AR_NEAR_M) ?? null;
   const nearText = near && near.d < 1500 ? `${near.spot.emoji} 보물 ${near.spot.name}까지 ${fmtDist(near.d)} · +${near.spot.coins}` : null;
 
   if (!snap || !my || !icon || !foot) return null;
@@ -217,6 +221,7 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
           </>
         )}
         <SpotLayer snap={snap} me={me} />
+        <SpawnLayer list={spawns} onOpen={onSpawn} />
         {coins.map((c) => (
           <Marker key={c.id} position={[c.lat, c.lng]} icon={coinIcon} interactive={false} />
         ))}
@@ -255,6 +260,17 @@ function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+
+      {nearSpawn && (
+        <button
+          onClick={() => onSpawn(nearSpawn.s, nearSpawn.d)}
+          className="absolute inset-x-0 z-[1050] mx-auto flex w-fit items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-extrabold text-white shadow-pop"
+          style={{ bottom: '220px' }}
+        >
+          📷 {nearSpawn.s.kind === 'chest' ? '보물상자' : SPECIES_BY_ID[nearSpawn.s.species!].name}이(가) 근처에! 카메라로 보기
+        </button>
+      )}
 
       {/* 내 위치 */}
       <button

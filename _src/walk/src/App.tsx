@@ -12,6 +12,9 @@ import WalkScreen from './components/WalkScreen';
 import { TreasureFound, TreasureSheet, useTreasureHunter } from './components/Treasure';
 import type { Spot } from './lib/spots';
 import { useWalkReward, WalkWon } from './components/WalkCount';
+import ARScreen, { requestMotion } from './components/ARScreen';
+import { DexSheet } from './components/Dex';
+import { AR_NEAR_M, type Spawn } from './lib/monsters';
 import MyScreen from './components/MyScreen';
 import StatsScreen from './components/StatsScreen';
 import TerritoryMapScreen from './components/TerritoryMapScreen';
@@ -32,6 +35,18 @@ function Shell() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [walkOpen, setWalkOpen] = useState(false);
   const [treasureOpen, setTreasureOpen] = useState(false);
+  const [arSpawn, setArSpawn] = useState<Spawn | null>(null);
+  const [dexOpen, setDexOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const openSpawn = (sp: Spawn, d: number) => {
+    if (d > AR_NEAR_M && backend?.mode !== 'local') {
+      setToast(`${AR_NEAR_M}m 안으로 가까이 가야 카메라로 볼 수 있어요 (지금 ${Math.round(d)}m)`);
+      setTimeout(() => setToast(null), 2200);
+      return;
+    }
+    requestMotion(); // 아이폰: 누른 순간에 기울기 센서 허락 받기
+    setArSpawn(sp);
+  };
   const [spotFocus, setSpotFocus] = useState<{ spot: Spot; n: number } | null>(null);
   const viewLand = (id: string) => {
     setFocus(id);
@@ -85,9 +100,9 @@ function Shell() {
             transition={{ duration: 0.18 }}
           >
             {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} onTreasure={() => setTreasureOpen(true)} onStartWalk={() => { tracker.startSession('walk'); setWalkOpen(true); }} />}
-            {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} onGuide={() => setGuideOpen(true)} onTreasure={() => setTreasureOpen(true)} spotFocus={spotFocus} />}
+            {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} onGuide={() => setGuideOpen(true)} onTreasure={() => setTreasureOpen(true)} spotFocus={spotFocus} onSpawn={openSpawn} />}
             {tab === 'stats' && <StatsScreen onViewLand={viewLand} />}
-            {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} />}
+            {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} onDex={() => setDexOpen(true)} />}
           </motion.div>
         </AnimatePresence>
       </main>
@@ -102,7 +117,7 @@ function Shell() {
         onFinish={tracker.finishSession}
         onOpen={() => setWalkOpen(true)}
       />
-      <WalkScreen open={walkOpen} onClose={() => setWalkOpen(false)} tracker={tracker} />
+      <WalkScreen open={walkOpen} onClose={() => setWalkOpen(false)} tracker={tracker} onSpawn={openSpawn} />
       <TreasureSheet
         open={treasureOpen}
         onClose={() => setTreasureOpen(false)}
@@ -118,6 +133,20 @@ function Shell() {
       />
       <TreasureFound spot={hunter.found} onClose={hunter.close} />
       <WalkWon won={walkReward.won} onClose={walkReward.close} />
+      <ARScreen
+        spawn={arSpawn}
+        onClose={() => setArSpawn(null)}
+        onDex={() => {
+          setArSpawn(null);
+          setDexOpen(true);
+        }}
+      />
+      <DexSheet open={dexOpen} onClose={() => setDexOpen(false)} />
+      {toast && (
+        <div className="pointer-events-none fixed inset-x-0 top-24 z-[2500] flex justify-center px-6">
+          <div className="rounded-2xl bg-ink px-4 py-3 text-center text-[13px] font-bold text-white shadow-card">{toast}</div>
+        </div>
+      )}
       <BottomNav tab={tab} onChange={setTab} />
       <ClosetScreen open={closet} onClose={() => setCloset(false)} />
       <AdminPanel open={admin} onClose={() => setAdmin(false)} pos={tracker.pos} />

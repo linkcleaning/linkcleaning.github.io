@@ -3,7 +3,7 @@
 //  · 경로: /derby/walk/{가족코드}/members · tiles · events
 //  · 4초마다 새로 읽어 가족 화면을 맞추고, 코인은 '변한 만큼만' 더해서 덮어쓰기 방지
 // ───────────────────────────────────────────────
-import { applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, RUN_DAY_COINS, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
+import { applyCatch, applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, makeCatchEvent, RUN_DAY_COINS, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
 import type { Spot } from './spots';
 import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
 
@@ -188,6 +188,18 @@ class SharedBackend implements FamilyBackend {
     this.snap = { ...this.snap, members: { ...this.snap.members, [me]: r.member }, events: [r.event, ...this.snap.events] };
     this.emit();
     return true;
+  }
+
+  async recordCatch(me: RoleId, species: string | null, coins: number, announce: string | null) {
+    const patch: Record<string, unknown> = {};
+    if (coins) patch.coins = inc(coins);
+    if (species) patch[`dex/${species}`] = inc(1);
+    if (Object.keys(patch).length) await this.req(`members/${me}`, 'PATCH', patch);
+    const ev = announce ? makeCatchEvent(me, announce, coins) : null;
+    if (ev) await this.postEvents([ev]);
+    const m = applyCatch(this.snap.members[me], species, coins);
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: m }, events: ev ? [ev, ...this.snap.events] : this.snap.events };
+    this.emit();
   }
 
   async claimRunDay(me: RoleId) {

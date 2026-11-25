@@ -170,6 +170,8 @@ export function formatEvent(e: FamilyEvent, me: RoleId, members: Record<RoleId, 
     case 'trespass':
       if (e.target === me) return `${actorSubj} 내 구역을 밟고 지나갔어! 👣`;
       return e.actor === me ? `${n(e.target)} 구역에 들어왔어. 계속 걸으면 뺏을 수 있어!` : `${actorSubj} ${targetOwn} 구역을 밟았어`;
+    case 'catch':
+      return `${actorSubj} ${josa(e.spot ?? '몬스터', '을')} 잡았어! +${e.coins ?? 0}🪙`;
     case 'treasure':
       return `${actorSubj} ${e.spot ?? '보물 장소'}에서 보물을 찾았어! +${e.coins ?? 0}🪙`;
     case 'cheer':
@@ -264,4 +266,15 @@ export function applyRunDay(member: Member) {
   const d = dateKey();
   if (member.runDay === d) return null;
   return { ...member, coins: member.coins + RUN_DAY_COINS, runDay: d };
+}
+
+// ── AR 몬스터 ──
+export function applyCatch(member: Member, species: string | null, coins: number) {
+  const dex = { ...(member.dex ?? {}) };
+  if (species) dex[species] = (dex[species] ?? 0) + 1;
+  return { ...member, coins: member.coins + coins, dex };
+}
+
+export function makeCatchEvent(actor: string, name: string, coins: number): FamilyEvent {
+  return { id: uid(), at: Date.now(), type: 'catch', actor, spot: name, coins };
 }

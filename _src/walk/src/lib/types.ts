@@ -134,6 +134,7 @@ export interface Member {
   spots?: Record<string, string>; // 보물 장소 id → 받은 기간(달·날·once)
   walks?: { date: string; count: number; lastAt: number }; // 오늘의 걷기 횟수 보상
   runDay?: string; // 오늘의 첫 1km 달리기 보상 받은 날
+  dex?: Record<string, number>; // 몬스터 도감: 종류 → 잡은 수
 }
 
 export interface Tile {
@@ -143,7 +144,7 @@ export interface Tile {
   progress: Record<string, number>;
 }
 
-export type EventType = 'claim' | 'steal' | 'trespass' | 'cheer' | 'treasure';
+export type EventType = 'claim' | 'steal' | 'trespass' | 'cheer' | 'treasure' | 'catch';
 
 export interface FamilyEvent {
   id: string;
@@ -192,6 +193,7 @@ export interface FamilyBackend {
   claimSpot(me: RoleId, spot: Spot): Promise<boolean>;
   claimWalk(me: RoleId): Promise<{ n: number; coins: number } | null>;
   claimRunDay(me: RoleId): Promise<boolean>;
+  recordCatch(me: RoleId, species: string | null, coins: number, announce: string | null): Promise<void>;
   adminSaveSpot(spot: Spot): Promise<void>;
   adminDeleteSpot(id: string): Promise<void>;
   claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null): Promise<boolean>;

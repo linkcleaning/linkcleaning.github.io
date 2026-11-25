@@ -10,7 +10,7 @@ import { getAuth, signInAnonymously } from 'firebase/auth';
 import {
   collection, doc, getDoc, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, setDoc, updateDoc, Firestore,
 } from 'firebase/firestore';
-import { applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
+import { applyCatch, applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, makeCatchEvent, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
 import { firebaseConfig } from './firebaseConfig';
 import type { Spot } from './spots';
 import { addRosterEntries, FamilyBackend, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
@@ -138,6 +138,18 @@ class FirebaseBackend implements FamilyBackend {
       void _id;
       tx.set(this.e(), ev);
       return true;
+    });
+  }
+
+  async recordCatch(me: RoleId, species: string | null, coins: number, announce: string | null) {
+    await runTransaction(this.db, async (tx) => {
+      const ms = await tx.get(this.m(me));
+      tx.set(this.m(me), applyCatch(normalizeMember(me, ms.data() as Member | undefined), species, coins));
+      if (announce) {
+        const { id: _id, ...ev } = makeCatchEvent(me, announce, coins);
+        void _id;
+        tx.set(this.e(), ev);
+      }
     });
   }
 
