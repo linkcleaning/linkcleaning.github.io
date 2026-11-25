@@ -131,7 +131,7 @@ function Closet({ onClose }: { onClose: () => void }) {
             {TABS.find((t) => t.id === tab)?.label}
             <span className="ml-1.5 text-[13px] font-semibold text-sub">{list.length}</span>
           </span>
-          {tab !== 'my' && (
+          {tab !== 'my' && tab !== 'foot' && (
             <div className="flex gap-1">
               {([['all', '전체'], ['m', '남자'], ['f', '여자']] as const).map(([k, l]) => (
                 <button

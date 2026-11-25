@@ -1,0 +1,277 @@
+// ───────────────────────────────────────────────
+// 걷는 중 화면 (전체 지도)
+//  · 캐릭터가 지도 위를 걸어가고, 지나온 길이 선으로 그려짐
+//  · 길 주변에 코인이 떠 있고, 가까이 가면 줍기 (+1~3)
+//  · 아래 카드: 거리 · 걸음 · N분째 걷는 중 · 일시정지/다시 걷기/종료
+// ───────────────────────────────────────────────
+import L from 'leaflet';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronLeft, Crosshair, Footprints, Gift, Pause, Play, Square } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MapContainer, Marker, Polyline, useMap } from 'react-leaflet';
+import { useFamily } from '../hooks/useFamily';
+import type { Tracker } from '../hooks/useTerritoryTracker';
+import { dateKey, emptyDay } from '../lib/game';
+import { haversine, offsetMeters } from '../lib/grid';
+import { itemOf } from '../lib/items';
+import { pawSvg } from '../lib/paws';
+import { Look, roleOf } from '../lib/types';
+import { CharacterSvg } from './CharacterAvatar';
+import { BaseTiles, GridLayer, ViewWatcher } from './TerritoryMapScreen';
+
+const COIN_PICK_M = 25;
+const COIN_DAILY_MAX = 30;
+
+function walkerIcon(look: Look, walking: boolean) {
+  const svg = renderToStaticMarkup(<CharacterSvg look={look} walking={false} animate={false} />);
+  return L.divIcon({
+    className: 'bdj-walker',
+    html: `<div class="bdj-walker-in ${walking ? 'go' : ''}">${svg}</div><span class="bdj-walker-shadow"></span>`,
+    iconSize: [64, 74],
+    iconAnchor: [32, 70],
+  });
+}
+
+const coinIcon = L.divIcon({
+  className: 'bdj-coinpin',
+  html: `<div class="bdj-coinpin-in"><span></span></div>`,
+  iconSize: [40, 50],
+  iconAnchor: [20, 48],
+});
+
+function Follow({ lat, lng, on }: { lat: number; lng: number; on: boolean }) {
+  const map = useMap();
+  useEffect(() => {
+    if (on) map.panTo([lat, lng], { animate: true });
+  }, [lat, lng, on, map]);
+  useEffect(() => {
+    setTimeout(() => map.invalidateSize(), 60);
+  }, [map]);
+  return null;
+}
+
+/** 지나온 길을 따라 12m마다 발자국 도장 (왼발·오른발 번갈아) */
+function stampsAlong(path: [number, number][], every = 12): { lat: number; lng: number; deg: number; left: boolean }[] {
+  const out: { lat: number; lng: number; deg: number; left: boolean }[] = [];
+  let carry = 0;
+  let left = true;
+  for (let i = 1; i < path.length; i++) {
+    const [a1, b1] = path[i - 1];
+    const [a2, b2] = path[i];
+    const seg = haversine(a1, b1, a2, b2);
+    if (seg < 0.5) continue;
+    const dy = (a2 - a1) * 111320;
+    const dx = (b2 - b1) * 111320 * Math.cos((a1 * Math.PI) / 180);
+    const deg = (Math.atan2(dx, dy) * 180) / Math.PI; // 북쪽 0도, 시계 방향
+    let d = every - carry;
+    while (d <= seg) {
+      const f = d / seg;
+      const side = left ? -1.6 : 1.6; // 옆으로 살짝 벌려 찍기
+      const px = dx / seg, py = dy / seg;
+      const [la, ln] = offsetMeters(a1 + (a2 - a1) * f, b1 + (b2 - b1) * f, py * side, -px * side);
+      out.push({ lat: la, lng: ln, deg, left });
+      left = !left;
+      d += every;
+    }
+    carry = seg - (d - every);
+  }
+  return out.slice(-220);
+}
+
+const stampCache = new Map<string, L.DivIcon>();
+function stampIcon(style: string, color: string, deg: number) {
+  const k = `${style}|${color}|${Math.round(deg / 10) * 10}`;
+  if (!stampCache.has(k))
+    stampCache.set(
+      k,
+      L.divIcon({
+        className: 'bdj-stamp',
+        html: `<div style="transform:rotate(${Math.round(deg / 10) * 10}deg)">${pawSvg(style, color, 22)}</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      }),
+    );
+  return stampCache.get(k)!;
+}
+
+type CoinSpot = { id: string; lat: number; lng: number; value: number };
+
+function todayCoins() {
+  try {
+    const o = JSON.parse(localStorage.getItem('bdj_walkcoins') || '{}');
+    return o[dateKey()] ?? 0;
+  } catch {
+    return 0;
+  }
+}
+function addTodayCoins(n: number) {
+  const o = { [dateKey()]: todayCoins() + n };
+  localStorage.setItem('bdj_walkcoins', JSON.stringify(o));
+}
+
+export default function WalkScreen({ open, onClose, tracker }: { open: boolean; onClose: () => void; tracker: Tracker }) {
+  return <AnimatePresence>{open && <Walk onClose={onClose} tracker={tracker} />}</AnimatePresence>;
+}
+
+function Walk({ onClose, tracker }: { onClose: () => void; tracker: Tracker }) {
+  const { snap, me, backend } = useFamily();
+  const [follow, setFollow] = useState(true);
+  const [view, setView] = useState<{ b: L.LatLngBounds; z: number } | null>(null);
+  const [coins, setCoins] = useState<CoinSpot[]>([]);
+  const [pop, setPop] = useState<string | null>(null);
+  const [, tick] = useState(0);
+  const s = tracker.session;
+  const walking = s.state === 'walking';
+  const pos = tracker.pos;
+  const my = snap?.members[me];
+
+  useEffect(() => {
+    const t = setInterval(() => tick((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  // 코인 뿌리기: 내 주변 40~110m에 3개 (하루 30코인까지)
+  useEffect(() => {
+    if (!walking || !tracker.hasFix || coins.length >= 3 || todayCoins() >= COIN_DAILY_MAX) return;
+    const add: CoinSpot[] = [];
+    for (let i = coins.length; i < 3; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 40 + Math.random() * 70;
+      const [la, ln] = offsetMeters(pos.lat, pos.lng, Math.cos(ang) * dist, Math.sin(ang) * dist);
+      add.push({ id: `${Date.now()}_${i}`, lat: la, lng: ln, value: 1 + Math.floor(Math.random() * 3) });
+    }
+    setCoins((c) => [...c, ...add]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [walking, tracker.hasFix, coins.length]);
+
+  // 코인 줍기
+  useEffect(() => {
+    if (!walking || !backend) return;
+    const near = coins.find((c) => haversine(c.lat, c.lng, pos.lat, pos.lng) <= COIN_PICK_M);
+    if (!near) return;
+    setCoins((c) => c.filter((x) => x.id !== near.id));
+    addTodayCoins(near.value);
+    backend.addCoins(me, near.value).catch(() => null);
+    setPop(`+${near.value} 코인!`);
+    setTimeout(() => setPop(null), 1500);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pos.lat, pos.lng, walking]);
+
+  // 너무 멀어진 코인은 새로 뿌리기
+  useEffect(() => {
+    setCoins((c) => c.filter((x) => haversine(x.lat, x.lng, pos.lat, pos.lng) < 400));
+  }, [pos.lat, pos.lng]);
+
+  const ms = s.elapsedMs + (s.runningSince ? Date.now() - s.runningSince : 0);
+  const mins = Math.floor(ms / 60000);
+  const dist = s.meters >= 1000 ? `${(s.meters / 1000).toFixed(2)}km` : `${Math.round(s.meters)}m`;
+  const todaySteps = my ? (my.daily[dateKey()] ?? emptyDay()).steps : 0;
+  const fiveDone = ms >= 5 * 60000 || todaySteps >= 500;
+  const icon = useMemo(() => (my ? walkerIcon(my.look, walking && tracker.isMoving) : null), [my, walking, tracker.isMoving]);
+  const color = roleOf(me).color;
+  const foot = my ? itemOf(my.look.foot, 'foot') : null;
+  const footColor = foot && foot.id !== 'f_human' ? foot.c1 : color;
+  const stamps = useMemo(() => stampsAlong(s.path, 18), [s.path]);
+
+  if (!snap || !my || !icon || !foot) return null;
+
+  return (
+    <motion.div className="fixed inset-0 z-[1700] mx-auto max-w-md bg-paper" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}>
+      <MapContainer center={[pos.lat, pos.lng]} zoom={17} minZoom={12} maxZoom={19} zoomControl={false} className="h-full w-full">
+        <BaseTiles />
+        <ViewWatcher onChange={(b, z) => setView({ b, z })} onDrag={() => setFollow(false)} />
+        <Follow lat={pos.lat} lng={pos.lng} on={follow} />
+        {view && <GridLayer snap={snap} view={view} me={me} focus={null} currentTileId={tracker.currentTileId} testMode={false} onTileClick={() => null} />}
+        {s.path.length > 1 && (
+          <>
+            <Polyline positions={s.path} pathOptions={{ color: footColor, weight: 14, opacity: 0.18, lineCap: 'round', lineJoin: 'round' }} />
+            {stamps.map((p, i) => (
+              <Marker key={i} position={[p.lat, p.lng]} icon={stampIcon(foot.style, footColor, p.deg)} interactive={false} />
+            ))}
+          </>
+        )}
+        {coins.map((c) => (
+          <Marker key={c.id} position={[c.lat, c.lng]} icon={coinIcon} interactive={false} />
+        ))}
+        <Marker position={[pos.lat, pos.lng]} icon={icon} zIndexOffset={2000} interactive={false} />
+      </MapContainer>
+
+      {/* 위: 뒤로 · 안내 띠 */}
+      <div className="safe-top pointer-events-none absolute inset-x-0 top-0 z-[1000] flex items-center gap-2.5 px-4 pt-3">
+        <button onClick={onClose} className="pointer-events-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-line bg-paper text-ink shadow-card" aria-label="뒤로">
+          <ChevronLeft size={24} />
+        </button>
+        <div className={`flex flex-1 items-center gap-2 rounded-2xl border-[1.5px] px-4 py-3 text-[14px] font-bold shadow-card ${tracker.inVehicle ? 'border-[#F5C2C2] bg-[#FFF1F1] text-[#C53030]' : 'border-[#EED9A6] bg-[#FFF8E6] text-ink'}`}>
+          {tracker.inVehicle ? (
+            '🚗 너무 빨라요! 차로 이동 중엔 땅이 안 칠해져요'
+          ) : fiveDone ? (
+            <>
+              <Gift size={18} className="shrink-0 text-gold-deep" /> 오늘 챌린지 한 칸 완료! 홈 [챌린지]에서 받아요
+            </>
+          ) : (
+            <>
+              <Gift size={18} className="shrink-0 text-gold-deep" /> 5분 이상 걸으면 선물을 받을 수 있어요!
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* 코인 주웠을 때 */}
+      <AnimatePresence>
+        {pop && (
+          <motion.div className="pointer-events-none absolute inset-x-0 top-[38%] z-[1100] flex justify-center" initial={{ y: 10, opacity: 0, scale: 0.8 }} animate={{ y: -20, opacity: 1, scale: 1.1 }} exit={{ opacity: 0, y: -50 }}>
+            <span className="rounded-full bg-gold px-5 py-2 text-[20px] font-black text-white shadow-pop">🪙 {pop}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 내 위치 */}
+      <button
+        onClick={() => setFollow(true)}
+        className={`absolute bottom-[248px] right-4 z-[1000] flex h-14 w-14 items-center justify-center rounded-2xl border-[1.5px] border-line shadow-card ${follow ? 'bg-paper text-mint-deep' : 'bg-paper text-sub'}`}
+        aria-label="내 위치로"
+      >
+        <Crosshair size={24} />
+      </button>
+
+      {/* 아래 카드 */}
+      <div className="safe-bottom absolute inset-x-0 bottom-0 z-[1000] px-4 pb-4">
+        <div className="rounded-[26px] bg-paper p-5 shadow-[0_-6px_30px_-12px_rgba(31,36,48,0.25)]">
+          <div className="flex items-start justify-between">
+            <div className="text-[44px] font-black leading-none tracking-tight text-ink">{dist}</div>
+            <div className="mt-2 text-[16px] font-bold text-ink">
+              {s.state === 'paused' ? '일시정지 중' : `${mins < 1 ? 1 : mins + 1}분째 걷는 중`}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2 text-[22px] font-extrabold text-ink">
+            <Footprints size={22} /> {Math.round(s.steps).toLocaleString()}걸음
+            <span className="ml-auto text-[13px] font-bold" style={{ color }}>
+              지나간 칸 {s.tiles.length}
+            </span>
+          </div>
+          {s.state === 'walking' ? (
+            <button onClick={tracker.pauseSession} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-4 text-[18px] font-extrabold text-white active:scale-[0.98]">
+              <Pause size={20} fill="white" /> 일시정지
+            </button>
+          ) : (
+            <div className="mt-4 flex gap-2">
+              <button
+                onClick={async () => {
+                  await tracker.finishSession();
+                  onClose();
+                }}
+                className="flex items-center justify-center gap-1.5 rounded-2xl bg-mist px-5 py-4 text-[16px] font-bold text-ink"
+              >
+                <Square size={16} fill="currentColor" /> 종료
+              </button>
+              <button onClick={tracker.startSession} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#05A85B] py-4 text-[18px] font-extrabold text-white">
+                <Play size={20} fill="white" /> {s.state === 'idle' ? '걷기 시작' : '다시 걷기'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+}

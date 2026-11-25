@@ -123,6 +123,10 @@ class FirebaseBackend implements FamilyBackend {
     });
   }
 
+  async addCoins(me: RoleId, n: number) {
+    await this.adminCoins(me, n);
+  }
+
   async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {
     return runTransaction(this.db, async (tx) => {
       const ms = await tx.get(this.m(me));

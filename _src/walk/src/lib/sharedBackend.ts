@@ -167,6 +167,13 @@ class SharedBackend implements FamilyBackend {
     return true;
   }
 
+  async addCoins(me: RoleId, n: number) {
+    await this.req(`members/${me}`, 'PATCH', { coins: inc(n) });
+    const m = this.snap.members[me];
+    this.snap = { ...this.snap, members: { ...this.snap.members, [me]: { ...m, coins: m.coins + n } } };
+    this.emit();
+  }
+
   async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {
     const fresh = normalizeMember(me, await this.req<Partial<Member> | null>(`members/${me}`));
     const next = applyClaim(fresh, week, round, coins, itemId);

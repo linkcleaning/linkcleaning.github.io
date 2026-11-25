@@ -3,7 +3,7 @@
 // price 0 = 기본 아이템(누구나 보유), isNew = New 탭에 표시
 // 그림은 CharacterAvatar.tsx 의 style 이름으로 그려짐
 // ───────────────────────────────────────────────
-export type ItemCat = 'hair' | 'top' | 'bottom' | 'shoes' | 'acc';
+export type ItemCat = 'hair' | 'top' | 'bottom' | 'shoes' | 'acc' | 'foot';
 
 export type Gender = 'm' | 'f' | 'u';
 
@@ -19,7 +19,7 @@ export interface Item {
   isNew?: boolean;
 }
 
-export const CAT_LABEL: Record<ItemCat, string> = { hair: '헤어', top: '상의', bottom: '하의', shoes: '신발', acc: '소품' };
+export const CAT_LABEL: Record<ItemCat, string> = { hair: '헤어', top: '상의', bottom: '하의', shoes: '신발', acc: '소품', foot: '발자국' };
 
 const H = (id: string, name: string, price: number, style: string, c1: string, isNew = false): Item => ({ id, cat: 'hair', name, price, style, c1, isNew });
 const T = (id: string, name: string, price: number, style: string, c1: string, c2?: string, isNew = false): Item => ({ id, cat: 'top', name, price, style, c1, c2, isNew });
@@ -203,6 +203,19 @@ const MORE: Item[] = [
   { id: 'a_pearlband', cat: 'acc', g: 'f', name: '진주 머리띠', price: 150, style: 'pearlband', c1: '#FFFFFF', c2: '#E8E1D6' },
   { id: 'a_beret', cat: 'acc', g: 'f', name: '베레모', price: 140, style: 'beret', c1: '#C0392B' },
   { id: 'a_hairpin', cat: 'acc', g: 'f', name: '똑딱핀 세트', price: 50, style: 'hairpin', c1: '#FFD54F', c2: '#80CBC4' },
+  // 발자국 (걸어온 길 · 내 땅 표시)
+  { id: 'f_human', cat: 'foot', name: '사람 발자국', price: 0, style: 'human', c1: '#3A3F4B' },
+  { id: 'f_bear', cat: 'foot', name: '곰 발바닥', price: 80, style: 'bear', c1: '#8D5A3B', isNew: true },
+  { id: 'f_dog', cat: 'foot', name: '강아지 발바닥', price: 80, style: 'dog', c1: '#C98A4B', isNew: true },
+  { id: 'f_cat', cat: 'foot', name: '고양이 젤리', price: 100, style: 'cat', c1: '#F08DB0', isNew: true },
+  { id: 'f_rabbit', cat: 'foot', name: '토끼 발', price: 100, style: 'rabbit', c1: '#B9A6E0' },
+  { id: 'f_duck', cat: 'foot', name: '오리 물갈퀴', price: 120, style: 'duck', c1: '#F5A623' },
+  { id: 'f_dino', cat: 'foot', name: '공룡 발', price: 150, style: 'dino', c1: '#4CAF50' },
+  { id: 'f_heart', cat: 'foot', name: '하트 도장', price: 120, style: 'heart', c1: '#E9468F' },
+  { id: 'f_star', cat: 'foot', name: '별 도장', price: 120, style: 'star', c1: '#F2C14E' },
+  { id: 'f_snow', cat: 'foot', name: '눈송이', price: 150, style: 'snow', c1: '#5AA9E6', isNew: true },
+  { id: 'f_clover', cat: 'foot', name: '네잎클로버', price: 200, style: 'clover', c1: '#3E9B5C' },
+
   // 소품 · 공용
   { id: 'a_scarf', cat: 'acc', name: '체크 목도리', price: 120, style: 'scarf', c1: '#C0392B', c2: '#2F3E66' },
 ];

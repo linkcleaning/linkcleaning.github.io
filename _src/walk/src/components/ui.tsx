@@ -5,7 +5,7 @@ import type { Session } from '../hooks/useTerritoryTracker';
 
 export type TabId = 'home' | 'map' | 'stats' | 'my';
 
-export const APP_VERSION = 'v7';
+export const APP_VERSION = 'v8';
 
 export function BottomNav({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
   const items: { id: TabId; label: string; icon: typeof Home }[] = [
@@ -108,7 +108,7 @@ export function fmtDuration(ms: number) {
 }
 
 /** 하단 검은 산책 바 (모든 탭 공통) */
-export function WalkBar({ session, onPlay, onPause, onFinish }: { session: Session; onPlay: () => void; onPause: () => void; onFinish: () => void }) {
+export function WalkBar({ session, onPlay, onPause, onFinish, onOpen }: { session: Session; onPlay: () => void; onPause: () => void; onFinish: () => void; onOpen: () => void }) {
   const [, tick] = useState(0);
   useEffect(() => {
     if (session.state !== 'walking') return;
@@ -120,14 +120,14 @@ export function WalkBar({ session, onPlay, onPause, onFinish }: { session: Sessi
   const dist = session.meters >= 1000 ? `${(session.meters / 1000).toFixed(2)}km` : `${Math.round(session.meters)}m`;
   return (
     <div className="px-4 pb-2 pt-1">
-      <div className="flex h-[60px] items-center gap-3 rounded-[20px] bg-[#16181D] pl-5 pr-2 text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]">
+      <div onClick={onOpen} className="flex h-[60px] cursor-pointer items-center gap-3 rounded-[20px] bg-[#16181D] pl-5 pr-2 text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]">
         <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${session.state === 'walking' ? 'animate-pulse bg-mint' : 'bg-white/40'}`} />
         <span className="shrink-0 text-[15px] font-bold">{label}</span>
         <span className="text-[17px] font-extrabold tabular-nums">{fmtDuration(ms)}</span>
         <span className="truncate text-[15px] font-semibold text-white/70">
           {dist} <span className="mx-1 text-white/25">|</span> {Math.round(session.steps).toLocaleString()}걸음
         </span>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
           {session.state === 'paused' && (
             <button onClick={onFinish} className="flex h-11 items-center justify-center rounded-xl bg-white/10 px-3 text-[13px] font-bold active:scale-95">
               종료

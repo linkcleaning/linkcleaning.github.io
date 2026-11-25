@@ -7,6 +7,7 @@
 import { motion } from 'framer-motion';
 import { ReactNode, useEffect, useId, useState } from 'react';
 import { Item, ItemCat, itemOf } from '../lib/items';
+import { pawSvg } from '../lib/paws';
 import { Look, roleOf, RoleId } from '../lib/types';
 
 type AvatarState = 'idle' | 'walking';
@@ -945,6 +946,7 @@ function Acc({ item }: { item: Item }) {
 
 // ── 썸네일 · 미니 얼굴 ──
 const THUMB_VIEW: Record<ItemCat, string> = {
+  foot: '0 0 200 200',
   hair: '24 -6 152 152',
   top: '44 114 112 80',
   bottom: '52 166 96 54',
@@ -964,7 +966,14 @@ function thumbView(item: Item) {
 }
 
 export function PartThumb({ item }: { item: Item }) {
-  const base = { hair: 'h_short_br', top: 't_tee_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_none' };
+  if (item.cat === 'foot')
+    return (
+      <div className="flex h-full w-full items-center justify-center gap-0.5">
+        <span style={{ transform: 'rotate(-12deg) translateY(6px)' }} dangerouslySetInnerHTML={{ __html: pawSvg(item.style, item.c1, 30) }} />
+        <span style={{ transform: 'rotate(12deg) translateY(-6px)' }} dangerouslySetInnerHTML={{ __html: pawSvg(item.style, item.c1, 30) }} />
+      </div>
+    );
+  const base = { hair: 'h_short_br', top: 't_tee_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_none', foot: 'f_human' };
   const look = { ...base, [item.cat]: item.id } as Look;
   if (item.style === 'none')
     return <span className="text-[13px] font-bold text-sub">없음</span>;

@@ -12,6 +12,7 @@ import { DEFAULT_CENTER, haversine, offsetMeters, tileCenter, tileIdOf } from '.
 import { FamilyBackend, RoleId, RULES, WalkResult } from '../lib/types';
 
 export interface Pos {
+  t?: number;
   lat: number;
   lng: number;
   acc?: number;
@@ -30,6 +31,7 @@ export interface Session {
   meters: number;
   steps: number;
   tiles: string[]; // 지나간 구역
+  path: [number, number][]; // 지나온 길 (지도에 선으로)
 }
 export interface SessionRecord {
   id: string;
@@ -40,7 +42,7 @@ export interface SessionRecord {
   tiles: number;
   me: RoleId;
 }
-const emptySession = (): Session => ({ state: 'idle', startedAt: 0, runningSince: null, elapsedMs: 0, meters: 0, steps: 0, tiles: [] });
+const emptySession = (): Session => ({ state: 'idle', startedAt: 0, runningSince: null, elapsedMs: 0, meters: 0, steps: 0, tiles: [], path: [] });
 
 /** 오늘 걸은 분 (산책 바 기준, 이 폰) */
 export function loadMinutes(): Record<string, number> {
@@ -66,7 +68,8 @@ export function loadSessions(): SessionRecord[] {
 const MAX_ACCURACY_M = 100; // 이보다 부정확한 GPS는 무시 (아이폰은 건물 근처에서 30~80m 흔함)
 // GPS 흔들림 무시: 정확할수록 조금만 움직여도 인정
 const minMove = (acc?: number) => Math.max(5, Math.min(20, (acc ?? 10) * 0.3));
-const MAX_JUMP_M = 250; // 순간이동(터널·신호 끊김)은 걸음으로 치지 않음
+const MAX_JUMP_M = 250;
+const MAX_WALK_SPEED = 4.2; // m/s (약 15km/h) — 이보다 빠르면 차·자전거로 보고 안 칠함 // 순간이동(터널·신호 끊김)은 걸음으로 치지 않음
 const FLUSH_STEPS = 10;
 
 function loadLastPos(): Pos {
@@ -89,6 +92,8 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   const [gps, setGps] = useState<{ acc: number; at: number } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [permDenied, setPermDenied] = useState(false);
+  const [inVehicle, setInVehicle] = useState(false);
+  const vehTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const markMoving = useCallback(() => {
     setIsMoving(true);
@@ -142,7 +147,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     (lat: number, lng: number, acc: number | undefined, source: 'gps' | 'sim') => {
       if (source === 'gps') setGps({ acc: Math.round(acc ?? 0), at: Date.now() });
       if (source === 'gps' && acc && acc > MAX_ACCURACY_M) return;
-      const p: Pos = { lat, lng, acc, source };
+      const p: Pos = { lat, lng, acc, source, t: Date.now() };
       const last = lastRef.current;
       setPos(p);
       setHasFix(true);
@@ -155,10 +160,24 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
       if (source === 'gps' && d < minMove(acc)) return;
       lastRef.current = p;
       if (d > MAX_JUMP_M) return;
+      // 차를 타고 가면 걸음·땅으로 치지 않기
+      const dt = last.t ? (p.t! - last.t) / 1000 : 0;
+      if (source === 'gps' && dt > 0 && d / dt > MAX_WALK_SPEED) {
+        setInVehicle(true);
+        if (vehTimer.current) clearTimeout(vehTimer.current);
+        vehTimer.current = setTimeout(() => setInVehicle(false), 20000);
+        return;
+      }
       markMoving();
       const tid = tileIdOf(lat, lng);
       if (sessionRef.current.state === 'walking') {
-        setSession((x) => ({ ...x, meters: x.meters + d, steps: x.steps + d / RULES.STRIDE_M, tiles: x.tiles.includes(tid) ? x.tiles : [...x.tiles, tid] }));
+        setSession((x) => ({
+          ...x,
+          meters: x.meters + d,
+          steps: x.steps + d / RULES.STRIDE_M,
+          tiles: x.tiles.includes(tid) ? x.tiles : [...x.tiles, tid],
+          path: [...x.path, [lat, lng] as [number, number]].slice(-2000),
+        }));
       }
       addWalk(tid, d / RULES.STRIDE_M, d);
     },
@@ -284,7 +303,13 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   /** 하단 바: 산책 시작/다시 시작 */
   const startSession = useCallback(async () => {
     await startWalk();
-    setSession((x) => ({ ...x, state: 'walking', startedAt: x.startedAt || Date.now(), runningSince: Date.now() }));
+    setSession((x) => ({
+      ...x,
+      state: 'walking',
+      startedAt: x.startedAt || Date.now(),
+      runningSince: Date.now(),
+      path: x.path.length ? x.path : lastRef.current ? [[lastRef.current.lat, lastRef.current.lng]] : [],
+    }));
   }, [startWalk]);
 
   /** 일시정지 */
@@ -354,6 +379,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     saveError,
     permDenied,
     retryLocation,
+    inVehicle,
     lastResult,
     isMoving,
     session,

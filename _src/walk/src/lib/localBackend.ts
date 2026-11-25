@@ -141,6 +141,10 @@ export class LocalBackend implements FamilyBackend {
     return true;
   }
 
+  async addCoins(me: RoleId, n: number) {
+    await this.adminCoins(me, n);
+  }
+
   async claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null) {
     const m = applyClaim(this.state.members[me], week, round, coins, itemId);
     if (!m) return false;

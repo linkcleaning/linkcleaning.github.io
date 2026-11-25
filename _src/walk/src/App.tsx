@@ -8,6 +8,7 @@ import AdminPanel from './components/AdminPanel';
 import ClosetScreen from './components/ClosetScreen';
 import HomeScreen from './components/HomeScreen';
 import LocationGuide from './components/LocationGuide';
+import WalkScreen from './components/WalkScreen';
 import MyScreen from './components/MyScreen';
 import StatsScreen from './components/StatsScreen';
 import TerritoryMapScreen from './components/TerritoryMapScreen';
@@ -26,6 +27,7 @@ function Shell() {
   const [focus, setFocus] = useState<string | null>(null);
   const [guideHidden, setGuideHidden] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [walkOpen, setWalkOpen] = useState(false);
   const viewLand = (id: string) => {
     setFocus(id);
     setTab('map');
@@ -82,7 +84,17 @@ function Shell() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <WalkBar session={tracker.session} onPlay={tracker.startSession} onPause={tracker.pauseSession} onFinish={tracker.finishSession} />
+      <WalkBar
+        session={tracker.session}
+        onPlay={() => {
+          tracker.startSession();
+          setWalkOpen(true);
+        }}
+        onPause={tracker.pauseSession}
+        onFinish={tracker.finishSession}
+        onOpen={() => setWalkOpen(true)}
+      />
+      <WalkScreen open={walkOpen} onClose={() => setWalkOpen(false)} tracker={tracker} />
       <BottomNav tab={tab} onChange={setTab} />
       <ClosetScreen open={closet} onClose={() => setCloset(false)} />
       <AdminPanel open={admin} onClose={() => setAdmin(false)} />

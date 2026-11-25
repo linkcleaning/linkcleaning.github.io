@@ -14,11 +14,10 @@ import type { Tracker } from '../hooks/useTerritoryTracker';
 import { sortedMembers, tileCounts } from '../lib/game';
 import { tileBounds, tileCenter, tilesInBounds } from '../lib/grid';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { itemOf } from '../lib/items';
+import { pawSvg } from '../lib/paws';
 import { Look, RoleId, roleOf, RULES, Snapshot } from '../lib/types';
 import { HeadSvg, MiniAvatar } from './CharacterAvatar';
-
-const FOOT_SVG = (c: string) =>
-  `<svg viewBox="0 0 24 24" width="13" height="13"><g fill="${c}"><ellipse cx="9" cy="15" rx="3.6" ry="5"/><circle cx="6" cy="8.4" r="1.4"/><circle cx="8.6" cy="7.2" r="1.4"/><circle cx="11.2" cy="7.6" r="1.3"/><ellipse cx="16.5" cy="10" rx="3" ry="4.2"/><circle cx="14.6" cy="4.4" r="1.1"/><circle cx="16.8" cy="3.6" r="1.1"/><circle cx="19" cy="4.4" r="1"/></g></svg>`;
 
 const headCache = new Map<string, string>();
 function headHtml(look: Look) {
@@ -36,7 +35,7 @@ function ownerIcon(role: RoleId, look: Look) {
       key,
       L.divIcon({
         className: 'bdj-owner',
-        html: `<div class="bdj-owner-in" style="--c:${r.color};--s:${r.soft}"><span class="e">${headHtml(look)}</span><span class="f">${FOOT_SVG(r.color)}</span></div>`,
+        html: `<div class="bdj-owner-in" style="--c:${r.color};--s:${r.soft}"><span class="e">${headHtml(look)}</span><span class="f">${pawSvg(itemOf(look.foot, 'foot').style, look.foot && look.foot !== 'f_human' ? itemOf(look.foot, 'foot').c1 : r.color, 13)}</span></div>`,
         iconSize: [34, 34],
         iconAnchor: [17, 17],
       }),
@@ -55,7 +54,7 @@ function meIcon(role: RoleId, look: Look, moving: boolean) {
   });
 }
 
-function ViewWatcher({ onChange, onDrag }: { onChange: (b: L.LatLngBounds, z: number) => void; onDrag: () => void }) {
+export function ViewWatcher({ onChange, onDrag }: { onChange: (b: L.LatLngBounds, z: number) => void; onDrag: () => void }) {
   const map = useMapEvents({
     dragstart: onDrag,
     moveend: () => onChange(map.getBounds(), map.getZoom()),
@@ -237,7 +236,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide }
   );
 }
 
-function GpsBadge({ gps }: { gps: { acc: number; at: number } | null }) {
+export function GpsBadge({ gps }: { gps: { acc: number; at: number } | null }) {
   const [, tick] = useState(0);
   useEffect(() => {
     const t = setInterval(() => tick((x) => x + 1), 3000);
@@ -271,7 +270,7 @@ const TILE_SOURCES = [
   },
 ];
 
-function BaseTiles() {
+export function BaseTiles() {
   const [src, setSrc] = useState(() => Number(localStorage.getItem('bdj_tiles2') || 0) % TILE_SOURCES.length);
   const errors = useRef(0);
   const loaded = useRef(0);
@@ -315,7 +314,7 @@ function FocusFit({ snap, focus }: { snap: Snapshot; focus: RoleId }) {
   return null;
 }
 
-function GridLayer({
+export function GridLayer({
   snap, view, me, focus, currentTileId, testMode, onTileClick,
 }: {
   focus: RoleId | null;

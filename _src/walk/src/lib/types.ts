@@ -10,6 +10,7 @@ export interface Look {
   bottom: string;
   shoes: string;
   acc: string;
+  foot?: string; // 발자국 모양
 }
 
 export interface RosterEntry {
@@ -180,6 +181,7 @@ export interface FamilyBackend {
   adminGiveItem(id: RoleId, itemId: string): Promise<void>;
   adminClearTiles(id: RoleId | null): Promise<number>;
   adminAddMember(entry: RosterEntry): Promise<void>;
+  addCoins(me: RoleId, n: number): Promise<void>;
   claimChallenge(me: RoleId, week: string, round: number, coins: number, itemId: string | null): Promise<boolean>;
   adminRemoveMember(id: RoleId): Promise<void>;
   seedAround?(lat: number, lng: number): Promise<void>;
