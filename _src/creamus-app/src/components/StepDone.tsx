@@ -50,7 +50,9 @@ export default function StepDone({ d, orderId, text, onNew }: Props) {
           <dt className="text-mute">픽업</dt><dd className="font-semibold">{longDate(d.pickupDate)} {d.pickupTime}</dd>
           <dt className="text-mute">케이크</dt><dd className="font-semibold">{c.name} {s.name}</dd>
           {d.lettering.trim() && <><dt className="text-mute">레터링</dt><dd className="font-semibold">“{d.lettering.trim()}”</dd></>}
-          <dt className="text-mute">참고 사진</dt><dd className="font-semibold">{d.photos.length ? `${d.photos.length}장` : '없음'}</dd>
+          {d.shopPicks.length > 0 && <><dt className="text-mute">고른 디자인</dt><dd className="font-semibold">{d.shopPicks.join(', ')}</dd></>}
+          {d.colors.length > 0 && <><dt className="text-mute">색감</dt><dd className="font-semibold">{d.colors.join(' · ')}</dd></>}
+          <dt className="text-mute">내 사진</dt><dd className="font-semibold">{d.photos.length ? `${d.photos.length}장` : '없음'}</dd>
           <dt className="text-mute">예상 금액</dt><dd className="tnum text-[18px] font-extrabold">{won(total(d))}원~</dd>
         </dl>
       </div>

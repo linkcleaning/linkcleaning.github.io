@@ -61,7 +61,8 @@ export default function CustomerApp({ onAdmin }: { onAdmin: () => void }) {
         lettering: d.lettering, letterPos: d.letterPos, extras: d.extras,
         photos: d.photos.map((p) => ({ id: p.id, memo: p.memo, width: p.width, height: p.height, bytes: p.bytes })),
         pickupDate: d.pickupDate, pickupTime: d.pickupTime, name: d.name.trim(), phone: d.phone, request: d.request,
-        total: total(d), summaryText: text, source: '앱'
+        total: total(d), summaryText: text, source: '앱',
+        occasion: d.occasion, colors: d.colors, shopPicks: d.shopPicks, substitute: d.substitute
       };
       await storage.saveOrder(order);
       setDone({ id, text });

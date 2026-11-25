@@ -12,6 +12,10 @@ export type Draft = {
   designs: string[];
   designNote: string;
   photos: DraftPhoto[];
+  shopPicks: string[];       // 크림어스 사진에서 고른 디자인 (이름표)
+  occasion: string;
+  colors: string[];
+  substitute: string;
   lettering: string;
   letterPos: '케이크 위' | '케이크 판';
   extras: string[];
@@ -25,7 +29,7 @@ export type Draft = {
 
 export const emptyDraft = (): Draft => ({
   categoryId: null, sizeId: null, flavor: '플레인', chocoSheet: false, designs: [], designNote: '',
-  photos: [], lettering: '', letterPos: '케이크 위', extras: [],
+  photos: [], shopPicks: [], occasion: '', colors: [], substitute: '비슷한 색감으로 맡길게요', lettering: '', letterPos: '케이크 위', extras: [],
   pickupDate: '', pickupTime: '', name: '', phone: '', request: '', agree: false
 });
 
@@ -59,7 +63,7 @@ export const total = (d: Draft) => priceLines(d).reduce((a, b) => a + b.amount, 
 export function buildSummary(d: Draft, orderId: string) {
   const c = getCat(d)!, s = getSize(d)!;
   const taste = flavorAllowed(d) ? ` / ${d.flavor}${d.chocoSheet ? ' (초코시트)' : ''}` : '';
-  const design = [...d.designs, d.designNote.trim()].filter(Boolean).join(', ');
+  const design = [...d.designs, d.colors.length ? `색감 ${d.colors.join('·')}` : '', d.designNote.trim()].filter(Boolean).join(', ');
   const extras = d.extras.filter((id) => !(id === 'clearbox' && c.boxIncluded)).map((id) => EXTRAS.find((e) => e.id === id)?.name).filter(Boolean);
   const photoMemos = d.photos.map((p, i) => (p.memo.trim() ? `  ${i + 1}번 사진: ${p.memo.trim()}` : '')).filter(Boolean);
   const bank = SHOP.bank.account ? `${SHOP.bank.name} ${SHOP.bank.account} (${SHOP.bank.holder})` : '상담 후 안내드려요';
@@ -69,11 +73,14 @@ export function buildSummary(d: Draft, orderId: string) {
     '',
     `✔️성함/연락처 ${d.name.trim()}/${d.phone.trim()}`,
     `✔️픽업날짜/시간 ${prettyDate(d.pickupDate)} ${d.pickupTime}`,
+    ...(d.occasion ? [`✔️어떤 날 ${d.occasion}`] : []),
     `✔️케이크 사이즈 / 맛 ${c.name} ${s.name}${taste}`,
     `✔️컬러감 or 디자인 or 사진 첨부 ${design || '어울리게 맡길게요'}${d.photos.length ? ` · 참고사진 ${d.photos.length}장` : ''}`,
-    ...photoMemos
+    ...photoMemos,
+    ...(d.shopPicks.length ? [`✔️크림어스 사진 중 이 디자인처럼 ${d.shopPicks.join(', ')}`] : []),
+    `✔️꽃·재료가 없을 때 ${d.substitute}`
   ];
-  if (c.letter) lines.push(`✔️레터링문구 ${d.lettering.trim() || '없음'}${d.lettering.trim() ? ` (${d.letterPos})` : ''}`);
+  if (c.letter) lines.push(`✔️레터링문구 ${d.lettering.trim() ? d.lettering.trim().replace(/\s*\/\s*/g, ' ⏎ ') : '없음'}${d.lettering.trim() ? ` (${d.letterPos})` : ''}`);
   lines.push(`✔️추가 옵션 ${extras.length ? extras.join(', ') : '없음'}`);
   lines.push(`✔️요청사항 ${d.request.trim() || '없음'}`);
   lines.push('');

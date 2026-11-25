@@ -25,6 +25,10 @@ export type Order = {
   request: string;
   total: number;
   summaryText: string;
+  occasion?: string;
+  colors?: string[];
+  shopPicks?: string[];
+  substitute?: string;
   source: '앱' | '카톡';
   adminMemo?: string;
 };

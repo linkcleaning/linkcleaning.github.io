@@ -1,4 +1,5 @@
 import { CATEGORIES, CHOCO_SHEET_FEE, DESIGNS, FLAVORS } from '../data/menu';
+import { OCCASIONS } from '../data/extras';
 import { flavorAllowed, getCat, type Draft } from '../lib/draft';
 import { won } from '../lib/format';
 import Section from './Section';
@@ -24,7 +25,14 @@ export default function StepCake({ d, set }: Props) {
   const [view, setView] = useState<{ photos: string[]; i: number; title: string } | null>(null);
   return (
     <div className="space-y-4">
-      <Section no="Step 01" title="어떤 케이크를 준비할까요?" hint="크림어스의 대표 라인업이에요.">
+      <Section no="Step 01" title="어떤 날을 위한 케이크인가요?" hint="고르시면 어울리는 레터링 문구를 추천해 드려요. (선택)">
+        <div className="flex flex-wrap gap-2">
+          {OCCASIONS.map((o) => (
+            <button key={o} type="button" onClick={() => set({ occasion: d.occasion === o ? '' : o })} className={`chip ${d.occasion === o ? 'chip-on' : ''}`}>{o}</button>
+          ))}
+        </div>
+      </Section>
+      <Section title="어떤 케이크를 준비할까요?" hint="사진을 보고 골라 주세요. 고르시면 아래에 사진이 더 나와요.">
         <div className="grid grid-cols-2 gap-2.5">
           {CATEGORIES.map((c, i) => {
             const on = d.categoryId === c.id;

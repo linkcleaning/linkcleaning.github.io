@@ -23,7 +23,7 @@ export function formatPhone(v: string) {
 }
 export const validPhone = (v: string) => /^0\d{1,2}-\d{3,4}-\d{4}$/.test(v);
 
-export const letterLen = (s: string) => s.replace(/\s/g, '').length;
+export const letterLen = (s: string) => s.replace(/[\s/]/g, '').length;
 
 export function timeSlots(start: string, end: string, step: number) {
   const toM = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };

@@ -7,6 +7,8 @@ import { useToast } from '../lib/toast';
 import { usePhotoUrl } from './usePhoto';
 import Lightbox from './Lightbox';
 import { downloadBlob } from '../lib/share';
+import { SHOP_GALLERY } from '../data/extras';
+import Photo, { PhotoViewer } from '../components/Photo';
 
 export const STATUS_STYLE: Record<OrderStatus, string> = {
   입금대기: 'bg-[#FBEFD9] text-[#9A6A1E]',
@@ -30,6 +32,8 @@ type Props = { order: Order; onClose: () => void; onChange: () => void };
 
 export default function OrderDetail({ order: o, onClose, onChange }: Props) {
   const [lb, setLb] = useState<number | null>(null);
+  const [shopView, setShopView] = useState<number | null>(null);
+  const picks = (o.shopPicks || []).map((t) => SHOP_GALLERY.find((g) => g.tag === t)).filter((x): x is NonNullable<typeof x> => !!x);
   const [memo, setMemo] = useState(o.adminMemo || '');
   const toast = useToast();
 
@@ -91,13 +95,30 @@ export default function OrderDetail({ order: o, onClose, onChange }: Props) {
             </section>
           )}
 
+          {picks.length > 0 && (
+            <section className="card p-4">
+              <div className="mb-3 text-[15px] font-bold">크림어스 사진 중 고른 디자인</div>
+              <div className="grid grid-cols-3 gap-2">
+                {picks.map((p, i) => (
+                  <button key={p.tag} type="button" onClick={() => setShopView(i)} className="relative overflow-hidden rounded-2xl">
+                    <Photo src={p.src} alt={p.tag} className="aspect-[4/5] w-full" />
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-2 pb-1.5 pt-4 text-left text-[11px] font-bold text-white">{p.tag}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="card p-4">
             <dl className="grid grid-cols-[76px_1fr] gap-y-2.5 text-[15px]">
               <dt className="text-mute">케이크</dt><dd className="font-bold">{o.categoryName} {o.sizeName}</dd>
+              {o.occasion && <><dt className="text-mute">어떤 날</dt><dd className="font-semibold">{o.occasion}</dd></>}
               {o.flavor && <><dt className="text-mute">맛</dt><dd className="font-semibold">{o.flavor}{o.chocoSheet ? ' · 초코시트' : ''}</dd></>}
               {o.designs.length > 0 && <><dt className="text-mute">디자인</dt><dd>{o.designs.join(', ')}</dd></>}
+              {o.colors && o.colors.length > 0 && <><dt className="text-mute">색감</dt><dd className="font-semibold">{o.colors.join(' · ')}</dd></>}
+              {o.substitute && <><dt className="text-mute">재료 없을 때</dt><dd>{o.substitute}</dd></>}
               {o.designNote && <><dt className="text-mute">컬러감</dt><dd>{o.designNote}</dd></>}
-              {o.lettering && <><dt className="text-mute">레터링</dt><dd className="text-[17px] font-bold">“{o.lettering}” <span className="text-[12px] font-medium text-mute">{o.letterPos}</span></dd></>}
+              {o.lettering && <><dt className="text-mute">레터링</dt><dd className="text-[17px] font-bold">“{o.lettering.replace(/\s*\/\s*/g, ' ⏎ ')}” <span className="text-[12px] font-medium text-mute">{o.letterPos}</span></dd></>}
               {extras && <><dt className="text-mute">옵션</dt><dd>{extras}</dd></>}
               {o.request && <><dt className="text-mute">요청</dt><dd>{o.request}</dd></>}
               <dt className="text-mute">금액</dt><dd className="tnum font-bold">{o.total ? `${won(o.total)}원~` : '상담'}</dd>
@@ -127,6 +148,7 @@ export default function OrderDetail({ order: o, onClose, onChange }: Props) {
           <button type="button" onClick={remove} className="mx-auto block pt-2 text-[13px] font-semibold text-[#B0574A] underline underline-offset-4">이 주문 지우기</button>
         </div>
       </div>
+      {shopView !== null && <PhotoViewer photos={picks.map((p) => p.src)} start={shopView} title={picks[shopView]?.tag} onClose={() => setShopView(null)} />}
       {lb !== null && <Lightbox photos={o.photos} start={lb} orderId={o.id} onClose={() => setLb(null)} />}
     </div>
   );
