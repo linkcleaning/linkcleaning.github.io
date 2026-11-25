@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>크림어스 크리스마스 주문서</title>
+<meta name="description" content="부산 광안리 크림어스 2026 크리스마스 케이크 주문서">
+<meta name="theme-color" content="#F6E1E3">
+<meta property="og:title" content="🎄 크림어스 2026 크리스마스 주문서">
+<meta property="og:description" content="케이크를 고르고 주문서를 만들어 카톡으로 보내주세요 · 픽업 12/23~12/27">
+<meta property="og:image" content="https://linkcleaning.github.io/creamus-xmas/img/1.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F6E1E3; --card:#FFF; --ink:#3A2B26; --muted:#8C7A70; --soft:#FBF4F1; --berry:#D98C93; --deep:#B5636D; --pink:#FCEDEE; --green:#2F5D4A; --safe-b: env(safe-area-inset-bottom,0px); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); }
+  body { font-family:"IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  input,textarea,select,button { font:inherit; color:inherit; }
+  input,textarea,select { font-size:16px; }
+  .num { font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif; font-weight:400; }
+  .wrap { max-width:560px; margin:0 auto; padding:14px 12px calc(130px + var(--safe-b)); }
+  .hero { background:var(--green); color:#FFF8F2; border-radius:22px; padding:22px 20px; position:relative; overflow:hidden; }
+  .hero h1 { margin:6px 0 4px; font-size:26px; line-height:1.25; }
+  .hero p { margin:0; font-size:14px; opacity:.9; line-height:1.55; }
+  .hero .eb { display:inline-block; margin-top:12px; background:#FFF8F2; color:var(--green); border-radius:999px; padding:6px 12px; font-weight:700; font-size:13px; }
+  .hero .snow { position:absolute; right:-10px; top:-14px; font-size:90px; opacity:.16; }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin-top:10px; }
+  .step { display:flex; align-items:center; gap:8px; font-weight:700; font-size:16px; margin-bottom:12px; }
+  .step b { display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--deep); color:#fff; font-size:13px; align-items:center; justify-content:center; }
+  .cakes { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .cake { border-radius:14px; background:var(--soft); overflow:hidden; border:2px solid transparent; display:flex; flex-direction:column; }
+  .cake.on { border-color:var(--deep); background:var(--pink); }
+  .cake img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; }
+  .cake .info { padding:9px 10px 10px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .cake .t { font-weight:700; font-size:14px; line-height:1.3; }
+  .cake .d { font-size:12px; color:var(--muted); line-height:1.4; }
+  .cake .p { font-size:17px; margin-top:auto; }
+  .cake .p s { font-size:12px; color:var(--muted); font-family:inherit; margin-right:4px; }
+  .qty { display:flex; align-items:center; justify-content:space-between; margin-top:6px; background:#fff; border-radius:999px; padding:3px; }
+  .qty button { width:36px; height:36px; border-radius:50%; border:0; background:var(--soft); font-size:20px; font-weight:700; }
+  .qty button.plus { background:var(--deep); color:#fff; }
+  .qty span { font-weight:700; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { min-height:44px; padding:0 14px; border-radius:999px; border:2px solid transparent; background:var(--soft); font-weight:600; font-size:14px; }
+  .chip.on { border-color:var(--deep); background:var(--pink); color:var(--deep); }
+  .label { display:block; font-weight:600; font-size:14px; margin:14px 0 6px; }
+  .label:first-child { margin-top:0; }
+  .field { width:100%; min-height:50px; border-radius:12px; border:2px solid transparent; background:var(--soft); padding:12px 14px; outline:none; }
+  .field:focus { border-color:var(--berry); background:#fff; }
+  .field.err, .err .chip { border-color:#E0566B; }
+  textarea.field { min-height:80px; resize:vertical; }
+  .hint { font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.5; }
+  .note { background:var(--pink); color:var(--deep); border-radius:12px; padding:12px; font-size:13px; line-height:1.6; }
+  .agree { display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-weight:600; font-size:14px; }
+  .agree input { width:22px; height:22px; accent-color:var(--deep); margin-top:1px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:20; padding:10px 12px calc(10px + var(--safe-b)); background:rgba(246,225,227,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .bar .in { max-width:560px; margin:0 auto; background:var(--ink); color:#FFF8F2; border-radius:22px; padding:12px 12px 12px 18px; display:flex; align-items:center; gap:12px; }
+  .bar .sum { flex:1; min-width:0; }
+  .bar .k { font-size:12px; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar .v { font-size:24px; }
+  .bar .v small { font-family:inherit; font-size:13px; margin-left:2px; }
+  .go { min-height:52px; padding:0 18px; border-radius:999px; border:0; background:var(--berry); color:#fff; font-weight:700; font-size:16px; white-space:nowrap; }
+  .sheet { position:fixed; inset:0; z-index:50; background:rgba(40,28,24,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px; padding-bottom:calc(12px + var(--safe-b)); opacity:0; visibility:hidden; transition:.25s; }
+  .sheet.open { opacity:1; visibility:visible; }
+  .sheet .box { width:100%; max-width:520px; background:#fff; border-radius:22px; padding:20px; max-height:90vh; overflow:auto; }
+  .sheet h2 { margin:0 0 4px; font-size:19px; }
+  .sheet pre { white-space:pre-wrap; word-break:keep-all; background:var(--soft); border-radius:12px; padding:12px; font-family:inherit; font-size:14px; line-height:1.6; margin:12px 0; }
+  .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; border-radius:14px; border:0; font-weight:700; font-size:16px; text-decoration:none; margin-top:8px; }
+  .btn.kakao { background:#FEE500; color:#191919; }
+  .btn.gray { background:var(--soft); color:var(--ink); }
+  .ver { position:fixed; right:6px; bottom:calc(84px + var(--safe-b)); font-size:9px; color:rgba(58,43,38,.3); }
+  .toast { position:fixed; left:50%; bottom:calc(110px + var(--safe-b)); transform:translate(-50%,10px); background:rgba(58,43,38,.94); color:#fff; padding:11px 16px; border-radius:14px; font-weight:600; font-size:14px; opacity:0; transition:.3s; z-index:60; max-width:90vw; text-align:center; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="snow">❄</div>
+    <div style="font-size:13px;opacity:.85">𝒄𝒓𝒆𝒂𝒎𝒖𝒔 · 부산 광안리</div>
+    <h1>🎄 2026 크리스마스<br>케이크 주문서</h1>
+    <p>케이크를 고르고 아래 칸을 채우면 주문서가 만들어져요.<br>복사해서 크림어스 채팅방에 붙여넣어 주세요.</p>
+    <div class="eb" id="ebBadge"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>1</b>케이크 고르기</div>
+    <p class="hint" style="margin:-6px 0 10px">투명상자 + 초 포함 가격이에요. 여러 개 담을 수 있어요.</p>
+    <div class="cakes" id="cakes"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>2</b>픽업 날짜 · 시간</div>
+    <span class="label">픽업 날짜</span>
+    <div class="chips" id="dates"></div>
+    <label class="label" for="time">픽업 시간</label>
+    <select class="field" id="time"></select>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>3</b>추가 옵션</div>
+    <span class="label">보냉백 (아이스팩 포함) +4,000원</span>
+    <div class="chips" id="cooler">
+      <button type="button" class="chip on" data-v="no">필요 없어요</button>
+      <button type="button" class="chip" data-v="yes">추가할게요</button>
+    </div>
+    <label class="label" for="letter">케이크 하판 레터링 <span style="color:var(--muted);font-weight:400">(선택)</span></label>
+    <input class="field" id="letter" maxlength="15" placeholder="예: Merry Christmas">
+    <p class="hint"><span id="letterCnt">0</span>/15자 · 15자 이내로 적어 주세요</p>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>4</b>주문자 정보</div>
+    <label class="label" for="name">성함</label>
+    <input class="field" id="name" placeholder="주문자 성함" autocomplete="name">
+    <label class="label" for="phone">연락처</label>
+    <input class="field" id="phone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
+    <label class="label" for="req">요청사항 <span style="color:var(--muted);font-weight:400">(선택)</span></label>
+    <textarea class="field" id="req" placeholder="알레르기, 전달할 말 등"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>5</b>주문 전 확인</div>
+    <div class="note">
+      ✔ 케이크 위 장식은 상황에 따라 조금씩 달라질 수 있어요. 최대한 비슷하게 만들어 드려요.<br>
+      ✔ 맛 · 사이즈 · 디테일 변경은 어려워요.<br>
+      ❗ 크리스마스 시즌 특성상 <b>입금 확인 후 예약 변경 · 취소 · 환불이 불가</b>해요.<br>
+      모든 케이크는 수작업으로 준비돼요. 신중한 주문 부탁드려요 🙏
+    </div>
+    <label class="agree"><input type="checkbox" id="agree">위 내용을 확인했어요</label>
+  </div>
+</div>
+
+<div class="bar"><div class="in">
+  <div class="sum"><div class="k" id="sumK">케이크를 골라주세요</div><div class="v num"><span id="sumV">0</span><small>원</small></div></div>
+  <button type="button" class="go" id="go">주문서 만들기</button>
+</div></div>
+<span class="ver">v1</span>
+
+<div class="sheet" id="sheet"><div class="box">
+  <h2>주문서가 복사됐어요</h2>
+  <p class="hint" style="margin:0">크림어스 채팅방에 <b>붙여넣기</b>만 하면 돼요. 상담 후 입금 안내를 드려요.</p>
+  <pre id="preview"></pre>
+  <a class="btn kakao" id="openChat" href="https://pf.kakao.com/_dwzxhX/chat" target="_blank" rel="noopener">💬 크림어스 채팅방 열기</a>
+  <button type="button" class="btn gray" id="copyAgain">다시 복사하기</button>
+  <button type="button" class="btn gray" id="closeSheet">닫기</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ── 크리스마스 메뉴 (크림어스 2026 크리스마스 소식 기준)
+const CAKES = [
+  { n: 1, name: '스노우 리본 캔들 케이크', price: 44000, d: '미니+초미니 4단 샌딩 · 라즈베리쨈 · 동물성 생크림 · 크림치즈아이싱' },
+  { n: 2, name: '루돌프 멜팅 초코', price: 52000, d: '1호 초코 꾸덕 시트 · 통딸기 · 동물성 생크림 · 멜팅초코' },
+  { n: 3, name: '눈이와 베리베리', price: 49000, d: '미니+초미니 4단 샌딩 · 딸기 · 동물성 생크림 · 크림치즈아이싱' },
+  { n: 4, name: 'x-mas 베리 와인잔 케이크', price: 19000, d: '초코머핀 · 라즈베리쨈 · 라즈베리생크림 · 딸기' },
+  { n: 5, name: 'x-mas 스노우맨 와인잔 케이크', price: 17000, d: '바닐라제누와즈 · 생크림 · 발로나코코아파우더' },
+  { n: 6, name: '떠먹는 화이트 딸기트리', price: 9000, d: '커스타드크림 · 계란과자 · 생크림 · 딸기' }
+];
+const EARLY_END = '2026-12-02', EARLY_OFF = 2000;      // 얼리버드: 12/2까지 주문 시 케이크당 2,000원 할인
+const DATES = ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
+const T_START = '11:00', T_END = '20:00', T_STEP = 30;
+const COOLER = 4000;
+
+const $ = id => document.getElementById(id);
+const won = n => (Number(n) || 0).toLocaleString('ko-KR');
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const early = () => kstToday() <= EARLY_END;
+const fmtDate = s => { const d = new Date(s + 'T00:00:00+09:00'); return `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const S = { qty: {}, date: null, cooler: 'no' };
+
+function renderCakes() {
+  const e = early();
+  $('cakes').innerHTML = CAKES.map(c => {
+    const q = S.qty[c.n] || 0, p = e ? c.price - EARLY_OFF : c.price;
+    return `<div class="cake ${q ? 'on' : ''}">
+      <img src="img/${c.n}.jpg" alt="${c.name}" loading="lazy">
+      <div class="info">
+        <div class="t">${c.n}. ${c.name}</div>
+        <div class="d">${c.d}</div>
+        <div class="p num">${e ? `<s>${won(c.price)}</s>` : ''}${won(p)}<small style="font-family:inherit;font-size:12px">원</small></div>
+        <div class="qty"><button type="button" data-minus="${c.n}" aria-label="빼기">−</button><span>${q}개</span><button type="button" class="plus" data-plus="${c.n}" aria-label="담기">+</button></div>
+      </div></div>`;
+  }).join('');
+}
+function renderDates() {
+  $('dates').innerHTML = DATES.map(d => `<button type="button" class="chip ${S.date === d ? 'on' : ''}" data-date="${d}">${fmtDate(d)}</button>`).join('');
+}
+function renderTimes() {
+  const [h0, m0] = T_START.split(':').map(Number), [h1, m1] = T_END.split(':').map(Number);
+  const opts = ['<option value="">시간 선택</option>'];
+  for (let t = h0 * 60 + m0; t <= h1 * 60 + m1; t += T_STEP) { const s = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; opts.push(`<option>${s}</option>`); }
+  $('time').innerHTML = opts.join('');
+}
+function totals() {
+  const e = early(); let cnt = 0, base = 0;
+  CAKES.forEach(c => { const q = S.qty[c.n] || 0; cnt += q; base += c.price * q; });
+  const off = e ? EARLY_OFF * cnt : 0, cool = S.cooler === 'yes' ? COOLER : 0;
+  return { cnt, base, off, cool, total: base - off + cool };
+}
+function calc() {
+  const t = totals();
+  $('sumV').textContent = won(t.total);
+  $('sumK').textContent = t.cnt ? `케이크 ${t.cnt}개${t.off ? ` · 얼리버드 -${won(t.off)}원` : ''}${t.cool ? ' · 보냉백' : ''}` : '케이크를 골라주세요';
+}
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+
+function validate() {
+  document.querySelectorAll('.err').forEach(e => e.classList.remove('err'));
+  const t = totals(), miss = [];
+  if (!t.cnt) miss.push(['케이크를 골라주세요', $('cakes')]);
+  if (!S.date) miss.push(['픽업 날짜를 골라주세요', $('dates')]);
+  if (!$('time').value) miss.push(['픽업 시간을 골라주세요', $('time')]);
+  if (!$('name').value.trim()) miss.push(['성함을 적어주세요', $('name')]);
+  if ($('phone').value.replace(/\D/g, '').length < 9) miss.push(['연락처를 적어주세요', $('phone')]);
+  if (!$('agree').checked) miss.push(['주문 전 확인에 체크해 주세요', $('agree').parentElement]);
+  if (!miss.length) return true;
+  miss.forEach(([, el]) => el.classList.add('err'));
+  toast(miss[0][0]); miss[0][1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return false;
+}
+function buildOrder() {
+  const t = totals();
+  const items = CAKES.filter(c => S.qty[c.n]).map(c => `${c.n}번 ${c.name} ${S.qty[c.n]}개`).join(', ');
+  return [
+    '📌크리스마스 주문서',
+    `✔️성함/연락처 : ${$('name').value.trim()} / ${$('phone').value.trim()}`,
+    `✔️픽업날짜/픽업일시 : ${fmtDate(S.date)} ${$('time').value}`,
+    `✔️디자인 넘버 : ${items}`,
+    `✔️보냉백(4,0) 추가 유무 : ${S.cooler === 'yes' ? '추가' : '없음'}`,
+    `✔️케이크 하판 레터링 : ${$('letter').value.trim() || '없음'}`,
+    `✔️요청사항 : ${$('req').value.trim() || '없음'}`,
+    `✔️예상 금액 : ${won(t.total)}원${t.off ? ` (얼리버드 -${won(t.off)}원 적용)` : ''}`
+  ].join('\n');
+}
+async function copy(text) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-999px'; ta.style.fontSize = '16px';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+}
+let lastText = '';
+async function go() {
+  if (!validate()) return;
+  lastText = buildOrder();
+  const ok = await copy(lastText);
+  $('preview').textContent = lastText;
+  $('sheet').querySelector('h2').textContent = ok ? '주문서가 복사됐어요' : '주문서를 길게 눌러 복사해 주세요';
+  $('sheet').classList.add('open');
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.plus) { const n = +t.dataset.plus; S.qty[n] = Math.min(20, (S.qty[n] || 0) + 1); renderCakes(); calc(); return; }
+  if (t.dataset.minus) { const n = +t.dataset.minus; S.qty[n] = Math.max(0, (S.qty[n] || 0) - 1); renderCakes(); calc(); return; }
+  if (t.dataset.date) { S.date = t.dataset.date; renderDates(); return; }
+  if (t.parentElement && t.parentElement.id === 'cooler') { S.cooler = t.dataset.v; t.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === t)); calc(); return; }
+});
+$('letter').addEventListener('input', () => { $('letterCnt').textContent = $('letter').value.length; });
+$('go').addEventListener('click', go);
+$('copyAgain').addEventListener('click', async () => toast((await copy(lastText)) ? '다시 복사했어요' : '주문서를 길게 눌러 복사해 주세요'));
+$('closeSheet').addEventListener('click', () => $('sheet').classList.remove('open'));
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('sheet').classList.remove('open'); });
+
+$('ebBadge').textContent = early() ? '🎁 얼리버드 12/2(수)까지 주문 시 케이크당 2,000원 할인 · 픽업 12/23~12/27' : '🗓 픽업 기간 12/23(수) ~ 12/27(일)';
+renderCakes(); renderDates(); renderTimes(); calc();
+</script>
+</body>
+</html>
