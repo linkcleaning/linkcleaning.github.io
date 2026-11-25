@@ -623,7 +623,7 @@ small.zero,.seg small.mn.zero{color:#ff8a80!important}
 
 <script>
 'use strict';
-const VER='v83';
+const VER='v84';
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>Math.floor(Math.random()*n);
@@ -2178,6 +2178,12 @@ async function payWallet(id,delta){await syncDown();const now=moneyOf(id);if(del
 /* ---------- 🏦 은행 ---------- */
 function bankAccrue(b){const now=Date.now();if(!b.dts){b.dts=now;return 0}const days=Math.floor((now-b.dts)/86400000);if(days<=0||!b.dep){if(!b.dep)b.dts=now;return 0}
   let got=0;for(let i=0;i<Math.min(days,60);i++){const it=Math.min(BANK_DAYCAP,Math.floor(b.dep*BANK_RATE));b.dep+=it;got+=it}b.dts+=days*86400000;return got}
+// 금액 직접 입력 창 (원 단위, 최소~최대 확인)
+async function askAmount(title,max,min=1000){let val=null;
+  await modal(`<h2>${title}</h2><p style="font-size:12px;opacity:.8">${won(min)} ~ ${won(max)}</p><input class="inp" id="amtIn" type="number" inputmode="numeric" placeholder="금액 (원)" style="font-size:20px;text-align:center"><p id="amtEr" style="color:#ff8a80;font-size:12px;min-height:16px;margin:4px 0 0"></p>`,
+    [{t:'취소',cls:'alt',v:0},{t:'확인',keep:true,fn:(bg,close)=>{const x=Math.floor(+bg.querySelector('#amtIn').value||0);const er=bg.querySelector('#amtEr');
+      if(x<min){er.textContent=won(min)+' 이상 넣어 주세요';return}if(x>max){er.textContent='최대 '+won(max)+'까지예요';return}val=x;close(1)}}],{dismiss:null});
+  return val}
 async function openBank(msg){
   if(!DB.meLocked){await pickMe(true);if(!DB.meLocked)return}
   SFX.init();await syncDown();const me=DB.cur,b=Object.assign({dep:0},BANK[me]||{});const got=bankAccrue(b);
@@ -2192,8 +2198,9 @@ async function openBank(msg){
   if(!v)return renderHome();
   if(v==='in'||v==='out'){
     const max=v==='in'?moneyOf(me):(b.dep||0);if(max<1000)return openBank(v==='in'?'지갑에 돈이 부족해요':'뺄 예금이 없어요');
-    const amts=[...new Set([5000,10000,30000,100000,max].filter(x=>x<=max&&x>=1000))].sort((a,c)=>a-c);
-    const a=await modal(`<h2>${v==='in'?'💵 얼마를 넣을까요?':'💸 얼마를 뺄까요?'}</h2>`,amts.map(x=>({t:x===max?'전부 '+won(x):won(x),v:x})).concat([{t:'취소',cls:'gray',v:null}]),{dismiss:null});
+    const amts=[...new Set([10000,100000,1000000,10000000,max].filter(x=>x<=max&&x>=1000))].sort((a,c)=>a-c);
+    let a=await modal(`<h2>${v==='in'?'💵 얼마를 넣을까요?':'💸 얼마를 뺄까요?'}</h2>`,amts.map(x=>({t:x===max?'전부 '+won(x):won(x),v:x})).concat([{t:'✏️ 직접 입력',cls:'alt',v:'own'},{t:'취소',cls:'gray',v:null}]),{dismiss:null});
+    if(a==='own')a=await askAmount(v==='in'?'💵 넣을 금액':'💸 뺄 금액',max);
     if(!a)return openBank();
     if(v==='in'){if(!(await payWallet(me,-a)))return openBank('지갑에 돈이 부족해요');b.dep=(b.dep||0)+a;if(!b.dts)b.dts=Date.now()}
     else{b.dep-=a;await payWallet(me,a)}
@@ -2204,7 +2211,8 @@ async function openBank(msg){
     if(sv){const pay=ripe?Math.round(sv.amt*(1+SAV_RATE)):sv.amt;delete b.sav;BANK[me]=b;await LG.req('matgo/bank/'+me,'PUT',b);await payWallet(me,pay);ripe?(SFX.win(),confetti()):SFX.coin();return openBank(`${ripe?'🎉 만기! ':''}${won(pay)}을 지갑에 넣었어요`)}
     const max=Math.min(SAV_MAX,moneyOf(me));if(max<10000)return openBank('적금은 1만원부터 들 수 있어요');
     const amts=[...new Set([10000,30000,50000,100000,max].filter(x=>x<=max))].sort((a,c)=>a-c);
-    const a=await modal(`<h2>🔒 적금 들기</h2><p>${SAV_DAYS}일 동안 못 빼는 대신 <b style="color:#ffe08a">${SAV_RATE*100}%</b> 이자! (최대 ${won(SAV_MAX)})<br><small>중간에 깨면 이자 없이 원금만 돌려받아요</small></p>`,amts.map(x=>({t:won(x),v:x})).concat([{t:'취소',cls:'gray',v:null}]),{dismiss:null});
+    let a=await modal(`<h2>🔒 적금 들기</h2><p>${SAV_DAYS}일 동안 못 빼는 대신 <b style="color:#ffe08a">${SAV_RATE*100}%</b> 이자! (최대 ${won(SAV_MAX)})<br><small>중간에 깨면 이자 없이 원금만 돌려받아요</small></p>`,amts.map(x=>({t:won(x),v:x})).concat([{t:'✏️ 직접 입력',cls:'alt',v:'own'},{t:'취소',cls:'gray',v:null}]),{dismiss:null});
+    if(a==='own')a=await askAmount('🔒 적금 금액',max,10000);
     if(!a)return openBank();if(!(await payWallet(me,-a)))return openBank('지갑에 돈이 부족해요');
     b.sav={amt:a,start:Date.now()};BANK[me]=b;await LG.req('matgo/bank/'+me,'PUT',b);SFX.coin();return openBank(`${won(a)} 적금 시작! ${SAV_DAYS}일 뒤에 찾으러 오세요`);
   }
