@@ -109,7 +109,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide }
 
   return (
     <div className="relative h-full w-full bg-cloud">
-      <MapContainer center={[tracker.pos.lat, tracker.pos.lng]} zoom={16} minZoom={7} maxZoom={19} zoomControl={false} attributionControl className="h-full w-full">
+      <MapContainer center={[tracker.pos.lat, tracker.pos.lng]} zoom={17} minZoom={7} maxZoom={19} zoomControl={false} attributionControl className="h-full w-full">
         <BaseTiles />
         <ViewWatcher onChange={onView} onDrag={() => setFollow(false)} />
         <Follow lat={tracker.pos.lat} lng={tracker.pos.lng} follow={follow && !focus} />
@@ -326,16 +326,16 @@ export function GridLayer({
   onTileClick: (id: string) => void;
 }) {
   const { b, z } = view;
-  const pad = 0.002;
+  const pad = 0.001;
   const ids = useMemo(
-    () => (z >= 14 ? tilesInBounds(b.getSouth() - pad, b.getWest() - pad, b.getNorth() + pad, b.getEast() + pad, 1600) : []),
+    () => (z >= 15 ? tilesInBounds(b.getSouth() - pad, b.getWest() - pad, b.getNorth() + pad, b.getEast() + pad, 2400) : []),
     [b, z],
   );
-  const showEmpty = z >= 15 && ids.length < 1500;
-  const showIcons = z >= 16;
+  const showEmpty = z >= 16 && ids.length < 2000;
+  const showIcons = z >= 17;
 
   // 축소 상태: 점령된 칸만
-  const owned = z < 14 ? Object.values(snap.tiles).filter((t) => t.owner && (!focus || t.owner === focus)) : null;
+  const owned = z < 15 ? Object.values(snap.tiles).filter((t) => t.owner && (!focus || t.owner === focus)) : null;
   const dim = (owner: RoleId) => focus && owner !== focus;
 
   return (

@@ -6,6 +6,9 @@
 import { applyClaim, computeBuyItem, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
 import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
 
+/** 칸 크기별로 따로 저장 (50m 칸) */
+const TILES = 'tiles50';
+
 export const SHARED_URL = 'https://link-derby-default-rtdb.asia-southeast1.firebasedatabase.app';
 
 const inc = (n: number) => ({ '.sv': { increment: n } });
@@ -64,7 +67,7 @@ class SharedBackend implements FamilyBackend {
     const [roster, members, tiles, events] = await Promise.all([
       this.req<Record<string, RosterEntry> | null>('roster'),
       this.req<Record<string, Partial<Member>> | null>('members'),
-      this.req<Record<string, Tile> | null>('tiles'),
+      this.req<Record<string, Tile> | null>(TILES),
       this.req<Record<string, Omit<FamilyEvent, 'id'>> | null>('events', 'GET', undefined, '?orderBy=%22$key%22&limitToLast=60'),
     ]);
     const extra = Object.values(roster ?? {});
@@ -117,14 +120,14 @@ class SharedBackend implements FamilyBackend {
 
   async walk(me: RoleId, tileId: string, steps: number, meters: number, countDaily: boolean): Promise<WalkResult> {
     // 그 칸은 최신 상태로 다시 읽고 판정 (다른 가족이 방금 뺏었을 수도 있음)
-    const fresh = await this.req<Tile | null>(`tiles/${tileId}`);
+    const fresh = await this.req<Tile | null>(`${TILES}/${tileId}`);
     const tile = fresh ? { id: tileId, owner: fresh.owner ?? null, capturedAt: fresh.capturedAt ?? 0, progress: fresh.progress ?? {} } : undefined;
     const before = this.snap.members[me];
     const r = computeWalk(before, tile, tileId, steps, meters, countDaily);
     const today = dateKey();
     const delta = r.member.coins - before.coins;
     const patch: Record<string, unknown> = {
-      [`tiles/${tileId}`]: r.tile,
+      [`${TILES}/${tileId}`]: r.tile,
       [`members/${me}/daily/${today}`]: r.member.daily[today],
       [`members/${me}/lastTileId`]: tileId,
       [`members/${me}/lastSeen`]: Date.now(),
@@ -221,7 +224,7 @@ class SharedBackend implements FamilyBackend {
     const ids = Object.values(this.snap.tiles).filter((t) => (id ? t.owner === id : true)).map((t) => t.id);
     if (!ids.length) return 0;
     const patch: Record<string, null> = {};
-    for (const t of ids) patch[`tiles/${t}`] = null;
+    for (const t of ids) patch[`${TILES}/${t}`] = null;
     await this.req('', 'PATCH', patch);
     await this.log('clear', id ?? 'all', ids.length);
     await this.pull();

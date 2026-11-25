@@ -102,9 +102,9 @@ export function newRosterEntry(nick: string, real: string, g: 'm' | 'f'): Roster
 
 /** 게임 규칙 */
 export const RULES = {
-  CELL_METERS: 100, // 격자 한 칸 크기 (100m × 100m)
+  CELL_METERS: 50, // 격자 한 칸 크기 (50m × 50m)
   CLAIM_STEPS: 20, // 빈 구역: 이만큼 걸으면 점령
-  STEAL_STEPS: 100, // 남의 구역: 이만큼 걸으면 뺏기
+  STEAL_STEPS: 60, // 남의 구역: 이만큼 걸으면 뺏기 (약 45m)
   CLAIM_COINS: 10,
   STEAL_COINS: 50,
   STEPS_PER_COIN: 100, // 100걸음당 1코인

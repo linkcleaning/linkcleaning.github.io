@@ -50,7 +50,7 @@ export class LocalBackend implements FamilyBackend {
   private bc: BroadcastChannel | null = null;
 
   constructor(familyId: string) {
-    this.key = `baldojang2_family_${familyId}`;
+    this.key = `baldojang3_family_${familyId}`;
     this.state = this.load() ?? seedState(...DEFAULT_CENTER);
     this.persist(false);
     try {
