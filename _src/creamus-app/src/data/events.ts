@@ -22,7 +22,7 @@ export const EVENTS: ShopEvent[] = [
     lines: ['픽업 12/23 ~ 12/27 · 투명상자+초 포함'],
     badge: { text: '얼리버드 -2,000원', until: '2026-12-02' },
     photos: [XMAS(2), XMAS(3), XMAS(5)],
-    cta: { label: '주문하기', href: '/creamus-xmas/' }
+    cta: { label: '주문하기', href: '/creamus-xmas/?from=app' }
   },
   {
     id: 'newyear2027', from: '2026-11-20', until: '2027-01-15', theme: 'newyear',
