@@ -132,6 +132,15 @@ export function CharacterSvg({
           <stop offset="0%" stopColor={shade(hair.c1, 0.16)} />
           <stop offset="100%" stopColor={shade(hair.c1, -0.06)} />
         </radialGradient>
+        <linearGradient id={`iris${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2B1C16" />
+          <stop offset="60%" stopColor="#5A3A2A" />
+          <stop offset="100%" stopColor="#9A6A48" />
+        </linearGradient>
+        <radialGradient id={`blush${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FF8FA3" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#FF8FA3" stopOpacity="0" />
+        </radialGradient>
         <radialGradient id={`gloss${uid}`} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.7" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
@@ -154,7 +163,9 @@ export function CharacterSvg({
       {(on('top') || showBody) &&
         ([-1, 1] as const).map((d) => (
           <motion.g key={d} style={limb} animate={sw(d === -1 ? -1 : 1)} transition={tr}>
-            <Arm x={d === -1 ? 56 : 128} item={top} fill={g('top')} skin={g('skin')} />
+            <g transform={`rotate(${d === -1 ? 9 : -9} ${d === -1 ? 64 : 136} 140)`}>
+              <Arm x={d === -1 ? 56 : 128} item={top} fill={g('top')} skin={g('skin')} />
+            </g>
           </motion.g>
         ))}
 
@@ -162,6 +173,7 @@ export function CharacterSvg({
       {(on('bottom') || showBody) && !(isDress && showBody) && <Hips item={bottom} />}
       {/* 상의 */}
       {(on('top') || showBody) && <Torso item={top} fill={g('top')} />}
+      {(on('top') || showBody) && <ellipse cx="100" cy="143" rx="30" ry="6" fill="#3A2418" opacity="0.1" />}
 
       {/* 머리 */}
       {(showBody || on('hair') || on('acc')) && (
@@ -172,11 +184,12 @@ export function CharacterSvg({
         </g>
       )}
       {on('hair') && !(hatHidesHair && on('acc')) && <HairFront item={hair} fill={g('hair')} />}
+      {on('hair') && <Bangs item={hair} fill={g('hair')} />}
       {on('hair') && hatHidesHair && on('acc') && <HairUnderHat item={hair} fill={g('hair')} />}
 
       {/* 얼굴 */}
-      {(showBody || on('hair')) && <Face walking={walking} />}
-      {(showBody || on('hair')) && <ellipse cx="76" cy="56" rx="22" ry="12" fill={g('gloss')} transform="rotate(-20 76 56)" />}
+      {(showBody || on('hair')) && <Face walking={walking} female={FEMALE_HAIR.includes(hair.style) || hair.g === 'f'} brow={shade(hair.c1, -0.12)} uid={uid} />}
+      {(showBody || on('hair')) && <ellipse cx="72" cy="54" rx="18" ry="9" fill={g('gloss')} opacity="0.7" transform="rotate(-20 72 54)" />}
 
       {/* 소품 */}
       {on('acc') && <Acc item={acc} />}
@@ -184,21 +197,62 @@ export function CharacterSvg({
   );
 }
 
-function Face({ walking }: { walking: boolean }) {
+const FEMALE_HAIR = ['long', 'bob', 'pig', 'pony', 'bun', 'wavelong', 'hime', 'halfup', 'braid', 'highpony', 'twin', 'shortf'];
+
+function Face({ walking, female, brow, uid }: { walking: boolean; female: boolean; brow: string; uid: string }) {
+  const eye = (cx: number, flip: 1 | -1) => (
+    <g key={cx}>
+      {/* 눈동자: 위는 진하고 아래는 맑은 갈색 */}
+      <ellipse cx={cx} cy="102" rx="9.5" ry="12" fill={`url(#iris${uid})`} />
+      <ellipse cx={cx} cy="103.5" rx="4.8" ry="6" fill="#1B1210" />
+      <circle cx={cx + 3.2 * flip} cy="97" r="3.8" fill="#FFFFFF" />
+      <circle cx={cx - 3.4 * flip} cy="108" r="1.7" fill="#FFFFFF" opacity="0.9" />
+      {/* 윗눈꺼풀 라인 (여자는 속눈썹 끝 살짝) */}
+      <path d={`M${cx - 10} 99 Q${cx} 84 ${cx + 10} 99`} fill="none" stroke="#2A1D18" strokeWidth={female ? 3.4 : 2.6} strokeLinecap="round" />
+      {female && <path d={`M${cx - 9.5 * flip} 96 l${-4 * flip} -3.5`} stroke="#2A1D18" strokeWidth="2.6" strokeLinecap="round" />}
+    </g>
+  );
   return (
     <g>
-      <ellipse cx="78" cy="98" rx="7" ry="9" fill="#2A2320" />
-      <ellipse cx="122" cy="98" rx="7" ry="9" fill="#2A2320" />
-      <circle cx="80.5" cy="94.5" r="2.6" fill="#FFFFFF" />
-      <circle cx="124.5" cy="94.5" r="2.6" fill="#FFFFFF" />
-      <ellipse cx="64" cy="114" rx="10" ry="6" fill="#FF8FA3" opacity="0.4" />
-      <ellipse cx="136" cy="114" rx="10" ry="6" fill="#FF8FA3" opacity="0.4" />
+      {/* 눈썹 */}
+      <path d="M68 83 Q77 78.5 86 82" fill="none" stroke={brow} strokeWidth="3.2" strokeLinecap="round" opacity="0.85" />
+      <path d="M114 82 Q123 78.5 132 83" fill="none" stroke={brow} strokeWidth="3.2" strokeLinecap="round" opacity="0.85" />
+      {eye(77, 1)}
+      {eye(123, -1)}
+      {/* 볼터치 */}
+      <ellipse cx="62" cy="118" rx="11" ry="6.5" fill={`url(#blush${uid})`} />
+      <ellipse cx="138" cy="118" rx="11" ry="6.5" fill={`url(#blush${uid})`} />
+      {/* 코 */}
+      <ellipse cx="100" cy="113" rx="2.2" ry="1.5" fill="#E09A7A" opacity="0.7" />
       {walking ? (
-        <path d="M90 116 Q100 128 110 116 Q100 120 90 116 Z" fill="#B4463E" />
+        <g>
+          <path d="M90 119 Q100 132 110 119 Z" fill="#9E3A3A" />
+          <path d="M94 125 Q100 130 106 125 Q100 123 94 125 Z" fill="#FF8C94" />
+        </g>
       ) : (
-        <path d="M92 116 Q100 123 108 116" fill="none" stroke="#C0505A" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M92 119 Q96 124 100 120.5 Q104 124 108 119" fill="none" stroke="#B4464E" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       )}
     </g>
+  );
+}
+
+// 앞머리: 이마가 휑해 보이지 않게 스타일별로 덮기
+function Bangs({ item, fill }: { item: Item; fill: string }) {
+  const st = item.style;
+  if (['buzz', 'mohawk', 'slick', 'curly', 'hime', 'twoblock'].includes(st)) return null;
+  const female = FEMALE_HAIR.includes(st) || item.g === 'f';
+  if (female)
+    return (
+      <path
+        d="M44 88 Q42 46 100 40 Q158 46 156 88 Q150 72 140 78 Q136 62 124 74 Q116 60 104 76 Q96 60 84 74 Q74 62 66 78 Q54 70 44 88 Z"
+        fill={fill}
+      />
+    );
+  return (
+    <path
+      d="M44 80 Q46 44 100 38 Q156 44 156 80 Q148 66 138 72 Q132 56 118 68 Q108 54 96 68 Q86 56 76 70 Q64 60 56 74 Q50 72 44 80 Z"
+      fill={fill}
+    />
   );
 }
 
