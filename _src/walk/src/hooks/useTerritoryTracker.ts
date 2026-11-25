@@ -72,7 +72,9 @@ export function loadSessions(): SessionRecord[] {
     return [];
   }
 }
-const MAX_ACCURACY_M = 100; // 이보다 부정확한 GPS는 무시 (아이폰은 건물 근처에서 30~80m 흔함)
+const MAX_ACCURACY_M = 120; // 이보다 부정확하면 내 위치 표시도 옮기지 않음
+const PAINT_ACCURACY_M = 50; // 땅 칠하기는 칸(50m)보다 정확할 때만
+const APPROX_M = 500; // 이 이상이 계속되면 '정확한 위치'가 꺼진 것
 // GPS 흔들림 무시: 정확할수록 조금만 움직여도 인정
 const minMove = (acc?: number) => Math.max(5, Math.min(20, (acc ?? 10) * 0.3));
 const MAX_JUMP_M = 250;
@@ -101,6 +103,9 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
   const [lastResult, setLastResult] = useState<(WalkResult & { nonce: number }) | null>(null);
   const [isMoving, setIsMoving] = useState(false);
   const [gps, setGps] = useState<{ acc: number; at: number } | null>(null);
+  const [approx, setApprox] = useState(false);
+  const approxCount = useRef(0);
+  const goodFix = useRef<{ at: number; acc: number } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [permDenied, setPermDenied] = useState(false);
   const [inVehicle, setInVehicle] = useState(false);
@@ -157,13 +162,24 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
 
   const handlePosition = useCallback(
     (lat: number, lng: number, acc: number | undefined, source: 'gps' | 'sim', at?: number) => {
-      if (source === 'gps') setGps({ acc: Math.round(acc ?? 0), at: Date.now() });
-      if (source === 'gps' && acc && acc > MAX_ACCURACY_M) return;
-      const p: Pos = { lat, lng, acc, source, t: at && at > 0 ? at : Date.now() };
+      const now = Date.now();
+      if (source === 'gps') {
+        setGps({ acc: Math.round(acc ?? 0), at: now });
+        // '정확한 위치'가 꺼지면 아이폰이 수 km 오차 위치를 줌 → 안내
+        approxCount.current = acc && acc >= APPROX_M ? approxCount.current + 1 : 0;
+        setApprox(approxCount.current >= 2);
+        if (acc && acc > MAX_ACCURACY_M) return;
+        // 방금 정확한 위치를 받았는데 흐릿한 위치가 오면 표시를 흔들지 않기
+        const g = goodFix.current;
+        if (acc && acc > PAINT_ACCURACY_M && g && now - g.at < 20000) return;
+        if (acc && acc <= PAINT_ACCURACY_M) goodFix.current = { at: now, acc };
+      }
+      const p: Pos = { lat, lng, acc, source, t: at && at > 0 ? at : now };
       const last = lastRef.current;
       setPos(p);
       setHasFix(true);
       localStorage.setItem(LAST_POS, JSON.stringify({ lat, lng }));
+      if (source === 'gps' && acc && acc > PAINT_ACCURACY_M) return; // 흐릿하면 보여 주기만
       if (!last) {
         lastRef.current = p;
         return;
@@ -412,6 +428,7 @@ export function useTerritoryTracker(backend: FamilyBackend | null, me: RoleId, c
     tracking,
     error,
     gps,
+    approx,
     saveError,
     permDenied,
     retryLocation,

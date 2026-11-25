@@ -8,7 +8,7 @@ import L from 'leaflet';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Crosshair, Gamepad2, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MapContainer, Marker, Rectangle, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { Circle, MapContainer, Marker, Rectangle, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
 import { sortedMembers, spotClaimed, tileCounts } from '../lib/game';
@@ -124,6 +124,9 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, 
         <SpawnLayer list={spawns} onOpen={onSpawn} />
         {spotFocus && <FlyTo key={spotFocus.n} lat={spotFocus.spot.lat} lng={spotFocus.spot.lng} onDone={() => setFollow(false)} />}
         {view && <GridLayer snap={snap} view={view} me={me} focus={focus} currentTileId={tracker.currentTileId} testMode={testMode} onTileClick={(id) => tracker.simWalkInTile(id, 25)} />}
+        {tracker.pos.source === 'gps' && (tracker.pos.acc ?? 0) > 15 && (
+          <Circle center={[tracker.pos.lat, tracker.pos.lng]} radius={tracker.pos.acc!} pathOptions={{ color: '#3B82F6', weight: 1, opacity: 0.5, fillColor: '#3B82F6', fillOpacity: 0.08 }} interactive={false} />
+        )}
         <Marker position={[tracker.pos.lat, tracker.pos.lng]} icon={meIcon(me, snap.members[me].look, tracker.isMoving)} zIndexOffset={1000} interactive={false} />
       </MapContainer>
 
@@ -197,6 +200,11 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, 
       {/* 하단 패널 */}
       <div className="absolute inset-x-0 bottom-0 z-[1000] p-3">
         {tracker.saveError && <div className="mb-2 rounded-2xl bg-paper/95 px-4 py-2 text-[12px] font-semibold text-[#C27C05] shadow-card">{tracker.saveError}</div>}
+        {tracker.approx && !tracker.permDenied && !testMode && (
+          <button onClick={onGuide} className="mb-2 w-full rounded-2xl bg-paper/95 px-4 py-2.5 text-left text-[13px] font-semibold text-[#E11D48] shadow-card">
+            📍 '정확한 위치'가 꺼져 있어서 내 위치가 크게 빗나가요 · 켜는 방법 보기
+          </button>
+        )}
         {tracker.permDenied && !testMode && (
           <button onClick={onGuide} className="mb-2 w-full rounded-2xl bg-paper/95 px-4 py-2.5 text-left text-[13px] font-semibold text-[#E11D48] shadow-card">
             📍 위치가 꺼져 있어요 · 눌러서 켜는 방법 보기
@@ -268,11 +276,11 @@ export function GpsBadge({ gps }: { gps: { acc: number; at: number } | null }) {
   if (!gps) return <span className="text-[11px] font-semibold text-sub">📡 GPS 찾는 중…</span>;
   const ago = Math.round((Date.now() - gps.at) / 1000);
   const good = gps.acc <= 30;
-  const ok = gps.acc <= 100;
+  const ok = gps.acc <= 50;
   return (
     <span className={`text-[11px] font-bold ${good ? 'text-mint-deep' : ok ? 'text-gold-deep' : 'text-[#E5484D]'}`}>
       📡 ±{gps.acc}m{ago > 15 ? ` · ${ago}초 전` : ''}
-      {!ok && ' · 너무 부정확'}
+      {!ok && (gps.acc >= 500 ? " · '정확한 위치' 꺼짐" : ' · 흐릿해서 칠하기 멈춤')}
     </span>
   );
 }
