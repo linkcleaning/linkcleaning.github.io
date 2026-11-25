@@ -1,17 +1,42 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { IReset, IX } from './icons';
 
+/**
+ * 시트가 열려 있는 동안 뒤 화면 고정.
+ * 아이폰 사파리는 overflow:hidden 만으로는 뒤 화면이 손가락을 따라 움직여서,
+ * body 자체를 지금 스크롤 위치에 못 박고(position:fixed) 닫을 때 원래 자리로 돌려놓음.
+ */
+let lockCount = 0;
+let savedY = 0;
+function lockBody() {
+  if (lockCount++ > 0) return;
+  savedY = window.scrollY;
+  const b = document.body.style;
+  b.position = 'fixed';
+  b.top = `-${savedY}px`;
+  b.left = '0';
+  b.right = '0';
+  b.width = '100%';
+  document.body.classList.add('locked');
+}
+function unlockBody() {
+  if (--lockCount > 0) return;
+  lockCount = 0;
+  const b = document.body.style;
+  b.position = b.top = b.left = b.right = b.width = '';
+  document.body.classList.remove('locked');
+  window.scrollTo(0, savedY);
+}
+
 export function Sheet({ title, sub, onClose, children, foot }: { title: string; sub?: string; onClose: () => void; children: ReactNode; foot?: ReactNode }) {
   useEffect(() => {
-    document.body.classList.add('locked');
+    lockBody();
+    return () => unlockBody();
+  }, []);
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      setTimeout(() => {
-        if (!document.querySelector('.dim')) document.body.classList.remove('locked');
-      }, 0);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
     <div className="dim" onClick={onClose}>
