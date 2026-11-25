@@ -18,19 +18,19 @@ const XMAS = (n: number) => `/creamus-xmas/img/${n}.jpg`;
 export const EVENTS: ShopEvent[] = [
   {
     id: 'xmas2026', from: '2026-11-20', until: '2026-12-27', theme: 'xmas',
-    eyebrow: 'Merry Christmas 2026', title: '크림어스 크리스마스 케이크',
-    lines: ['픽업 12/23(수) ~ 12/27(일)', '전 품목 투명상자 + 초 포함', '6가지 시즌 디자인 · 한정 수량'],
-    badge: { text: '얼리버드 2,000원 할인 · 12/2(수)까지', until: '2026-12-02' },
+    eyebrow: 'Christmas 2026', title: '크리스마스 케이크',
+    lines: ['픽업 12/23 ~ 12/27 · 투명상자+초 포함'],
+    badge: { text: '얼리버드 -2,000원', until: '2026-12-02' },
     photos: [XMAS(2), XMAS(3), XMAS(5)],
-    cta: { label: '크리스마스 주문서 열기', href: '/creamus-xmas/' }
+    cta: { label: '주문하기', href: '/creamus-xmas/' }
   },
   {
     id: 'newyear2027', from: '2026-11-20', until: '2027-01-15', theme: 'newyear',
-    eyebrow: 'Happy New Year 2027', title: '연말연시 · 2027 새해 케이크',
-    lines: ['송년 모임 · 새해 인사 · 부모님 선물', '‘Happy 2027’ 레터링 추천 문구 준비', '시즌 디자인은 카톡 채널 소식으로 먼저 알려 드려요'],
+    eyebrow: 'New Year 2027', title: '연말연시 · 새해 케이크',
+    lines: ['송년 모임 · 새해 인사 · 부모님 선물'],
     photos: [],
-    cta: { label: '새해 레터링 케이크 주문', action: 'newyear' },
-    sub: { label: '카톡 채널 추가하고 소식 받기', href: 'https://pf.kakao.com/_dwzxhX/friend' }
+    cta: { label: '레터링 주문', action: 'newyear' },
+    sub: { label: '소식 받기', href: 'https://pf.kakao.com/_dwzxhX/friend' }
   }
 ];
 
