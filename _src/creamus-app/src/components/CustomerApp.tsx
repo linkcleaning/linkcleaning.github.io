@@ -12,6 +12,7 @@ import StepPickup, { validatePickup } from './StepPickup';
 import StepDone from './StepDone';
 import StickyBar from './StickyBar';
 import HeroMarquee from './HeroMarquee';
+import EventBanners from './EventBanners';
 import ScrollTop from './ScrollTop';
 
 const DRAFT_KEY = 'creamus.draft.v1';
@@ -131,6 +132,11 @@ export default function CustomerApp({ onAdmin }: { onAdmin: () => void }) {
             <p className="mt-2 text-[14px] leading-relaxed text-mute">광안리 작은 공방에서 주문받은 만큼만 손으로 만들어요.</p>
           </div>
           <HeroMarquee />
+          <EventBanners onNewYear={() => {
+            set({ occasion: '연말 · 새해', categoryId: 'lettering', sizeId: null });
+            toast('새해 레터링 케이크로 골라 두었어요. 사이즈를 골라 주세요');
+            setTimeout(() => document.getElementById('size-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+          }} />
           <StepCake d={d} set={set} />
         </div>
       )}

@@ -61,7 +61,7 @@ export default function StepCake({ d, set }: Props) {
       </Section>
 
       {cat && (
-        <Section key={cat.id + 'size'} title={cat.name} hint={cat.note}>
+        <Section key={cat.id + 'size'} title={cat.name} hint={cat.note} id="size-section">
           <div className="no-scrollbar -mx-5 mb-4 flex snap-x gap-2 overflow-x-auto px-5">
             {cat.photos.map((src, k) => (
               <button key={src} type="button" onClick={() => setView({ photos: cat.photos, i: k, title: cat.name })} className="relative shrink-0 snap-start overflow-hidden rounded-2xl">

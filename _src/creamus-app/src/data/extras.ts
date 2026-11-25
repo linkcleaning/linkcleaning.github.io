@@ -1,10 +1,11 @@
 /* 다른 주문제작 케이크 가게 주문서를 참고해 더한 세부 항목들 */
 import { CATEGORIES } from './menu';
 
-export const OCCASIONS = ['생일', '기념일 · 커플', '브라이덜 샤워', '부모님 · 어른', '축하 · 응원', '답례 · 감사', '그냥 기분 좋은 날'];
+export const OCCASIONS = ['연말 · 새해', '생일', '기념일 · 커플', '브라이덜 샤워', '부모님 · 어른', '축하 · 응원', '답례 · 감사', '그냥 기분 좋은 날'];
 
 /** 자리에 맞는 레터링 추천 (누르면 입력칸에 들어가요) */
 export const LETTER_IDEAS: Record<string, string[]> = {
+  '연말 · 새해': ['Happy New Year', 'Happy 2027', '새해 복 많이 받으세요', '올해도 고마웠어', '2027 꽃길만 걷자'],
   '생일': ['생일 축하해', 'Happy Birthday', '태어나줘서 고마워', '오늘의 주인공'],
   '기념일 · 커플': ['우리의 100일', 'Happy Anniversary', '늘 고마워 사랑해', '앞으로도 함께'],
   '브라이덜 샤워': ['Bride to be', '결혼 축하해', 'Happy Wedding', '꽃길만 걷자'],
