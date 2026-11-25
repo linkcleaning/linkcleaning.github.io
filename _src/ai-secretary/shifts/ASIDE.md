@@ -8,6 +8,8 @@
 
 🏠 지시서(aside-today.json)를 새로 쓸 때 오늘이 월요일(KST)이면 "homepanCheck": true 를 넣고, memo 지시에 "네이버 앱/PC 홈의 리빙·생활 판에 뜬 블로그 글 10개: 제목 · 이미지 수 · 이미지 종류(사진/그림/글씨) · 글자 수(대략) · 발행 시각을 메모에 '[홈판글]' 줄로"를 넣으며(결과는 naver-bench.json posts 에 kind:"homepan" 으로),, 다른 요일은 넣지 않는다(aside.html 5-2 홈판 유입 확인 칸이 이 값으로 켜짐 — 대표님 11/24).
 
+📌 대표님 분석 요청(11/25): 지시서를 쓸 때 ai-secretary/data/aside-asks.json 의 status "pending" 항목(최대 3개)을 memo 지시 맨 앞에 "[요청 {id}] {url} — {ask}" 로 넣고, 어사이드가 「보고 보내기」 메모 칸에 "[요청 {id}] 결과…" 로 답하게 한다. 보고에서 그 결과를 읽으면 해당 항목에 result(요약)·doneAt 을 적고 status "done", 그리고 블로그 글쓰기에 쓸 교훈 1~3줄을 BLOG_PLAYBOOK.md 「🏠」 맨 아래 '벤치마킹 메모'에 날짜와 함께 추가(측정한 사실만, 추측은 '추정'). 저녁 보고에 "📌 요청 분석 결과" 한 줄. 3일 넘게 결과가 없으면 저녁 보고에 이유.
+
 링크클린 네이버 블로그 주소는 blog.naver.com/linkcleaning (11/20 바로잡음 — 'linkclean' 아님), 이케이클린은 blog.naver.com/ekclean.
 
 1. mcp__claude-code-remote__add_repo(owner "linkcleaning", repo "linkcleaning.github.io", access "push") 후 shallow clone. _src/ai-secretary/AI_SEARCH_PLAYBOOK.md 와 _src/ai-secretary/BLOG_PLAYBOOK.md 를 읽는다.
