@@ -2850,7 +2850,7 @@ const normKw = (s: string) => s.replace(/\s+/g, '');
 /* 비서실 업무 현황 — 각 예약 작업이 끝날 때 data/status.json 에 기록 */
 interface AgentStatus {
   date?: string;
-  items?: Record<string, { done?: boolean; at?: string; note?: string; detail?: string; url?: string; fix?: FailFix }>;
+  items?: Record<string, { done?: boolean; at?: string; note?: string; detail?: string | string[]; url?: string; images?: string[]; posted?: boolean; where?: string; fix?: FailFix }>;
 }
 // 못 한 일 설명 (대표님 11/20: "못함·어디 저장만 남기니 무슨 말인지 모르겠다 — 조치와 내가 할 일을 알려 달라")
 interface FailFix { why?: string; act?: string; you?: string }
@@ -4182,9 +4182,105 @@ function CarryBox({ today }: { today: string }) {
   );
 }
 
+/* 📄 한 일 내용 보기 (대표님 11/26: "일을 했다는데 확인이 안 되네 — 어디 올렸는지, 글 내용·이미지를 보고 싶다")
+   글을 만드는 일은 실제 글 전문·그림·올라간 곳(또는 아직 안 올라감)을 그대로 보여 준다. */
+const DRAFT_WHERE: Record<string, string> = {
+  blog: '링크클린 네이버 블로그(blog.naver.com/linkcleaning) — 다음 날 아침 8시 어사이드가 올려요',
+  ekpromo: '이케이클린 네이버 블로그(blog.naver.com/ekclean) — 어사이드가 올려요',
+  placenews: '네이버 플레이스 소식 — 앱 「대표님 승인 칸」에서 승인하면 다음 날 아침 어사이드가 올려요',
+};
+const imgSrc = (p: string) => (/^https?:/.test(p) ? p : './' + p.replace(/^\/?ai-secretary\//, '').replace(/^\.\//, ''));
+function TextBlock({ label, title, body }: { label: string; title?: string; body?: string }) {
+  if (!title && !body) return null;
+  return (
+    <div className="wc-block">
+      <p className="wc-label">{label}</p>
+      {title && <p className="wc-title">{title}</p>}
+      {body && <p className="wc-body">{body.replace(/!!(.+?)!!/g, '$1').replace(/==(.+?)==/g, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{2,3}\s*/gm, '■ ')}</p>}
+    </div>
+  );
+}
+function Thumbs({ list }: { list: string[] }) {
+  if (!list.length) return null;
+  return (
+    <div className="wc-thumbs">
+      {list.map((p, i) => (
+        <a key={i} href={imgSrc(p)} target="_blank" rel="noreferrer">
+          <img src={imgSrc(p)} alt="" loading="lazy" />
+        </a>
+      ))}
+    </div>
+  );
+}
+interface DoneItem { done?: boolean; at?: string; note?: string; detail?: string | string[]; url?: string; images?: string[]; posted?: boolean; where?: string }
+function WorkContent({ k, it, agent, ek, pn, today }: { k: string; it?: DoneItem; agent: AgentDaily | null; ek: EkData | null; pn: PlaceNewsData | null; today: string }) {
+  const detail = Array.isArray(it?.detail) ? it?.detail.join('\n') : it?.detail;
+  const posted = !!it?.url || it?.posted === true;
+  const where = it?.where || DRAFT_WHERE[k];
+  let extra: ReactNode = null;
+  if (k === 'blog' && agent?.blog && agent.date === today) {
+    const b = agent.blog as AgentDaily['blog'] & { cover?: { title?: string; sub?: string; scene?: string }; stickers?: string[]; photos?: string[] };
+    extra = (
+      <>
+        <TextBlock label="블로그 글 전문" title={b.title} body={b.body} />
+        {b.cover?.title && <p className="wc-note">🖼 표지 그림(올릴 때 만듦): 「{b.cover.title}{b.cover.sub ? ` · ${b.cover.sub}` : ''}」 {b.cover.scene || ''}</p>}
+        <Thumbs list={[...(b.photos || []), ...(b.stickers || []).map((x) => `data/char/linkclean/${x}.jpg`)]} />
+      </>
+    );
+  } else if (k === 'ekpromo' && ek?.date === today) {
+    const b = ek.blog as (EkData['blog'] & { photos?: string[] }) | undefined;
+    extra = (
+      <>
+        {b && <TextBlock label="이케이클린 블로그 글 전문" title={b.title} body={b.body} />}
+        {b?.photos && <Thumbs list={b.photos} />}
+        {ek.place && <TextBlock label="이케이클린 플레이스 소식" title={ek.place.title} body={ek.place.body} />}
+        {ek.areaPage && <a href={ek.areaPage} target="_blank" rel="noreferrer" className="wc-link">새 동네 페이지 열어 보기 →</a>}
+      </>
+    );
+  } else if (k === 'placenews') {
+    const n = (pn?.items || []).find((x) => x.date === today);
+    if (n) extra = (
+      <>
+        <TextBlock label={`플레이스 소식 · ${PLACE_NAME[n.place || ''] || '링크클린'}`} title={n.title} body={n.body} />
+        {Array.isArray(n.photos) && <Thumbs list={n.photos} />}
+        {n.clip && <a href={n.clip} target="_blank" rel="noreferrer" className="wc-link">짧은 영상 보기 →</a>}
+      </>
+    );
+  }
+  return (
+    <div className="wc-wrap">
+      {(where || it?.url) && (
+        <p className={`wc-where ${posted ? 'ok' : 'wait'}`}>
+          {posted ? '📍 올라간 곳 · ' : '⏳ 아직 안 올라감(초안) · 올라갈 곳: '}
+          {it?.url ? (
+            <a href={it.url} target="_blank" rel="noreferrer" className="underline">{it.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48)}</a>
+          ) : (
+            where
+          )}
+        </p>
+      )}
+      {!extra && detail && <p className="wc-detail">{detail}</p>}
+      {extra}
+      {it?.images && <Thumbs list={it.images} />}
+      {it?.url && (
+        <a href={it.url} target="_blank" rel="noreferrer" className="mt-1.5 inline-block font-bold text-[#1A73E8]">
+          올린 글 열어 보기 →
+        </a>
+      )}
+    </div>
+  );
+}
+
 function SecretaryWork({ status, agent, today }: { status: AgentStatus | null; agent: AgentDaily | null; today: string }) {
   const jobs = secJobsFor(today);
   const [open, setOpen] = useState<string | null>(null);
+  const [ek, setEk] = useState<EkData | null>(null);
+  const [pn, setPn] = useState<PlaceNewsData | null>(null);
+  useEffect(() => {
+    fetchAgentJson<EkData>('ek.json').then(setEk);
+    fetchAgentJson<PlaceNewsData>('place-news.json').then(setPn);
+  }, []);
+  const hasContent = (k: string, it?: DoneItem) => !!(it?.detail || it?.url || it?.images?.length || (it?.done && DRAFT_WHERE[k]));
   const fails = jobs.filter((j) => secJobState(j, status, agent, today) === 'fail');
   const yours = Array.from(new Set(fails.map((j) => explainFail(status?.items?.[j.key]).you).filter((y) => !/^없/.test(y))));
   return (
@@ -4215,7 +4311,7 @@ function SecretaryWork({ status, agent, today }: { status: AgentStatus | null; a
         const it = status && status.date === today ? status.items?.[j.key] : undefined;
         return (
           <li key={j.key} className="rounded-xl bg-[#F2F3F5] p-2.5">
-           <button type="button" disabled={!(it?.detail || it?.url)} onClick={() => setOpen(open === j.key ? null : j.key)} className="flex w-full items-center gap-2 text-left">
+           <button type="button" disabled={!hasContent(j.key, it)} onClick={() => setOpen(open === j.key ? null : j.key)} className="flex w-full items-center gap-2 text-left">
             {st === 'done' ? (
               <CircleCheck className="h-5 w-5 shrink-0 text-emerald-400" />
             ) : st === 'fail' ? (
@@ -4228,7 +4324,7 @@ function SecretaryWork({ status, agent, today }: { status: AgentStatus | null; a
               <p className="truncate text-[11px] text-slate-400">
                 {j.who}
                 {it?.note ? ` · ${it.note}` : ''}
-                {(it?.detail || it?.url) && <b className="text-[#1A73E8]"> · {open === j.key ? '접기' : '내용 보기'}</b>}
+                {hasContent(j.key, it) && <b className="text-[#1A73E8]"> · {open === j.key ? '접기' : '내용 보기'}</b>}
               </p>
             </div>
             <span
@@ -4236,20 +4332,11 @@ function SecretaryWork({ status, agent, today }: { status: AgentStatus | null; a
                 st === 'done' ? 'bg-emerald-400/15 text-emerald-200' : st === 'fail' ? 'bg-rose-400/15 text-rose-300' : runLabel(j.when, today).includes('예정') || j.when === '버튼' ? 'bg-white text-slate-400' : 'bg-amber-300/20 text-amber-300'
               }`}
             >
-              {st === 'done' ? `${it?.at || ''} 완료`.trim() : st === 'fail' ? '못 함 · 조치 중' : j.when === '버튼' ? '버튼 대기' : runLabel(j.when, today)}
+              {st === 'done' ? `${it?.at || ''} ${DRAFT_WHERE[j.key] && !it?.url && it?.posted !== true ? '초안 완료' : '완료'}`.trim() : st === 'fail' ? '못 함 · 조치 중' : j.when === '버튼' ? '버튼 대기' : runLabel(j.when, today)}
             </span>
            </button>
            {st === 'fail' && <FailBox it={it} />}
-           {open === j.key && (
-             <div className="mt-2 rounded-lg bg-white p-2.5 text-[13px] leading-relaxed text-slate-200">
-               {it?.detail && <p className="whitespace-pre-line">{it.detail}</p>}
-               {it?.url && (
-                 <a href={it.url} target="_blank" rel="noreferrer" className="mt-1.5 inline-block font-bold text-[#1A73E8]">
-                   올린 글 열어 보기 →
-                 </a>
-               )}
-             </div>
-           )}
+           {open === j.key && <WorkContent k={j.key} it={it} agent={agent} ek={ek} pn={pn} today={today} />}
           </li>
         );
       })}
