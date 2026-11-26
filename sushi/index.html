@@ -52,7 +52,7 @@ tailwind.config = {
     <div class="text-[12px] text-muted font-medium">일본 마운자로 처방·귀국 길잡이</div>
     <h1 class="num text-[26px] leading-tight text-deep">스시자로 길잡이</h1>
   </div>
-  <div class="text-right text-[11px] text-muted leading-tight">자료 기준<br><b class="text-ink">2026.11.18</b></div>
+  <div class="text-right text-[11px] text-muted leading-tight">최근 업데이트<br><b class="text-ink">2026.11.26</b></div>
 </header>
 
 <main id="app" class="px-3"></main>
@@ -85,40 +85,52 @@ tailwind.config = {
 </nav>
 
 <script>
-/* ═══════════════  병원 데이터 (2026.11.17~18 공개 자료 기준)  ═══════════════
+/* ═══════════════  병원 데이터 (2026.11.23~25 공개 자료 기준)  ═══════════════
    lang: doctor 한국어 원장 / staff 한국어 직원 상주 / form 한국어 문진표·번역기 / jp 일본어·영어(통역 동행 권장)
    tourist: yes 외국인·관광객 진료 공식 안내 / ask 문의 필요
    p4: 2.5mg 4펜 첫 방문 총액(엔, 정렬용) */
 const C = [
-// ── 도쿄
+// ── 도쿄 (2026.11.23~24 공개 자료 기준)
 {c:'도쿄',n:'도쿄 실크클리닉 (신주쿠·간다)',j:'東京シルククリニック',st:'신주쿠교엔마에역 / 간다역 동쪽 출구 도보 1분',
  h:'11:00~20:00 (14~15시 휴식) · 일요일 진료 · 연말연시 휴진',lang:'jp',tourist:'yes',p4:8000,
- pt:'방문 8,000엔 · 온라인 9,980엔(진찰·배송 포함)',fee:'처방 시 0원 (미처방 5,500엔)',fee0:true,cert:'5,500엔',walk:false,online:true,
- how:'사전 예약 필수 · LINE 한국어 문의',note:'한국어 안내 페이지·LINE 문의는 한국어, 진찰은 일본어·영어. 2~5개월분 묶음은 4펜당 7,500엔.',q:'東京シルククリニック 新宿'},
-{c:'도쿄',n:'한국 민영 클리닉 긴자',j:'韓国みにょんクリニック銀座',st:'긴자역 인근 · 긴자 4-3-9 텐쇼도 빌딩 8·9층',
- h:'카카오톡 문의 시 확인',lang:'doctor',tourist:'yes',p4:null,
- pt:'카카오톡 문의',fee:'0원',fee0:true,cert:'문의',walk:false,online:false,
- how:'카카오톡 예약',note:'한·일 의사면허를 가진 송민영 원장이 직접 한국어로 진료. 통역 불필요.',q:'韓国みにょんクリニック銀座'},
-{c:'도쿄',n:'아몬드 클리닉',j:'アーモンドクリニック',st:'이치가야역 7번 출구 도보 1분',
- h:'10:00~18:00 · 수요일 휴진 · 완전 예약제',lang:'form',tourist:'yes',p4:16500,
- pt:'4펜 16,500엔 · 12펜 46,500엔',fee:'0원',fee0:true,cert:'3,000엔',walk:false,online:true,
- how:'웹 예약 · 카카오톡(almondclinic)·LINE 온라인 진료',note:'한국어 문진표, 통역 직원(근무 시) 또는 음성 번역기. 온라인 진료 후 전국 호텔 냉장 배송 1,000엔. 여권 필수.',q:'アーモンドクリニック 市ヶ谷',url:'https://almond.clinic/mounjaro-kr/'},
+ pt:'방문 4펜 8,000엔 · 12펜 22,500엔',fee:'처방 시 0원 (미처방 5,500엔)',fee0:true,cert:'한국용 8,800엔 (다른 나라용 5,500엔)',walk:false,online:false,
+ how:'사전 예약 필수 · LINE 한국어 문의',note:'온라인 진료는 11/24부터 마감, 방문 처방만 가능. 신주쿠점은 12/12까지 빈자리 없음(11/23 기준). 진찰은 일본어·영어. 한국 반입용 영문 증명서까지 넣은 12펜 총액은 31,300엔.',q:'東京シルククリニック 新宿'},
+{c:'도쿄',n:'시부야역앞 오시마 피부과',j:'渋谷駅前おおしま皮膚科',st:'시부야역 도보 1분 · 사쿠라가오카',
+ h:'월·수~금 11:00~13:30, 15:00~19:30 · 토·일 9:00~12:30, 14:00~17:30 · 화요일 휴진',lang:'jp',tourist:'yes',p4:10560,
+ pt:'4펜 9,460엔 + 진찰료 1,100엔 · 12펜 26,950엔',fee:'1,100엔',fee0:false,cert:'공식 기재 없음 (접수 시 확인)',walk:true,online:false,
+ how:'예약 없이 방문 가능 · 여권 필요',note:'단기 체류 관광객도 처방. BMI 20 이상만. 한국어 페이지는 없고 영어 안내 페이지가 있음.',q:'渋谷駅前おおしま皮膚科'},
+{c:'도쿄',n:'슬림클리닉 도쿄 (5개 지점)',j:'시부야·이케부쿠로·이케부쿠로니시구치·우에노·긴자',st:'각 지점 역세권',
+ h:'지점별 상이 · 웹에서 확인',lang:'form',tourist:'yes',p4:10700,
+ pt:'4펜 10,700엔 · 12펜 29,400엔',fee:'처방 시 0원 (미처방 5,500엔)',fee0:true,cert:'3,300엔 (영문 가능)',walk:false,online:false,
+ how:'한국어 홈페이지 예약 · 여권 원본',note:'한국인용 예약 창구. 동행자도 각자 예약해야 함. 통역 직원 없음, 번역기 활용. 12/30까지 날짜 선택 가능(11/24 기준).',q:'スリムクリニック 渋谷'},
+{c:'도쿄',n:'한국 민영 클리닉 긴자',j:'韓国みにょんクリニック銀座',st:'긴자 4초메 · 텐쇼도 빌딩 8·9층',
+ h:'10:00~18:00 · 월요일 휴진',lang:'doctor',tourist:'yes',p4:13500,
+ pt:'4펜 약값 8,000엔 + 영문 서류 5,500엔 · 12펜 28,000엔',fee:'0원',fee0:true,cert:'5,500엔 (한국에서 온 경우)',walk:false,online:false,
+ how:'카카오톡·LINE 한국어 상담 · 입금 확인 후 예약 확정',note:'한·일 의사면허를 가진 원장이 통역 없이 한국어로 진료. 일본 주소 필요 없음. 12펜은 한국 계좌 송금만. 여행 날짜를 알려 주면 입금 안내를 받는 방식.',q:'韓国みにょんクリニック銀座'},
 {c:'도쿄',n:'신주쿠역앞 클리닉',j:'新宿駅前クリニック',st:'신주쿠역 서쪽 출구 도보 1분',
  h:'평일 10:00~14:00, 15:30~19:00 · 토·일·공휴일 휴진',lang:'jp',tourist:'yes',p4:14000,
- pt:'4펜 14,000엔 (2개 1상자 7,000엔)',fee:'0원',fee0:true,cert:'문의',walk:true,online:false,
- how:'예약 없이 방문 가능',note:'일본어로 쓰고 말할 수 있는 사람만 진료. 어려우면 통역 동행 필요.',q:'新宿駅前クリニック 西新宿'},
+ pt:'4펜 14,000엔 (1펜 3,500엔, 2개 1상자 7,000엔)',fee:'0원',fee0:true,cert:'문의',walk:true,online:false,
+ how:'예약 없이 방문 가능',note:'해외에 사는 외국인에게도 처방한다고 안내. 단, 일본어로 소통하거나 통역 동행이 필요.',q:'新宿駅前クリニック 西新宿'},
+{c:'도쿄',n:'아몬드 클리닉',j:'アーモンドクリニック',st:'이치가야역 7번 출구 도보 1분',
+ h:'10:00~18:00 · 수요일 휴진 · 완전 예약제',lang:'staff',tourist:'yes',p4:16500,
+ pt:'4펜 16,500엔 · 12펜 46,500엔',fee:'0원',fee0:true,cert:'3,000엔',walk:false,online:true,
+ how:'웹 예약 (당일은 2시간 전까지) · 카카오톡(almondclinic)·LINE 온라인 진료',note:'한국어 문진표와 모든 진료일 한국어 통역 직원. 온라인 진료 후 전국 호텔 냉장 배송 1,000엔. 여권 원본 필수.',q:'アーモンドクリニック 市ヶ谷',url:'https://almond.clinic/mounjaro-kr/'},
+{c:'도쿄',n:'Pertica Clinica 긴자 본원',j:'ペルチカクリニカ銀座本院',st:'긴자역 도보 2분 · 긴자 6초메',
+ h:'10:30~19:30 (마지막 접수 19:00) · 연중무휴 (1/1 휴진)',lang:'form',tourist:'yes',p4:16800,
+ pt:'4펜 16,800엔 (세금 포함 총액) · 12펜 38,400엔',fee:'0원',fee0:true,cert:'무료',walk:true,online:false,
+ how:'예약 없이 방문 가능 · LINE 한국어 상담',note:'한국어 페이지 있음, 진료실에서는 번역 앱 사용. 접수부터 약 수령까지 15~30분. 영문 서류가 무료라 12펜 총액이 낮은 편.',q:'ペルチカクリニカ銀座本院'},
+{c:'도쿄',n:'히로클리닉 (도쿄역앞·이케부쿠로역앞)',j:'ヒロクリニック',st:'도쿄역앞원(교바시) / 이케부쿠로역앞원',
+ h:'도쿄역앞 10~13시, 14:30~18시 (금 휴진) · 이케부쿠로 9~13시, 14:30~18시 (일 휴진)',lang:'form',tourist:'yes',p4:17600,
+ pt:'4펜 17,600엔 (1펜 4,400엔, 진찰료 포함) · 12펜 52,800엔',fee:'약값에 포함',fee0:true,cert:'영문 여행용 진단서 11,000엔',walk:false,online:false,
+ how:'한국 휴대폰(+82)으로 등록·예약',note:'한국어 페이지 있음, 진찰은 일본어(번역기). 1회 최대 12펜. 위임장으로 가족 대리 수령 가능.',q:'ヒロクリニック 東京駅前院'},
 {c:'도쿄',n:'이헬스 클리닉 신주쿠점',j:'イーヘルスクリニック新宿院',st:'신주쿠산초메역 도보 1분',
  h:'월~수 9~17시 · 목·금 12~20시 · 토·일·공휴일 10~16시',lang:'jp',tourist:'yes',p4:22800,
  pt:'첫 방문 총 22,800엔 (약 14,000 + 초진 3,300 + 외국인 예약 수수료 5,500)',fee:'초진 3,300엔',fee0:false,cert:'영문 진단서 5,500엔',walk:false,online:false,
  how:'외국인 전용 예약 경로 (+82 번호 가능)',note:'원장은 영어·중국어 진료. 한국어 지원은 안내에 없음. 마운자로는 반드시 내원.',q:'イーヘルスクリニック新宿院'},
 {c:'도쿄',n:'재팬넷클리닉 (뷰티온클리닉 긴자)',j:'BEAUTYON CLINIC GINZA',st:'신바시역 도보 4분 · 긴자 8-9-7 HULIC &New GINZA 8, 11층',
- h:'매일 10:00~20:40 (11/25·12/2 휴진)',lang:'doctor',tourist:'yes',p4:33000,
+ h:'매일 10:00~20:40 (12/2 휴진, 12/9부터 수요일도 진료)',lang:'doctor',tourist:'yes',p4:33000,
  pt:'첫 방문 총 33,000엔 · 12펜 총 45,584엔',fee:'초진 3,630엔',fee0:false,cert:'영문 처방전 7,370엔 (일본 주소 없으면 필수)',walk:true,online:true,
- how:'예약 없이 방문 가능 · LINE · 호텔 배송 3,300엔',note:'한국인 대표 원장이 한국어로 직접 진료. 12펜으로 사면 1펜 단가가 크게 내려감.',q:'BEAUTYON CLINIC GINZA',url:'https://japannetclinic.com/'},
-{c:'도쿄',n:'슬림클리닉 도쿄 (5개 지점)',j:'시부야·이케부쿠로·이케부쿠로니시구치·우에노·긴자',st:'각 지점 역세권',
- h:'지점별 상이 · 웹에서 확인',lang:'form',tourist:'yes',p4:10700,
- pt:'4펜 10,700엔',fee:'처방 시 0원 (미처방 5,500엔)',fee0:true,cert:'문의',walk:false,online:false,
- how:'한국어 홈페이지 예약 · 여권 원본',note:'통역 직원 없음, 번역기 활용. 온라인 진료·호텔 배송 없음.',q:'スリムクリニック 渋谷'},
+ how:'예약 없이 방문 가능(예약자 우선) · LINE · 호텔 배송 3,300엔',note:'한국인 대표 원장이 한국어로 직접 진료. 12펜으로 사면 1펜 단가가 크게 내려감. 예약 없이 가면 10~20분 대기.',q:'BEAUTYON CLINIC GINZA',url:'https://japannetclinic.com/'},
 {c:'도쿄',n:'신주쿠 시마다 내과 클리닉',j:'新宿しまだ内科クリニック',st:'JR 신주쿠역 동쪽 출구 도보 2분',
  h:'화~금 9:30~19:00 · 토 ~17:30 · 월·일·공휴일 휴진',lang:'jp',tourist:'ask',p4:13600,
  pt:'4펜 13,600엔',fee:'문의',fee0:false,cert:'문의',walk:false,online:false,
@@ -130,17 +142,17 @@ const C = [
 
 // ── 오사카
 {c:'오사카',n:'고토의원',j:'後藤医院',st:'요쓰바시선 다마데역 1번 출구 도보 1분 (니시나리구)',
- h:'방문 전 확인',lang:'jp',tourist:'ask',p4:11100,
+ h:'웹 예약에서 확인',lang:'jp',tourist:'ask',p4:11100,
  pt:'4펜 10,000엔 + 초진 1,100엔 · 12펜 총 31,100엔',fee:'초진 1,100엔',fee0:false,cert:'문의',walk:false,online:false,
- how:'방문 전 문의 · 여권 지참',note:'현금 결제 필수. 사용자 제공 자료 기준이라 가격·조건을 꼭 다시 확인.',q:'後藤医院 玉出'},
+ how:'웹 예약 · 여권 지참',note:'오사카에서 가장 싼 편. 공식 사이트에 외국인 안내는 없지만 11월에도 외국인 처방 후기가 있음. 현금 결제. 12/7~1/3은 웹 예약 불가(11/23 기준).',q:'後藤医院 玉出'},
 {c:'오사카',n:'슬림클리닉 오사카 (신사이바시·우메다·덴노지)',j:'スリムクリニック 大阪',st:'각 지점 역세권',
  h:'지점별 상이 · 웹에서 확인',lang:'form',tourist:'yes',p4:10700,
- pt:'4펜 10,700엔 · 12펜 29,400엔(월 9,800엔)',fee:'처방 시 0원 (미처방 5,500엔)',fee0:true,cert:'문의',walk:false,online:false,
- how:'한국어 웹페이지 예약',note:'한국어 사전 문진표 제공, 통역 직원 없음(번역기).',q:'スリムクリニック 心斎橋'},
+ pt:'4펜 10,700엔 · 12펜 29,400엔(월 9,800엔)',fee:'처방 시 0원 (미처방 5,500엔)',fee0:true,cert:'3,300엔 (영문 가능)',walk:false,online:false,
+ how:'한국어 홈페이지 예약 (날짜·지점 고르면 바로 확정)',note:'한국어 사전 문진표 제공, 통역 직원 없음(번역기). 예약 중단 안내 없음(11/23 기준).',q:'スリムクリニック 心斎橋'},
 {c:'오사카',n:'MIL CLINIC OSAKA',j:'ミルクリニック大阪',st:'니시신사이바시 1-5-27 후쿠타로 신사이바시 빌딩 7층',
  h:'웹에서 확인 · 전화 06-6786-8880',lang:'jp',tourist:'yes',p4:14800,
- pt:'2펜 7,400엔 · 4펜 14,800엔 · 12펜 43,000엔',fee:'원칙 무료',fee0:true,cert:'영문 처방증명서 발급 (4박스 이상 무료)',walk:false,online:true,
- how:'방문 예약(당일 수령) 또는 Google Meet 온라인 진료',note:'국적 무관 의사 판단으로 처방. 진찰은 일본어·영어. 호텔 냉장 배송 2,200엔. 예약금 취소 시 전액 수수료.',q:'MIL CLINIC OSAKA',url:'https://milc.info/mnj/inbmnj/inbmnj-ko.html'},
+ pt:'2펜 7,400엔 · 4펜 14,800엔 · 12펜 43,000엔',fee:'원칙 무료',fee0:true,cert:'영·한·중 처방증명서 (4박스 이상 무료 이메일)',walk:false,online:true,
+ how:'방문 예약(당일 수령) 또는 Google Meet 온라인 진료',note:'1/4까지 방문·온라인 모두 빈자리 없음, 첫 빈자리 1/5(11/23 기준). 꽉 차면 공식 LINE 문의. 방문은 통역기, 온라인은 일본어·영어. 호텔 냉장 배송 6박스 이하 2,200엔.',q:'MIL CLINIC OSAKA',url:'https://milc.info/mnj/inbmnj/inbmnj-ko.html'},
 {c:'오사카',n:'다이비카이 클리닉 (신사이바시 본원·우메다·덴노지)',j:'大美会クリニック',st:'각 지점 역세권',
  h:'지점별 상이',lang:'jp',tourist:'ask',p4:17800,
  pt:'4펜 17,800엔',fee:'0원 (채혈 희망 시 2,000엔)',fee0:true,cert:'문의',walk:false,online:false,
@@ -170,39 +182,43 @@ const C = [
  pt:'4펜 약 14,000엔',fee:'문의',fee0:false,cert:'문의',walk:false,online:true,
  how:'웹 예약 · 온라인 진료 운영',note:'의료 다이어트 전문. 관광객 진료 여부 미확인.',q:'LIGHT CLINIC 梅田'},
 {c:'오사카',n:'클리니크 오사카 신사이바시',j:'クリニーク大阪心斎橋',st:'신사이바시',
- h:'웹에서 확인',lang:'jp',tourist:'ask',p4:null,
- pt:'공식 페이지에 1펜·4펜 가격 게시',fee:'채혈 포함 절차',fee0:false,cert:'문의',walk:false,online:false,
- how:'예약 필요',note:'혈액검사 결과를 보고 처방하므로 짧은 일정에는 불리.',q:'クリニーク大阪心斎橋'},
+ h:'웹에서 확인',lang:'jp',tourist:'ask',p4:30800,
+ pt:'1펜 7,700엔 (4펜 30,800엔)',fee:'채혈 포함 절차',fee0:false,cert:'문의',walk:false,online:false,
+ how:'예약 필요',note:'혈액검사 결과를 보고 처방하므로 짧은 일정에는 불리. 1펜 단위라 4펜이면 비싼 편.',q:'クリニーク大阪心斎橋'},
 
-// ── 후쿠오카
+// ── 후쿠오카 (2026.11.25 공개 자료 기준)
 {c:'후쿠오카',n:'슬림클리닉 텐진점',j:'オープンクリニック 天神院',st:'텐진 1-2-12 메트라이프 텐진빌딩 4층',
- h:'9:00~19:00 · 30분 단위 온라인 예약',lang:'form',tourist:'yes',p4:10700,
+ h:'예약 시간 10:00~18:00 · 30분 단위 온라인 예약',lang:'form',tourist:'yes',p4:10700,
  pt:'4펜 10,700엔 · 12펜 29,400엔',fee:'처방 시 0원 (미처방 5,500엔)',fee0:true,cert:'3,300엔 (영문 가능)',walk:false,online:false,
- how:'한국어 홈페이지 예약 · 전화 예약 불가',note:'여권 원본 지참. 통역 직원 없음. 관광객 진료를 밝힌 후쿠오카 병원 중 가장 저렴.',q:'オープンクリニック 天神'},
+ how:'한국어 홈페이지 예약 (그 자리에서 확정) · 전화 예약 불가',note:'여권 원본 지참. 통역 직원 없음. 관광객 진료를 밝힌 후쿠오카 병원 중 가장 저렴. 12/30까지 예약 가능(11/25 기준).',q:'オープンクリニック 天神'},
 {c:'후쿠오카',n:'모데나 클리닉 텐진 본원',j:'モデナクリニック 天神本院',st:'니시테쓰 후쿠오카(텐진)역 도보 3분 · 다이묘 2-1-7 FPG links DAIMYO 4층',
  h:'9:30~18:00 · 부정기 휴무',lang:'form',tourist:'yes',p4:12500,
- pt:'4펜 12,500엔 · 5mg 4펜 22,800엔',fee:'0원',fee0:true,cert:'영문 처방내용 확인서 무료',walk:false,online:false,
- how:'공식 LINE 예약만 가능',note:'한국어 페이지·문진표, 진찰은 일본어. 예약 없이 가면 약 못 받음. 비고란에 용량·개수 적기.',q:'モデナクリニック 天神'},
+ pt:'4펜 12,500엔 · 12펜 37,500엔',fee:'0원',fee0:true,cert:'영문 처방내용 확인서 무료',walk:false,online:false,
+ how:'공식 LINE 예약만 (웹 예약 중지)',note:'12/11까지 접수 마감, 12/12 이후 날짜만 신청 가능(11/25 기준). 한국어 페이지·문진표, 진찰은 일본어. 예약 없이 가면 약 못 받음.',q:'モデナクリニック 天神'},
 {c:'후쿠오카',n:'모데나 클리닉 후쿠오카 공항점',j:'モデナクリニック 空港店',st:'지하철 후쿠오카공항역 4번 출구 도보 8분',
  h:'10:00~18:00 · 여는 날만 운영',lang:'form',tourist:'yes',p4:12500,
- pt:'4펜 12,500엔',fee:'0원',fee0:true,cert:'영문 확인서 무료',walk:false,online:false,
- how:'공식 LINE 예약',note:'귀국 직전 들르기 좋음. 11/24까지 접수 마감(11/17 기준) — 운영일 확인 필수.',q:'モデナクリニック 空港'},
+ pt:'4펜 12,500엔 · 12펜 37,500엔',fee:'0원',fee0:true,cert:'영문 확인서 무료',walk:false,online:false,
+ how:'공식 LINE 예약만',note:'귀국 직전 들르기 좋음. 본원과 같이 12/11까지 마감 — 운영일과 빈자리 확인 필수.',q:'モデナクリニック 空港'},
 {c:'후쿠오카',n:'바바 토털케어 클리닉',j:'ばばトータルケアクリニック',st:'가스가시 (후쿠오카시 밖)',
  h:'월~토 9~13시 · 월·화·목·금 14:30~18시 · 일·공휴일 휴진',lang:'form',tourist:'yes',p4:12800,
- pt:'2펜 6,400엔 · 4펜 12,800엔 · 5mg 4펜 18,000엔',fee:'문의',fee0:false,cert:'문의',walk:false,online:false,
- how:'예약 필수 (무예약 방문 불가)',note:'한국어 공지 게시. 해외 거주자 예약 12/28까지 마감(11/17 기준). 보냉제·보냉백 유료.',q:'ばばトータルケアクリニック'},
+ pt:'2펜 6,400엔 · 4펜 12,800엔 · 12펜 38,400엔',fee:'문의',fee0:false,cert:'문의',walk:false,online:false,
+ how:'예약 필수 (무예약 방문 불가)',note:'12월 예약 전체 마감, 1월은 아직 안 열림(11/25 기준). 한국어 공지 게시. 보냉제·보냉백 유료.',q:'ばばトータルケアクリニック'},
 {c:'후쿠오카',n:'메디컬 미용 클리닉 후쿠오카',j:'メディカル美容クリニック福岡',st:'니시테쓰 텐진역 도보 5분 · 다이묘 1-14-8 바르비종93 6층',
  h:'10:00~18:00',lang:'jp',tourist:'yes',p4:13000,
- pt:'4펜 13,000엔',fee:'약 구매 시 0원 (혈액검사 3,300엔 필요 시)',fee0:true,cert:'문의',walk:false,online:true,
- how:'공식 LINE에 「来院希望」 보내고 방문',note:'비대면 진료·배송 가능(배송비 별도). 같은 건물 3층 토털 스킨 클리닉과 헷갈리지 않기.',q:'メディカル美容クリニック 福岡 大名'},
+ pt:'4펜 13,000엔 · 12펜 39,000엔',fee:'약 구매 시 0원 (혈액검사 3,300엔 필요 시)',fee0:true,cert:'문의',walk:false,online:true,
+ how:'공식 LINE에 「来院希望」 보내고 방문',note:'비대면 진료·일본 국내 냉장 배송 가능(배송비 별도). 같은 건물 3층 토털 스킨 클리닉과 헷갈리지 않기.',q:'メディカル美容クリニック 福岡 大名'},
 {c:'후쿠오카',n:'미라이 메디컬 클리닉',j:'MiRAI MEDICAL CLINIC',st:'나카스카와바타역 6·7번 출구 직결 · 하카타 리버레인 1층',
  h:'10:00~14:00, 15:30~19:00',lang:'form',tourist:'yes',p4:13650,
- pt:'4펜 12,000엔 + 첫 상담료 1,650엔',fee:'첫 1,650엔 · 2회차 990엔',fee0:false,cert:'진단서 3,300엔',walk:false,online:false,
- how:'완전 예약제 · LINE 문의 권장',note:'한국어 안내 페이지. 15분 이상 지각·무단 취소 시 진료 거절 가능. 공항선 직결.',q:'MiRAI MEDICAL CLINIC 博多'},
+ pt:'4펜 12,000엔 + 첫 상담료 1,650엔 · 12펜 37,650엔',fee:'첫 1,650엔 · 2회차 990엔',fee0:false,cert:'진단서 3,300엔',walk:false,online:false,
+ how:'완전 예약제 · LINE 문의 권장',note:'12/16까지 빈자리 없음, 첫 빈자리 12/17·18(11/25 기준). 한국어 안내 페이지. 15분 이상 지각·무단 취소 시 진료 거절 가능.',q:'MiRAI MEDICAL CLINIC 博多'},
 {c:'후쿠오카',n:'폰타나 클리닉 텐진',j:'FONTANA CLINIC',st:'니시테쓰 텐진역 남쪽 출구 · 텐진미나미역 도보 7분 · 이마이즈미 CASA FONTANA 2층',
  h:'매일 10:00~19:00 (토·일·공휴일 진료)',lang:'staff',tourist:'yes',p4:15800,
- pt:'4펜 15,800엔 · 12펜 46,200엔',fee:'0원',fee0:true,cert:'처방전 3,000엔',walk:false,online:true,
- how:'카카오톡(fontanaclinic) · 웹 예약 · Zoom 온라인 진료',note:'한국어 직원 매일 근무. 보냉백·아이스팩 무료. 온라인은 진찰·배송 2,500엔 추가, 대마도 숙소까지 배송. 웹 예약은 12월 초부터 빈자리(11/14 기준).',q:'FONTANA CLINIC 福岡',url:'https://fontana-clinic.jp/kr/'},
+ pt:'4펜 15,800엔 · 12펜 46,200~47,400엔 (자료마다 다름, 문의)',fee:'0원',fee0:true,cert:'처방전 3,000엔',walk:false,online:true,
+ how:'카카오톡(fontanaclinic) · 웹 예약 · Zoom 온라인 진료',note:'한국어 직원 매일 근무. 보냉백·아이스팩 무료. 12월은 일부 날짜만, 1/5 이후는 대부분 빈자리(11/25 기준). 온라인은 진찰·배송 2,500엔 추가, 대마도 숙소까지 배송.',q:'FONTANA CLINIC 福岡',url:'https://fontana-clinic.jp/kr/'},
+{c:'후쿠오카',n:'CoCo셀 메디컬 클리닉',j:'CoCoセルメディカルクリニック',st:'나카스카와바타',
+ h:'10:00~13:30, 15:00~18:30',lang:'jp',tourist:'yes',p4:17600,
+ pt:'4펜 17,600엔 · 12펜 52,800엔',fee:'무료',fee0:true,cert:'문의',walk:false,online:false,
+ how:'전날까지 예약 권장',note:'재고 한정이라 미리 연락 필요. 한국어 지원 안내는 확인 못 함.',q:'CoCoセルメディカルクリニック 中洲川端'},
 {c:'후쿠오카',n:'라피스 클리닉 텐진',j:'LAPIS CLINIC TENJIN',st:'텐진',
  h:'웹에서 확인',lang:'jp',tourist:'yes',p4:17000,
  pt:'4펜 13,000엔 + 해외 거주자 초진 4,000엔',fee:'해외 거주자 초진 4,000엔',fee0:false,cert:'문의',walk:false,online:false,
@@ -214,7 +230,7 @@ const C = [
 {c:'후쿠오카',n:'미셀 클리닉 후쿠오카점',j:'ミセルクリニック 福岡院',st:'니시테쓰 텐진역 도보 3분 · 다이묘 2-7-3 3층',
  h:'평일 10:30~18:30 · 주말·공휴일 9:30~17:30',lang:'jp',tourist:'ask',p4:12000,
  pt:'4펜 12,000엔',fee:'0원',fee0:true,cert:'문의',walk:false,online:false,
- how:'예약 폼 + 전화 확인 · LINE 문의',note:'BMI 18.5 이하는 처방 불가.',q:'ミセルクリニック 福岡'},
+ how:'예약 폼 + 전화 확인 · LINE 문의',note:'BMI 18.5 이하는 처방 불가. 관광객 진료 안내 없음.',q:'ミセルクリニック 福岡'},
 {c:'후쿠오카',n:'클라라 미용피부과 텐진점',j:'クララ美容皮膚科 天神',st:'지하철 텐진역 도보 3분',
  h:'11:00~20:00',lang:'jp',tourist:'ask',p4:17600,
  pt:'4펜 17,600엔',fee:'문의',fee0:false,cert:'문의',walk:false,online:false,
@@ -226,20 +242,19 @@ const C = [
 {c:'후쿠오카',n:'빌라 뷰티 클리닉 하카타점',j:'ヴィラビューティクリニック 博多',st:'하카타역 도보 3분',
  h:'10:00~22:00',lang:'jp',tourist:'ask',p4:20000,
  pt:'4펜 20,000엔',fee:'문의',fee0:false,cert:'문의',walk:false,online:false,
- how:'예약',note:'밤 10시까지 진료. 관광객 대응 미확인.',q:'ヴィラビューティクリニック 博多'},
-{c:'후쿠오카',n:'아톨 클리닉 하카타점',j:'アトルクリニック 博多',st:'하카타역 도보 1분',
- h:'웹에서 확인',lang:'jp',tourist:'ask',p4:24640,
- pt:'4펜 24,640엔',fee:'문의',fee0:false,cert:'문의',walk:false,online:false,
- how:'예약',note:'관광객 대응 미확인.',q:'アトルクリニック 博多'}
+ how:'예약',note:'밤 10시까지 진료. 관광객 대응 미확인.',q:'ヴィラビューティクリニック 博多'}
 ];
 
 const AVOID = [
- ['토털 스킨 클리닉 후쿠오카 텐진점','마운자로 처방만을 위한 진찰은 안 함 (같은 건물 6층 메디컬 미용 클리닉과 헷갈림 주의)'],
- ['나나이로 클리닉 (후쿠오카 텐진)','약만 사는 진료 불가. 처방 없이 상담만 받아도 진찰·지도료 11,000엔'],
- ['하카타 에키마에도리 주오 클리닉','병원 안에서 1개씩 주사, 약을 가져갈 수 없음'],
- ['이스트 에키마에 클리닉 하카타점','비만 외래는 남성만 진료'],
- ['하카타에키히가시 클리닉','BMI 22 미만 처방 불가, 평일 대면만']
+ ['후쿠오카','아톨 클리닉 하카타점','해외에서 수입한 약이라고 적혀 있음 — 일본 허가 마운자로인지 확인 필요 (한국 반입 조건과 직결)'],
+ ['후쿠오카','토털 스킨 클리닉 텐진점','마운자로 처방만을 위한 진찰은 안 함 (같은 건물 6층 메디컬 미용 클리닉과 헷갈림 주의)'],
+ ['후쿠오카','나나이로 클리닉 (텐진)','약만 사러 가는 진료는 안 받음 (11월 신규 4펜 19,200엔)'],
+ ['후쿠오카','하카타 에키마에도리 주오 클리닉','병원 안에서 1개씩 주사, 약을 가져갈 수 없음'],
+ ['후쿠오카','이스트 에키마에 클리닉 하카타점','비만 외래는 남성만 진료'],
+ ['후쿠오카','하카타에키히가시 클리닉','BMI 22 미만 처방 불가, 관광객 진료 확인 안 됨'],
+ ['도쿄','UB 클리닉 긴자','4펜 9,000엔이지만 일본어 소통이 어려우면 안내하지 않는다고 적혀 있음']
 ];
+
 
 const LANG = {
  doctor:{t:'한국어 원장 직접 진료',c:'bg-leaf',ko:true},
@@ -288,7 +303,7 @@ function mini(label,n,unit,sub){return `<div class="rounded-2xl bg-card p-3"><di
  <div class="text-[11px] text-muted mt-1">${sub}</div></div>`}
 function li(color,html){return `<li class="flex gap-2"><span class="dot bg-${color} mt-[7px]"></span><span>${html}</span></li>`}
 function step(n,t,b){return `<div class="rounded-2xl bg-card p-4"><div class="flex items-center gap-2 mb-2"><span class="num w-7 h-7 rounded-full bg-deep text-white grid place-items-center text-[14px]">${n}</span><b class="text-[15.5px]">${t}</b></div><div class="text-[13.5px] leading-relaxed">${b}</div></div>`}
-function disclaimer(){return `<div class="rounded-2xl bg-card px-4 py-3 text-[12px] text-muted leading-relaxed"><b class="text-danger">⚠️ 2026년 11월 18일 현재 정보예요. 규정·가격·병원 운영은 수시로 바뀌니, 가기 전에 관세청(125)과 병원에 꼭 재확인하세요.</b><br>본 앱은 2026년 11월 기준 공개된 의료기관 안내 및 식약처·관세청 기준을 정리한 참고용 정보이며, 실제 처방 여부와 용량은 현지 의사의 진료 판단에 따릅니다.</div>`}
+function disclaimer(){return `<div class="rounded-2xl bg-card px-4 py-3 text-[12px] text-muted leading-relaxed"><b class="text-danger">⚠️ 2026년 11월 26일 현재 정보예요. 규정·가격·병원 운영은 수시로 바뀌니, 가기 전에 관세청(125)과 병원에 꼭 재확인하세요.</b><br>본 앱은 2026년 11월 기준 공개된 의료기관 안내 및 식약처·관세청 기준을 정리한 참고용 정보이며, 실제 처방 여부와 용량은 현지 의사의 진료 판단에 따릅니다.</div>`}
 
 /* ═══════════════  탭 1: 가이드  ═══════════════ */
 function vGuide(){
@@ -359,11 +374,11 @@ function vClinic(){
   </div>
   <div id="list" class="space-y-2"></div>
   <div class="rounded-2xl bg-card p-4">
-   <div class="flex items-center gap-2 mb-2"><span class="dot bg-danger"></span><b class="text-[14.5px]">헛걸음 주의 (후쿠오카)</b></div>
-   <ul class="space-y-2 text-[13px] leading-relaxed">${AVOID.map(([n,w])=>`<li><b>${n}</b><div class="text-muted">${w}</div></li>`).join('')}</ul>
+   <div class="flex items-center gap-2 mb-2"><span class="dot bg-danger"></span><b class="text-[14.5px]">헛걸음 주의</b></div>
+   <ul class="space-y-2 text-[13px] leading-relaxed">${AVOID.filter(([c])=>st.city==='전체'||c===st.city).map(([c,n,w])=>`<li><b>${n}</b> <span class="text-[11.5px] text-muted">${c}</span><div class="text-muted">${w}</div></li>`).join('')||'<li class="text-muted">이 도시는 아직 없음</li>'}</ul>
    <div class="text-[12px] text-muted mt-2">DMM 온라인 클리닉 등 일본 거주자 전용 비대면 서비스는 여행자가 이용할 수 없어요.</div>
   </div>
-  <p class="text-[11.5px] text-muted px-1 leading-relaxed">가격은 2.5mg 4펜(1개월) 첫 방문 기준, 별도 표시가 없으면 소비세 포함. 2026.11.17~18 공개 자료·병원 공식 안내·사용자 제공 자료를 모은 것이라 바뀔 수 있어요. '관광객 진료 공식 확인'이 꺼진 병원은 외국인 처방 여부를 먼저 문의하세요.</p>
+  <p class="text-[11.5px] text-muted px-1 leading-relaxed">가격은 2.5mg 4펜(1개월) 첫 방문 기준, 별도 표시가 없으면 소비세 포함. 2026.11.23~25 공개 자료·병원 공식 안내·사용자 제공 자료를 모은 것이라 바뀔 수 있어요. 예약 마감·빈자리는 특히 빨리 바뀌니 꼭 직접 확인하세요. '관광객 진료 공식 확인'이 꺼진 병원은 외국인 처방 여부를 먼저 문의하세요.</p>
  </section>`;
 }
 function fchip(k,t){return `<button class="fchip px-3 py-1.5 rounded-full bg-card text-[12.5px] font-semibold" aria-pressed="${st[k]}" onclick="setF('${k}',!st.${k})">${t}</button>`}
@@ -514,6 +529,6 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script src="/v.js" data-v="v4" defer></script>
+<script src="/v.js" data-v="v5" defer></script>
 </body>
 </html>
