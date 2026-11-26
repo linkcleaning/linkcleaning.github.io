@@ -1064,7 +1064,9 @@ export function PartThumb({ item }: { item: Item }) {
 }
 
 /** 얼굴만 (리더보드 · 지도 아이콘) */
-export const picOf = (look?: Look) => (look?.pic && look.pic !== 'none' ? look.pic : null);
+// 손그림 그림 캐릭터는 껐어요 (옷·헤어를 입히는 펜 선 캐릭터로 통일)
+const PIC_ON = false as boolean;
+export const picOf = (look?: Look) => (PIC_ON && look?.pic && look.pic !== 'none' ? look.pic : null);
 export const picUrl = (pic: string) => `${BASE}doodle/${pic}.png`;
 
 export function HeadSvg({ look }: { look: Look }) {

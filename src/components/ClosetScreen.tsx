@@ -13,7 +13,6 @@ import { Coin, CoinBadge } from './ui';
 
 type Tab = 'pic' | 'my' | 'new' | ItemCat;
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'pic', label: '그림' },
   { id: 'my', label: 'My' },
   { id: 'new', label: 'New' },
   ...(Object.keys(CAT_LABEL) as ItemCat[]).map((c) => ({ id: c as Tab, label: CAT_LABEL[c] })),
@@ -25,7 +24,7 @@ export default function ClosetScreen({ open, onClose }: { open: boolean; onClose
 
 function Closet({ onClose }: { onClose: () => void }) {
   const { snap, me, backend } = useFamily();
-  const [tab, setTab] = useState<Tab>('pic');
+  const [tab, setTab] = useState<Tab>('my');
   const [trying, setTrying] = useState<Item | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
