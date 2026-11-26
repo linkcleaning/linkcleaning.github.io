@@ -7,12 +7,13 @@ import { ChevronLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import { CAT_LABEL, Gender, isOwned, Item, ItemCat, ITEM_BY_ID, ITEMS } from '../lib/items';
-import { Look, roleOf } from '../lib/types';
-import CharacterAvatar, { PartThumb } from './CharacterAvatar';
+import { Look, PICS, roleOf } from '../lib/types';
+import CharacterAvatar, { PartThumb, picOf, picUrl } from './CharacterAvatar';
 import { Coin, CoinBadge } from './ui';
 
-type Tab = 'my' | 'new' | ItemCat;
+type Tab = 'pic' | 'my' | 'new' | ItemCat;
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'pic', label: '그림' },
   { id: 'my', label: 'My' },
   { id: 'new', label: 'New' },
   ...(Object.keys(CAT_LABEL) as ItemCat[]).map((c) => ({ id: c as Tab, label: CAT_LABEL[c] })),
@@ -24,7 +25,7 @@ export default function ClosetScreen({ open, onClose }: { open: boolean; onClose
 
 function Closet({ onClose }: { onClose: () => void }) {
   const { snap, me, backend } = useFamily();
-  const [tab, setTab] = useState<Tab>('my');
+  const [tab, setTab] = useState<Tab>('pic');
   const [trying, setTrying] = useState<Item | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,7 +33,7 @@ function Closet({ onClose }: { onClose: () => void }) {
   const my = snap?.members[me];
 
   const list = useMemo(() => {
-    if (!my) return [];
+    if (!my || tab === 'pic') return [];
     if (tab === 'my') {
       const worn = Object.values(my.look).map((id) => ITEM_BY_ID[id]).filter((i) => i && i.style !== 'none');
       const bought = my.owned.map((id) => ITEM_BY_ID[id]).filter((i) => i && !Object.values(my.look).includes(i.id));
@@ -92,7 +93,7 @@ function Closet({ onClose }: { onClose: () => void }) {
       {/* 미리보기 */}
       <div className="relative flex h-[300px] shrink-0 items-center justify-center">
         <div className="absolute bottom-[34px] h-9 w-48 rounded-[50%] bg-[#E6F0EC]" />
-        <CharacterAvatar member={me} look={preview} size={210} shadow={false} noImage state={trying ? 'walking' : 'idle'} />
+        <CharacterAvatar member={me} look={preview} size={210} shadow={false} noImage forceSvg={!!trying} state={trying ? 'walking' : 'idle'} />
         {trying && (
           <div className="absolute left-5 top-4 rounded-full bg-gold-soft px-3 py-1 text-[12px] font-bold text-gold-deep">입어보는 중</div>
         )}
@@ -128,10 +129,10 @@ function Closet({ onClose }: { onClose: () => void }) {
       <div className="flex-1 overflow-y-auto border-t border-line bg-mist px-5 pb-28 pt-4">
         <div className="mb-4 flex items-center justify-between rounded-full bg-[#EEF0F2] py-1.5 pl-5 pr-1.5">
           <span className="text-[16px] font-extrabold text-ink">
-            {TABS.find((t) => t.id === tab)?.label}
-            <span className="ml-1.5 text-[13px] font-semibold text-sub">{list.length}</span>
+            {tab === 'pic' ? '그림 캐릭터' : TABS.find((t) => t.id === tab)?.label}
+            {tab !== 'pic' && <span className="ml-1.5 text-[13px] font-semibold text-sub">{list.length}</span>}
           </span>
-          {tab !== 'my' && tab !== 'foot' && (
+          {tab !== 'my' && tab !== 'foot' && tab !== 'pic' && (
             <div className="flex gap-1">
               {([['all', '전체'], ['m', '남자'], ['f', '여자']] as const).map(([k, l]) => (
                 <button
@@ -146,6 +147,34 @@ function Closet({ onClose }: { onClose: () => void }) {
             </div>
           )}
         </div>
+        {tab === 'pic' && (
+          <div className="grid grid-cols-3 gap-2.5">
+            <button
+              onClick={() => backend.updateMember(me, { look: { ...my.look, pic: 'none' } })}
+              className="flex aspect-square flex-col items-center justify-center rounded-[18px] p-2 text-center text-[12px] font-bold leading-tight text-ink/80 active:scale-95"
+              style={{ background: !picOf(my.look) ? '#D3EEE5' : '#FFFFFF' }}
+            >
+              <span className="mb-1 text-[26px]">👕</span>옷 입히기
+              <br />
+              캐릭터
+            </button>
+            {PICS.map((p) => (
+              <button
+                key={p}
+                onClick={() => backend.updateMember(me, { look: { ...my.look, pic: p } })}
+                className="flex aspect-square items-end justify-center overflow-hidden rounded-[18px] p-1.5 active:scale-95"
+                style={{ background: my.look.pic === p ? '#D3EEE5' : '#FFFFFF' }}
+              >
+                <img src={picUrl(p)} alt="" className="h-full w-full object-contain" draggable={false} />
+              </button>
+            ))}
+          </div>
+        )}
+        {tab !== 'pic' && picOf(my.look) && (
+          <div className="mb-3 rounded-2xl bg-paper px-4 py-3 text-[13px] font-semibold leading-snug text-sub">
+            지금은 그림 캐릭터라 옷이 안 보여요. 눌러서 입어 볼 수는 있고, 늘 보이게 하려면 ‘그림’ 탭에서 ‘옷 입히기 캐릭터’를 고르세요.
+          </div>
+        )}
         <div className="grid grid-cols-4 gap-2.5">
           {list.map((it) => {
             const worn = my.look[it.cat] === it.id;

@@ -12,7 +12,11 @@ export interface Look {
   shoes: string;
   acc: string;
   foot?: string; // 발자국 모양
+  pic?: string; // 손그림 캐릭터(d1~d15) · 'none'이면 옷 입히는 캐릭터
 }
+
+/** 손그림 캐릭터 그림 (public/doodle/d1~d15.png) */
+export const PICS = Array.from({ length: 15 }, (_, i) => `d${i + 1}`);
 
 export interface RosterEntry {
   id: RoleId;
@@ -26,14 +30,14 @@ export interface RosterEntry {
 
 /** 길쭈기 맞고 · 링크 더비와 같은 이름 그대로 */
 export const ROSTER: RosterEntry[] = [
-  { id: 'link', nick: '링크돌이', g: 'm', real: '한승우', color: '#0F9D8F', soft: '#D5F3EF', look: { hair: 'h_wavy_br', top: 't_long_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_leaf' } },
-  { id: 'hana', nick: '하나토탈이', g: 'm', real: '안영삼', color: '#6BA319', soft: '#E6F4D2', look: { hair: 'h_short_bk', top: 't_tee_green', bottom: 'b_cargo', shoes: 's_black', acc: 'a_bucket' } },
-  { id: 'return', nick: '리턴팩토리', g: 'm', real: '한정호', color: '#5C7584', soft: '#E1E8EC', look: { hair: 'h_side_bk', top: 't_hood_gray', bottom: 'b_jogger', shoes: 's_black', acc: 'a_cap_gray' } },
-  { id: 'kihun', nick: '기훈짱', g: 'm', real: '김기훈', color: '#F27A12', soft: '#FFE8D3', look: { hair: 'h_buzz', top: 't_tee_orange', bottom: 'b_shorts', shoes: 's_runner', acc: 'a_band' } },
-  { id: 'gas', nick: '까스돌이', g: 'm', real: '맹길이', color: '#1E88E5', soft: '#DCEBFC', look: { hair: 'h_short_br', top: 't_long_blue', bottom: 'b_slacks', shoes: 's_black', acc: 'a_flame' } },
-  { id: 'soon', nick: '링크순이', g: 'f', real: '이은경', color: '#8E63D9', soft: '#ECE3FA', look: { hair: 'h_bun_br', top: 't_cardigan_y', bottom: 'b_skirt', shoes: 's_flat', acc: 'a_earring' } },
-  { id: 'pink', nick: '핑크공주', g: 'f', real: '한정민', color: '#E9468F', soft: '#FDE0EE', look: { hair: 'h_long_br', top: 't_dress_flower', bottom: 'b_pleat', shoes: 's_mary', acc: 'a_crown' } },
-  { id: 'cream', nick: '크림어스', g: 'f', real: '박시은', color: '#C58B4E', soft: '#F7EBDD', look: { hair: 'h_wave_br', top: 't_blouse_white', bottom: 'b_long_skirt', shoes: 's_flat', acc: 'a_chef' } },
+  { id: 'link', nick: '링크돌이', g: 'm', real: '한승우', color: '#0F9D8F', soft: '#D5F3EF', look: { hair: 'h_wavy_br', top: 't_long_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_leaf', pic: 'd2' } },
+  { id: 'hana', nick: '하나토탈이', g: 'm', real: '안영삼', color: '#6BA319', soft: '#E6F4D2', look: { hair: 'h_short_bk', top: 't_tee_green', bottom: 'b_cargo', shoes: 's_black', acc: 'a_bucket', pic: 'd8' } },
+  { id: 'return', nick: '리턴팩토리', g: 'm', real: '한정호', color: '#5C7584', soft: '#E1E8EC', look: { hair: 'h_side_bk', top: 't_hood_gray', bottom: 'b_jogger', shoes: 's_black', acc: 'a_cap_gray', pic: 'd11' } },
+  { id: 'kihun', nick: '기훈짱', g: 'm', real: '김기훈', color: '#F27A12', soft: '#FFE8D3', look: { hair: 'h_buzz', top: 't_tee_orange', bottom: 'b_shorts', shoes: 's_runner', acc: 'a_band', pic: 'd14' } },
+  { id: 'gas', nick: '까스돌이', g: 'm', real: '맹길이', color: '#1E88E5', soft: '#DCEBFC', look: { hair: 'h_short_br', top: 't_long_blue', bottom: 'b_slacks', shoes: 's_black', acc: 'a_flame', pic: 'd6' } },
+  { id: 'soon', nick: '링크순이', g: 'f', real: '이은경', color: '#8E63D9', soft: '#ECE3FA', look: { hair: 'h_bun_br', top: 't_cardigan_y', bottom: 'b_skirt', shoes: 's_flat', acc: 'a_earring', pic: 'd3' } },
+  { id: 'pink', nick: '핑크공주', g: 'f', real: '한정민', color: '#E9468F', soft: '#FDE0EE', look: { hair: 'h_long_br', top: 't_dress_flower', bottom: 'b_pleat', shoes: 's_mary', acc: 'a_crown', pic: 'd12' } },
+  { id: 'cream', nick: '크림어스', g: 'f', real: '박시은', color: '#C58B4E', soft: '#F7EBDD', look: { hair: 'h_wave_br', top: 't_blouse_white', bottom: 'b_long_skirt', shoes: 's_flat', acc: 'a_chef', pic: 'd7' } },
 ];
 
 export const BASE_IDS = ROSTER.map((r) => r.id);
