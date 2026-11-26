@@ -46,6 +46,7 @@
 정리 2줄(==핵심==) → 상담 안내 1줄(링크클린·이케이클린만) → 독자에게 질문 1줄
 ```
 - 단순하게: 강조(!! ==)는 글 전체 8~14곳, 색은 블로그마다 하나. 이모지는 ✔ 만. 문장은 짧게, 어려운 말은 풀어서.
+- 🎨 **그림 2장은 디자인실이 만든다**(대표님 11/26 "블로그 이미지 그럴싸하게 — 디자인팀도 있는데", 기준: 쭌쭌맘 표지·비교 그림): 글마다 `ai-secretary/data/blogimg/<YYYY-MM-DD>-<blog>.json` 설정을 쓰고 `NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/blog_images.cjs <설정.json> ai-secretary/data/blogimg <YYYY-MM-DD>-<blog>` → ① `-cover.jpg` 표지(캐릭터 + 큰 제목 15자 이내 + 알약 부제 + 키워드 라벨 3~5개, 링크클린은 대표님 닮은 캐릭터 스티커 linkclean-cut/<감정>.png 중 글 분위기에 맞는 것) ② `-compare.jpg` 비교 인포그래픽(집에서 vs 전문가, 이전 vs 이후, A vs B — 칸마다 아이콘·짧은 이름·설명 3개, 결론 한 줄). 글 JSON `photos` 에 두 경로를 넣고 본문 도입 약속 문장 바로 뒤 `[사진 1: 캡션]`, 표 바로 뒤 `[사진 2: 캡션]`. 현장 사진이 있으면 현장 사진이 [사진 1]이고 표지는 [사진 2]. 디자인실은 두 그림을 직접 열어 글자 잘림·오타·겹침을 확인하고, 내용이 글과 정확히 맞아야 한다(가격·전화·지어낸 숫자 금지). 드리미나 그림은 선택(로그인·무료 크레딧 있을 때만).
 - **미리보기 필수**: 작성 뒤 `NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/blog_preview.cjs <글.json> <linkclean|ek|salim> ai-secretary/data/preview/<YYYY-MM-DD>-<blog>.png [json 경로]` 로 휴대폰 화면 그림을 만들고, **검토자는 이 그림을 직접 열어 보고** 채점한다(글자 깨짐·빨간 '사진 파일 없음' 상자·너무 긴 문단·강조 과다는 감점). 그림 경로는 status 항목 images 에 넣어 비서실 화면 「내용 보기」에 보이게 한다. 미리보기 파일은 30일 지나면 지운다.
 
 ## 4. 100점표 (검토자가 항목별 점수와 한 줄 이유를 남긴다)

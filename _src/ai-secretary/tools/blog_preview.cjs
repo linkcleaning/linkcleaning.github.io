@@ -25,7 +25,7 @@ const inline = (s) => esc(s)
   .replace(/!!(.+?)!!/g, '<b class="o">$1</b>')
   .replace(/==(.+?)==/g, '<b class="h">$1</b>')
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const fileUrl = (p) => (/^https?:/.test(p) ? p : 'file://' + path.resolve(root, p.replace(/^\//, '')));
+const fileUrl = (p) => { p = typeof p === 'object' ? p.url : p; if (/^https:\/\/linkcleaning\.github\.io\//.test(p)) p = p.replace(/^https:\/\/linkcleaning\.github\.io\//, ''); if (/^https?:/.test(p)) return p; p = p.replace(/^\//, ''); if (/^data\//.test(p)) p = 'ai-secretary/' + p; return 'file://' + path.resolve(root, p); };
 
 const photos = (post.photos || []).slice();
 const lines = String(post.body || '').split('\n');
@@ -42,7 +42,7 @@ while (i < lines.length) {
     html += '<table>' + cells.map((r, k) => '<tr>' + r.map((c) => (k ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`)).join('') + '</tr>').join('') + '</table>';
     continue;
   }
-  const ph = /^\[사진\s*(\d+)\]/.exec(l);
+  const ph = /^\[사진\s*(\d+)[^\]]*\]/.exec(l);
   if (ph) {
     const p = photos[Number(ph[1]) - 1];
     html += p ? `<div class="fig"><img src="${fileUrl(p)}"></div>` : `<div class="fig miss">[사진 ${ph[1]} — 파일 없음: 발행 전 확인]</div>`;
@@ -57,7 +57,7 @@ while (i < lines.length) {
 // 대표 그림 자리: 도입부(첫 빈 줄 2개 뒤) 다음에 cover 카드
 const cover = post.cover || {};
 const charImg = THEME.char && fs.existsSync(path.resolve(root, THEME.char)) ? fileUrl(THEME.char) : '';
-const coverHtml = cover.title
+const coverHtml = cover.title && !photos.length
   ? `<div class="cover"><div class="ct">${esc(cover.title)}</div>${cover.sub ? `<div class="cs">${esc(cover.sub)}</div>` : ''}${charImg ? `<img src="${charImg}">` : ''}<div class="cl">${(cover.labels || []).map((x) => `<span>${esc(x)}</span>`).join('')}</div><div class="cn">대표 그림 자리 (실제 그림은 올릴 때 만듦)</div></div>`
   : '';
 let parts = html.split('<div class="gap"></div>');
