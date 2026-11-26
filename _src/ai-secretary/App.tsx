@@ -3100,13 +3100,12 @@ function EkCard({ data, toast, today, hubPin }: { data: EkData | null; toast: (m
     <section className={card}>
       <SectionTitle icon={Sparkles} title="이케이클린 · 제주 전역 여성기업" right={data?.date ? <span className="text-[11px] text-slate-400">{Number(data.date.slice(5, 7))}/{Number(data.date.slice(8))} 준비</span> : undefined} />
       {!fresh ? (
-        <p className="text-sm leading-relaxed text-slate-400">화·목 오후에 이케이클린 블로그·플레이스 소식·인스타 글을 링크클린과 다른 주제·말투로 준비해요. 제주도 전역을 다루고, 목요일엔 홈페이지에 동네 페이지도 하나씩 늘려요.</p>
+        <p className="text-sm leading-relaxed text-slate-400">평일 오후에 이케이클린 블로그·플레이스 소식을 링크클린과 다른 주제·말투로 준비해요. 제주도 전역을 다루고, 목요일엔 홈페이지에 동네 페이지도 하나씩 늘려요.</p>
       ) : (
         <div className="space-y-2">
           {data?.blog && <Block id="b" label={`블로그${data.blog.keyword ? ` · #${data.blog.keyword}` : ''}`} title={data.blog.title} body={data.blog.body} cp="all" />}
           {data?.place && <Block id="p" label="📍 이케이클린 플레이스 소식" title={data.place.title} body={data.place.body} />}
           {data?.place && <PlaceApprove id={`ek-${data.date}`} place="ek" title={data.place.title} body={data.place.body} hubPin={hubPin} toast={toast} />}
-          {data?.insta && <Block id="i" label="인스타 캡션" body={data.insta} cp="body" />}
           {data?.areaPage && (
             <a href={data.areaPage} target="_blank" rel="noreferrer" className="block rounded-full bg-[#191919] py-3 text-center text-sm font-extrabold text-cw">새 동네 페이지 보기 ›</a>
           )}
