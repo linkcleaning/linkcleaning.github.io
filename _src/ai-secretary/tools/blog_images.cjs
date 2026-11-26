@@ -8,6 +8,7 @@
      "compare":{"title":"[정리] 배수구 냄새, 집에서 vs 전문가",
        "left":{"head":"집에서 (가벼운 냄새)","items":[{"icon":"🪥","label":"트랩 닦기","desc":"한 달에 한 번"}]},
        "right":{"head":"전문가 (계속 날 때)","items":[...]}, "conclusion":"결론: ..."}}
+   ③ (선택) 노하우 지도 "points":{"title","sub","items":[{"icon","label","check":"확인하는 법","fix":"해결"}] 최대 6개,"conclusion"} → -points.jpg
    만든 뒤 디자인실은 그림을 직접 열어 글자 잘림·오타·겹침을 확인한다(DESIGN_PLAYBOOK 4-2). 가격·전화번호·지어낸 숫자 금지. */
 const fs = require('fs');
 const path = require('path');
@@ -65,6 +66,24 @@ function compareHtml(c) {
 </div>`;
 }
 
+function pointsHtml(c) {
+  const items = (c.items || []).slice(0, 6);
+  return `<div style="width:1200px;${font}background:${T.bg1};padding:34px 36px;box-sizing:border-box">
+  <div style="text-align:center;font-size:42px;font-weight:900;color:#222;letter-spacing:-1px">${esc(c.title)}</div>
+  ${c.sub ? `<div style="text-align:center;margin-top:8px;font-size:26px;font-weight:700;color:#666">${esc(c.sub)}</div>` : ''}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px">
+  ${items.map((it, i) => `<div style="display:flex;gap:16px;align-items:flex-start;background:#fff;border:4px solid #2b2b2b;border-radius:18px;padding:18px 18px 16px">
+    <div style="flex:none;width:58px;height:58px;border-radius:50%;background:${T.main};color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center">${i + 1}</div>
+    <div style="min-width:0">
+      <div style="font-size:30px;font-weight:900;color:#222;line-height:1.25;word-break:keep-all">${esc(it.icon || '')} ${esc(it.label)}</div>
+      ${it.check ? `<div style="margin-top:8px;font-size:23px;font-weight:700;color:#444;line-height:1.4;word-break:keep-all"><span style="color:${T.l}">확인</span> ${esc(it.check)}</div>` : ''}
+      ${it.fix ? `<div style="margin-top:4px;font-size:23px;font-weight:700;color:#444;line-height:1.4;word-break:keep-all"><span style="color:${T.main}">해결</span> ${esc(it.fix)}</div>` : ''}
+    </div></div>`).join('')}
+  </div>
+  ${c.conclusion ? `<div style="margin-top:24px;text-align:center"><span style="display:inline-block;background:#fff;border:4px solid #2b2b2b;border-radius:999px;padding:12px 34px;font-size:30px;font-weight:900">🔍 ${esc(c.conclusion)}</span></div>` : ''}
+</div>`;
+}
+
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const b = await chromium.launch();
@@ -72,6 +91,7 @@ function compareHtml(c) {
   const shots = [];
   if (cfg.cover) shots.push(['cover', coverHtml(cfg.cover), 1200, 675]);
   if (cfg.compare) shots.push(['compare', compareHtml(cfg.compare), 1200, 900]);
+  if (cfg.points) shots.push(['points', pointsHtml(cfg.points), 1200, 900]);
   for (const [name, html, w, h] of shots) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5 });
     const tmp = path.join(require('os').tmpdir(), `blogimg_${Date.now()}_${name}.html`);
