@@ -1,7 +1,9 @@
 // ───────────────────────────────────────────────
 // 제주 몬스터 그림 (발도장 오리지널 · 클레이 느낌)
 // ───────────────────────────────────────────────
-import { useId } from 'react';
+import { useState } from 'react';
+
+let monSeq = 0;
 
 function Face({ y = 100, x = 100, gap = 26, mood = 'smile', s = 1 }: { y?: number; x?: number; gap?: number; mood?: 'smile' | 'grin' | 'o' | 'proud'; s?: number }) {
   return (
@@ -21,7 +23,7 @@ function Face({ y = 100, x = 100, gap = 26, mood = 'smile', s = 1 }: { y?: numbe
 }
 
 export default function MonsterSvg({ species, className = '', silhouette = false }: { species: string; className?: string; silhouette?: boolean }) {
-  const u = useId().replace(/:/g, '');
+  const [u] = useState(() => `mv${++monSeq}${Math.random().toString(36).slice(2, 6)}`);
   const g = (id: string, c1: string, c2: string, cx = '38%', cy = '30%') => (
     <radialGradient id={`${id}${u}`} cx={cx} cy={cy} r="80%">
       <stop offset="0%" stopColor={c1} />

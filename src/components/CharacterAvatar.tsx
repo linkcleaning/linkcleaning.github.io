@@ -5,7 +5,9 @@
 //  · idle: 숨쉬듯 말랑 바운스 / walking: 통통 걷기 + 팔다리 스윙
 // ───────────────────────────────────────────────
 import { motion } from 'framer-motion';
-import { ReactNode, useEffect, useId, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
+
+let svgSeq = 0;
 import { Item, ItemCat, itemOf } from '../lib/items';
 import { pawSvg } from '../lib/paws';
 import { Look, roleOf, RoleId } from '../lib/types';
@@ -98,7 +100,8 @@ const ALL: Layer[] = ['body', 'hair', 'top', 'bottom', 'shoes', 'acc'];
 export function CharacterSvg({
   look, walking = false, layers = ALL, viewBox = '0 0 200 220', animate = true, faintHead = false,
 }: { look: Look; walking?: boolean; layers?: Layer[]; viewBox?: string; animate?: boolean; faintHead?: boolean }) {
-  const uid = useId().replace(/:/g, '');
+  // 그라디언트 id는 화면 전체에서 겹치면 안 됨 (지도 아이콘 등 따로 그린 SVG와 섞이면 머리·옷 색이 남의 것으로 바뀜)
+  const [uid] = useState(() => `cv${++svgSeq}${Math.random().toString(36).slice(2, 6)}`);
   const on = (l: Layer) => layers.includes(l);
   const hair = itemOf(look.hair, 'hair');
   const top = itemOf(look.top, 'top');
