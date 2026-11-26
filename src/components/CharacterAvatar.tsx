@@ -13,7 +13,8 @@ import { pawSvg } from '../lib/paws';
 import { Look, roleOf, RoleId } from '../lib/types';
 
 type AvatarState = 'idle' | 'walking';
-const SKIN = { hi: '#FFF1E4', mid: '#FFD9BC', lo: '#EDB38E', ear: '#F2BE9B' };
+const SKIN = { hi: '#FFF6EE', mid: '#FDE9D8', lo: '#F3D2B8', ear: '#FDE9D8' };
+export const INK = '#2B2522'; // 손그림 펜 선 색
 
 // ── PNG 자동 탐색 (가족별 통째 이미지) ──
 const cache = new Map<string, string | null>();
@@ -112,14 +113,16 @@ export function CharacterSvg({
   const limb = { transformBox: 'fill-box' as const, originX: '50%', originY: '0%' };
   const sw = (dir: 1 | -1) => (animate ? (walking ? { rotate: [22 * dir, -22 * dir, 22 * dir] } : { rotate: [3 * dir, -3 * dir, 3 * dir] }) : undefined);
   const tr = { duration: dur, repeat: Infinity, ease: 'easeInOut' as const };
-  const g = (id: string) => `url(#${id}${uid})`;
+  // 손그림체: 그라디언트 대신 단색 + 펜 선
+  const flat: Record<string, string> = { hair: hair.c1, top: top.c1, skin: SKIN.mid, gloss: 'none' };
+  const g = (id: string) => flat[id] ?? `url(#${id}${uid})`;
   const hatHidesHair = ['chef', 'santahat', 'beanie', 'bucket', 'fedora', 'beret'].includes(acc.style);
   const isDress = top.style === 'dress' || top.style === 'dressdot';
   const legBottom = isDress ? null : bottom;
   const showBody = on('body');
 
   return (
-    <svg viewBox={viewBox} className="h-full w-full" style={{ overflow: 'visible', filter: 'drop-shadow(0 8px 10px rgba(31,36,48,0.14))' }}>
+    <svg viewBox={viewBox} className="h-full w-full" style={{ overflow: 'visible' }}>
       <defs>
         <radialGradient id={`skin${uid}`} cx="38%" cy="32%" r="75%">
           <stop offset="0%" stopColor={SKIN.hi} />
@@ -150,6 +153,7 @@ export function CharacterSvg({
         </radialGradient>
       </defs>
 
+      <g stroke={INK} strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
       {/* 뒷머리 */}
       {on('hair') && <HairBack item={hair} fill={g('hair')} />}
 
@@ -175,66 +179,81 @@ export function CharacterSvg({
       {/* 하의 (엉덩이 · 치마) */}
       {(on('bottom') || showBody) && !(isDress && showBody) && <Hips item={bottom} />}
       {/* 상의 */}
-      {(on('top') || showBody) && <Torso item={top} fill={g('top')} />}
-      {(on('top') || showBody) && <ellipse cx="100" cy="143" rx="30" ry="6" fill="#3A2418" opacity="0.1" />}
+      {(on('top') || showBody) && (
+        <>
+          {/* 무늬는 얇게, 몸통 테두리만 굵은 펜 선 */}
+          <g strokeWidth="1.6">
+            <Torso item={top} fill={g('top')} />
+          </g>
+          <path d={isDress ? DRESS : TORSO} fill="none" />
+        </>
+      )}
 
       {/* 머리 */}
       {(showBody || on('hair') || on('acc')) && (
         <g opacity={faintHead ? 0.28 : 1}>
+          <ellipse cx="44" cy="94" rx="8" ry="10" fill={SKIN.ear} />
+          <ellipse cx="156" cy="94" rx="8" ry="10" fill={SKIN.ear} />
           <circle cx="100" cy="86" r="58" fill={g('skin')} />
-          <ellipse cx="44" cy="92" rx="7" ry="10" fill={SKIN.ear} />
-          <ellipse cx="156" cy="92" rx="7" ry="10" fill={SKIN.ear} />
         </g>
       )}
       {on('hair') && !(hatHidesHair && on('acc')) && <HairFront item={hair} fill={g('hair')} />}
       {on('hair') && <Bangs item={hair} fill={g('hair')} />}
       {on('hair') && hatHidesHair && on('acc') && <HairUnderHat item={hair} fill={g('hair')} />}
+      {on('hair') && !(hatHidesHair && on('acc')) && <HairStrands item={hair} />}
+      </g>
 
       {/* 얼굴 */}
       {(showBody || on('hair')) && <Face walking={walking} female={FEMALE_HAIR.includes(hair.style) || hair.g === 'f'} brow={shade(hair.c1, -0.12)} uid={uid} />}
-      {(showBody || on('hair')) && <ellipse cx="72" cy="54" rx="18" ry="9" fill={g('gloss')} opacity="0.7" transform="rotate(-20 72 54)" />}
 
       {/* 소품 */}
-      {on('acc') && <Acc item={acc} />}
+      {on('acc') && (
+        <g stroke={INK} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+          <Acc item={acc} />
+        </g>
+      )}
     </svg>
   );
 }
 
 const FEMALE_HAIR = ['long', 'bob', 'pig', 'pony', 'bun', 'wavelong', 'hime', 'halfup', 'braid', 'highpony', 'twin', 'shortf'];
 
-function Face({ walking, female, brow, uid }: { walking: boolean; female: boolean; brow: string; uid: string }) {
-  const eye = (cx: number, flip: 1 | -1) => (
-    <g key={cx}>
-      {/* 눈동자: 위는 진하고 아래는 맑은 갈색 */}
-      <ellipse cx={cx} cy="102" rx="9.5" ry="12" fill={`url(#iris${uid})`} />
-      <ellipse cx={cx} cy="103.5" rx="4.8" ry="6" fill="#1B1210" />
-      <circle cx={cx + 3.2 * flip} cy="97" r="3.8" fill="#FFFFFF" />
-      <circle cx={cx - 3.4 * flip} cy="108" r="1.7" fill="#FFFFFF" opacity="0.9" />
-      {/* 윗눈꺼풀 라인 (여자는 속눈썹 끝 살짝) */}
-      <path d={`M${cx - 10} 99 Q${cx} 84 ${cx + 10} 99`} fill="none" stroke="#2A1D18" strokeWidth={female ? 3.4 : 2.6} strokeLinecap="round" />
-      {female && <path d={`M${cx - 9.5 * flip} 96 l${-4 * flip} -3.5`} stroke="#2A1D18" strokeWidth="2.6" strokeLinecap="round" />}
+function Face({ walking }: { walking: boolean; female?: boolean; brow?: string; uid?: string }) {
+  // 손그림체 얼굴: 까만 점 눈 · 작은 웃음 · 빗금 볼터치
+  const hatch = (cx: number) => (
+    <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" opacity="0.75">
+      {[-6, 0, 6].map((dx) => (
+        <path key={dx} d={`M${cx + dx - 2} 121 l3 -6`} />
+      ))}
     </g>
   );
   return (
     <g>
-      {/* 눈썹 */}
-      <path d="M68 83 Q77 78.5 86 82" fill="none" stroke={brow} strokeWidth="3.2" strokeLinecap="round" opacity="0.85" />
-      <path d="M114 82 Q123 78.5 132 83" fill="none" stroke={brow} strokeWidth="3.2" strokeLinecap="round" opacity="0.85" />
-      {eye(77, 1)}
-      {eye(123, -1)}
-      {/* 볼터치 */}
-      <ellipse cx="62" cy="118" rx="11" ry="6.5" fill={`url(#blush${uid})`} />
-      <ellipse cx="138" cy="118" rx="11" ry="6.5" fill={`url(#blush${uid})`} />
-      {/* 코 */}
-      <ellipse cx="100" cy="113" rx="2.2" ry="1.5" fill="#E09A7A" opacity="0.7" />
+      <ellipse cx="64" cy="117" rx="12" ry="7" fill="#F6A5A8" opacity="0.45" />
+      <ellipse cx="136" cy="117" rx="12" ry="7" fill="#F6A5A8" opacity="0.45" />
+      {hatch(64)}
+      {hatch(136)}
+      <ellipse cx="79" cy="101" rx="5.2" ry="6.2" fill={INK} />
+      <ellipse cx="121" cy="101" rx="5.2" ry="6.2" fill={INK} />
+      <circle cx="80.8" cy="98.8" r="1.7" fill="#FFFFFF" />
+      <circle cx="122.8" cy="98.8" r="1.7" fill="#FFFFFF" />
       {walking ? (
-        <g>
-          <path d="M90 119 Q100 132 110 119 Z" fill="#9E3A3A" />
-          <path d="M94 125 Q100 130 106 125 Q100 123 94 125 Z" fill="#FF8C94" />
-        </g>
+        <path d="M92 113 Q100 124 108 113 Z" fill="#E0605F" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
       ) : (
-        <path d="M92 119 Q96 124 100 120.5 Q104 124 108 119" fill="none" stroke="#B4464E" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M93 113 Q100 120 107 113" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
       )}
+    </g>
+  );
+}
+
+// 머리카락 결 (펜으로 슥슥)
+function HairStrands({ item }: { item: Item }) {
+  if (['buzz', 'mohawk', 'curly'].includes(item.style)) return null;
+  return (
+    <g fill="none" strokeWidth="2" opacity="0.7">
+      <path d="M72 38 Q80 46 78 58" />
+      <path d="M98 32 Q104 42 100 54" />
+      <path d="M126 38 Q120 48 124 58" />
     </g>
   );
 }
@@ -246,16 +265,16 @@ function Bangs({ item, fill }: { item: Item; fill: string }) {
   const female = FEMALE_HAIR.includes(st) || item.g === 'f';
   if (female)
     return (
-      <path
-        d="M44 88 Q42 46 100 40 Q158 46 156 88 Q150 72 140 78 Q136 62 124 74 Q116 60 104 76 Q96 60 84 74 Q74 62 66 78 Q54 70 44 88 Z"
-        fill={fill}
-      />
+      <g>
+        <path d="M44 88 Q42 46 100 40 Q158 46 156 88 Q150 72 140 78 Q136 62 124 74 Q116 60 104 76 Q96 60 84 74 Q74 62 66 78 Q54 70 44 88 Z" fill={fill} stroke="none" />
+        <path d="M156 88 Q150 72 140 78 Q136 62 124 74 Q116 60 104 76 Q96 60 84 74 Q74 62 66 78 Q54 70 44 88" fill="none" />
+      </g>
     );
   return (
-    <path
-      d="M44 80 Q46 44 100 38 Q156 44 156 80 Q148 66 138 72 Q132 56 118 68 Q108 54 96 68 Q86 56 76 70 Q64 60 56 74 Q50 72 44 80 Z"
-      fill={fill}
-    />
+    <g>
+      <path d="M44 80 Q46 44 100 38 Q156 44 156 80 Q148 66 138 72 Q132 56 118 68 Q108 54 96 68 Q86 56 76 70 Q64 60 56 74 Q50 72 44 80 Z" fill={fill} stroke="none" />
+      <path d="M156 80 Q148 66 138 72 Q132 56 118 68 Q108 54 96 68 Q86 56 76 70 Q64 60 56 74 Q50 72 44 80" fill="none" />
+    </g>
   );
 }
 
