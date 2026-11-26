@@ -2,7 +2,7 @@
 // MY (설정 목록형): 프로필 · 미니미 꾸미기 · 나는 누구 · 가족 코드 · 워치 · 위치 · 테스트
 // ───────────────────────────────────────────────
 import { Check, ChevronRight, Cloud, HardDrive, RefreshCw, RotateCcw } from 'lucide-react';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useRef, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import type { HealthSync } from '../hooks/useWatchHealthSync';
 import { dateKey, emptyDay } from '../lib/game';
@@ -98,13 +98,8 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex
         </Group>
       )}
 
-      <div className="mt-8 flex items-center justify-center gap-2 text-[10px] text-sub/50">
-        <span>발도장 {APP_VERSION}</span>
-        {me === 'link' && (
-          <button onClick={onAdmin} className="text-sub/50 underline-offset-2 active:underline">
-            관리
-          </button>
-        )}
+      <div className="mt-8 flex items-center justify-center text-[10px] text-sub/50">
+        <HiddenDoor onOpen={onAdmin}>발도장 {APP_VERSION}</HiddenDoor>
       </div>
 
       {/* ── 패널들 ── */}
@@ -220,5 +215,43 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex
         </div>
       )}
     </div>
+  );
+}
+
+// 관리인 숨은 입구: 버전 글자를 2초 꾹 누르거나, 빠르게 5번 톡톡 (그다음 비밀번호)
+function HiddenDoor({ onOpen, children }: { onOpen: () => void; children: ReactNode }) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const taps = useRef<number[]>([]);
+  const clear = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  return (
+    <span
+      className="select-none px-3 py-2"
+      style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
+      onPointerDown={() => {
+        clear();
+        timer.current = setTimeout(() => {
+          timer.current = null;
+          navigator.vibrate?.(30);
+          onOpen();
+        }, 2000);
+      }}
+      onPointerUp={clear}
+      onPointerLeave={clear}
+      onPointerCancel={clear}
+      onClick={() => {
+        const now = Date.now();
+        taps.current = [...taps.current.filter((t) => now - t < 2500), now];
+        if (taps.current.length >= 5) {
+          taps.current = [];
+          onOpen();
+        }
+      }}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {children}
+    </span>
   );
 }
