@@ -4138,13 +4138,59 @@ function DayReportCard({ rep, today }: { rep: DayReport | null; today: string })
   );
 }
 
+/* 📌 어제 못 한 일 (대표님 11/26: "저녁에 오늘 못 한 게 있으면 다음 날 '어제 못 한 일'로 — 이게 우선이고 나머지는 다시 알려 주면")
+   저녁 보고(18:57)가 data/carry.json 을 내일 날짜로 쓰고, 다음 날 근무들이 먼저 처리하며 state 를 바꾼다. */
+interface CarryItem { key?: string; title: string; why?: string; act?: string; you?: string; state?: 'todo' | 'done' | 'fail'; at?: string; result?: string }
+interface CarryData { for?: string; from?: string; items?: CarryItem[] }
+function CarryBox({ today }: { today: string }) {
+  const [c, setC] = useState<CarryData | null>(null);
+  useEffect(() => {
+    const load = () => fetchAgentJson<CarryData>('carry.json').then((x) => setC(x));
+    load();
+    const onVis = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+  const items = c && c.for === today ? c.items || [] : [];
+  if (!items.length) return null;
+  const done = items.filter((x) => x.state === 'done').length;
+  return (
+    <div className="carry">
+      <p className="cr-head">
+        📌 어제 못 한 일 — 오늘 먼저 처리 <b>{done}</b>/{items.length}
+      </p>
+      <ul className="cr-list">
+        {items.map((x, i) => (
+          <li key={i} className={x.state === 'done' ? 'cr-done' : x.state === 'fail' ? 'cr-fail' : ''}>
+            <span className="cr-ic">{x.state === 'done' ? '✅' : x.state === 'fail' ? '⚠️' : '⏳'}</span>
+            <span className="cr-body">
+              <b>{x.title}</b>
+              {x.state === 'done' ? (
+                <span> · {x.at ? `${x.at} ` : ''}처리함{x.result ? ` — ${x.result}` : ''}</span>
+              ) : (
+                <>
+                  {x.why && <span className="cr-why"> · {x.why}</span>}
+                  {(x.result || x.act) && <span className="cr-act">비서실 · {x.result || x.act}</span>}
+                  {x.you && !/^없/.test(x.you) && <span className="cr-you">🙋 대표님 할 일 · {x.you}</span>}
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="cr-foot">아래는 오늘 일이에요.</p>
+    </div>
+  );
+}
+
 function SecretaryWork({ status, agent, today }: { status: AgentStatus | null; agent: AgentDaily | null; today: string }) {
   const jobs = secJobsFor(today);
   const [open, setOpen] = useState<string | null>(null);
   const fails = jobs.filter((j) => secJobState(j, status, agent, today) === 'fail');
-  const yours = Array.from(new Set(fails.map((j) => explainFail(status?.items?.[j.key]).you).filter((y) => !/^없어요/.test(y))));
+  const yours = Array.from(new Set(fails.map((j) => explainFail(status?.items?.[j.key]).you).filter((y) => !/^없/.test(y))));
   return (
     <div className="space-y-3">
+    <CarryBox today={today} />
     {fails.length > 0 && (
       <div className="fail-sum">
         <p className="fs-head">⚠️ 오늘 못 한 일 {fails.length}개 — 아래 빨간 칸에 이유와 조치가 있어요</p>

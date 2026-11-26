@@ -53,6 +53,12 @@
 - status: date가 오늘이 아니면 새로 시작, items.dayreport = {"done":true,"at","note":"N건 중 M건 처리"}. 다른 키는 건드리지 않는다.
 - python 확인 → git commit -m "비서실장 저녁 보고: M/D"(attribution 줄 포함) → push, 거부되면 git pull --rebase 후 다시 push.
 
+
+## 📌 어제 못 한 일 넘기기 (대표님 11/26: "저녁에 오늘 못 한 게 있으면 다음 날 '어제 못 한 일'로 해 주면 이게 우선이고, 나머지는 다시 알려 주면")
+- ai-secretary/data/carry.json 을 통째로: {"for": 내일 날짜, "from": 오늘 날짜, "madeAt": "HH:MM", "items": [{"key": status 키, "title": 업무 이름(비서실 화면 이름 그대로), "why": 왜 못 했나 한 줄, "act": 내일 언제·어느 근무가 어떻게 다시 하나 한 줄, "you": 대표님 할 일(없으면 "없음"), "state": "todo"}]}.
+- 넣는 것: 오늘 status.json 에서 done:false 인 항목 + 오늘 했어야 하는데 기록이 아예 없는 정기 업무. 대표님이 "안 해도 돼"라고 하신 것·오늘만의 일(지난 마감 등)은 넣지 않는다. 없으면 items:[] 로 쓴다.
+- 비서실 화면 맨 위 「📌 어제 못 한 일 — 오늘 먼저 처리」 칸에 그대로 보인다(App v74). 저녁 보고 메시지에는 ①보다 먼저 "📌 내일 먼저 할 일(오늘 못 한 일) N개: …" 를 한 줄씩.
+
 ## 근무 끝: 보고 (딱 한 번씩)
 - PushNotification 1번: "🌙 오늘 하루 보고" + headline. 카카오 글이 있는 날은 끝에 " · 🎁 카카오 링크 1개 부탁".
 - SendUserMessage 1번:

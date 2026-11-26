@@ -11,6 +11,10 @@
 - ai-secretary/data/ranks.json : { updatedAt, keywords[], byDate: { 'YYYY-MM-DD': { '키워드': { blog: n, web: n } } } } (0 = 권외) → 앱이 자동 반영
 - naver-rank-worker.js 는 선택 기능(네이버 API 등록 필요)이라 현재 미사용
 
+## data/carry.json — 📌 어제 못 한 일 (11/26, 저녁 보고가 씀 → 다음 날 근무들이 먼저 처리)
+{ "for": 처리할 날, "from", "madeAt", "items": [{ "key", "title", "why", "act", "you", "state": "todo|done|fail", "at", "result" }] } — 앱 비서실 화면 맨 위 노란 칸. for 가 오늘이 아니면 안 보임.
+- 앱 빌드(11/26 확인): 소스를 src/ 로 복사 → esbuild src/entry.tsx --bundle --minify --format=iife --jsx=automatic --alias:lucide-react=stub/lucide-react/index.js --define:process.env.NODE_ENV='"production"' (react 19). app.css 는 다시 만들지 말 것(배포본이 소스 설정과 달라 색이 바뀜) — 새 모양은 assets/lux.css 에 클래스로.
+
 ## data/status.json — 비서실 업무 현황 (앱 첫 화면 '비서들이 한 일 n/m')
 각 예약 작업이 끝날 때 기록한다. 날짜가 오늘(KST)이 아니면 새로 시작.
 ```json

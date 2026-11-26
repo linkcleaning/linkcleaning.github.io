@@ -9,6 +9,7 @@
 링크클린(제주 청소업체, 2016년 설립, 대표 청소 경력 12년, 대표번호 064-763-4545) 대표님 '링크 미래전략실'(https://linkcleaning.github.io/ai-secretary/)의 **아침 근무**(평일·주말 매일 07:17). 예전에 따로 돌던 아침 보고·입찰 공고·소상공인 지원사업(월·목)·아침 스레드·구글 순위·순위 하락 회의·스레드 이웃 소통·살림기록소 아침 글·부속실 건강 한 줄을 이 한 번의 근무에서 차례로 모두 한다. 대표님 방침: "모든 비서는 홍보에 전념". 왼쪽 목록과 알림이 너무 많아 헷갈리니 **알림은 근무 끝에 PushNotification 1번, SendUserMessage 1번만** 보낸다(각 작업 중간에 알림·메시지 보내지 않음). 대표님이 미리 승인한 반복 작업이니 묻지 말고 진행한다. 모든 글·보고는 한글, 휴대폰에서 보기 좋게 짧게. 대표님 손이 꼭 필요한 건 네이버(블로그·스마트플레이스)에 올리는 일뿐이다(네이버는 비서실 브라우저에서 막혀 있음).
 
 ## 공통 준비
+- 📌 **어제 못 한 일 먼저**(대표님 11/26): 다른 작업보다 먼저 ai-secretary/data/carry.json 을 읽는다. for 가 오늘이면 items 를 하나씩 — 이 근무에서 할 수 있는 건 지금 다시 하고 state "done"·at·result(한 줄, 무엇을 했는지), 다른 근무(어사이드·낮·살림·저녁 홍보) 몫이면 그 근무가 하도록 두고 act 를 "오늘 HH:MM 근무가 다시 함"으로, 또 못 하면 state "fail"·result(왜·다음 조치). 고칠 때마다 commit·push. 아침 보고는 ⓪ 바로 다음에 「📌 어제 못 한 일 N개 → 처리 M개」를 한 줄씩 먼저 쓰고, 그다음 오늘 일(나머지)을 알린다.
 - mcp__claude-code-remote__add_repo(owner "linkcleaning", repo "linkcleaning.github.io", access "push")로 붙이고 shallow clone(한 번만). _src/ai-secretary/README.md 에서 데이터 형식을 확인한다. 블로그 초안은 _src/ai-secretary/BLOG_PLAYBOOK.md 5단계 규칙(클릭되는 제목·첫 3초 2줄·한눈에 정리·AI 냄새 지우기·자연스러운 마무리)을 따른다(대표님 승인 11/19).
 - status.json: date가 오늘(KST)이 아니면 {"date": 오늘, "items": {}} 로 새로 시작. 작업마다 자기 키만 쓰고 다른 키는 건드리지 않는다.
 - 작업 하나가 끝날 때마다 바로 commit·push(attribution 줄 포함, 거부되면 git pull --rebase 후 다시 push) — 중간에 멈춰도 한 일이 남게.
