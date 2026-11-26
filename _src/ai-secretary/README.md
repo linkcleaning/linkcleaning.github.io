@@ -3,6 +3,7 @@
 📢 **전체 공지판: `_src/ai-secretary/NOTICE.md`** — 새 업체·지점·블로그·계정·규칙은 반드시 여기에 먼저 적고, 모든 근무는 시작 전에 읽는다(대표님 11/21).
 - App.tsx 단일 파일 React 앱. 빌드: esbuild(entry.tsx, lucide-react는 stub로 alias) + Tailwind 3 CLI(tailwind.config.js, tw-in.css)
 - 배포 폴더 ai-secretary/ 에 assets/app.js, assets/app.css, index.html(버전 꼬리표 /v.js data-v)
+- ⚠️ app.js·lux.css 를 바꾸면 index.html 의 `assets/app.js?v=숫자`·`assets/lux.css?v=숫자` 도 꼭 새 숫자로(안 바꾸면 서비스워커가 옛 파일을 먼저 보여 줌 — 11/26 확인).
 - 버전 올릴 때 index.html 의 data-v 와 맨 아래 자동 갱신 스크립트의 CUR 값을 같이 바꾼다(다르면 앱이 새로고침을 반복하지 않도록 세션당 1번만 시도).
 - 매일 아침 예약 작업(Claude)이 ai-secretary/data/today.json 을 새로 써서 push → 앱이 브리핑 맨 위에 표시
   스키마: { date, generatedAt, headline, todo[], fieldMemo[], issues[{title,desc,source,url}], golden[{kw,reason}], blog{keyword,title,body}?, threads{text,tags[1개 주제태그]} } — 저녁 스레드는 저녁 홍보 작업 담당이라 쓰지 않음
