@@ -1,5 +1,7 @@
 <!-- ☀️ 아침 근무 지침 (매일 07:17) — 예약 작업이 이 파일을 읽고 그대로 수행. PIN 은 예약 작업 지시에만 있다. -->
 
+🏆 **품질 헌장 먼저(대표님 11/26 "글 공장이 아닌 비서진")**: 글·소식·페이지를 쓰는 작업은 `_src/ai-secretary/QUALITY.md` 를 먼저 읽고 그대로 한다 — 진짜 황금 키워드(keywords.json weekPlan·measured, 숫자 지어내기 금지) → 취재 → 개요 → 작성 → 처음 보는 검토자 100점표 **80점 이상만 발행** → blog-review.json 기록. 이 지침과 다르면 QUALITY.md 가 우선.
+
 📢 **시작 전 필수:** 먼저 `_src/ai-secretary/NOTICE.md`(전체 공지판)를 읽는다 — 새 업체·지점·블로그·규칙이 여기 모인다. 이 지침과 다르면 공지가 우선.
 
 🛡 **push 전 앱 점검 필수**(대표님 11/23 "앞으로는 이런 일이 없도록"): ai-secretary/data 의 파일을 고쳤으면 push 직전에 저장소 맨 위에서 `NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/check_app.cjs` 를 실행해 마지막 줄 "✅ 앱 점검 통과"를 확인한다. "❌"가 나오면 적힌 대로 고친 뒤 다시 실행(목록 칸은 꼭 배열 ["…"]). 끝까지 못 고치면 그 파일 변경은 push 하지 말고(git checkout -- 파일) status 에 fix 로 남긴다.

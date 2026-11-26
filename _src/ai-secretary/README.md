@@ -12,6 +12,11 @@
 - ai-secretary/data/ranks.json : { updatedAt, keywords[], byDate: { 'YYYY-MM-DD': { '키워드': { blog: n, web: n } } } } (0 = 권외) → 앱이 자동 반영
 - naver-rank-worker.js 는 선택 기능(네이버 API 등록 필요)이라 현재 미사용
 
+## data/blog-review.json — 📈 발행 글 7일 돌아보기 (11/26, QUALITY.md 5절)
+{ "items": [{ date, blog:"linkclean|ek|salim", title, kw, url, score, d7:{rank, views, likes, checkedAt}, lesson }] }
+## data/keywords.json 추가 칸 (11/26, QUALITY.md 2절)
+measured[] {kw, month, pc, mobile, docs, top3Dates, checkedAt} — 어사이드가 검색광고 키워드 도구에서 읽은 실제 숫자만. weekPlan[] {date, blog, kw, why}
+
 ## data/carry.json — 📌 어제 못 한 일 (11/26, 저녁 보고가 씀 → 다음 날 근무들이 먼저 처리)
 { "for": 처리할 날, "from", "madeAt", "items": [{ "key", "title", "why", "act", "you", "state": "todo|done|fail", "at", "result" }] } — 앱 비서실 화면 맨 위 노란 칸. for 가 오늘이 아니면 안 보임.
 - 앱 빌드(11/26 확인): 소스를 src/ 로 복사 → esbuild src/entry.tsx --bundle --minify --format=iife --jsx=automatic --alias:lucide-react=stub/lucide-react/index.js --define:process.env.NODE_ENV='"production"' (react 19). app.css 는 다시 만들지 말 것(배포본이 소스 설정과 달라 색이 바뀜) — 새 모양은 assets/lux.css 에 클래스로.

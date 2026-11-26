@@ -2895,9 +2895,9 @@ function secJobsFor(date: string): SecJob[] {
   const [y, m, d] = date.split('-').map(Number);
   const wd = new Date(y, m - 1, d).getDay(); // 0=일
   const jobs: SecJob[] = [{ key: 'report', label: '아침 보고서', who: '비서실장 한정호', when: '07:17' }];
-  if (wd === 1 || wd === 4) jobs.push({ key: 'blog', label: '블로그 초안', who: '홍보수석 한정민', when: '07:17' });
+  jobs.push({ key: 'blog', label: '블로그 초안', who: '홍보수석 한정민', when: '07:17' });
   jobs.push({ key: 'threads', label: '아침 스레드 게시', who: '소통수석 김기훈', when: '07:17' });
-  if (wd >= 1 && wd <= 5) jobs.push({ key: 'tip', label: '청소팁 카드', who: '홍보수석실 콘텐츠비서관', when: '13:17' });
+  if (wd === 2 || wd === 5) jobs.push({ key: 'tip', label: '청소팁 카드', who: '홍보수석실 콘텐츠비서관', when: '13:17' });
   jobs.push({ key: 'neighbors', label: '스레드 이웃 댓글', who: '소통수석 김기훈', when: '07:17' });
   jobs.push({ key: 'replies', label: '스레드 댓글 답글', who: '소통수석 김기훈', when: wd >= 1 && wd <= 5 ? '13:17' : '20:47' });
   jobs.push({ key: 'google', label: '구글 순위 확인', who: '전략수석 최영길', when: '07:17' });
@@ -2911,13 +2911,14 @@ function secJobsFor(date: string): SecJob[] {
   if (date >= '2026-11-20') jobs.push({ key: 'aside', label: '네이버 블로그 순위 (어사이드)', who: '홍보수석실 블로그 순위 담당', when: '07:43' });
   if (((wd === 1 || wd === 4) && date >= '2026-11-23') || date === '2026-11-19') jobs.push({ key: 'scout', label: 'AI 도구·자동화 정찰', who: '전략수석실 정보비서관', when: '10:43' });
   if (wd === 4) jobs.push({ key: 'appcare', label: '앱 점검·정비', who: '전략수석실 앱정비비서관', when: '13:17' });
-  if (wd === 2 || wd === 4) jobs.push({ key: 'ekpromo', label: '이케이클린 글 준비', who: '홍보수석실 이케이클린 담당', when: '13:17' });
+  if (wd === 1 || wd === 3 || wd === 5) jobs.push({ key: 'ekpromo', label: '이케이클린 글 준비', who: '홍보수석실 이케이클린 담당', when: '13:17' });
   if (wd === 2 || wd === 5) jobs.push({ key: 'column', label: '홈페이지 특수 분야 칼럼', who: '전략수석 최영길', when: '13:17' });
   if ((wd === 1 || wd === 3) && date >= '2026-11-23') jobs.push({ key: 'pblog', label: '개인 구글 블로그 글', who: '홍보수석실 블로그비서관', when: '13:17' });
   if (wd === 3 || wd === 5) jobs.push({ key: 'areapage', label: '홈페이지 동네 페이지', who: '전략수석 최영길', when: '13:17' });
   jobs.push({ key: 'coupang', label: '살림기록소 글·릴스 준비', who: '제휴수석 박시은', when: '18:57' });
   jobs.push({ key: 'dayreport', label: '저녁 하루 보고', who: '비서실장 한정호', when: '18:57' });
-  jobs.push({ key: 'evening', label: '저녁 6곳 홍보', who: '홍보수석 한정민', when: '20:47' });
+  if (wd === 1 || wd === 3 || wd === 5) jobs.push({ key: 'homepan', label: '살림기록소 블로그 글', who: '제휴수석 박시은', when: '14:47' });
+  if (wd === 2 || wd === 5) jobs.push({ key: 'evening', label: '저녁 6곳 홍보', who: '홍보수석 한정민', when: '20:47' });
   jobs.push({ key: 'salim', label: '살림기록소 게시·이웃 댓글', who: '제휴수석 박시은', when: '20:47' });
   return jobs.sort((x, y) => x.when.localeCompare(y.when));
 }
