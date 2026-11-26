@@ -63,9 +63,10 @@ interface Props {
   shadow?: boolean;
   className?: string;
   noImage?: boolean;
+  forceSvg?: boolean; // 옷장에서 입어 볼 때는 그림 캐릭터 대신 옷 입히는 캐릭터
 }
 
-export default function CharacterAvatar({ member, look, state = 'idle', size = 200, shadow = true, className = '', noImage }: Props) {
+export default function CharacterAvatar({ member, look, state = 'idle', size = 200, shadow = true, className = '', noImage, forceSvg }: Props) {
   const img = useCharacterImage(member, state);
   const walking = state === 'walking';
   const lk = look ?? roleOf(member).look;
@@ -76,7 +77,9 @@ export default function CharacterAvatar({ member, look, state = 'idle', size = 2
   return (
     <div className={`relative flex flex-col items-center ${className}`} style={{ width: size, height: size * 1.15 }}>
       <motion.div className="relative z-10" style={{ width: size, height: size * 1.1, transformOrigin: '50% 100%' }} animate={bounce}>
-        {img && !noImage ? (
+        {picOf(lk) && !forceSvg ? (
+          <img src={picUrl(picOf(lk)!)} alt="" draggable={false} className="h-full w-full select-none object-contain object-bottom" />
+        ) : img && !noImage ? (
           <img src={img} alt="" draggable={false} className="h-full w-full select-none object-contain" style={{ filter: 'drop-shadow(0 10px 14px rgba(31,36,48,0.18))' }} />
         ) : (
           <CharacterSvg look={lk} walking={walking} />
@@ -1061,7 +1064,17 @@ export function PartThumb({ item }: { item: Item }) {
 }
 
 /** 얼굴만 (리더보드 · 지도 아이콘) */
+export const picOf = (look?: Look) => (look?.pic && look.pic !== 'none' ? look.pic : null);
+export const picUrl = (pic: string) => `${BASE}doodle/${pic}.png`;
+
 export function HeadSvg({ look }: { look: Look }) {
+  const pic = picOf(look);
+  if (pic)
+    return (
+      <svg viewBox="0 0 100 100" className="h-full w-full" style={{ overflow: 'visible' }}>
+        <image href={picUrl(pic)} x="-2" y="-4" width="104" height="104" preserveAspectRatio="xMidYMin meet" />
+      </svg>
+    );
   return <CharacterSvg look={look} layers={['hair', 'acc']} viewBox="14 -14 172 172" animate={false} />;
 }
 
