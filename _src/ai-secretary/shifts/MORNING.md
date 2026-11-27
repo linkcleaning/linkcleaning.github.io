@@ -41,7 +41,7 @@
 - status: items.grants = {"done","at","note":"새 지원사업 N건" 또는 "새 지원사업 없음"}.
 
 ## 작업 3. 아침 스레드 올리기 — 소통수석 김기훈
-- 작업 1에서 쓴 today.json threads 를 링크클린 스레드 계정(@linkcleaning)에 올린다. 화·금은 THREADS_PLAYBOOK 「🧹 청소 12년 속얘기」 형식으로 작업 1에서 써 둔다. 게시 직전 「🕰 사람처럼 올리기」대로 1~9분 무작위로 기다린다(한 번만).
+- 작업 1에서 쓴 today.json threads 를 링크클린 스레드 계정(@linkcleaning)에 올린다. ⚠️ 11/27부터 **반말 + 그림 1장 필수**(THREADS_PLAYBOOK 「🧹 링크클린 스레드도 반말 + 그림」 — 동물 사진 > 캐릭터 만화 컷 > 현장 사진). 화·금은 THREADS_PLAYBOOK 「🧹 청소 12년 속얘기」 형식으로 작업 1에서 써 둔다. 게시 직전 「🕰 사람처럼 올리기」대로 1~9분 무작위로 기다린다(한 번만).
 - 크롬으로 https://www.threads.com 에서 프로필 링크가 /@linkcleaning 인지 확인. 다른 계정(예: linkdole2026)이거나 로그아웃이면 올리지 않는다(비밀번호 입력 금지). 최근 글에 같은 글이 이미 있으면 다시 올리지 않는다.
 - 새 스레드 작성 창에서 본문은 contenteditable에 ClipboardEvent('paste')(DataTransfer text/plain)로 넣어 줄바꿈 유지. 주제 태그는 '커뮤니티 또는 주제' 칸에 입력 후 드롭다운 항목을 실제 클릭(없으면 태그 없이). 게시 후 프로필에서 확인.
 - 올렸으면 send_later(delay_minutes 30)로 이 세션에 "스레드 댓글 확인"을 예약해, 그때 그 글 댓글에 짧고 친근한 답글(영업 티 없이, 묻지 말고). 이때는 알림을 보내지 않지만, 단 답글은 status items.replies 의 detail 에 "@아이디: 받은 댓글 요약 → 단 답글" 한 줄씩 추가해 둔다(낮 근무가 이어서 보고).
