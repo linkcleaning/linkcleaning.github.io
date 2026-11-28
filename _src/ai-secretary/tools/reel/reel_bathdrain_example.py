@@ -1,6 +1,8 @@
 import subprocess, math, numpy as np, wave
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
 
+import os
+NOPHONE = os.environ.get('NOPHONE') == '1'
 W, H, FPS = 1080, 1920, 30
 B = '/home/claude/linkcleaning.github.io/ai-secretary/data/blogimg/2026-11-26-'
 FB = '/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
@@ -118,9 +120,9 @@ def s_end(t, T):
     tag(d, 70, 1150, 'AFTER', GREEN, t, 0.1)
     appear(d, (70, 1230), '이제,', f(120), WHITE, t, 0.3)
     appear(d, (70, 1385), '냄새 걱정 끝', f(120), GREEN, t, 0.8)
-    appear(d, (74, 1580), '욕실 배수구 · 입주·이사·특수청소', f(42, True), GREY, t, 1.4)
-    sticker(img,'thumbs-up',660,820,380,t,0.6,'이게 프로지!')
-    if t > 1.6:
+    appear(d, (74, 1580), ('트랩만 빼서 닦으면 끝' if NOPHONE else '욕실 배수구 · 입주·이사·특수청소'), f(42, True), GREY, t, 1.4)
+    sticker(img,'thumbs-up',660,820,380,t,0.6,('꿀팁 저장해 둬!' if NOPHONE else '이게 프로지!'))
+    if t > 1.6 and not NOPHONE:
         p = ease((t - 1.6) / 0.4)
         d.rounded_rectangle((70, 1680, 70 + int(700 * p), 1790), radius=55, fill=GREEN)
         if p > 0.95: d.text((120, 1693), '064-763-4545', font=f(66), fill=NAVY)
@@ -176,7 +178,7 @@ with wave.open('sfx.wav', 'wb') as w:
 
 proc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                          '-i', 'sfx.wav', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k',
-                         '-shortest', '-movflags', '+faststart', '욕실배수구_릴스_v2.mp4'], stdin=subprocess.PIPE)
+                         '-shortest', '-movflags', '+faststart', os.environ.get('OUT','욕실배수구_릴스_v2.mp4')], stdin=subprocess.PIPE)
 
 for fn, T in scenes:
     for k in range(int(round(T * FPS))):
