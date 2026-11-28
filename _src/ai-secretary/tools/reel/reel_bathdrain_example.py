@@ -91,7 +91,7 @@ def s_before(key, title, idx, st=None, bub=None):
         d = ImageDraw.Draw(img); header(d)
         tag(d, 70, 1270, 'BEFORE', RED, t, 0.05)
         appear(d, (70, 1350), title, f(92), WHITE, t, 0.2)
-        appear(d, (74, 1480), f'{idx} / 03', f(36, True), GREY, t, 0.35)
+        appear(d, (74, 1480), f'{idx} / 02', f(36, True), GREY, t, 0.35)
         if t > 0.35: d.rectangle((74, 1545, 74 + int(300 * ease((t - 0.35) / 0.8)), 1551), fill=RED)
         if st: sticker(img,st,640,620,380,t,0.3,bub)
         return img
@@ -128,15 +128,20 @@ def s_end(t, T):
         if p > 0.95: d.text((120, 1693), '064-763-4545', font=f(66), fill=NAVY)
     return img
 
+F3D = os.environ.get('F3D', '../reel3d/frames')
+def s_3d(t, T):
+    i = min(int(round(t * FPS)), len(os.listdir(F3D)) - 1)
+    return Image.open(f'{F3D}/f{i:04d}.png').convert('RGB').resize((W, H))
+
 def flash(t, T):
     v = int(255 * (1 - t / T) ** 0.5)
     return Image.new('RGB', (W, H), (v, v, v)) if v > 0 else Image.new('RGB', (W, H), NAVY)
 
 scenes = [
     (s_hook, 3.0),
+    (s_3d, 8.0),
     (s_before('real-2', '머리카락 엉킨 트랩', '01'), 2.2),
     (s_before('real-3', '그 아래 숨은 누런 때', '02', 'surprised', '으악!'), 2.2),
-    (s_before('real-1', '겉만 보면 멀쩡해요', '03'), 2.0),
     (flash, 0.2),
     (s_pair('01', '트랩', 'real-2', 'BEFORE', '머리카락이 칭칭', 0, False), 1.5),
     (s_pair('01', '트랩', 'real-5', 'AFTER', '빼서 닦으면 새것처럼', 0, True), 1.8),
