@@ -12,12 +12,22 @@
 - 막힌 곳·관심: 네이버(블로그·플레이스)는 비서실 브라우저에서 막혀 있어 대표님 손이 필요 → 네이버 쪽 자동화가 1순위. 그다음 블로그 상위 유지, 플레이스 리뷰·소식, 인스타 릴스·숏폼 자동 제작, 홈택스·세무 자동화(대표님은 세무 초보, 최소한만 하고 싶어 함), 견적·고객 관리, 쿠팡파트너스·부수입, 카카오톡 채널.
 - 대표님 성향: 손이 덜 가는 것, 어렵지 않은 것, 돈 안 드는 것 우선. 네이버 순위 재촉은 싫어함.
 
-## 1. 찾기 (최근 2주 안 것 위주)
-- WebSearch(mode standard, 필요하면 extended)로: "클로드 자동화 소상공인", "네이버 블로그 자동화 AI", "네이버 플레이스 자동화", "클로드 스킬 마케팅", "AI 브라우저 자동화", "Claude Code 업무 자동화", "인스타 릴스 자동 제작 AI", "홈택스 자동화", "소상공인 AI 마케팅 유튜브", "Claude MCP 새 기능", "Claude 업데이트" 등 6~10개 검색(같은 턴에 한꺼번에). 유튜브 영상(youtube.com/watch)과 블로그·뉴스·GitHub·Anthropic 공지 모두.
-- 유튜브 영상은 WebFetch 가 막혀 있으니 대표님 PC 크롬(Claude in Chrome, ToolSearch로 tabs_context_mcp·navigate·javascript_tool·tabs_close_mcp 한 번에 로드) 새 탭에서 열고 javascript_tool 로 ytInitialPlayerResponse.videoDetails(title, author, lengthSeconds, shortDescription)를 읽은 뒤 탭을 닫는다(영상 재생·댓글·구독·좋아요 금지). PC가 꺼져 있으면 검색 결과 제목·요약만으로 판단하고 note 에 "PC 꺼짐: 영상 설명 못 봄".
-- ai-secretary/data/scout.json(linkcleaning.github.io 저장소, mcp__claude-code-remote__add_repo owner "linkcleaning" repo "linkcleaning.github.io" access "push" 후 shallow clone)의 seen(본 주소 목록)에 있는 것은 건너뛴다.
+## 1. 찾기 — 유튜브를 직접 검색하고 자막까지 읽는다 (대표님 11/28 "너가 유튜브를 검색하여 분석하여 나에게 맞거나 비서실이든 링크클린이든 좋으면 접목")
+- 범위를 넓힘: AI 도구뿐 아니라 **청소업 마케팅·스레드·네이버 블로그/플레이스·릴스/쇼츠·1인 앱 홍보·소상공인 AI·AI 검색(GEO)·클로드/어사이드 활용** 전부. 돈 버는 얘기보다 **바로 따라 할 수 있는 방법(스킬)** 위주(대표님 11/28 "돈 말고 스킬").
+- 검색어(매번 6~10개, 지난번과 일부 바꿔 가며): 청소업체 마케팅 / 입주청소 홍보 / 스레드 동네장사 / 네이버 블로그 상위노출 최신 / 네이버 플레이스 AI / 릴스 조회수 / 쇼츠 알고리즘 / 1인 앱 홍보 / 클로드 업무 자동화 / 어사이드 / 소상공인 AI / 네이버 AI 브리핑.
+- **방법**: 브라우저(내장 브라우저 Claude_Browser 가 있으면 그것, 없으면 Claude in Chrome — ToolSearch 로 한 번에 로드) 새 탭에서 https://www.youtube.com/results?search_query=검색어 를 열고, 같은 탭에서 javascript 한 번으로 여러 검색어를 돌린다:
+  `for(q of 검색어들){h=await (await fetch('/results?search_query='+encodeURIComponent(q)+'&sp=CAISAhAB')).text(); d=JSON.parse(h.match(/var ytInitialData = (\{.*?\});<\/script>/s)[1]); …twoColumnSearchResultsRenderer.primaryContents.sectionListRenderer.contents → itemSectionRenderer.contents[].videoRenderer 의 videoId·제목·채널·publishedTimeText·viewCountText}`
+  → **최근 2개월 안 + 조회수 높은 것** 위주로 후보 5~8개(seen 에 있는 것 제외).
+- **자막 읽기**(설명만 보고 판단 금지): 후보마다 navigate 로 https://www.youtube.com/watch?v=ID 를 열고 javascript: 3초 기다림 → `#description-inline-expander #expand` 클릭 → 버튼 중 글자에 '스크립트'가 있는 것 클릭 → 5초 기다림 → `ytd-transcript-segment-renderer .segment-text, transcript-segment-view-model` 글자를 모은다(영상 재생·댓글·구독·좋아요 금지). 자막 없으면 ytInitialPlayerResponse.videoDetails.shortDescription 만. 다 보면 탭을 닫는다.
+- 브라우저가 둘 다 안 되면(PC 꺼짐) WebSearch 로 글·뉴스만 보고 note 에 "PC 꺼짐: 유튜브 못 봄".
+- ai-secretary/data/scout.json 의 seen(본 주소)에 있는 것은 건너뛴다. 이미 플레이북에 들어간 내용(같은 영상·같은 교훈)도 grep 으로 확인해 건너뛴다.
 
-## 2. 분석·고르기 — 많아야 3개
+## 1-1. 바로 접목 (대표님 11/28 — 보고만 하지 말고 일에 넣기)
+- 영상에서 배운 것이 **글 쓰는 법·영상 만드는 법·검토 기준처럼 비서실 규칙만 고치면 되는 것**이면 이 근무에서 바로 해당 플레이북(THREADS·BLOG·DESIGN·AI_SEARCH·TTIRING·QUALITY 등)에 "대표님 날짜 유튜브 정찰 — 영상 제목" 출처와 함께 짧게 넣고, NOTICE.md 「📜 새 공지」 맨 위에 한 줄.
+- 돈이 들거나, 계정·설정을 바꾸거나, 대표님 손이 필요한 것은 넣지 않고 보고만("대표님 할 일" 한 줄, 쉬운 말).
+- 영상 속 숫자·수익 자랑은 출처 확인 전엔 쓰지 않는다. 유료 강의 홍보 부분은 버리고 방법만.
+
+## 2. 분석·고르기 — 보고는 많아야 3개(접목은 쓸 만한 것 전부)
 - 후보마다: 무엇인지(한 줄), 어떻게 되는 건지(원리 1~2줄 — 예: "PC의 Claude가 Playwright로 로그인된 크롬을 움직여 임시저장"), 대표님 사업 어디에 쓰는지, 비서실이 이미 하는 것과 겹치는지, 대표님 손(없음/조금/많음), 비용(무료/유료·확인한 것만), 위험(네이버 저품질·계정 정지·개인정보·유료 강의 유도 등).
 - 판정: "바로 적용"(비서실이 대표님 손 없이 할 수 있음), "시험해 볼 만함"(대표님 손 조금), "참고만". 유료 강의·전자책 판매가 목적인 영상, 이미 하고 있는 것, 과장·확인 안 되는 주장은 빼거나 '참고만'. 지어내지 않는다 — 영상·글에 실제로 있는 내용만, 추정은 '추정'이라고 쓴다.
 - 쓸 만한 게 없으면 억지로 채우지 않는다: "이번엔 대표님께 맞는 새 것 없음" + 본 것 개수.
@@ -25,6 +35,6 @@
 ## 3. 기록·보고
 - scout.json 통째로: {"date","at","note","items":[{title,source(채널·사이트),url,what,how,use,overlap,hands,cost,risk,verdict}],"seen":[이번에 본 주소 포함 최근 300개],"history":[{date,titles}] 최근 20}.
 - status.json(ai-secretary/data): date 가 오늘(KST)이 아니면 {"date":오늘,"items":{}}로 시작, items.scout = {"done":true,"at":"HH:MM","note":"쓸만한 것 N개" 또는 "새 것 없음","detail": 항목마다 "• 제목 — 판정 / 한 줄 이유 / 주소","url": 1순위 주소}. 다른 키는 건드리지 않는다. commit "정찰 {날짜}"(attribution 줄 포함) → push(거부되면 pull --rebase 후 다시).
-- "바로 적용" 항목은 이 근무에서 바로 하지 않는다 — 보고만 하고 대표님이 "해줘"라고 하면 그때.
+- "바로 적용" 중 규칙만 고치면 되는 것은 1-1 대로 이 근무에서 바로 접목하고 detail 에 "✅ 접목: 어느 플레이북에 무엇"을 남긴다. 돈·계정·대표님 손이 필요한 것은 보고만 하고 대표님이 "해줘"라고 하면 그때.
 - 알림: 알림·메시지는 보내지 않는다(대표님 11/20: "아침과 저녁에 보고로만 하자") — 결과는 status.json 해당 키의 detail 에 빠짐없이(글 전문·주소·답글 내용) 남기고, 18:57 저녁 보고나 다음 날 07:17 아침 보고가 모아서 보고한다. 못 한 것은 done:false 와 fix{why,act,you}(쉬운 말)로 남긴다. 쓸만한 것이 있으면 status items.scout detail 에 항목마다 "제목·출처·주소 / 무엇 / 어떻게 / 대표님께 쓰는 곳 / 손·비용·위험 / 판정 / 적용하려면 '정찰 1번 해줘'"를 남긴다.
 - 공개 저장소이므로 고객 정보·매출·전화번호(대표번호 제외)·PIN 금지.
