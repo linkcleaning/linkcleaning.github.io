@@ -142,9 +142,9 @@ function cover(style, P, c, W, H, brand, imgUrl) {
       <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(transparent 0 ${tall ? 63 : 53}px,${P.b} ${tall ? 63 : 53}px ${tall ? 65 : 55}px)"></div>
       <div style="position:absolute;left:${tall ? 110 : 120}px;top:0;bottom:0;width:3px;background:${P.a}88"></div>
       ${ph ? `<div style="position:absolute;${tall ? 'right:70px;bottom:120px;width:420px;height:420px' : 'right:70px;top:120px;width:360px;height:360px'};background:url('${ph}') center/cover;border:10px solid #fff;box-shadow:0 8px 16px #0002;transform:rotate(4deg)"></div>` : ''}
-      <div style="position:absolute;left:${tall ? 150 : 160}px;top:${tall ? 100 : 70}px;width:${tall ? W - 230 : 620}px">
-        <div style="font:700 ${tsz(74)}px/1.1 '${FONTS.hand}';color:${P.ink}">${t}</div>
-        <div style="margin-top:${tall ? 40 : 24}px">${items.map((x) => `<div style="font:400 ${tall ? 54 : 44}px/1.25 '${FONTS.pen}';color:${P.ink};margin:6px 0"><span style="color:${P.a};font-weight:700">☑</span> ${x}</div>`).join('')}</div>
+      <div style="position:absolute;left:${tall ? 150 : 160}px;top:50%;transform:translateY(-50%);width:${ph ? (tall ? W - 230 : 620) : W - (tall ? 230 : 240)}px">
+        <div style="font:700 ${tsz(ph ? 74 : 92)}px/1.1 '${FONTS.hand}';color:${P.ink}">${t}</div>
+        <div style="margin-top:${tall ? 48 : 30}px">${items.map((x) => `<div style="font:400 ${ph ? (tall ? 54 : 44) : (tall ? 66 : 58)}px/1.25 '${FONTS.pen}';color:${P.ink};margin:${ph ? 6 : 10}px 0"><span style="color:${P.a};font-weight:700">☑</span> ${x}</div>`).join('')}</div>
       </div>`);
   }
   // soft

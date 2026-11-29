@@ -77,9 +77,9 @@ function compareHtml(c) {
 function pointsHtml(c) {
   const items = (c.items || []).slice(0, 6);
   return `<div style="width:1200px;${font}background:${T.bg1};padding:34px 36px;box-sizing:border-box">
-  <div style="text-align:center;font-size:42px;font-weight:900;color:#222;letter-spacing:-1px">${esc(c.title)}</div>
+  <div style="text-align:center;font-size:42px;font-weight:900;color:#222;letter-spacing:-1px;${PICK ? `font-family:'${SP.FONTS[{diary:'hand',note:'hand',bold:'heavy',editorial:'serif',soft:'round',collage:'block'}[PICK.style]||'block']}',sans-serif;font-weight:400;font-size:50px` : ''}">${esc(c.title)}</div>
   ${c.sub ? `<div style="text-align:center;margin-top:8px;font-size:26px;font-weight:700;color:#666">${esc(c.sub)}</div>` : ''}
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px">
+  <div style="display:grid;grid-template-columns:repeat(${items.length === 3 ? 3 : 2},1fr);gap:18px;margin-top:26px">
   ${items.map((it, i) => `<div style="display:flex;gap:16px;align-items:flex-start;background:#fff;border:4px solid #2b2b2b;border-radius:18px;padding:18px 18px 16px">
     <div style="flex:none;width:58px;height:58px;border-radius:50%;background:${T.main};color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center">${i + 1}</div>
     <div style="min-width:0">
