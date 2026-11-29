@@ -23,6 +23,14 @@ const T = {
   ek: { brand: '이케이클린', main: '#D77C67', deep: '#A9543F', soft: '#FBEDE8', bg1: '#FAF7EF', bg2: '#F3E6DA', l: '#82946D', r: '#D77C67', char: '' },
   salim: { brand: '살림기록소', main: '#1F9D55', deep: '#167A41', soft: '#E6F5EC', bg1: '#F7FBF3', bg2: '#E3F1DF', l: '#2F7CF6', r: '#1F9D55', char: '' },
 }[cfg.kind || 'linkclean'];
+const SP = require('./style_presets.cjs');
+// 🎨 11/29: 스타일 돌려 쓰기 — cfg.cover.style 로 지정(diary·minimal·bold·editorial·collage·jeju·note·soft, 'classic'=옛 표지), 없으면 최근 5장과 겹치지 않게 자동.
+//   cfg.size: 'blog'(1200x675, 기본) | 'threads'(1080x1350). cfg.cover.photo: 실제 사진 경로(저장소 기준) — 있으면 사진이 주인공.
+const PICK = (cfg.cover && cfg.cover.style === 'classic') ? null : SP.pick(cfg.kind || 'linkclean', cfg.cover && cfg.cover.style, path.resolve(root, 'ai-secretary/data/design-trends.json'));
+if (PICK) {
+  const P = PICK.P, light = (h) => parseInt(h.slice(1, 3), 16) + parseInt(h.slice(3, 5), 16) + parseInt(h.slice(5, 7), 16) > 600;
+  Object.assign(T, { main: P.a, deep: P.ink, l: light(P.ink) ? '#333333' : P.ink, r: P.a, bg1: light(P.paper) ? P.paper : '#FAFAF7' });
+}
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const img = (p) => 'file://' + path.resolve(root, p);
 const font = `font-family:'Noto Sans CJK KR','Noto Color Emoji',sans-serif;`;
@@ -56,7 +64,7 @@ function compareHtml(c) {
       <div style="margin-top:8px;font-size:21px;font-weight:600;color:#555;line-height:1.35;word-break:keep-all">${esc(it.desc || '')}</div></div>`).join('')}
     </div></div>`;
   return `<div style="width:1200px;${font}background:${T.bg1};padding:34px 36px;box-sizing:border-box;display:flex;flex-direction:column">
-  <div style="text-align:center;font-size:42px;font-weight:900;color:#222;letter-spacing:-1px;margin-bottom:24px">${esc(c.title)}</div>
+  <div style="text-align:center;font-size:42px;font-weight:900;color:#222;letter-spacing:-1px;margin-bottom:24px;${PICK ? `font-family:'${SP.FONTS[{diary:'hand',note:'hand',bold:'heavy',editorial:'serif',soft:'round',collage:'block'}[PICK.style]||'block']}',sans-serif;font-weight:400;font-size:48px` : ''}">${esc(c.title)}</div>
   <div style="display:flex;gap:64px;align-items:stretch;position:relative">
     ${col(c.left, T.l)}
     <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:4px solid #2b2b2b;border-radius:50%;width:76px;height:76px;z-index:2;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:${T.main};font-style:italic">VS</div>
@@ -86,16 +94,18 @@ function pointsHtml(c) {
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
+  const FONTCSS = PICK ? SP.fontCss() : '';
   const b = await chromium.launch();
   const out = [];
   const shots = [];
-  if (cfg.cover) shots.push(['cover', coverHtml(cfg.cover), 1200, 675]);
+  const [CW, CH] = cfg.size === 'threads' ? [1080, 1350] : [1200, 675];
+  if (cfg.cover) shots.push(['cover', PICK ? SP.cover(PICK.style, PICK.P, cfg.cover, CW, CH, T.brand, img) : coverHtml(cfg.cover), CW, CH]);
   if (cfg.compare) shots.push(['compare', compareHtml(cfg.compare), 1200, 900]);
   if (cfg.points) shots.push(['points', pointsHtml(cfg.points), 1200, 900]);
   for (const [name, html, w, h] of shots) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5 });
     const tmp = path.join(require('os').tmpdir(), `blogimg_${Date.now()}_${name}.html`);
-    fs.writeFileSync(tmp, `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;width:${w}px}</style></head><body><div id="art" style="display:inline-block">${html}</div></body></html>`);
+    fs.writeFileSync(tmp, `<!doctype html><html><head><meta charset="utf-8"><style>${FONTCSS}body{margin:0;width:${w}px}</style></head><body><div id="art" style="display:inline-block">${html}</div></body></html>`);
     await p.goto('file://' + tmp);
     await p.waitForTimeout(400);
     const f = path.join(outDir, `${prefix}-${name}.jpg`);
@@ -105,5 +115,6 @@ function pointsHtml(c) {
     await p.close();
   }
   await b.close();
+  if (PICK) { PICK.save({ title: cfg.cover && cfg.cover.title, size: cfg.size || 'blog' }); console.error(`🎨 스타일: ${SP.PRESETS[PICK.style].name} (팔레트 ${PICK.pi + 1})`); }
   console.log(out.join('\n'));
 })();
