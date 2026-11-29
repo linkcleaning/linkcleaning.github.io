@@ -52,7 +52,7 @@
 - status: items.threads = {"done","at","note","detail":올린 글 전문(줄바꿈 그대로)+주제 태그,"url":올린 게시물 주소(프로필에서 그 글을 열어 주소 확인)} — 대표님 지시(11/17): "무엇을 올렸는지 알아야 보고". 앱 '비서들이 한 일'에서 펼쳐 본다.
 
 ## 작업 4. 구글 순위 — 전략수석 최영길
-- 키워드: 제주 입주청소, 제주 이사청소, 제주 청소업체, 서귀포 입주청소, 제주 외벽청소, 제주 준공청소, 제주 유품정리, 제주 특수청소, 제주 쓰레기집 청소, 노형동 입주청소 + keywords.json focus(최대 14개).
+- 키워드: 제주 입주청소, 제주 이사청소, 제주 청소업체, 서귀포 입주청소, 제주 외벽청소, 제주 준공청소, 제주 유품정리, 제주 특수청소, 제주 쓰레기집 청소, 노형동 입주청소, 제주 주방청소, 제주 후드 청소 + keywords.json focus(최대 16개). (11/29 대표님 "구글을 더 올려" — 주방·후드는 새 현장 기록 글 효과 확인용)
 - 크롬 새 탭에서 https://www.google.com/search?q=<키워드>&hl=ko&gl=kr&num=20&pws=0 → javascript_tool로 web('#search a h3' 순서에서 linkclean.co.kr 첫 순서, 광고 제외, 20위 밖 0), blog(blog.naver.com/linkcleaning 첫 순서, 없으면 0), map(지도 묶음 안 '링크클린' 순서, 묶음에 없으면 0, 지도 칸 없으면 null). 캡차가 뜨면 풀지 말고 거기까지만.
 - google.json: byDate[오늘] = [{kw,map,web,blog}], 60일 넘은 날짜 삭제, "date","checkedAt","note".
 - status: items.google = {"done","at","note"}.
