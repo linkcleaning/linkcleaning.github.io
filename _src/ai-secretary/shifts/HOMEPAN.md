@@ -70,6 +70,7 @@
   3. **꽉 차게**: 그림 안 빈 바탕이 40%를 넘으면 다시 만든다 — 글씨를 키우는 게 아니라 판을 줄인다. 한 장에 정보 2~3줄짜리면 그림 대신 본문 글(굵게·표)로.
   4. **색·글씨는 매번 다르게**: blog_images.cjs 의 스타일 8가지 돌려 쓰기(DESIGN_PLAYBOOK 🎨, kind "salim" — 최근 5장과 같은 스타일·팔레트 금지). 본문 그림(compare·points)도 같은 스타일의 색·제목 글씨를 따른다.
   5. **사진**: 대표님 사진함(photobox.json kind "product"·"other")에 맞는 사진이 있으면 표지에 사진(cfg.cover.photo). 남의 사진·AI 가짜 실사·상품 사진 퍼오기는 계속 금지.
+  5-1. **표지는 재미 또는 예쁨**(DESIGN 🎨 10): 주제 사물 의인화 캐릭터+말풍선 농담을 직접 SVG로(예시 tools/examples/salim_boiler_fun.html), 또는 사진 감성 배치. 글씨만 있는 단색 카드는 표지로 쓰지 않는다.
   6. 만든 뒤 휴대폰 크기(가로 400px)로 줄여 열어 보고 "목록에서 이걸 누를까?"를 검토자(Agent)에게 물어 '아니오'면 다시. design.why 한 줄 기록.
 - ai-secretary/data/homepan/<YYYY-MM-DD>/1.png… 로 저장.
 
