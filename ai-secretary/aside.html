@@ -125,6 +125,11 @@
   </div>
   </div>
 
+  <div id="extraWrap" hidden>
+  <h2>5-3. 오늘의 추가 지시 (취재·통합검색 등 — 결과는 아래 메모 칸에 줄마다)</h2>
+  <div class="card"><div id="extraBox" style="white-space:pre-wrap;line-height:1.6"></div></div>
+  </div>
+
   <h2>6. 보고 보내기</h2>
   <div class="card">
     <label for="memo">메모 (막힌 것, 이상한 것이 있으면)</label>
@@ -179,6 +184,11 @@ async function load() {
   } catch { $('dateLine').textContent = '지시서를 불러오지 못했습니다. 새로고침해 주세요.'; return; }
   const stale = T.date !== today();
   $('dateLine').innerHTML = `지시서 날짜: <b>${esc(T.date)}</b>${stale ? ' — 오늘 지시서가 아직 없어서 이전 지시서로 합니다.' : ''}${T.note ? '<br>' + esc(T.note) : ''}`;
+  const ex = [];
+  if (T.research && T.research.kw) ex.push('[취재] ' + T.research.kw + ' — ' + (T.research.ask || ''));
+  if (T.memo) ex.push(T.memo);
+  $('extraWrap').hidden = !ex.length;
+  $('extraBox').textContent = ex.join('\n\n');
   $('ours').innerHTML = (T.ourNames || []).map(esc).join(', ') + ' (' + (T.ourBlogs || []).map((b) => '<code>' + esc(b) + '</code>').join(' ') + ')';
   $('rankRows').innerHTML = (T.ranks || []).map((kw, i) => `
     <tr>
