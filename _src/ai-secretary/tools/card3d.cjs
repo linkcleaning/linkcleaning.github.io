@@ -1,0 +1,105 @@
+// 링크클린 3D 카드 틀 v1 (대표님 11/30: "이미지가 1차원적, 요즘은 3D까지") — 틀은 고정, 내용만 바꿔 찍는다.
+// 사용: node card3d.cjs spec.json out.png
+//  spec.kind = "ba"   : 실제 현장 전·후 사진 + 3D 글씨 + 3D 아이콘   {hook:[줄,..], hl:"강조어", sub, before, after, beforeTag, afterTag, icons:{hook,before,after}}
+//  spec.kind = "myth" : 반전 카드(사진 없이)                         {top, hook:[..], hl, sub, left:{icon,label}, right:{icon,label}, verdict, bg}
+// 3D 아이콘: ai-secretary/data/promo/3d/*.png (Microsoft Fluent Emoji 3D, MIT)
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '../../..');
+const ICON = (n) => 'file://' + path.join(ROOT, 'ai-secretary/data/promo/3d', n.endsWith('.png') ? n : n + '.png');
+const IMG = (p) => (/^(https?|file):/.test(p) ? p : 'file://' + path.join(ROOT, p));
+const FONT = path.join(__dirname, 'fonts/node_modules/@fontsource/black-han-sans/files');
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+const { fontCss } = require('./style_presets.cjs');
+let _fc; const fontFace = () => (_fc ??= fontCss());
+
+// 3D 돌출 글씨: 겹겹 그림자
+const extrude = (c, n = 9) => Array.from({ length: n }, (_, i) => `${i + 1}px ${i + 1}px 0 ${c}`).join(',') + `,${n + 4}px ${n + 6}px 18px rgba(0,0,0,.45)`;
+const hookHtml = (lines, hl) => lines.map((l) => esc(l).replace(esc(hl || '§§'), `<span class="hl">${esc(hl)}</span>`)).join('<br>');
+
+const BASE = `*{margin:0;box-sizing:border-box}body{width:1080px;height:1350px;overflow:hidden;font-family:'Noto Sans CJK KR',sans-serif;word-break:keep-all}
+.hook{font-family:'Black Han Sans','Noto Sans CJK KR';color:#fff;line-height:1.08;letter-spacing:-2px}
+.hl{color:#FFE14D}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;border-radius:999px;font-weight:900;font-size:38px;color:#fff;
+  box-shadow:inset 0 6px 10px rgba(255,255,255,.45),inset 0 -8px 12px rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.35)}
+.ico{position:absolute;filter:drop-shadow(0 18px 22px rgba(0,0,0,.35))}
+.ver{position:absolute;right:22px;bottom:14px;font-size:18px;color:rgba(255,255,255,.55)}
+.brand{position:absolute;left:40px;bottom:30px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:30px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.brand i{width:16px;height:16px;border-radius:50%;background:#FF8A00;box-shadow:0 0 0 5px rgba(255,138,0,.3)}`;
+
+function ba(s) {
+  const ic = s.icons || {};
+  return `<style>${fontFace()}${BASE}
+.top{position:absolute;inset:0 0 auto 0;height:760px;background:url('${IMG(s.before)}') ${s.beforePos || 'center 40%'}/${s.beforeZoom || 'cover'} no-repeat #222}
+.top:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,16,.88) 0%,rgba(10,12,16,.55) 42%,rgba(10,12,16,.05) 75%)}
+.bot{position:absolute;inset:760px 0 0 0;background:url('${IMG(s.after)}') center/cover}
+.bot:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,40,30,.55),rgba(0,0,0,0) 45%)}
+.seam{position:absolute;left:0;right:0;top:748px;height:24px;background:linear-gradient(90deg,#FF8A00,#FFE14D,#2EC4A6);box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:3}
+.hook{position:absolute;left:56px;right:60px;top:70px;font-size:${s.size || 118}px;text-shadow:${extrude('#1b1f2a')};z-index:4}
+.hook .hl{text-shadow:${extrude('#8a5a00')}}
+.sub{position:absolute;left:60px;right:80px;top:${s.subTop || 395}px;font-size:40px;font-weight:700;color:#fff;line-height:1.4;text-shadow:0 3px 12px rgba(0,0,0,.8);z-index:4}
+.t1{position:absolute;left:46px;top:660px;z-index:4;background:linear-gradient(180deg,#FF5A4E,#C92A1E)}
+.t2{position:absolute;right:46px;top:810px;z-index:4;background:linear-gradient(180deg,#34D6B0,#0F9C7C)}
+</style>
+<div class="top"></div><div class="bot"></div><div class="seam"></div>
+<div class="hook">${hookHtml(s.hook, s.hl)}</div>
+<div class="sub">${esc(s.sub)}</div>
+<div class="pill t1">${esc(s.beforeTag || '청소 전 · 실물')}</div>
+<div class="pill t2">${esc(s.afterTag || '세척 후')}</div>
+${ic.hook ? `<img class="ico" src="${ICON(ic.hook)}" style="right:40px;top:40px;width:210px;transform:rotate(8deg);z-index:5">` : ''}
+${ic.before ? `<img class="ico" src="${ICON(ic.before)}" style="left:${(s.germ||[600,470])[0]}px;top:${(s.germ||[600,470])[1]}px;width:150px;transform:rotate(-12deg);z-index:5">` : ''}
+${ic.before ? `<img class="ico" src="${ICON(ic.before)}" style="left:${(s.germ||[600,470])[0]+210}px;top:${(s.germ||[600,470])[1]+90}px;width:95px;transform:rotate(18deg);z-index:5;opacity:.95">` : ''}
+${ic.after ? `<img class="ico" src="${ICON(ic.after)}" style="left:70px;top:900px;width:170px;z-index:5">` : ''}
+<div class="brand"><i></i>링크클린 현장 실물</div><div class="ver">c3d·v1</div>`;
+}
+
+function myth(s) {
+  const bg = s.bg || ['#7FD3FF', '#FFE58A'];
+  const side = (x, good) => `<div class="side ${good ? 'g' : 'b'}"><img src="${ICON(x.icon)}"><div class="lab">${esc(x.label)}</div></div>`;
+  return `<style>${fontFace()}${BASE}
+body{background:radial-gradient(120% 80% at 20% 0%,${bg[0]} 0%,${bg[1]} 70%)}
+.glow{position:absolute;width:900px;height:900px;border-radius:50%;left:90px;top:330px;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 65%)}
+.top{position:absolute;left:56px;top:64px;z-index:4;background:linear-gradient(180deg,#FF9A2E,#E06A00)}
+.hook{position:absolute;left:56px;right:56px;top:170px;font-size:${s.size || 124}px;color:#fff;text-shadow:${extrude('#1E3A5F', 11)};z-index:4}
+.hook .hl{color:#FFE14D;text-shadow:${extrude('#B04A00', 11)}}
+.row{position:absolute;left:0;right:0;top:${s.rowTop || 640}px;display:flex;justify-content:center;align-items:center;gap:26px;z-index:3}
+.side{width:330px;height:390px;border-radius:56px;background:linear-gradient(160deg,#ffffff,#e9f1ff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  box-shadow:inset 0 10px 18px rgba(255,255,255,.9),inset 0 -14px 22px rgba(30,58,95,.15),0 26px 40px rgba(30,58,95,.28)}
+.side img{width:220px;filter:drop-shadow(0 16px 16px rgba(0,0,0,.25))}
+.lab{font-size:42px;font-weight:900;color:#1E3A5F}
+.op{font-family:'Black Han Sans';font-size:120px;color:#fff;text-shadow:${extrude('#1E3A5F', 8)}}
+.verdict{position:absolute;left:60px;right:60px;top:${(s.rowTop || 640) + 430}px;text-align:center;z-index:4}
+.verdict .pill{font-size:46px;padding:20px 40px;background:linear-gradient(180deg,#FF5A4E,#C92A1E)}
+.sub{position:absolute;left:70px;right:70px;top:${(s.rowTop || 640) + 560}px;text-align:center;font-size:36px;font-weight:700;color:#1E3A5F;line-height:1.4}
+.brand{color:#1E3A5F;text-shadow:none}.ver{color:rgba(30,58,95,.45)}
+</style>
+<div class="glow"></div>
+<div class="pill top">${esc(s.top || '다들 이렇게 하는데')}</div>
+<div class="hook">${hookHtml(s.hook, s.hl)}</div>
+<div class="row">${side(s.left)}<div class="op">+</div>${side(s.right)}</div>
+${s.cross ? `<img class="ico" src="${ICON('cross_mark_3d')}" style="left:${540 - 120}px;top:${(s.rowTop || 640) + 70}px;width:240px;z-index:6">` : ''}
+<div class="verdict"><span class="pill">${esc(s.verdict)}</span></div>
+<div class="sub">${esc(s.sub)}</div>
+${s.cornerIcon ? `<img class="ico" src="${ICON(s.cornerIcon)}" style="right:46px;top:40px;width:170px;transform:rotate(10deg);z-index:5">` : ''}
+<div class="brand"><i></i>링크클린</div><div class="ver">c3d·v1</div>`;
+}
+
+(async () => {
+  const [specPath, out] = process.argv.slice(2);
+  const s = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  const html = `<!doctype html><meta charset="utf-8"><body>${s.kind === 'myth' ? myth(s) : ba(s)}</body>`;
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
+  const tmp = path.join(require('os').tmpdir(), 'card3d-' + process.pid + '.html');
+  fs.writeFileSync(tmp, html);
+  await p.goto('file://' + tmp, { waitUntil: 'networkidle' });
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: out });
+  await b.close();
+  fs.unlinkSync(tmp);
+  console.log('saved', out);
+})();
