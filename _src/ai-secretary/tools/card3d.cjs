@@ -89,6 +89,39 @@ ${s.char ? `<img class="ico" src="${CHAR(s.char)}" style="right:28px;top:${s.cha
 <div class="brand"><i></i>링크클린</div>${s.srcLine ? `<div class="src" style="color:rgba(30,58,95,.6);text-shadow:none">근거: ${esc(s.srcLine)}</div>` : ''}<div class="ver">c3d·v1</div>`;
 }
 
+// ba2: 같은 자리 전·후 사진을 위아래로 '전체가 보이게' (대표님 11/30 21:20 "이렇게 사진을 넣어야 보이지") — 글씨는 사진 밖 띠에만
+function ba2(s) {
+  const ic = s.icons || {};
+  const ph = s.photoH || 455, top = s.bandH || 290, y2 = top + ph + 14;
+  const bg = (src, y) => `url('${IMG(src)}') center ${y ?? 'center'}/100% auto no-repeat #111`;
+  return `<style>${fontFace()}${BASE}
+body{background:linear-gradient(180deg,#12202F,#0B1520)}
+.band{position:absolute;left:0;right:0;top:0;height:${top}px}
+.hook{position:absolute;left:50px;right:${s.char ? 300 : 60}px;top:46px;font-size:${s.size || 100}px;text-shadow:${extrude('#05080c')};z-index:4}
+.hook .hl{text-shadow:${extrude('#8a5a00')}}
+.ph{position:absolute;left:0;right:0;height:${ph}px}
+.p1{top:${top}px;background:${bg(s.before, s.beforeY)}}
+.p2{top:${y2}px;background:${bg(s.after, s.afterY)}}
+.seam{position:absolute;left:0;right:0;top:${top + ph}px;height:14px;background:linear-gradient(90deg,#FF8A00,#FFE14D,#2EC4A6);z-index:3}
+.t1{position:absolute;left:34px;top:${top + 22}px;z-index:4;background:linear-gradient(180deg,#FF5A4E,#C92A1E)}
+.t2{position:absolute;left:34px;top:${y2 + 22}px;z-index:4;background:linear-gradient(180deg,#34D6B0,#0F9C7C)}
+.foot{position:absolute;left:0;right:0;top:${y2 + ph}px;bottom:0;padding:22px 40px 0}
+.sub{font-size:34px;font-weight:800;color:#fff;line-height:1.38}
+.sub b{color:#FFE14D}
+.brand{bottom:22px;font-size:26px}
+</style>
+<div class="band"></div>
+<div class="hook">${hookHtml(s.hook, s.hl)}</div>
+${s.char ? `<img class="ico" src="${CHAR(s.char)}" style="right:26px;top:${s.charTop ?? 16}px;height:${s.charH || 330}px;z-index:6;transform:rotate(5deg)">` : ''}
+<div class="ph p1"></div><div class="ph p2"></div><div class="seam"></div>
+<div class="pill t1">${esc(s.beforeTag || '청소 전')}</div>
+<div class="pill t2">${esc(s.afterTag || '세척 후')}</div>
+${ic.after ? `<img class="ico" src="${ICON(ic.after)}" style="right:40px;top:${y2 + ph - 190}px;width:160px;z-index:5">` : ''}
+${ic.before ? `<img class="ico" src="${ICON(ic.before)}" style="right:40px;top:${top + ph - 180}px;width:150px;z-index:5">` : ''}
+<div class="foot"><div class="sub">${s.subHtml || esc(s.sub)}</div></div>
+<div class="brand"><i></i>링크클린 현장 실물</div>${s.srcLine ? `<div class="src">근거: ${esc(s.srcLine)}</div>` : ''}<div class="ver">c3d·v2</div>`;
+}
+
 (async () => {
   const [specPath, out] = process.argv.slice(2);
   const s = JSON.parse(fs.readFileSync(specPath, 'utf8'));
@@ -103,7 +136,7 @@ ${s.char ? `<img class="ico" src="${CHAR(s.char)}" style="right:28px;top:${s.cha
     if (!items.some((x) => x.src.endsWith(src))) { console.error('거부: 사진함에 없는 사진 ' + src); process.exit(2); }
   }
   s.srcLine = s.srcLine ?? [...new Set(s.facts.filter((f) => /^https?:/.test(f.source)).map((f) => new URL(f.source).hostname.replace(/^www\./, '')))].join(' · ');
-  const html = `<!doctype html><meta charset="utf-8"><body>${s.kind === 'myth' ? myth(s) : ba(s)}</body>`;
+  const html = `<!doctype html><meta charset="utf-8"><body>${s.kind === 'myth' ? myth(s) : s.kind === 'ba2' ? ba2(s) : ba(s)}</body>`;
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
   const tmp = path.join(require('os').tmpdir(), 'card3d-' + process.pid + '.html');
