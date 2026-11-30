@@ -10,7 +10,7 @@ c = Image.new('RGB', (952, 952), 'white')
 c.paste(t[0], (0, 0)); c.paste(t[1], (476, 0))
 c.paste(t[2].crop((0, 0, 476, 286)), (0, 666)); c.paste(t[3].crop((0, 0, 476, 286)), (476, 666))
 a = np.array(c).astype(int); h, w, _ = a.shape
-white = a.min(axis=2) > 236
+white = a.min(axis=2) > 248  # 셔츠(흰색 230~245)가 지워지지 않게 배경(255)만
 mask = np.zeros((h, w), bool); q = deque()
 for x in range(w):
     for y in (0, h - 1):
