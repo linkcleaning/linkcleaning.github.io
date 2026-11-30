@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const ICON = (n) => 'file://' + path.join(ROOT, 'ai-secretary/data/promo/3d', n.endsWith('.png') ? n : n + '.png');
+const CHAR = (n) => 'file://' + path.join(ROOT, 'ai-secretary/data/char/linkclean-cut', n + '.png');
 const IMG = (p) => (/^(https?|file):/.test(p) ? p : 'file://' + path.join(ROOT, p));
 const FONT = path.join(__dirname, 'fonts/node_modules/@fontsource/black-han-sans/files');
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -26,6 +27,7 @@ const BASE = `*{margin:0;box-sizing:border-box}body{width:1080px;height:1350px;o
 .pill{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;border-radius:999px;font-weight:900;font-size:38px;color:#fff;
   box-shadow:inset 0 6px 10px rgba(255,255,255,.45),inset 0 -8px 12px rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.35)}
 .ico{position:absolute;filter:drop-shadow(0 18px 22px rgba(0,0,0,.35))}
+.src{position:absolute;right:120px;bottom:16px;font-size:20px;color:rgba(255,255,255,.7);text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .ver{position:absolute;right:22px;bottom:14px;font-size:18px;color:rgba(255,255,255,.55)}
 .brand{position:absolute;left:40px;bottom:30px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:30px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .brand i{width:16px;height:16px;border-radius:50%;background:#FF8A00;box-shadow:0 0 0 5px rgba(255,138,0,.3)}`;
@@ -42,18 +44,18 @@ function ba(s) {
 .hook .hl{text-shadow:${extrude('#8a5a00')}}
 .sub{position:absolute;left:60px;right:80px;top:${s.subTop || 395}px;font-size:40px;font-weight:700;color:#fff;line-height:1.4;text-shadow:0 3px 12px rgba(0,0,0,.8);z-index:4}
 .t1{position:absolute;left:46px;top:660px;z-index:4;background:linear-gradient(180deg,#FF5A4E,#C92A1E)}
-.t2{position:absolute;right:46px;top:810px;z-index:4;background:linear-gradient(180deg,#34D6B0,#0F9C7C)}
+.t2{position:absolute;${s.char ? 'left:46px' : 'right:46px'};top:810px;z-index:4;background:linear-gradient(180deg,#34D6B0,#0F9C7C)}
 </style>
 <div class="top"></div><div class="bot"></div><div class="seam"></div>
 <div class="hook">${hookHtml(s.hook, s.hl)}</div>
 <div class="sub">${esc(s.sub)}</div>
 <div class="pill t1">${esc(s.beforeTag || '청소 전 · 실물')}</div>
 <div class="pill t2">${esc(s.afterTag || '세척 후')}</div>
-${ic.hook ? `<img class="ico" src="${ICON(ic.hook)}" style="right:40px;top:40px;width:210px;transform:rotate(8deg);z-index:5">` : ''}
-${ic.before ? `<img class="ico" src="${ICON(ic.before)}" style="left:${(s.germ||[600,470])[0]}px;top:${(s.germ||[600,470])[1]}px;width:150px;transform:rotate(-12deg);z-index:5">` : ''}
-${ic.before ? `<img class="ico" src="${ICON(ic.before)}" style="left:${(s.germ||[600,470])[0]+210}px;top:${(s.germ||[600,470])[1]+90}px;width:95px;transform:rotate(18deg);z-index:5;opacity:.95">` : ''}
-${ic.after ? `<img class="ico" src="${ICON(ic.after)}" style="left:70px;top:900px;width:170px;z-index:5">` : ''}
-<div class="brand"><i></i>링크클린 현장 실물</div><div class="ver">c3d·v1</div>`;
+${ic.hook && !s.char ? `<img class="ico" src="${ICON(ic.hook)}" style="right:${s.char ? 300 : 40}px;top:${s.char ? 520 : 40}px;width:210px;transform:rotate(8deg);z-index:5">` : ''}
+${ic.before && s.germ ? `<img class="ico" src="${ICON(ic.before)}" style="left:${(s.germ||[600,470])[0]}px;top:${(s.germ||[600,470])[1]}px;width:150px;transform:rotate(-12deg);z-index:5">` : ''}
+${ic.before && s.germ ? `<img class="ico" src="${ICON(ic.before)}" style="left:${(s.germ||[600,470])[0]+210}px;top:${(s.germ||[600,470])[1]+90}px;width:95px;transform:rotate(18deg);z-index:5;opacity:.95">` : ''}
+${ic.after ? `<img class="ico" src="${ICON(ic.after)}" style="${s.char ? 'right:60px;top:1060px' : 'left:70px;top:900px'};width:170px;z-index:5">` : ''}
+${s.char ? `<img class="ico" src="${CHAR(s.char)}" style="right:30px;top:${s.charTop || 470}px;height:${s.charH || 420}px;z-index:6;transform:rotate(-4deg)">` : ''}<div class="brand"><i></i>링크클린 현장 실물</div>${s.srcLine ? `<div class="src">근거: ${esc(s.srcLine)}</div>` : ''}<div class="ver">c3d·v1</div>`;
 }
 
 function myth(s) {
@@ -83,13 +85,24 @@ body{background:radial-gradient(120% 80% at 20% 0%,${bg[0]} 0%,${bg[1]} 70%)}
 ${s.cross ? `<img class="ico" src="${ICON('cross_mark_3d')}" style="left:${540 - 120}px;top:${(s.rowTop || 640) + 70}px;width:240px;z-index:6">` : ''}
 <div class="verdict"><span class="pill">${esc(s.verdict)}</span></div>
 <div class="sub">${esc(s.sub)}</div>
-${s.cornerIcon ? `<img class="ico" src="${ICON(s.cornerIcon)}" style="right:46px;top:40px;width:170px;transform:rotate(10deg);z-index:5">` : ''}
-<div class="brand"><i></i>링크클린</div><div class="ver">c3d·v1</div>`;
+${s.char ? `<img class="ico" src="${CHAR(s.char)}" style="right:28px;top:${s.charTop || 30}px;height:${s.charH || 330}px;z-index:5;transform:rotate(6deg)">` : s.cornerIcon ? `<img class="ico" src="${ICON(s.cornerIcon)}" style="right:46px;top:40px;width:170px;transform:rotate(10deg);z-index:5">` : ''}
+<div class="brand"><i></i>링크클린</div>${s.srcLine ? `<div class="src" style="color:rgba(30,58,95,.6);text-shadow:none">근거: ${esc(s.srcLine)}</div>` : ''}<div class="ver">c3d·v1</div>`;
 }
 
 (async () => {
   const [specPath, out] = process.argv.slice(2);
   const s = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  // 🔎 정확성 잠금(대표님 11/30 "이미지에 정확한 정보"): 카드에 들어가는 주장마다 근거가 있어야 찍힌다.
+  //  facts:[{claim, source}] source = 공식·전문 자료 URL 또는 "photobox:<파일>"(그 사진 note 와 일치해야)
+  if (!Array.isArray(s.facts) || !s.facts.length || s.facts.some((f) => !f.claim || !f.source)) {
+    console.error('거부: facts(주장·근거) 없음 — 근거 없는 정보는 이미지에 넣지 않는다'); process.exit(2);
+  }
+  for (const f of s.facts) if (String(f.source).startsWith('photobox:')) {
+    const pb = JSON.parse(fs.readFileSync(path.join(ROOT, 'ai-secretary/data/photobox.json'), 'utf8'));
+    const items = pb.items || pb; const src = f.source.slice(9);
+    if (!items.some((x) => x.src.endsWith(src))) { console.error('거부: 사진함에 없는 사진 ' + src); process.exit(2); }
+  }
+  s.srcLine = s.srcLine ?? [...new Set(s.facts.filter((f) => /^https?:/.test(f.source)).map((f) => new URL(f.source).hostname.replace(/^www\./, '')))].join(' · ');
   const html = `<!doctype html><meta charset="utf-8"><body>${s.kind === 'myth' ? myth(s) : ba(s)}</body>`;
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
