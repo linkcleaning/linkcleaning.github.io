@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const ICON = (n) => 'file://' + path.join(ROOT, 'ai-secretary/data/promo/3d', n.endsWith('.png') ? n : n + '.png');
-const CHAR = (n) => 'file://' + path.join(ROOT, 'ai-secretary/data/char/linkclean-cut', n + '.png');
+const CHAR = (n) => 'file://' + path.join(ROOT, 'ai-secretary/data/char', n.includes('/') ? n : 'linkclean-cut/' + n, n.endsWith('.png') ? '' : '.png').replace(/\/\.png$/, '.png');
 const IMG = (p) => (/^(https?|file):/.test(p) ? p : 'file://' + path.join(ROOT, p));
 const FONT = path.join(__dirname, 'fonts/node_modules/@fontsource/black-han-sans/files');
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
