@@ -24,7 +24,7 @@ const PAL = {
 // 배경 그림: spec.bgImage(훅·마무리), steps[i].img(단계) — 파일 경로/URL. 없으면 단색(옛 방식, 가급적 쓰지 말 것)
 const toUrl = (f) => !f ? '' : /^(https?:|data:)/.test(f) ? f : 'data:image/' + (f.endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + fs.readFileSync(f).toString('base64');
 const BG0 = toUrl(spec.bgImage), STEPIMG = (spec.steps || []).map((s) => toUrl(s.img) || BG0);
-const layer = (u, t) => u ? `<div style="position:absolute;inset:0;background:url('${u}') center/cover;transform:scale(${1.04 + t * 0.03})"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.8) 100%)"></div>` : '';
+const layer = (u, t) => u ? `<div style="position:absolute;inset:0;background:url('${u}') center/cover;transform:scale(${1.04 + t * 0.03})"></div><div style="position:absolute;inset:0;background:${spec.textPos === 'top' ? 'linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.05) 62%,rgba(0,0,0,.15) 100%)' : 'linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.8) 100%)'}"></div>${spec.aiImage ? '<div class="ai">AI 이미지</div>' : ''}` : '';
 const HOOK = 2.4, PUNCH = 1.0, STEP = 2.6, OUTRO = 2.0;
 const steps = spec.steps || [];
 const OFF = [...JSON.stringify(spec.hook || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.bg.length;
@@ -50,6 +50,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Noto Sans CJK 
 .st{font-weight:900;font-size:112px;line-height:1.14;color:#fff;letter-spacing:-.03em;margin-top:18px;word-break:keep-all}
 .sd{white-space:pre-line;margin-top:28px;font-weight:700;font-size:58px;line-height:1.38;color:rgba(255,255,255,.9);word-break:keep-all}
 .c[data-img]{top:auto;bottom:230px}
+.c[data-img][data-top]{top:400px;bottom:auto}
+.ai{position:absolute;right:30px;bottom:30px;font-size:26px;font-weight:700;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:6px 14px;border-radius:10px}
 [hidden]{display:none!important}
 .icon{position:absolute;right:90px;top:430px;font-size:200px}
 .punch{font-weight:900;font-size:130px;color:#fff;line-height:1.15;text-align:left}
@@ -95,7 +97,7 @@ function frame(t) {
       <div class="l2" style="transform:scale(${pop((local - .2) / .3)});transform-origin:left center">${esc(spec.outro2 || '저장해두기')}</div>
       <div class="sub" style="opacity:${ease((local - .6) / .3)}">${esc(spec.follow || (spec.brand === 'link' ? '팔로우하면 청소 꿀팁 하나씩' : '팔로우하면 매일 살림 꿀팁 하나씩'))}</div></div>`;
   }
-  if (img) inner = inner.replace(/class="emo"/g, 'class="emo" hidden').replace(/class="c"/g, 'class="c" data-img="1"');
+  if (img) inner = inner.replace(/class="emo"/g, 'class="emo" hidden').replace(/class="c"/g, 'class="c" data-img="1"' + (spec.textPos === 'top' ? ' data-top="1"' : ''));
   const topic = t >= HOOK ? `<div class="topic">${esc(TOPIC)}</div>` : '';
   const chr = CHR && !img ? `<img class="chr" src="${CHR}" style="transform:translateY(${(1 - ease((t % 100) / .4)) * 60}px)">` : '';
   return `<div id="s" style="background:${bg}">${layer(img, t / TOTAL)}<div class="tag">${PAL.tag}</div>${chr}${topic}${inner}</div>`;
