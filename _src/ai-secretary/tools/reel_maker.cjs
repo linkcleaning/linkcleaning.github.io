@@ -1,3 +1,6 @@
+// 디자인실 쇼츠·릴스 템플릿 v1.3 (2026-12-01 대표님 "디자인팀이 확인한 거 미치겠다" — 유튜브 채널 격자에서 쇼츠 6개가 전부 빨간 '1' 카드):
+//  ① 진행 막대 삭제(인스타 스토리 흉내라 유튜브에선 가짜 화면처럼 보임) ② 모든 장면 맨 위에 주제 띠(spec.topic) — 유튜브가 어느 장면을 썸네일로 잡아도 무슨 얘기인지 보이게
+//  ③ 배경색은 영상마다 시작색을 바꿔 돌림(전부 빨강 금지) ④ 이모지 대신 3D 아이콘(steps[].icon3d = promo/3d 파일 이름) ⑤ 3D 캐릭터(spec.char = data/char/... 경로)를 장면 오른쪽 아래에
 // 디자인실 쇼츠·릴스 템플릿 v1.2 (2026-11-29: 그림·사진 꽉 찬 배경 bgImage/steps[].img — 대표님 "다른 게시물과 너무 차이")
 // 디자인실 쇼츠·릴스 템플릿 v1.1 (2026-11-24: 노란 박스 0.3초 전에 다 보이게) — 클릭하고 싶게 만드는 세로 영상
 // 사용: node _src/ai-secretary/tools/reel_maker.cjs spec.json out.mp4
@@ -9,6 +12,8 @@ const [, , specPath, outPath] = process.argv;
 if (!specPath || !outPath) { console.error('사용: node reel_maker.cjs spec.json out.mp4'); process.exit(1); }
 const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
 const FPS = 30;
+// v1.3 잠금: 그림 없는 단색 쇼츠 금지(대표님 12/1) — 단계마다 그림(steps[].img: 제미나이 3D 장면·실제 사진) 또는 bgImage 가 있어야 만든다
+if (!spec.allowPlain && !(spec.bgImage || (spec.steps || []).every((s) => s.img))) { console.error('거부: 단계마다 그림(steps[].img) 또는 bgImage 필요 — 단색 카드 쇼츠 금지(DESIGN_PLAYBOOK 「▶️ 쇼츠 격자」)'); process.exit(2); }
 
 // 팔레트: 진한 바탕 + 형광 강조(베이지 금지 — 피드에서 묻힘)
 const PAL = {
@@ -22,6 +27,10 @@ const BG0 = toUrl(spec.bgImage), STEPIMG = (spec.steps || []).map((s) => toUrl(s
 const layer = (u, t) => u ? `<div style="position:absolute;inset:0;background:url('${u}') center/cover;transform:scale(${1.04 + t * 0.03})"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.8) 100%)"></div>` : '';
 const HOOK = 2.4, PUNCH = 1.0, STEP = 2.6, OUTRO = 2.0;
 const steps = spec.steps || [];
+const OFF = [...JSON.stringify(spec.hook || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.bg.length;
+const TOPIC = spec.topic || [].concat(spec.hook || []).join(' ');
+const ICON3D = (n) => n ? toUrl(path.resolve(__dirname, '../../../ai-secretary/data/promo/3d', n.endsWith('.png') ? n : n + '.png')) : '';
+const CHR = spec.char ? toUrl(path.resolve(__dirname, '../../../ai-secretary/data/char', spec.char.endsWith('.png') ? spec.char : spec.char + '.png')) : '';
 const TOTAL = HOOK + PUNCH + steps.length * STEP + OUTRO;
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -29,9 +38,9 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Noto Sans CJK KR","Noto Color Emoji",sans-serif}
 #s{position:absolute;inset:0;overflow:hidden}
 .tag{position:absolute;top:150px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.35);color:#fff;font-weight:900;font-size:34px;padding:12px 28px;border-radius:999px;letter-spacing:.02em}
-.bar{position:absolute;top:96px;left:80px;right:80px;display:flex;gap:10px}
-.bar i{flex:1;height:10px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}
-.bar i b{display:block;height:100%;background:${PAL.hi}}
+.topic{position:absolute;top:230px;left:70px;right:70px;font-weight:900;font-size:64px;line-height:1.15;color:#111;background:${PAL.hi};padding:14px 26px 18px;border-radius:18px;letter-spacing:-.02em;word-break:keep-all;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.i3d{position:absolute;right:80px;top:470px;width:260px;filter:drop-shadow(0 20px 24px rgba(0,0,0,.35))}
+.chr{position:absolute;right:20px;bottom:0;height:720px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.4))}
 .c{position:absolute;left:70px;right:70px;top:380px;bottom:480px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .emo{font-size:230px;line-height:1;margin-bottom:30px}
 .l1{font-weight:900;font-size:108px;line-height:1.12;color:#fff;letter-spacing:-.03em;word-break:keep-all}
@@ -53,7 +62,7 @@ const pop = (x) => { x = Math.min(Math.max(x, 0), 1); return x < .7 ? 1.18 * eas
 
 function frame(t) {
   const segs = 1 + steps.length; // 진행 막대: 훅 + 단계들
-  let seg = 0, inner = '', bg = PAL.bg[0], local = t, img = BG0;
+  let seg = 0, inner = '', bg = PAL.bg[OFF], local = t, img = BG0;
   const barFill = (k, p) => Array.from({ length: segs }, (_, i) => `<i><b style="width:${i < k ? 100 : i === k ? Math.round(p * 100) : 0}%"></b></i>`).join('');
   if (t < HOOK) {
     const p = t / HOOK;
@@ -64,31 +73,32 @@ function frame(t) {
       <div class="l2" style="transform:scale(${pop((t - 0.05) / 0.22)});transform-origin:left center">${esc(spec.hook[1])}</div>
       ${spec.hookSub ? `<div class="sub" style="opacity:${ease((t - 0.9) / 0.3)}">${esc(spec.hookSub)}</div>` : ''}
     </div>`;
-    inner = `<div class="bar">${barFill(0, p)}</div>` + inner;
   } else if (t < HOOK + PUNCH) {
     local = t - HOOK; bg = '#111'; img = '';
-    inner = `<div class="bar">${barFill(1, 0)}</div><div class="c"><div class="punch" style="transform:scale(${pop(local / 0.3)});transform-origin:left center">${spec.punch || '정답은 <em>' + steps.length + '가지</em> 👇'}</div></div>`;
+    inner = `<div class="c"><div class="punch" style="transform:scale(${pop(local / 0.3)});transform-origin:left center">${spec.punch || '정답은 <em>' + steps.length + '가지</em> 👇'}</div></div>`;
   } else if (t < HOOK + PUNCH + steps.length * STEP) {
     const i = Math.floor((t - HOOK - PUNCH) / STEP), s = steps[i]; local = t - HOOK - PUNCH - i * STEP;
-    bg = PAL.bg[(i + 1) % PAL.bg.length]; seg = i + 1; img = STEPIMG[i];
+    bg = PAL.bg[(OFF + i + 1) % PAL.bg.length]; seg = i + 1; img = STEPIMG[i];
     const slide = (1 - ease(local / 0.22)) * 1080;
-    inner = `<div class="bar">${barFill(seg, local / STEP)}</div>
+    inner = `
       <div class="c" style="transform:translateX(${slide}px)">
         <div class="num" style="transform:scale(${pop(local / 0.3)});transform-origin:left bottom">${i + 1}</div>
         <div class="st">${esc(s.title)}</div>
         ${s.desc ? `<div class="sd" style="opacity:${ease((local - 0.35) / 0.3)}">${esc(s.desc)}</div>` : ''}
       </div>
-      ${s.icon ? `<div class="icon" style="transform:translateY(${Math.sin(local * 5) * 18}px) scale(${pop((local - .15) / .3)})">${s.icon}</div>` : ''}`;
+      ${s.icon3d ? `<img class="i3d" src="${ICON3D(s.icon3d)}" style="transform:translateY(${Math.sin(local * 5) * 14}px) scale(${pop((local - .15) / .3)})">` : s.icon ? `<div class="icon" style="transform:translateY(${Math.sin(local * 5) * 18}px) scale(${pop((local - .15) / .3)})">${s.icon}</div>` : ''}`;
   } else {
-    local = t - (TOTAL - OUTRO); bg = PAL.bg[0];
-    inner = `<div class="bar">${barFill(segs, 1)}</div><div class="c">
+    local = t - (TOTAL - OUTRO); bg = PAL.bg[OFF];
+    inner = `<div class="c">
       <div class="emo" style="transform:scale(${pop(local / .3)})">📌</div>
       <div class="l1">${esc(spec.outro || '까먹기 전에')}</div>
       <div class="l2" style="transform:scale(${pop((local - .2) / .3)});transform-origin:left center">${esc(spec.outro2 || '저장해두기')}</div>
       <div class="sub" style="opacity:${ease((local - .6) / .3)}">${esc(spec.follow || (spec.brand === 'link' ? '팔로우하면 청소 꿀팁 하나씩' : '팔로우하면 매일 살림 꿀팁 하나씩'))}</div></div>`;
   }
   if (img) inner = inner.replace(/class="emo"/g, 'class="emo" hidden').replace(/class="c"/g, 'class="c" data-img="1"');
-  return `<div id="s" style="background:${bg}">${layer(img, t / TOTAL)}<div class="tag">${PAL.tag}</div>${inner}</div>`;
+  const topic = t >= HOOK ? `<div class="topic">${esc(TOPIC)}</div>` : '';
+  const chr = CHR && !img ? `<img class="chr" src="${CHR}" style="transform:translateY(${(1 - ease((t % 100) / .4)) * 60}px)">` : '';
+  return `<div id="s" style="background:${bg}">${layer(img, t / TOTAL)}<div class="tag">${PAL.tag}</div>${chr}${topic}${inner}</div>`;
 }
 
 (async () => {
