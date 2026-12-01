@@ -48,7 +48,7 @@
 - keywords.json focus, place-news.json(없으면 {"used":[],"items":[]}), ek.json(최근 이케이클린 주제) 확인.
 - 크롬 현장홍보 탭에서 /api/jobs?status=done&pin={작업 PIN}, status=pending 을 읽어 최근 21일 안 사진 있는 현장 중 used에 없고 오늘 지점 지역에 맞는 것 1개 — 사진 3장 이상인 현장을 먼저 고른다(영상이 10초 이상 나오게, 대표님 11/17), 그다음 집중 키워드와 맞는 것. 없으면 위 원칙대로 계절 청소 팁 주제(오늘 작업 C 청소팁과 다른 주제).
 - 소식 글: 제목 40자 이내(앞쪽에 오늘 지점 동네 이름+청소 종류), 본문 350~600자(사실만, ✔ 작업 포인트 3~4줄, 연관 키워드 2~3개 문장 속, 해시태그 없이, 끝 줄은 위 지점 문구). 고객 이름·상세 주소 금지. 첫 문장은 손님이 AI에게 물을 법한 질문에 답하는 문장으로(AI_SEARCH_PLAYBOOK).
-- 영상: 같은 탭에서 javascript_tool로 const { makeClip } = await import('/clipmaker.js?v=3'); const r = await makeClip({ photos:[사진 URL 최대 6장], title:'짧은 제목', lines:[사진별 한 줄 + 작업 포인트 한 줄씩, 합쳐서 4~6줄], pin:'{작업 PIN}' }); (사진보다 남는 줄은 글 카드, 끝에 연락처 카드가 자동으로 붙어 최소 10초 — 대표님 11/18 "영상이 4초") r.ok·r.url·r.seconds 확인(10초 미만이면 줄을 더 넣어 다시), 실패하면 한 번 더, 그래도 안 되면 영상 없이.
+- 영상(12/1 대표님 "모든 영상은 이런 식으로"): clipmaker 대신 `_src/ai-secretary/tools/reel_maker.cjs` v1.3 — 현장 사진을 내려받아 파일로 저장 → spec {brand:"link", topic:"<동네+청소 종류>", hook:[2줄], fit:"contain", textPos:"top", steps:[{title,desc,img:사진}] 2~4개} → mp4(끝 장면 3D 로고·전화 자동). 장면 5개 격자 검수 후 place-news.json clip 에 GitHub 경로. 사진 1장뿐이면 영상 없이 글만.
 - place-news.json items 맨 앞에 {date,place:"jeju"|"seogwipo",title,body,keyword,clip,photos}(최근 10개), used에 현장 id(최근 60개), updatedAt. status items.placenews (note 앞에 "제주시점·" 또는 "서귀포점·").
 
 ## 작업 C. 청소팁 카드 (매일) — 홍보수석실 콘텐츠비서관
