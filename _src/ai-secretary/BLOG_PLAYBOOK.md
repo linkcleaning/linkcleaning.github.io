@@ -1,5 +1,7 @@
 # 블로그 글쓰기 규칙 (비서실 공통) — 대표님 승인 11/19
 
+> 🇰🇷 12/3~ 키워드는 `.claude/skills/keyword-research`(네이버 자동완성·데이터랩), 지역 글은 `service-area-pages`(복붙 금지) 참고 — KEYWORD_LAB 우회 키워드 전략이 우선.
+
 > 🧰 12/3~ 편집회의 마지막 단계: `.claude/skills/copy-editing/SKILL.md` 기준으로 AI 말투('~가 아니라 ~다' 반전, '○도 ×도 없다' 나열, 꼬리 쉼표 문장) 지우기. 새 소개 문구는 `copywriting`. (SKILLS_EXT.md)
 
 네이버 블로그 초안(아침 근무 today.json blog, 월·목), 이케이클린 블로그(낮 근무 작업 D), 홈페이지 칼럼(작업 G), 개인 구글 블로그(작업 P), 찰칵블로그 앱 모두에 적용한다.

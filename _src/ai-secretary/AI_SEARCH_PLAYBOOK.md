@@ -1,5 +1,7 @@
 # AI 검색 노출 지침 (비서실 공통) — 대표님 신신당부 11/20
 
+> 🇰🇷 12/3~ 한국 점검은 `.claude/skills/ai-search/SKILL.md`(네이버 Cue:·AI 브리핑 포함)가 영어판보다 우선. 플레이스는 `google-business-profile`(내용은 네이버 스마트플레이스). 회사 정보: 루트 `brand/`.
+
 > 🧰 12/3~ 점검·회의 때 `.claude/skills/seo-geo/SKILL.md`·`ai-seo/SKILL.md`·`seo-local/SKILL.md` 를 읽고 그 점검 항목으로 본다(SKILLS_EXT.md). 우리 지침과 다르면 이 지침서가 우선.
 
 > "스레드·인스타·구글 블로그·네이버 블로그를 다 보면 AI 검색이 너무 많아졌다. '제주에 청소업체 추천해줘' 같은 검색을 많이 한다.
