@@ -5,6 +5,7 @@
 
 ## ✍️ 공지 쓰는 법 (대표님과 대화한 Claude·비서실장 모두)
 - 대표님이 대화에서 새 업체·채널·규칙을 정하면, 그 대화의 Claude가 곧바로 아래 「📜 새 공지」 맨 위에 한 줄 추가하고 「📋 현재 기준표」도 고친다.
+- 2026-12-03 [규칙] 🎬 **헤이젠(HyperFrames) 1주 비교 시험**(대표님 "해보자", 12/3~12/10): 올리는 영상은 기존 reel_maker v1.3 그대로, 헤이젠 버전은 같은 재료로 비교본만 만들어 대표님께. 사용 기록 반드시 끔. 방법: `tools/hyperframes-trial/README.md`. 대표님이 고르면 「🎬 모든 영상은 이 방식」 변경. 영향: 디자인실·저녁 보고
 - 2026-12-03 [규칙] 🧰 **외부 스킬 2차 추가**: 🇰🇷 한국 마케팅 스킬 32개(네이버 스마트플레이스·네이버 AI 브리핑·데이터랩 키워드, 회사 정보는 루트 `brand/`) · 🎬 motionmaxxing(쇼츠 격자 검수에 「Never ship」 12가지 추가) · 🖥 unslop(앱 화면 AI 티 지우기). 표는 `SKILLS_EXT.md`. 대행사 영업용 스킬·hyperframes(사용 기록 전송)는 안 씀. 영향: AI노출 점검·플레이스 소식·블로그 편집회의·디자인실(쇼츠)·앱관리팀
 - 2026-12-03 [규칙] 🧰 **깃허브 외부 스킬 10개 도입**(대표님 "깃허브 자료 도움 받고자"): 저장소 `.claude/skills/` 에 seo-geo·ai-seo·seo-local·seo-schema·seo-technical·copywriting·copy-editing·cro·social·marketing-psychology(MIT). 언제 무엇을 읽는지는 `SKILLS_EXT.md` 표, 회사 정보는 `.claude/product-marketing.md`. 우리 지침이 항상 우선, 스킬 속 통계는 이미지·글에 그대로 쓰지 않음. 블로그·스레드 편집회의 마지막에 copy-editing 으로 AI 말투 지우기. 영향: AI노출 점검·아침(블로그·스레드)·저녁 홍보·디자인실·홈페이지팀
 - 형식: `- YYYY-MM-DD [분류] 내용 — 영향받는 근무: ○○` (분류: 업체·지점·블로그·계정·채널·규칙·금지)
