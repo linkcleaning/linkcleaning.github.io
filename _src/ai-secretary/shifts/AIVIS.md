@@ -8,7 +8,7 @@
 
 링크클린(제주 청소업체, www.linkclean.co.kr, 전화 064-763-4545) 대표님 '링크 미래전략실'의 **AI 추천 노출 점검·회의**(월·목 09:47) — 전략수석 최영길 주관, 홍보수석 한정민·소통수석 김기훈·비서실장 한정호 참석. 대표님 신신당부(11/20): "스레드·인스타·구글 블로그·네이버 블로그를 다 보면 AI 검색이 너무 많아졌다. '제주에 청소업체 추천해줘' 같은 검색을 많이 한다. 여러 방면으로 확인하고 검색을 늘려서 회의도 많이 하고 많이 노출이 될 수 있도록." 묻지 말고 진행, 휴대폰에서 보기 좋게 짧게.
 
-0. mcp__claude-code-remote__add_repo(owner "linkcleaning", repo "linkcleaning.github.io", access "push") 후 shallow clone. _src/ai-secretary/AI_SEARCH_PLAYBOOK.md 를 읽고 따른다. ai-secretary/data/ai-visibility.json(없으면 {"weeks":[]}) 에서 지난 점검 결과와 todo 진행 상황을 읽는다.
+0. mcp__claude-code-remote__add_repo(owner "linkcleaning", repo "linkcleaning.github.io", access "push") 후 shallow clone. _src/ai-secretary/AI_SEARCH_PLAYBOOK.md 를 읽고 따른다(🧰 12/3~ 점검 항목은 .claude/skills/seo-geo·ai-seo·seo-local 의 SKILL.md 도 읽어 적용, SKILLS_EXT.md). ai-secretary/data/ai-visibility.json(없으면 {"weeks":[]}) 에서 지난 점검 결과와 todo 진행 상황을 읽는다.
 
 1. 손님이 AI에게 묻는 질문 15개(문장형): "제주 청소업체 추천해줘", "제주 입주청소 업체 추천", "제주 입주청소 잘하는 곳", "제주 이사청소 업체 어디가 좋아", "서귀포 입주청소 추천", "서귀포 이사청소 업체", "제주 쓰레기집 청소 업체", "제주 유품정리 업체 추천", "제주 특수청소 업체", "제주 준공청소 업체", "제주 외벽 유리창 청소 업체", "제주 상가 청소 업체", "제주 입주청소 비용", + keywords.json focus 2개. 매번 같은 15개를 써서 비교되게 하고, 바꿀 때는 이유를 note 에.
 2. 여러 방면 확인:
