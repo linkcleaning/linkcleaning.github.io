@@ -4,6 +4,8 @@
 
 🛒 **12/4 쿠팡 개선안 우선**(`_src/ai-secretary/orders/2026-12-04-coupang-plan.md`): 12/7부터 스레드 링크 글은 주 1~2회, 그 주 조회 상위 일반 글과 같은 고민일 때만. 링크는 coupang-links.json 에 기록. 아니면 일반 살림 글.
 
+🤝 **3AI 협업 필수(대표님 12/4 21:14)**: 이 근무에서 만드는 모든 콘텐츠(블로그·스레드·인스타·쇼츠·플레이스 소식·카드)는 `_src/ai-secretary/AI_TEAM.md` 순서대로 — 제미나이·챗GPT에게 기획(훅) 받기 → 클로드 초안 → 제미나이 그림 → 다른 AI 검사(통과/고침) → 클로드가 사실 확인 후 게시. PC 꺼짐·한도면 AI_TEAM '막혔을 때'.
+
 📢 **시작 전 필수:** 먼저 `_src/ai-secretary/NOTICE.md`(전체 공지판)를 읽는다 — 새 업체·지점·블로그·규칙이 여기 모인다. 이 지침과 다르면 공지가 우선.
 
 🛡 **push 전 앱 점검 필수**(대표님 11/23 "앞으로는 이런 일이 없도록"): ai-secretary/data 의 파일을 고쳤으면 push 직전에 저장소 맨 위에서 `NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/check_app.cjs` 를 실행해 마지막 줄 "✅ 앱 점검 통과"를 확인한다. "❌"가 나오면 적힌 대로 고친 뒤 다시 실행(목록 칸은 꼭 배열 ["…"]). 끝까지 못 고치면 그 파일 변경은 push 하지 말고(git checkout -- 파일) status 에 fix 로 남긴다.
