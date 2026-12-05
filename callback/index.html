@@ -980,8 +980,9 @@ $('btnShareAll').onclick = async () => {
   if (!guard()) return;
   const imgs = tplImgs(curTpl());
   if (!imgs.length) { toast('🖼️ 등록된 사진이 없어요. 공통 홍보 사진을 넣어주세요'); if (usesCommon(curTpl())) go('msgs'); else openEditor(curTpl().id); return; }
-  // 홍보 사진은 그대로(글자 안 넣음) 복사 → 문자창에 번호·문구 자동 입력
-  await copyThenSheet(toPng(pickedImgUrl()), '사진+문자', true, '홍보 사진이 복사되었어요');
+  // 사진 아래에 문구까지 넣은 한 장으로 복사 → 문자창엔 번호만 (글은 사진 안에 있어 따로 안 감)
+  const ready = (_pt.key === ptKey()) ? _pt.blob : null;
+  await copyThenSheet(ready || pickedBlob(), '사진+문자', false, '사진+문구가 한 장으로 복사되었어요');
 };
 
 if ($('btnImgSms')) $('btnImgSms').onclick = async () => {
