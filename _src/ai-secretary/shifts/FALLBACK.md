@@ -16,7 +16,7 @@
 - 18:37 근무는 대신 근무를 하지 않는다(이미 늦음) — 14:37 에 못 했으면 fix 만 적는다.
 
 ## 무엇을
-1. **링크클린 블로그 초안**: `_src/ai-secretary/shifts/MORNING.md` 의 today.json 규칙 중 blog(요일별 종류)·headline·todo 만 따라 만든다. today.json 은 다른 칸(issues·golden·threads 등)은 빈 값으로 두고 date=오늘, generatedAt, `"fallback": true` 를 넣는다. headline 은 "대표님, 오늘은 PC가 꺼져 있어 아침 근무 대신 블로그 초안만 준비했어요." 로 시작. archive/YYYY-MM-DD.json 도 저장. BLOG_PLAYBOOK 「🛡」「🏠」「🏷」 그대로.
+1. **링크클린 블로그 초안(화·금만 — 대표님 12/5 주 2회)**: `_src/ai-secretary/shifts/MORNING.md` 의 today.json 규칙 중 blog(요일별 종류)·headline·todo 만 따라 만든다. today.json 은 다른 칸(issues·golden·threads 등)은 빈 값으로 두고 date=오늘, generatedAt, `"fallback": true` 를 넣는다. headline 은 "대표님, 오늘은 PC가 꺼져 있어 아침 근무 대신 블로그 초안만 준비했어요." 로 시작. archive/YYYY-MM-DD.json 도 저장. BLOG_PLAYBOOK 「🛡」「🏠」「🏷」 그대로.
 2. **이케이클린 블로그 초안(평일)**: `_src/ai-secretary/shifts/MIDDAY.md` 작업 D 그대로(요일별 검색형·홈판형, photoQueue 우선, 15:30 전 push). 동네 페이지·place·insta 도 작업 D 대로.
 3. PC가 필요한 일(스레드 게시·댓글·허브·순위·어사이드)은 하지 않는다.
 
