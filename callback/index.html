@@ -34,7 +34,7 @@
   textarea, input, select { font-size: 17px !important; }
   .tab-on { color:#0369a1; } .tab-on .tab-dot { opacity:1; }
 </style>
-<script src="/v.js" data-v="v43" defer></script>
+<script src="/v.js" data-v="v48" defer></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased">
 
@@ -278,17 +278,10 @@
     <p class="mt-1 text-center text-[13px] text-slate-500">만들어 두면 사진+문구가 <b>붙여넣기 없이 바로</b> 전송돼요</p>
     <ol class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-700">
       <li class="rounded-2xl bg-slate-50 p-3"><b>1.</b> 아이폰 <b>'단축어'</b> 앱 → 오른쪽 위 <b>＋</b> → 맨 위 이름을 <b class="text-orange-600">링크클린문자</b> 로 바꾸기 <button id="scCopyName" class="ml-1 rounded-lg bg-white px-2 py-0.5 text-[12px] font-bold text-brand-700 ring-1 ring-slate-200">이름 복사</button></li>
-      <li class="rounded-2xl bg-slate-50 p-3"><b>2.</b> 아래 검색창에 <b>사전</b> → <b>'입력에서 사전 가져오기'</b> 추가</li>
-      <li class="rounded-2xl bg-slate-50 p-3"><b>3.</b> 검색 <b>클립보드</b> → <b>'클립보드 가져오기'</b> 추가</li>
-      <li class="rounded-2xl bg-slate-50 p-3"><b>4.</b> 검색 <b>메시지</b> → <b>'메시지 보내기'</b> 추가<br>
-        · 메시지 칸 → <b>클립보드</b> 선택<br>
-        · 받는 사람 칸 → <b>사전</b> 선택 → 다시 눌러 <b>키</b>에 <b class="text-orange-600">번호</b> 입력<br>
-        · 오른쪽 <b>⌄</b> 눌러 <b>'실행 시 보기' 끄기</b></li>
-      <li class="rounded-2xl bg-slate-50 p-3"><b>5.</b> 검색 <b>만약</b> → <b>'만약'</b> 추가 → 입력 칸에 <b>사전</b> → 키 <b class="text-orange-600">문구</b> → 조건 <b>'값이 있음'</b></li>
-      <li class="rounded-2xl bg-slate-50 p-3"><b>6.</b> '만약'과 '그렇지 않으면' 사이에 <b>'메시지 보내기'</b> 하나 더<br>
-        · 메시지 칸 → <b>사전</b> → 키 <b class="text-orange-600">문구</b><br>
-        · 받는 사람 → <b>사전</b> → 키 <b class="text-orange-600">번호</b><br>
-        · <b>'실행 시 보기' 끄기</b> → 오른쪽 위 <b>완료</b></li>
+      <li class="rounded-2xl bg-slate-50 p-3"><b>2.</b> 아래 검색창에 <b>메시지</b> → <b>'메시지 보내기'</b> 추가</li>
+      <li class="rounded-2xl bg-slate-50 p-3"><b>3.</b> <b>메시지</b> 칸 → <b class="text-orange-600">클립보드</b> 선택 <span class="text-[13px] text-slate-400">(사진+문구가 한 장으로 복사돼 있어요)</span></li>
+      <li class="rounded-2xl bg-slate-50 p-3"><b>4.</b> <b>받는 사람</b> 칸을 <b>1~2초 꾹</b> 누르기 → 메뉴에서 <b class="text-orange-600">단축어 입력</b> 선택 <span class="text-[13px] text-slate-400">(앱이 번호를 자동으로 넣어줘요)</span></li>
+      <li class="rounded-2xl bg-slate-50 p-3"><b>5.</b> 오른쪽 <b>⌄</b> 또는 <b>＞</b> 눌러 <b>'실행 시 보기' 끄기</b> → 오른쪽 위 <b>완료</b></li>
       <li class="rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200">💡 처음 보낼 때 <b>'메시지 보내기를 허용할까요?'</b>가 뜨면 <b>항상 허용</b>을 눌러 주세요. 보낸 뒤엔 화면 아래에서 쓸어 올려 이 앱으로 돌아오면 돼요.</li>
     </ol>
     <button id="scDone" class="press mt-4 h-14 w-full rounded-2xl bg-brand-600 text-[17px] font-extrabold text-white">✅ 다 만들었어요 (바로 보내기 켜기)</button>
@@ -950,7 +943,8 @@ function scRender() {
   if ($('scState')) $('scState').innerHTML = S.sc ? '<span class="text-emerald-600">✅ 켜짐 — 보낼 때 ⚡ 버튼이 나와요</span>' : '<span class="text-slate-400">꺼짐 — 아직 단축어를 안 만들었어요</span>';
 }
 function scUrl() {
-  const data = JSON.stringify({ 번호: digits($('phone').value), 문구: _openBody ? message() : '' });
+  // 단축어 입력으로 '번호'만 바로 전달 → 단축어에서 받는 사람 = 단축어 입력 한 번이면 끝
+  const data = digits($('phone').value);
   return 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC_NAME) + '&input=text&text=' + encodeURIComponent(data);
 }
 async function copyThenSheet(blobOrPromise, method, withBody, title) {
