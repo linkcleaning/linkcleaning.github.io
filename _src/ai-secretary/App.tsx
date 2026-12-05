@@ -4054,6 +4054,77 @@ function PromoFeedCard({ status, today }: { status: AgentStatus | null; today: s
 }
 
 
+/* 📋 대표님 지시 처리 현황 (대표님 12/5 19:20 "처리되는 거를 더 정확하게 확인할 수 있게")
+   data/orders.json — 대화로 시킨 일마다 말씀 → 비서실이 한 일 → 바뀐 곳 → 실제로 돌아갔는지 */
+interface OrderItem { id: string; date: string; at?: string; said: string; what?: string; changed?: string[]; state?: 'wait' | 'applied' | 'verified' | 'done' | 'hold'; check?: string; firstRun?: string; result?: string; resultUrl?: string; you?: string }
+const ORDER_STATE: Record<string, { label: string; cls: string }> = {
+  wait: { label: '대표님 차례', cls: 'ord-wait' },
+  applied: { label: '지침 반영 · 첫 실행 대기', cls: 'ord-applied' },
+  verified: { label: '실제 실행 확인', cls: 'ord-verified' },
+  done: { label: '완료', cls: 'ord-done' },
+  hold: { label: '보류', cls: 'ord-hold' },
+};
+function OrdersCard({ today }: { today: string }) {
+  const [list, setList] = useState<OrderItem[]>([]);
+  const [filter, setFilter] = useState<'all' | 'wait' | 'applied' | 'verified'>('all');
+  const [open, setOpen] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    fetchAgentJson<{ items?: OrderItem[] }>('orders.json').then((d) => d && Array.isArray(d.items) && setList(d.items));
+  }, [today]);
+  if (!list.length) return null;
+  const cnt = (k: string) => list.filter((o) => (k === 'verified' ? o.state === 'verified' || o.state === 'done' : o.state === k)).length;
+  const shownAll = list.filter((o) => filter === 'all' || (filter === 'verified' ? o.state === 'verified' || o.state === 'done' : o.state === filter));
+  const shown = more ? shownAll : shownAll.slice(0, 5);
+  const chips: { k: 'all' | 'wait' | 'applied' | 'verified'; t: string }[] = [
+    { k: 'all', t: `전체 ${list.length}` },
+    { k: 'wait', t: `대표님 차례 ${cnt('wait')}` },
+    { k: 'applied', t: `실행 대기 ${cnt('applied')}` },
+    { k: 'verified', t: `확인·완료 ${cnt('verified')}` },
+  ];
+  return (
+    <section className={card}>
+      <SectionTitle icon={ClipboardList} title="📋 대표님 지시 처리 현황" right={<span className="text-[11px] font-bold text-slate-400">말씀 → 한 일 → 실제 확인</span>} />
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        {chips.map((c) => (
+          <button key={c.k} onClick={() => { setFilter(c.k); setMore(false); }} className={`rounded-full px-3 py-1 text-[12px] font-bold ${filter === c.k ? 'bg-[#191919] text-white' : 'bg-[#F2F3F5] text-slate-300'}`}>{c.t}</button>
+        ))}
+      </div>
+      {shown.length === 0 ? <p className="text-sm text-slate-400">해당하는 지시가 없어요.</p> : (
+        <ul className="space-y-2">
+          {shown.map((o) => {
+            const st = ORDER_STATE[o.state || 'applied'] || ORDER_STATE.applied;
+            const isOpen = open === o.id;
+            return (
+              <li key={o.id} className="rounded-2xl bg-[#F2F3F5] p-3">
+                <button className="w-full text-left" onClick={() => setOpen(isOpen ? null : o.id)}>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-slate-400">{o.date.slice(5).replace('-', '/')} {o.at || ''}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${st.cls}`}>{st.label}</span>
+                  </span>
+                  <span className={`mt-1 block text-[14px] font-semibold leading-snug text-slate-50 ${isOpen ? '' : 'line-clamp-2'}`}>“{o.said}”</span>
+                  {!isOpen && o.state === 'wait' && o.you && <span className="mt-1 block text-[12px] font-bold leading-snug ord-result" style={{ color: '#8A5300' }}>👉 {o.you}</span>}
+                  {!isOpen && o.state !== 'wait' && o.check && <span className="mt-1 block text-[12px] leading-snug text-slate-400">확인: {o.result || o.check}</span>}
+                </button>
+                {isOpen && (
+                  <div className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-slate-200">
+                    {o.what && <p><b className="text-slate-50">비서실이 한 일</b> · {o.what}</p>}
+                    {o.changed && o.changed.length > 0 && <p><b className="text-slate-50">바뀐 곳</b> · {o.changed.join(' / ')}</p>}
+                    {o.check && <p><b className="text-slate-50">확인 방법</b> · {o.check}{o.firstRun ? ` (첫 실행 ${o.firstRun})` : ''}</p>}
+                    {o.result && <p className="ord-result"><b>실제 결과</b> · {o.result}{o.resultUrl && <> · <a className="underline" href={o.resultUrl} target="_blank" rel="noreferrer">열어 보기</a></>}</p>}
+                    {o.you && <p className="ord-you"><b>대표님 할 일</b> · {o.you}</p>}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {shownAll.length > 5 && <button onClick={() => setMore(!more)} className="mt-2 text-[12px] font-bold text-slate-500">{more ? '접기' : `${shownAll.length - 5}개 더 보기`}</button>}
+    </section>
+  );
+}
+
 /* 비서진 회의록 — 대표님이 요청한 회의 + 정기 회의(순위 하락·AI 노출) 결론 */
 interface MeetingItem { id?: string; date: string; at?: string; title: string; kind?: string; request?: string; attendees?: string[]; discussion?: string[]; conclusion?: string; actions?: { who?: string; what: string; when?: string; status?: string }[]; approvals?: string[] }
 function MeetingCard({ today }: { today: string }) {
@@ -4061,7 +4132,7 @@ function MeetingCard({ today }: { today: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const [more, setMore] = useState(false);
   useEffect(() => {
-    fetchAgentJson<{ items?: MeetingItem[] }>('meetings.json').then((d) => d && Array.isArray(d.items) && setList(d.items.slice(0, 10)));
+    fetchAgentJson<{ items?: MeetingItem[] }>('meetings.json').then((d) => d && Array.isArray(d.items) && setList(d.items.slice(0, 20)));
   }, [today]);
   if (!list.length) return null;
   const shown = more ? list : list.slice(0, 3);
@@ -6401,6 +6472,7 @@ export default function App() {
                   <ApproveTopCard placeNews={placeNews} ek={ekData} today={today} hubPin={hubPin} toast={toast} />
                   <InboxCard status={agentStatus} bids={bids} grants={grants} dayRep={dayRep} agent={agent} placeNews={placeNews} ek={ekData} today={today} />
                   <DayReportCard rep={dayRep} today={today} />
+                  <OrdersCard today={today} />
                   <MeetingCard today={today} />
                 </div>
                 <Section id="sec-work" label="📋 오늘 비서실 보고">
