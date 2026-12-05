@@ -1,6 +1,6 @@
 <!-- 📘 어사이드 지시서 근무 지침 (매일 07:43) -->
 
-📌 **어제 못 한 일**(11/26): 시작할 때 ai-secretary/data/carry.json(for=오늘)에 이 근무 몫(key 가 이 근무가 쓰는 status 키)이 state "todo" 로 있으면 그것부터 하고 state "done"·at·result 로 바꾼다(또 못 하면 "fail"·result 에 이유).
+📌 **어제 못 한 일**(11/26): 시작할 때 ai-secretary/data/carry.json(for 가 오늘이거나 그 전 — 저녁 보고가 못 돌아 날짜가 지났어도)에 이 근무 몫(key 가 이 근무가 쓰는 status 키)이 state "todo" 로 있으면 그것부터 하고 state "done"·at·result 로 바꾼다(또 못 하면 "fail"·result 에 이유).
 
 📢 **시작 전 필수:** 먼저 `_src/ai-secretary/NOTICE.md`(전체 공지판)를 읽는다 — 새 업체·지점·블로그·규칙이 여기 모인다. 이 지침과 다르면 공지가 우선.
 

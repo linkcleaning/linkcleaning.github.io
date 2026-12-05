@@ -4211,7 +4211,7 @@ function DayReportCard({ rep, today }: { rep: DayReport | null; today: string })
 
 /* 📌 어제 못 한 일 (대표님 11/26: "저녁에 오늘 못 한 게 있으면 다음 날 '어제 못 한 일'로 — 이게 우선이고 나머지는 다시 알려 주면")
    저녁 보고(18:57)가 data/carry.json 을 내일 날짜로 쓰고, 다음 날 근무들이 먼저 처리하며 state 를 바꾼다. */
-interface CarryItem { key?: string; title: string; why?: string; act?: string; you?: string; state?: 'todo' | 'done' | 'fail'; at?: string; result?: string }
+interface CarryItem { key?: string; title: string; why?: string; act?: string; you?: string; state?: 'todo' | 'done' | 'fail'; at?: string; result?: string; since?: string; tries?: number }
 interface CarryData { for?: string; from?: string; items?: CarryItem[] }
 function CarryBox({ today }: { today: string }) {
   const [c, setC] = useState<CarryData | null>(null);
@@ -4222,20 +4222,21 @@ function CarryBox({ today }: { today: string }) {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
-  const items = c && c.for === today ? c.items || [] : [];
+  const items = c && c.for && c.for <= today ? c.items || [] : [];
+  const daysOf = (d?: string) => (d ? Math.round((Date.parse(today) - Date.parse(d)) / 86400000) + 1 : 0);
   if (!items.length) return null;
   const done = items.filter((x) => x.state === 'done').length;
   return (
     <div className="carry">
       <p className="cr-head">
-        📌 어제 못 한 일 — 오늘 먼저 처리 <b>{done}</b>/{items.length}
+        📌 못 한 일 — 끝날 때까지 매일 먼저 처리 <b>{done}</b>/{items.length}
       </p>
       <ul className="cr-list">
         {items.map((x, i) => (
           <li key={i} className={x.state === 'done' ? 'cr-done' : x.state === 'fail' ? 'cr-fail' : ''}>
             <span className="cr-ic">{x.state === 'done' ? '✅' : x.state === 'fail' ? '⚠️' : '⏳'}</span>
             <span className="cr-body">
-              <b>{x.title}</b>
+              <b>{x.title}</b>{x.state !== 'done' && daysOf(x.since) >= 2 && <span className="cr-why" style={{ color: daysOf(x.since) >= 3 ? '#B42318' : undefined, fontWeight: 800 }}> · {daysOf(x.since)}일째{daysOf(x.since) >= 3 ? ' 🚨' : ''}</span>}
               {x.state === 'done' ? (
                 <span> · {x.at ? `${x.at} ` : ''}처리함{x.result ? ` — ${x.result}` : ''}</span>
               ) : (
