@@ -657,7 +657,7 @@ const isCardTpl = t => tplTokens(t).length > 0;
 let _card = { key: '', blob: null, url: '' };
 const cardKey = () => JSON.stringify(S.fields || {});
 async function drawReservationCard() {
-  const W = 1080, H = 1430, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const W = 1080, H = 1476, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   try { if (document.fonts) await document.fonts.load('bold 40px Pretendard'); } catch (e) {}
   const F = (sz) => `800 ${sz}px Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif`;
@@ -683,7 +683,8 @@ async function drawReservationCard() {
   x.textAlign = 'left'; x.fillStyle = '#92400e'; x.font = F(34); x.fillText(`계약금 입금 계좌 · 예금주 ${ACC().holder}`, 110, 1198);
   x.fillStyle = '#0f172a'; x.font = F(46); x.fillText(`${ACC().bank} ${ACC().num}`, 110, 1258);
   x.textAlign = 'center'; x.fillStyle = '#334155'; x.font = F(34); x.fillText('입금 확인 후 예약이 확정됩니다', 540, 1345);
-  x.fillStyle = '#64748b'; x.font = F(30); x.fillText('정확한 주소(동·호수)를 문자로 남겨주세요' + (ACC().phone ? ' · ' + ACC().phone : ''), 540, 1400);
+  x.fillStyle = '#64748b'; x.font = F(30); x.fillText('정확한 주소(동·호수)를 문자로 남겨주세요', 540, 1400);
+  if (ACC().phone) { x.fillStyle = '#94a3b8'; x.font = F(28); x.fillText('문의 ' + ACC().phone, 540, 1448); }
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), 'image/png'));
 }
 const isAccountTpl = t => t && t.id === 't_account';
