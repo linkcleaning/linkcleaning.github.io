@@ -75,13 +75,13 @@ body{background:radial-gradient(120% 80% at 20% 0%,${bg[0]} 0%,${bg[1]} 70%)}
 .op{font-family:'Black Han Sans';font-size:120px;color:#fff;text-shadow:${extrude('#1E3A5F', 8)}}
 .verdict{position:absolute;left:60px;right:60px;top:${(s.rowTop || 640) + 430}px;text-align:center;z-index:4}
 .verdict .pill{font-size:46px;padding:20px 40px;background:linear-gradient(180deg,#FF5A4E,#C92A1E)}
-.sub{position:absolute;left:70px;right:70px;top:${(s.rowTop || 640) + 560}px;text-align:center;font-size:36px;font-weight:700;color:#1E3A5F;line-height:1.4}
+.sub{position:absolute;left:70px;right:70px;top:${(s.rowTop || 640) + 560}px;text-align:center;font-size:${s.subSize || 36}px;font-weight:700;color:#1E3A5F;line-height:1.4;white-space:pre-line}
 .brand{color:#1E3A5F;text-shadow:none}.ver{color:rgba(30,58,95,.45)}
 </style>
 <div class="glow"></div>
 <div class="pill top">${esc(s.top || '다들 이렇게 하는데')}</div>
 <div class="hook">${hookHtml(s.hook, s.hl)}</div>
-<div class="row">${side(s.left)}<div class="op">+</div>${side(s.right)}</div>
+<div class="row">${side(s.left)}<div class="op">${esc(s.op || '+')}</div>${side(s.right)}</div>
 ${s.cross ? `<img class="ico" src="${ICON('cross_mark_3d')}" style="left:${540 - 120}px;top:${(s.rowTop || 640) + 70}px;width:240px;z-index:6">` : ''}
 <div class="verdict"><span class="pill">${esc(s.verdict)}</span></div>
 <div class="sub">${esc(s.sub)}</div>
