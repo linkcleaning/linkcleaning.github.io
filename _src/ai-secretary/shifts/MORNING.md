@@ -40,6 +40,9 @@
 - bids.json: 기존 것은 new:false, 오늘 처음 찾은 것 new:true, 마감 지난 것·30일 넘은 것 제외, 최대 15건 마감 순. {"date","updatedAt","note","items":[{title,org,kind(입찰|수의견적|모집|소식),deadline,amount,url,why,for,new,found}]}. 입찰 참가·서류 제출·로그인은 절대 하지 않는다.
 - status: items.bids = {"done","at","note":"새 공고 N건" 또는 "새 공고 없음"}.
 
+## 작업 2-1a. 🏁 네이버 성적표 (월요일, 12/7~12/28 — 대표님 12/6 네이버 총력전)
+- orders/2026-12-06-naver-push.md 「매주 월요일 네이버 성적표」 칸을 어사이드 보고·플레이스 기록·리뷰 수로 채워 data/naver-push.json scorecard 에 {date, ...} 추가, 지난주 대비 나빠진 칸은 이유·조치 한 줄. 아침 보고 **맨 위**에 "🏁 네이버 성적표" 3줄 + 이번 주 대표님 할 일 1개.
+
 ## 작업 2-1b. 🔎 검색 색인 기록 (월요일만, 대표님 12/6)
 - 크롬에서 구글 `site:주소` 검색으로 data/seo-index.json channels 5곳의 "검색결과 약 N개"를 읽어 log 에 {date, google:{key:N}, posts:{key:사이트맵/피드 글 수}} 추가(CAPTCHA 나오면 멈추고 note). 네이버 수는 어사이드 지시서에 "site:주소 5곳 네이버 웹문서 결과 수" 요청 → 받으면 같은 줄 naver 에. 지난주보다 안 늘거나 0인 채널은 서치콘솔 URL 검사로 이유(발견됨-색인 안 됨·리디렉션 등)를 적고 새 글 색인 요청(하루 몇 개). 아침 보고에 "🔎 색인: 홈 52/55 · 링크클린 티스토리 0/37 …" 한 줄.
 
