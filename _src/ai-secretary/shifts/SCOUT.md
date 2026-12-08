@@ -2,7 +2,7 @@
 
 🔍 **월요일엔 3AI 유행 회의 먼저**(대표님 12/4): `_src/ai-secretary/AI_TEAM.md` 0단계대로 클로드·제미나이·챗GPT가 각각 검색 → 출처 확인 → `ai-secretary/data/trends.json` 저장 → 월요일 저녁 보고에 '이번 주 유행 5줄'.
 
-📢 **시작 전 필수:** 먼저 `_src/ai-secretary/NOTICE.md`(전체 공지판)를 읽는다 — 새 업체·지점·블로그·규칙이 여기 모인다. 이 지침과 다르면 공지가 우선.
+📢 **시작 전 필수:** 먼저 `_src/ai-secretary/NOTICE.md`(전체 공지판)를 읽는다 — 새 업체·지점·블로그·규칙이 여기 모인다. 이 지침과 다르면 공지가 우선. 이어서 `_src/ai-secretary/GROWTH.md`(실수 학습 기록) 맨 위 10개를 읽고, 근무 중 실수·다시 한 일·지적받은 일은 근무 끝에 GROWTH 쓰는 법대로 남긴다(12/8).
 
 🛡 **push 전 앱 점검 필수**(대표님 11/23 "앞으로는 이런 일이 없도록"): ai-secretary/data 의 파일을 고쳤으면 push 직전에 저장소 맨 위에서 `NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/check_app.cjs` 를 실행해 마지막 줄 "✅ 앱 점검 통과"를 확인한다. "❌"가 나오면 적힌 대로 고친 뒤 다시 실행(목록 칸은 꼭 배열 ["…"]). 끝까지 못 고치면 그 파일 변경은 push 하지 말고(git checkout -- 파일) status 에 fix 로 남긴다.
 
