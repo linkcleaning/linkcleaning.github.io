@@ -48,7 +48,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Noto Sans CJK 
 .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.05) 2px,transparent 2px);background-size:90px 90px}
 .floor{position:absolute;left:0;right:0;bottom:0;height:430px;background:linear-gradient(180deg,#F2A54A 0%,#E2701A 100%)}
 .floor:before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:#FFD08A}
-.topic{position:absolute;top:120px;left:60px;right:60px;background:#FFD233;color:#111;font-weight:900;font-size:62px;line-height:1.12;padding:18px 28px 22px;border-radius:22px;letter-spacing:-.03em;box-shadow:0 12px 0 #C99A00;word-break:keep-all}
+.topic{position:absolute;top:120px;left:60px;right:60px;background:#FFD233;color:#111;font-weight:900;font-size:58px;line-height:1.12;padding:18px 28px 22px;border-radius:22px;white-space:nowrap;overflow:hidden;letter-spacing:-.03em;box-shadow:0 12px 0 #C99A00;word-break:keep-all}
 .tag{position:absolute;top:58px;left:64px;color:#BFF3E9;font-weight:900;font-size:34px;letter-spacing:.02em}
 .ver{position:absolute;top:66px;right:70px;color:rgba(255,255,255,.35);font-size:20px}
 .card{position:absolute;left:80px;right:80px;top:320px;height:560px;background:#fff;border-radius:34px;box-shadow:0 26px 50px rgba(0,0,0,.35);overflow:hidden}
@@ -56,9 +56,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Noto Sans CJK 
 .card .lab{position:absolute;left:22px;top:22px;background:rgba(0,0,0,.7);color:#fff;font-weight:900;font-size:36px;padding:10px 22px;border-radius:14px}
 .card .lab.ok{background:#2E9E52}
 .card .lab.no{background:#D9480F}
-.list{padding:54px 56px}
+.list{padding:46px 48px}
 .list h3{font-size:48px;font-weight:900;color:#0B3D45;margin-bottom:26px;letter-spacing:-.02em}
-.list div{display:flex;align-items:center;gap:22px;font-size:54px;font-weight:900;color:#1F2937;margin:22px 0;letter-spacing:-.03em;word-break:keep-all}
+.list div{display:flex;align-items:center;gap:20px;font-size:46px;font-weight:900;color:#1F2937;margin:22px 0;letter-spacing:-.03em;word-break:keep-all}
 .list i{flex:none;width:76px;height:76px;border-radius:22px;background:#E2701A;color:#fff;font-style:normal;font-size:44px;display:flex;align-items:center;justify-content:center}
 .big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .big .k{font-size:44px;font-weight:900;color:#0E5A63}
@@ -67,7 +67,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Noto Sans CJK 
 .chr{position:absolute;bottom:70px;transform-origin:50% 100%}
 #boss{left:30px;height:720px}
 #ring{right:50px;width:380px}
-.bub{position:absolute;left:60px;right:60px;top:915px;background:#fff;border-radius:38px;padding:30px 40px 36px;font-size:58px;font-weight:900;line-height:1.3;color:#111;letter-spacing:-.03em;word-break:keep-all;box-shadow:0 14px 0 rgba(0,0,0,.18);border:6px solid #111}
+.bub{position:absolute;left:60px;right:60px;top:915px;background:#fff;border-radius:38px;padding:28px 38px 32px;font-size:54px;font-weight:900;line-height:1.3;color:#111;letter-spacing:-.03em;word-break:keep-all;box-shadow:0 14px 0 rgba(0,0,0,.18);border:6px solid #111}
 .bub b{color:#E2701A}
 .bub .who{position:absolute;top:-34px;font-size:32px;font-weight:900;color:#fff;padding:8px 22px;border-radius:999px}
 .bub.boss .who{left:40px;background:#0E5A63}
