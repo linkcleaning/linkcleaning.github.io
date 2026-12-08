@@ -86,7 +86,7 @@ function cardHtml(c, i) {
   if (!c) return '';
   if (c.img) return `<div class="ph" style="background-image:url('${CARDIMG[i]}')"></div>${c.label ? `<div class="lab ${c.tone || ''}">${esc(c.label)}</div>` : ''}`;
   if (c.list) return `<div class="list">${c.title ? `<h3>${esc(c.title)}</h3>` : ''}${c.list.map((x, k) => `<div><i>${k + 1}</i>${esc(x)}</div>`).join('')}</div>`;
-  if (c.big) return `<div class="big"><div class="k">${esc(c.title || '')}</div><div class="v">${esc(c.big)}</div><div class="n">${esc(c.note || '')}</div></div>`;
+  if (c.big) return `<div class="big"><div class="k">${esc(c.title || '')}</div><div class="v" style="${[...c.big].length > 6 ? 'font-size:' + Math.floor(880 / [...c.big].length) + 'px' : ''}">${esc(c.big)}</div><div class="n">${esc(c.note || '')}</div></div>`;
   return '';
 }
 const ease = (x) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
