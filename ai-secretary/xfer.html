@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>전송</title><body>전송 중…<script>
+// 비서실 도구: 다른 사이트 탭(예: 인스타 프로필 편집)에서 window.open 으로 열면, ?src 이미지들을 불러와 opener 로 보낸다.
+(async()=>{const q=new URLSearchParams(location.search);const srcs=q.getAll('src');const out=[];for(const s of srcs){const r=await fetch(s+(s.includes('?')?'&':'?')+'t='+Date.now());out.push({name:s.split('/').pop(),type:r.headers.get('content-type')||'image/jpeg',buf:await r.arrayBuffer()})}
+(window.opener||window.parent).postMessage({xfer:out},'*');document.body.textContent='보냄 '+out.length;setTimeout(()=>window.close(),1500)})();
+</script>
