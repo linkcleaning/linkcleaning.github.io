@@ -1,5 +1,5 @@
 // 링크 장기 서비스 워커 — 버전을 올리면 새 파일로 교체됩니다
-const CACHE = 'link-janggi-v1';
+const CACHE = 'link-janggi-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 

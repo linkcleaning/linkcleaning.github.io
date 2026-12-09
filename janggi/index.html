@@ -357,9 +357,10 @@ function think(b0,s,o){
    ===================================================================== */
 const $=s=>document.querySelector(s);
 const KEY='linkjanggi.v1';
-let DB={members:[],settings:{mute:false,hanja:false,voice:true,flip:true},last:{}};
+let DB={members:[],settings:{mute:false,hanja:true,voice:true,flip:true},last:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d)DB=Object.assign(DB,d,{settings:Object.assign(DB.settings,d.settings||{})});}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+if(!DB.settings.hanjaSet){DB.settings.hanja=true;DB.settings.hanjaSet=true;save();}   // v2: 기본 표기를 한자로
 
 const GLYPH={hanja:{[K]:['楚','漢'],[A]:['士','士'],[E]:['象','象'],[H]:['馬','馬'],[C]:['包','包'],[R]:['車','車'],[P]:['卒','兵']},
              hangul:{[K]:['초','한'],[A]:['사','사'],[E]:['상','상'],[H]:['마','마'],[C]:['포','포'],[R]:['차','차'],[P]:['졸','병']}};
@@ -700,7 +701,7 @@ function openSettings(){
   const draw=()=>openSheet(`<h3>⚙️ 설정 · 설치</h3>
     <div class="tog" data-act="t" data-k="mute"><div>소리 끄기<small>착수 소리·장군 효과음</small></div><div class="sw ${st.mute?'on':''}"></div></div>
     <div class="tog" data-act="t" data-k="voice"><div>“장군! 멍군!” 목소리<small>기기의 음성 기능을 사용해요</small></div><div class="sw ${st.voice?'on':''}"></div></div>
-    <div class="tog" data-act="t" data-k="hanja"><div>기물을 한자로 표시<small>끄면 차·포·마처럼 한글로 보여요</small></div><div class="sw ${st.hanja?'on':''}"></div></div>
+    <div class="tog" data-act="t" data-k="hanja"><div>기물을 한자로 표시<small>끄면 차·포·마처럼 한글로 보여요 (기본: 한자)</small></div><div class="sw ${st.hanja?'on':''}"></div></div>
     <h4>홈 화면에 앱으로 추가</h4>
     ${deferredPrompt?'<button class="go" data-act="install" style="margin-top:0">앱 설치하기</button>':''}
     <p class="lead" style="line-height:1.6">${iOS?'아이폰: Safari 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>':'안드로이드: Chrome 오른쪽 위 <b>⋮ 메뉴</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>'}<br>
@@ -731,6 +732,6 @@ $('#tip').innerHTML=TIPS[Math.random()*TIPS.length|0];
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
-<script src="/v.js" data-v="v1" defer></script>
+<script src="/v.js" data-v="v2" defer></script>
 </body>
 </html>
