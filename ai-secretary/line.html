@@ -23,6 +23,7 @@ h1 b{color:var(--org)}
 .bld{border:3px solid var(--ink);border-radius:18px 18px 6px 6px;background:#FBFAF6;overflow:hidden}
 .roof{background:var(--ink);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
 .roof .ic{font-size:22px}.roof b{display:block;font-size:15px}.roof span{font-size:12px;opacity:.75}
+.adv{display:flex;gap:8px;background:#22303B;padding:8px 12px 12px}.adv div{flex:1;background:#2E3E4A;border-radius:10px;padding:8px 10px;color:#fff;display:flex;flex-direction:column;font-size:12px}.adv b{font-size:14px}.adv i{font-style:normal;opacity:.75}
 .fl{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid var(--line);position:relative}
 .fl .no{width:30px;height:30px;border-radius:8px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:var(--teal);flex:none}
 .fl .ic{font-size:22px;flex:none}
@@ -53,13 +54,13 @@ h2{font-size:17px;font-weight:900;margin:18px 0 8px}
 <div class="loop">📊 7층 분석 결과 → 🔍 1층 리서치로 다시</div>
 <h2>진행 중인 카드</h2>
 <div id="cards"><div class="empty">불러오는 중…</div></div>
-<div class="ver">v1</div>
+<div class="ver">v2</div>
 <script>
 fetch('data/line.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
   const cards=(d.cards||[]).filter(c=>!c.done);
   const t=d.trial; if(t) document.getElementById('trial').innerHTML=`🧪 첫 시험: <b>${t.company}</b> ${t.from.slice(5).replace('-','/')} ~ ${t.to.slice(5).replace('-','/')}<br>목표 ${t.goal}`;
   const cnt=n=>cards.filter(c=>c.floor===n).length;
-  let h=`<div class="roof"><span class="ic">🧭</span><div><b>${d.manager.name}</b><span>${d.manager.job}</span></div></div>`;
+  let h=`<div class="roof"><span class="ic">🧭</span><div><b>${d.manager.name}</b><span>${d.manager.job}</span></div></div>`+((d.manager.advisors||[]).length?`<div class="adv">${d.manager.advisors.map(a=>`<div><span>${a.icon}</span><b>${a.name}</b><i>${a.job}</i></div>`).join('')}</div>`:'');
   [...d.floors].reverse().forEach(f=>{const n=cnt(f.n);h+=`<div class="fl${f.n===5?' check':''}"><div class="no">${f.n}F</div><div class="ic">${f.icon}</div><div class="tx"><b>${f.name}</b><span>${f.job}</span></div><div class="cnt${n?' on':''}">${n}</div></div>`});
   document.getElementById('bld').innerHTML=h;
   const name=n=>(d.floors.find(f=>f.n===n)||{}).name||'';
