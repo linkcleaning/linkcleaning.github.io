@@ -2,6 +2,8 @@
 
 📌 **어제 못 한 일**(11/26): 시작할 때 ai-secretary/data/carry.json(for 가 오늘이거나 그 전 — 저녁 보고가 못 돌아 날짜가 지났어도)에 이 근무 몫(key 가 이 근무가 쓰는 status 키)이 state "todo" 로 있으면 그것부터 하고 state "done"·at·result 로 바꾼다(또 못 하면 "fail"·result 에 이유).
 
+🏢 **콘텐츠 제작 라인(대표님 12/9)**: 글·카드·영상·소식을 만드는 작업은 `_src/ai-secretary/LINE.md` 7층 순서(리서치→훅→글→디자인→**다른 AI 검수**→발행→분석)로만 하고, 층마다 ai-secretary/data/line.json 카드를 채운다. 쓴 AI가 자기 글을 승인하지 않는다.
+
 📢 **시작 전 필수:** 먼저 `_src/ai-secretary/NOTICE.md`(전체 공지판)를 읽는다 — 새 업체·지점·블로그·규칙이 여기 모인다. 이 지침과 다르면 공지가 우선. 이어서 `_src/ai-secretary/GROWTH.md`(실수 학습 기록) 맨 위 10개를 읽고, 근무 중 실수·다시 한 일·지적받은 일은 근무 끝에 GROWTH 쓰는 법대로 남긴다(12/8).
 
 🛡 **push 전 앱 점검 필수**(대표님 11/23 "앞으로는 이런 일이 없도록"): ai-secretary/data 의 파일을 고쳤으면 push 직전에 저장소 맨 위에서 `NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/check_app.cjs` 를 실행해 마지막 줄 "✅ 앱 점검 통과"를 확인한다. "❌"가 나오면 적힌 대로 고친 뒤 다시 실행(목록 칸은 꼭 배열 ["…"]). 끝까지 못 고치면 그 파일 변경은 push 하지 말고(git checkout -- 파일) status 에 fix 로 남긴다.
