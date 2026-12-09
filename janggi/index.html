@@ -80,9 +80,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #board.fade{animation:fade .35s}
 @keyframes fade{0%{opacity:1}40%{opacity:.15}100%{opacity:1}}
 .pc text{font-family:var(--piece);font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.pc .pbody{fill:url(#ivory);stroke-width:2.2}
+.pc .pbody{fill:url(#pTop);stroke:#a87a43!important;stroke-width:1.2}
+.pc text.eng1{fill:rgba(60,30,0,.55)!important}.pc text.eng2{fill:rgba(255,250,235,.9)!important}
+.pc.sel .pin{transform:translateY(-7px)!important}.pc.sel .pbody{stroke:#e8833a!important;stroke-width:3.5}.pc.sel .psh{opacity:.55}
 .pc.cho .pbody{stroke:var(--cho)} .pc.han .pbody{stroke:var(--han)}
-.pc .pline{fill:none;stroke-width:1;opacity:.45}
+.pc .pline{fill:none;stroke-width:2;opacity:.85}
 .pc.cho .pline{stroke:var(--cho)} .pc.han .pline{stroke:var(--han)}
 .pc.cho text{fill:var(--cho)} .pc.han text{fill:var(--han)}
 .pc .pin{transition:transform .2s cubic-bezier(.3,.8,.3,1)}
@@ -156,6 +158,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="pTop" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff8e6"/><stop offset=".45" stop-color="#f3dcae"/><stop offset="1" stop-color="#d8b277"/></radialGradient>
+  <linearGradient id="pSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a4c"/><stop offset="1" stop-color="#6e4519"/></linearGradient>
+  <linearGradient id="pBevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".95"/><stop offset=".5" stop-color="#fffaf0" stop-opacity=".15"/><stop offset="1" stop-color="#7a4f1e" stop-opacity=".55"/></linearGradient>
+  <radialGradient id="pGloss" cx=".35" cy=".22" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <filter id="pShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
+</defs></svg>
 <!-- ================= 홈 ================= -->
 <section id="home">
   <div class="hero">
@@ -433,11 +442,19 @@ const X=c=>M_+c*S_,Y=r=>M_+r*S_;
 function dpos(i){let r=(i/9)|0,c=i%9;if(G.flip){r=9-r;c=8-c;}return[X(c),Y(r)];}
 function oct(rad){let s='';for(let k=0;k<8;k++){const a=(22.5+45*k)*Math.PI/180;s+=`${(Math.cos(a)*rad).toFixed(1)},${(Math.sin(a)*rad).toFixed(1)} `;}return s;}
 function pieceSVG(p,x,y,cls='',inner=''){
-  const t=p&7,rad=t===K?28:(t===A||t===P)?19.5:24.5,fs=t===K?27:(t===A||t===P)?18:23;
+  const t=p&7,rad=t===K?28:(t===A||t===P)?19.5:24.5,fs=t===K?27:(t===A||t===P)?18:23,th=t===K?9:(t===A||t===P)?6:7.5,O=oct(rad);
+  // 아래부터: 바닥 그림자 → 옆면(두께) → 윗면 → 테두리 → 비스듬한 빛(베벨) → 유광 → 음각 글자
   return `<g class="pc ${p>>3?'han':'cho'} ${cls}" transform="translate(${x},${y})"><g class="pin" style="${inner}">
-    <polygon points="${oct(rad)}" transform="translate(1.5,3)" fill="rgba(60,30,5,.35)"/>
-    <polygon class="pbody" points="${oct(rad)}"/><polygon class="pline" points="${oct(rad-4)}"/>
-    <text y="1" font-size="${fs}">${glyph(p)}</text></g></g>`;}
+    <polygon class="psh" points="${O}" transform="translate(3,${th+4})" fill="rgba(50,25,0,.45)" filter="url(#pShadow)"/>
+    <polygon points="${O}" transform="translate(0,${th})" fill="url(#pSide)" stroke="rgba(70,40,10,.55)" stroke-width="1"/>
+    <polygon points="${O}" transform="translate(0,${th*.66})" fill="url(#pSide)"/><polygon points="${O}" transform="translate(0,${th*.33})" fill="url(#pSide)"/>
+    <polygon class="pbody" points="${O}"/>
+    <polygon points="${oct(rad-1.6)}" fill="none" stroke="url(#pBevel)" stroke-width="2.6"/>
+    <polygon class="pline" points="${oct(rad-5)}"/>
+    <polygon points="${oct(rad-2)}" fill="url(#pGloss)"/>
+    <text class="eng1" x="-.7" y=".3" font-size="${fs}">${glyph(p)}</text>
+    <text class="eng2" x=".8" y="1.9" font-size="${fs}">${glyph(p)}</text>
+    <text class="gl" y="1" font-size="${fs}">${glyph(p)}</text></g></g>`;}
 function drawStatic(){
   let s=`<defs>
     <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d29c"/><stop offset=".55" stop-color="#e2b36d"/><stop offset="1" stop-color="#d09a52"/></linearGradient>
@@ -732,6 +749,6 @@ $('#tip').innerHTML=TIPS[Math.random()*TIPS.length|0];
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
-<script src="/v.js" data-v="v2" defer></script>
+<script src="/v.js" data-v="v3" defer></script>
 </body>
 </html>
