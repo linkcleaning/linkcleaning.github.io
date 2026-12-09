@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>돌잡이 바둑 · 처음 배우는 바둑</title>
+<meta name="description" content="바둑 규칙을 몰라도 괜찮아요. 6단계 실습으로 배우고 AI와 대국하며 실력을 키우는 바둑 입문 앱">
+<meta name="theme-color" content="#1F2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="돌잡이 바둑">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/korean-700.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+:root{
+  --ink:#1F2430; --ink2:#3A4152; --paper:#F5EFE3; --card:#FFFDF8; --line:#E6DCCB;
+  --accent:#E8692C; --accent-soft:#FCE3D3; --teal:#0E5A5E; --leaf:#6BA539;
+  --red:#D93A2B; --muted:#8A8172;
+}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none}
+.serif{font-family:"Gowun Batang",serif;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 28px -18px rgba(60,40,10,.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border-radius:16px;font-weight:700;transition:transform .08s,background .2s,opacity .2s;user-select:none;cursor:pointer}
+.btn:active{transform:scale(.96)}
+.btn-main{background:var(--ink);color:#fff;padding:.95rem 1.2rem;font-size:1.02rem}
+.btn-accent{background:var(--accent);color:#fff;padding:.95rem 1.2rem;font-size:1.02rem;box-shadow:0 8px 18px -10px var(--accent)}
+.btn-tool{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:.7rem .3rem;font-size:.86rem;flex-direction:column;gap:.15rem;border-radius:16px}
+.btn-tool .ico{font-size:1.25rem;line-height:1}
+.btn-tool.armed{background:var(--accent-soft);border-color:var(--accent);color:#9a3a10}
+.btn:disabled,.btn.dis{opacity:.4;pointer-events:none}
+.seg{display:grid;gap:.4rem;background:#EFE6D6;padding:.3rem;border-radius:16px}
+.seg button{border-radius:12px;padding:.6rem .2rem;font-weight:700;font-size:.92rem;color:var(--ink2);line-height:1.15}
+.seg button small{display:block;font-weight:500;font-size:.7rem;opacity:.7;margin-top:2px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px -3px rgba(60,40,10,.35)}
+.seg button.on small{color:var(--accent);opacity:1}
+.label{font-size:.8rem;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:.45rem}
+.screen{display:none}
+.screen.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.boardwrap{position:relative;width:100%;display:flex;justify-content:center}
+canvas.board{border-radius:14px;box-shadow:0 2px 0 #b9864a,0 18px 34px -16px rgba(70,40,5,.55);touch-action:manipulation;display:block}
+.coach{display:flex;gap:.7rem;align-items:flex-start;padding:.85rem 1rem;border-radius:18px;background:var(--card);border:1px solid var(--line);min-height:64px;transition:background .25s,border-color .25s}
+.coach .face{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9e4d8 60%,#c8c2b4);box-shadow:0 2px 5px rgba(0,0,0,.25);display:grid;place-items:center;font-size:.72rem;font-weight:800;color:var(--ink)}
+.coach .msg{font-size:.95rem;line-height:1.5;font-weight:500;word-break:keep-all}
+.coach .msg b{color:var(--accent)}
+.coach.warn{background:#FFF0EC;border-color:#F3B6A9}
+.coach.warn .face{background:radial-gradient(circle at 35% 30%,#ff8b78,#d93a2b);color:#fff}
+.coach.good{background:#FFF6E2;border-color:#F0CD86}
+.coach.good .face{background:radial-gradient(circle at 35% 30%,#ffb27f,#e8692c);color:#fff}
+.pill{display:flex;align-items:center;gap:.5rem;padding:.55rem .75rem;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:.85rem;font-weight:600;transition:all .2s}
+.pill.turn{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+.dot.b{background:radial-gradient(circle at 35% 30%,#666,#111 60%,#000)}
+.dot.w{background:radial-gradient(circle at 35% 30%,#fff,#e8e5dc 60%,#bdb8ac);box-shadow:0 0 0 1px #cfc8b8}
+.stepchip{flex:1;height:8px;border-radius:99px;background:#E7DDCB;position:relative;cursor:pointer}
+.stepchip.done{background:var(--accent)}
+.stepchip.cur{background:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;padding:.75rem 1.1rem;border-radius:14px;font-size:.9rem;font-weight:600;max-width:min(92vw,460px);text-align:center;transition:all .25s;z-index:60;pointer-events:none;word-break:keep-all;line-height:1.45}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+.ver{font-size:9px;color:#B8AE9C;font-weight:600;letter-spacing:.03em}
+.sheet{border-radius:22px;background:var(--ink);color:#fff;padding:1.1rem 1.1rem 1rem}
+.sheet .row{display:flex;justify-content:space-between;font-size:.88rem;padding:.28rem 0;border-bottom:1px dashed rgba(255,255,255,.14)}
+.sheet .row:last-child{border:0}
+.think{display:inline-flex;gap:3px}
+.think i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:bl 1s infinite}
+.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.2}50%{opacity:1}}
+.hero{background:linear-gradient(160deg,#262C3A,#1A1E28);color:#fff;border-radius:26px;position:relative;overflow:hidden}
+.hero .mini{position:absolute;right:-26px;top:-18px;width:170px;height:170px;border-radius:18px;transform:rotate(-12deg);background:
+  repeating-linear-gradient(0deg,transparent 0 18px,rgba(70,40,10,.55) 18px 19px),
+  repeating-linear-gradient(90deg,transparent 0 18px,rgba(70,40,10,.55) 18px 19px),
+  linear-gradient(135deg,#E9BE78,#D39C52);opacity:.95;box-shadow:0 20px 40px -10px rgba(0,0,0,.6)}
+.hero .st{position:absolute;width:17px;height:17px;border-radius:50%}
+.modebtn{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left}
+.badge{font-size:.68rem;font-weight:800;padding:.18rem .5rem;border-radius:99px;background:var(--accent-soft);color:#A9400F}
+</style>
+</head>
+<body>
+<div class="mx-auto w-full max-w-[1080px] px-4 pb-8">
+
+  <!-- 상단 -->
+  <header class="flex items-center justify-between pt-4 pb-3">
+    <button id="btnBack" class="btn hidden w-10 h-10 rounded-full bg-[var(--card)] border border-[var(--line)] text-lg" aria-label="뒤로">←</button>
+    <div class="flex items-center gap-2 cursor-pointer" id="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#DDA95F"/><path d="M8 4v22M15 4v22M22 4v22M4 8h22M4 15h22M4 22h22" stroke="#6b4318" stroke-opacity=".6" stroke-width="1"/><circle cx="12" cy="12" r="6" fill="#16181d"/><circle cx="19" cy="18.5" r="6" fill="#fbfaf6" stroke="#c9c2b2" stroke-width=".8"/><circle cx="10" cy="10" r="1.6" fill="#fff" opacity=".35"/></svg>
+      <div>
+        <div class="serif text-[1.25rem] font-bold leading-none">돌잡이 바둑</div>
+        <div class="text-[.7rem] text-[var(--muted)] font-semibold mt-1">처음 배우는 바둑 교실 <span class="ver">v1</span></div>
+      </div>
+    </div>
+    <button id="btnMute" class="btn w-10 h-10 rounded-full bg-[var(--card)] border border-[var(--line)] text-lg" aria-label="소리">🔊</button>
+  </header>
+
+  <!-- ===== 홈 ===== -->
+  <section id="home" class="screen on">
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="hero p-6 pr-28 lg:col-span-2">
+        <div class="mini"></div>
+        <span class="st" style="right:86px;top:38px;background:radial-gradient(circle at 35% 30%,#666,#000)"></span>
+        <span class="st" style="right:48px;top:76px;background:radial-gradient(circle at 35% 30%,#fff,#cfc9bb)"></span>
+        <span class="st" style="right:67px;top:95px;background:radial-gradient(circle at 35% 30%,#666,#000)"></span>
+        <div class="text-[.78rem] font-bold text-[#F5B58F] mb-2">완전 처음이어도 괜찮아요</div>
+        <h1 class="serif text-[1.65rem] leading-snug font-bold">바둑, 돌 하나부터<br>천천히 같이 둬요</h1>
+        <p class="text-[.88rem] text-white/70 mt-3 leading-relaxed">6단계 실습으로 규칙을 익히고,<br>바로 AI와 두면서 실력을 키워요.</p>
+      </div>
+
+      <!-- 규칙 배우기 -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-2"><span class="text-xl">📖</span><h2 class="font-extrabold text-[1.1rem]">규칙 배우기</h2></div>
+          <span class="badge" id="tutBadge">0 / 6</span>
+        </div>
+        <p class="text-[.85rem] text-[var(--muted)] mb-4">실제 바둑판에 직접 돌을 놓으며 배워요</p>
+        <div class="grid grid-cols-2 gap-2 mb-4 text-[.85rem]" id="tutList"></div>
+        <button class="btn btn-main w-full" id="btnTut">배우기 시작 →</button>
+      </div>
+
+      <!-- AI 대국 -->
+      <div class="card p-5">
+        <div class="flex items-center gap-2 mb-1"><span class="text-xl">🤖</span><h2 class="font-extrabold text-[1.1rem]">AI와 대국</h2></div>
+        <p class="text-[.85rem] text-[var(--muted)] mb-4">배운 규칙을 바로 써먹는 실전 연습</p>
+        <div class="label">바둑판 크기</div>
+        <div class="seg grid-cols-3 mb-4" id="segSize">
+          <button data-v="9">9줄<small>입문 추천</small></button>
+          <button data-v="13">13줄<small>초급</small></button>
+          <button data-v="19">19줄<small>정식</small></button>
+        </div>
+        <div class="label">AI 실력</div>
+        <div class="seg grid-cols-3 mb-4" id="segLevel">
+          <button data-v="0">입문<small>30급 · 코칭봇</small></button>
+          <button data-v="1">초급<small>20급</small></button>
+          <button data-v="2">중급<small>15급</small></button>
+        </div>
+        <div class="label">내 돌</div>
+        <div class="seg grid-cols-2 mb-5" id="segColor">
+          <button data-v="1">⚫ 흑<small>먼저 둬요</small></button>
+          <button data-v="2">⚪ 백<small>덤 6.5집 받음</small></button>
+        </div>
+        <button class="btn btn-accent w-full" id="btnPlay">대국 시작 ▶</button>
+      </div>
+    </div>
+    <p class="text-center text-[.75rem] text-[var(--muted)] mt-6">홈 화면에 추가하면 앱처럼 쓸 수 있어요 · 인터넷 없이도 동작</p>
+  </section>
+
+  <!-- ===== 튜토리얼 ===== -->
+  <section id="tut" class="screen">
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,560px)_1fr] lg:items-start">
+      <div>
+        <div class="flex gap-1.5 mb-3" id="tutSteps"></div>
+        <div class="boardwrap"><canvas id="tutCanvas" class="board"></canvas></div>
+      </div>
+      <div class="grid gap-3">
+        <div class="card p-5">
+          <div class="text-[.78rem] font-bold text-[var(--accent)]" id="tutNum">1단계</div>
+          <h2 class="serif text-[1.45rem] font-bold mt-1" id="tutTitle">활로</h2>
+          <p class="text-[.9rem] text-[var(--ink2)] mt-2 leading-relaxed" id="tutDesc"></p>
+        </div>
+        <div class="coach" id="tutCoach"><div class="face">코치</div><div class="msg" id="tutMsg"></div></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="btn btn-tool" id="tutReset"><span class="ico">↺</span>처음부터</button>
+          <button class="btn btn-main dis" id="tutNext">다음 단계 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 대국 ===== -->
+  <section id="game" class="screen">
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,620px)_1fr] lg:items-start">
+      <div>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div class="pill" id="pB"><span class="dot b"></span><div class="min-w-0"><div id="pBname" class="truncate">나</div><div class="text-[.72rem] text-[var(--muted)]">따낸 돌 <b id="capB" class="text-[var(--ink)]">0</b></div></div></div>
+          <div class="pill" id="pW"><span class="dot w"></span><div class="min-w-0"><div id="pWname" class="truncate">AI</div><div class="text-[.72rem] text-[var(--muted)]">따낸 돌 <b id="capW" class="text-[var(--ink)]">0</b></div></div></div>
+        </div>
+        <div class="boardwrap"><canvas id="gameCanvas" class="board"></canvas></div>
+      </div>
+      <div class="grid gap-3">
+        <div class="flex items-center justify-between text-[.82rem] font-semibold text-[var(--muted)]">
+          <span id="gInfo">9줄 · 입문 AI</span><span id="gTurn"></span>
+        </div>
+        <div class="coach" id="gCoach"><div class="face">코치</div><div class="msg" id="gMsg"></div></div>
+        <div class="grid grid-cols-4 gap-2">
+          <button class="btn btn-tool" id="bUndo"><span class="ico">↶</span>무르기</button>
+          <button class="btn btn-tool" id="bHint"><span class="ico">💡</span>힌트</button>
+          <button class="btn btn-tool" id="bPass"><span class="ico">✋</span>패스</button>
+          <button class="btn btn-tool" id="bNew"><span class="ico">↻</span>새 대국</button>
+        </div>
+        <div class="sheet hidden" id="sheet">
+          <div class="flex items-center justify-between mb-1">
+            <div class="text-[.78rem] font-bold text-[#F5B58F]">대국 종료 · 자동 계가</div>
+            <div class="text-[.7rem] text-white/50">덤 6.5집 포함</div>
+          </div>
+          <div class="serif text-[1.6rem] font-bold mb-2" id="sResult">흑 승</div>
+          <div id="sRows"></div>
+          <p class="text-[.78rem] text-white/60 mt-3 leading-relaxed">흐리게 표시된 돌은 <b class="text-white">죽은 돌(사석)</b>로 판단했어요. 다르게 보이면 그 돌을 눌러 바꿀 수 있어요.<br>덤: 먼저 두는 흑이 유리해서 백에게 6.5집을 더 줘요. 0.5가 있어 비기는 일이 없어요.</p>
+          <div class="grid grid-cols-2 gap-2 mt-3">
+            <button class="btn bg-white/10 text-white py-3" id="sBack">↶ 무르고 계속</button>
+            <button class="btn btn-accent py-3" id="sNew">새 대국</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ===== 바둑 엔진 (규칙·AI) ===== -->
+<script id="engine">
+'use strict';
+const KOMI = 6.5;
+const GEO = {};
+function geo(N){
+  if (GEO[N]) return GEO[N];
+  const NB = [], DG = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const a = [], d = [];
+    if (x > 0) a.push(y*N + x - 1); if (x < N-1) a.push(y*N + x + 1);
+    if (y > 0) a.push((y-1)*N + x); if (y < N-1) a.push((y+1)*N + x);
+    for (const [dx, dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) {
+      const nx = x+dx, ny = y+dy;
+      if (nx >= 0 && ny >= 0 && nx < N && ny < N) d.push(ny*N + nx);
+    }
+    NB.push(a); DG.push(d);
+  }
+  return GEO[N] = { NB, DG };
+}
+const MARK = new Int32Array(400); let STAMP = 1;
+
+function groupInfo(b, N, i){
+  const { NB } = geo(N); const c = b[i];
+  const stones = [], libs = new Set(); STAMP++; MARK[i] = STAMP; const st = [i];
+  while (st.length) {
+    const p = st.pop(); stones.push(p);
+    for (const q of NB[p]) { const v = b[q]; if (v === 0) libs.add(q); else if (v === c && MARK[q] !== STAMP) { MARK[q] = STAMP; st.push(q); } }
+  }
+  return { color: c, stones, libs };
+}
+
+// 착수 시도 (원본 보존). code: occupied | ko | suicide
+function tryPlay(b, N, i, color, ko){
+  if (b[i] !== 0) return { ok:false, code:'occupied' };
+  if (i === ko) return { ok:false, code:'ko' };
+  const { NB } = geo(N);
+  const nb = b.slice(); nb[i] = color; const opp = 3 - color; const captured = [];
+  for (const q of NB[i]) if (nb[q] === opp) {
+    const g = groupInfo(nb, N, q);
+    if (g.libs.size === 0) for (const s of g.stones) { nb[s] = 0; captured.push(s); }
+  }
+  const me = groupInfo(nb, N, i);
+  if (me.libs.size === 0) return { ok:false, code:'suicide' };
+  let newKo = -1;
+  if (captured.length === 1 && me.stones.length === 1 && me.libs.size === 1) newKo = captured[0];
+  return { ok:true, board:nb, captured, ko:newKo, me };
+}
+
+function analyze(b, N){
+  const gid = new Int32Array(N*N).fill(-1); const groups = [];
+  for (let i = 0; i < N*N; i++) if (b[i] && gid[i] < 0) {
+    const g = groupInfo(b, N, i); g.id = groups.length;
+    for (const s of g.stones) gid[s] = g.id; groups.push(g);
+  }
+  return { gid, groups };
+}
+
+function regions(b, N){
+  const { NB } = geo(N); const rid = new Int32Array(N*N).fill(-1); const regs = [];
+  for (let i = 0; i < N*N; i++) if (b[i] === 0 && rid[i] < 0) {
+    const pts = []; let touch = 0; const st = [i]; rid[i] = regs.length;
+    while (st.length) {
+      const p = st.pop(); pts.push(p);
+      for (const q of NB[p]) { if (b[q] === 0) { if (rid[q] < 0) { rid[q] = regs.length; st.push(q); } } else touch |= b[q]; }
+    }
+    regs.push({ pts, owner: touch === 1 ? 1 : touch === 2 ? 2 : 0, size: pts.length });
+  }
+  return { rid, regs };
+}
+
+// 계가 (일본식: 집 + 따낸 돌 + 사석, 백 덤 6.5)
+function scoreGame(b, N, dead, caps){
+  const bb = b.slice(); let deadB = 0, deadW = 0;
+  for (const p of dead) { if (bb[p] === 1) deadB++; else if (bb[p] === 2) deadW++; bb[p] = 0; }
+  const { regs } = regions(bb, N); const owner = new Int8Array(N*N); let tB = 0, tW = 0;
+  for (const r of regs) {
+    if (r.owner === 1) { tB += r.size; for (const p of r.pts) owner[p] = 1; }
+    else if (r.owner === 2) { tW += r.size; for (const p of r.pts) owner[p] = 2; }
+  }
+  for (const p of dead) owner[p] = owner[p] || (b[p] === 1 ? 2 : 1);
+  const B = tB + caps[1] + deadW, W = tW + caps[2] + deadB + KOMI;
+  return { tB, tW, deadB, deadW, capB: caps[1], capW: caps[2], B, W, owner };
+}
+
+/* --- 빠른 무작위 대국(몬테카를로)용 --- */
+function hasLib(b, NB, i){
+  const c = b[i]; STAMP++; MARK[i] = STAMP; const st = [i];
+  while (st.length) { const p = st.pop(); for (const q of NB[p]) { const v = b[q]; if (v === 0) return true; if (v === c && MARK[q] !== STAMP) { MARK[q] = STAMP; st.push(q); } } }
+  return false;
+}
+function removeGroup(b, NB, i){
+  const c = b[i]; const st = [i]; b[i] = 0; let n = 1;
+  while (st.length) { const p = st.pop(); for (const q of NB[p]) if (b[q] === c) { b[q] = 0; n++; st.push(q); } }
+  return n;
+}
+function playMut(b, NB, i, color, ko){
+  if (b[i] !== 0 || i === ko) return -2;
+  b[i] = color; const opp = 3 - color; let capN = 0, capPt = -1;
+  for (const q of NB[i]) if (b[q] === opp && !hasLib(b, NB, q)) { capN += removeGroup(b, NB, q); capPt = q; }
+  if (capN === 0 && !hasLib(b, NB, i)) { b[i] = 0; return -2; }
+  if (capN === 1) { let own = 0, emp = 0; for (const q of NB[i]) { if (b[q] === color) own++; else if (b[q] === 0) emp++; } if (own === 0 && emp === 1) return capPt; }
+  return -1;
+}
+function isEyeish(b, NB, DG, p, color){
+  for (const q of NB[p]) if (b[q] !== color) return false;
+  let bad = 0; for (const d of DG[p]) if (b[d] === 3 - color) bad++;
+  return DG[p].length < 4 ? bad === 0 : bad < 2;
+}
+function randomPlayout(b, N, toMove, ko){
+  const { NB, DG } = geo(N); let color = toMove, passes = 0, k = ko;
+  const max = N*N*2; const em = new Int16Array(N*N);
+  for (let m = 0; m < max && passes < 2; m++) {
+    let n = 0; for (let p = 0; p < b.length; p++) if (b[p] === 0) em[n++] = p;
+    let played = false;
+    while (n > 0) {
+      const r = (Math.random()*n) | 0; const p = em[r]; em[r] = em[--n];
+      if (isEyeish(b, NB, DG, p, color)) continue;
+      const res = playMut(b, NB, p, color, k); if (res === -2) continue;
+      k = res; played = true; break;
+    }
+    if (played) passes = 0; else { passes++; k = -1; }
+    color = 3 - color;
+  }
+  return b;
+}
+function areaOwner(b, N, p){
+  if (b[p]) return b[p]; let t = 0; for (const q of geo(N).NB[p]) t |= b[q];
+  return t === 1 ? 1 : t === 2 ? 2 : 0;
+}
+function ownership(b0, N, toMove, ko, n){
+  const acc = new Float32Array(N*N);
+  for (let k = 0; k < n; k++) {
+    const b = randomPlayout(b0.slice(), N, toMove, ko);
+    for (let p = 0; p < N*N; p++) { const o = areaOwner(b, N, p); acc[p] += o === 1 ? 1 : o === 2 ? -1 : 0; }
+  }
+  for (let p = 0; p < N*N; p++) acc[p] /= n;
+  return acc;
+}
+function mcWinrate(b0, N, toMove, ko, n, forColor){
+  let w = 0;
+  for (let k = 0; k < n; k++) {
+    const b = randomPlayout(b0.slice(), N, toMove, ko); let s = -KOMI;
+    for (let p = 0; p < N*N; p++) { const o = areaOwner(b, N, p); if (o === 1) s++; else if (o === 2) s--; }
+    if ((s > 0) === (forColor === 1)) w++;
+  }
+  return w / n;
+}
+function guessDead(b, N, toMove, ko){
+  const n = N === 9 ? 120 : N === 13 ? 60 : 36;
+  const own = ownership(b, N, toMove, ko, n); const dead = new Set(); const an = analyze(b, N);
+  for (const g of an.groups) {
+    let s = 0; for (const p of g.stones) s += own[p]; s /= g.stones.length;
+    if ((g.color === 1 && s < -0.3) || (g.color === 2 && s > 0.3)) for (const p of g.stones) dead.add(p);
+  }
+  return dead;
+}
+
+/* --- 수 평가(코치 휴리스틱): 점수 + 초보용 이유 한 줄 --- */
+function evalAll(st, color){
+  const { b, N, ko, moveNum } = st; const { NB, DG } = geo(N); const opp = 3 - color;
+  const an = analyze(b, N); const rg = regions(b, N);
+  const early = moveNum < N*N*0.22; const out = [];
+  for (let i = 0; i < N*N; i++) {
+    if (b[i]) continue;
+    const r = tryPlay(b, N, i, color, ko); if (!r.ok) continue;
+    let s = 0, bw = 0, bt = '', tag = '';
+    const add = (v, t, tg) => { s += v; if (t && v > bw) { bw = v; bt = t; tag = tg || ''; } };
+    const myLibs = r.me.libs.size, cap = r.captured.length;
+    const ownG = new Set(), oppG = new Set();
+    for (const q of NB[i]) { if (b[q] === color) ownG.add(an.gid[q]); else if (b[q] === opp) oppG.add(an.gid[q]); }
+    if (cap) add(55 + cap*22, `상대 돌 ${cap}개를 따낼 수 있어요`, 'cap');
+    let S = 0; for (const g of ownG) if (an.groups[g].libs.size === 1) S += an.groups[g].stones.length;
+    if (S) {
+      if (cap) add(25 + S*10, `따내면서 단수된 내 돌 ${S}개도 살려요`, 'save');
+      else if (myLibs >= 3) add(45 + S*14, `단수에 걸린 내 돌 ${S}개를 이어서 숨구멍을 늘려요`, 'save');
+      else if (myLibs === 2) add(22 + S*8, '단수된 내 돌을 이어요 (아직 숨구멍 2개라 조심!)', 'save');
+      else add(-15);
+    }
+    for (const g of oppG) {
+      const grp = an.groups[g]; const s0 = grp.stones[0]; if (r.board[s0] !== opp) continue;
+      const L = groupInfo(r.board, N, s0).libs.size;
+      if (L === 1 && myLibs >= 2) add(22 + grp.stones.length*6, `상대 돌 ${grp.stones.length}개를 단수로 몰아요 — 다음에 따낼 수 있어요`, 'atari');
+      else if (L === 2 && myLibs >= 3) add(4);
+    }
+    if (myLibs === 1 && !cap) add(-(40 + r.me.stones.length*12));
+    if (!cap && isEyeish(b, NB, DG, i, color)) add(-90);
+    const reg = rg.regs[rg.rid[i]];
+    if (!early) {
+      if (reg.owner === color && reg.size <= N*1.5 && !S) add(-38);
+      if (reg.owner === opp && !cap) add(-(12 + Math.min(reg.size, 10)));
+    }
+    add(Math.min(myLibs, 4)*2);
+    if (ownG.size >= 2 && myLibs >= 2) add(8, '끊어질 수 있는 돌들을 하나로 이어 튼튼하게 해요', 'conn');
+    if (oppG.size >= 2 && myLibs >= 2) add(6, '상대 돌 사이를 끊어 약하게 만들어요', 'cut');
+    const x = i % N, y = (i / N) | 0; const line = Math.min(x, y, N-1-x, N-1-y);
+    if (early) {
+      const v = N === 9 ? [-18, -6, 8, 6, 5][line] : line === 0 ? -20 : line === 1 ? -8 : line <= 3 ? 10 : 3;
+      add(v, v > 0 ? '귀와 변의 3~4선은 집을 짓기 좋은 자리예요' : '', 'open');
+      let own = 0, oth = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const nx = x+dx, ny = y+dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+        const v2 = b[ny*N + nx]; if (v2 === color) own++; else if (v2 === opp) oth++;
+      }
+      if (own + oth === 0) add(6, '아직 아무도 없는 넓은 곳을 먼저 차지해요', 'open');
+      if (own >= 3) add(-5);
+    } else {
+      if (line === 0 && !cap && !S) add(-4);
+      if (reg.owner === 0) add(4, '경계선을 정리해 내 집은 지키고 상대 집은 줄여요', 'bound');
+    }
+    if (oppG.size && myLibs >= 3) add(3);
+    out.push({ i, score: s, reason: bt || '돌을 넓게 펼쳐 내 집이 될 곳을 늘려요', tag });
+  }
+  out.sort((a, c) => c.score - a.score);
+  return out;
+}
+
+// level: 0 입문(30급 코칭봇) 1 초급(20급) 2 중급(15급)
+function chooseMove(st, color, level, oppPassed){
+  let list = evalAll(st, color); const N = st.N;
+  const late = st.moveNum > N*N*1.1;
+  const thr = oppPassed ? 8 : late ? 4 : -12;
+  if (!list.length || list[0].score < thr) return { i: -1 };
+  const noisy = (amp) => list.map(m => ({ ...m, score: m.score + (Math.random() - .5)*amp })).sort((a, c) => c.score - a.score);
+  if (level === 0) {
+    const ok = noisy(24).filter(m => m.score > -15);
+    if (!ok.length) return { i: -1 };
+    if (Math.random() < 0.25) { const k = Math.max(3, Math.ceil(ok.length*0.4)); return ok[(Math.random()*Math.min(k, ok.length)) | 0]; }
+    for (const m of ok) { if ((m.tag === 'cap' || m.tag === 'save' || m.tag === 'atari') && Math.random() < 0.45) continue; return m; }
+    return ok[0];
+  }
+  if (level === 1) return noisy(12)[0];
+  const cands = list.filter(m => m.score > -20).slice(0, N === 9 ? 7 : 6);
+  if (!cands.length) return { i: -1 };
+  if (cands.length === 1) return cands[0];
+  const n = N === 9 ? 80 : N === 13 ? 36 : 20;
+  let best = cands[0], bv = -1e9;
+  for (const m of cands) {
+    const r = tryPlay(st.b, N, m.i, color, st.ko);
+    const wr = mcWinrate(r.board, N, 3 - color, r.ko, n, color);
+    const v = wr*70 + m.score*0.45;
+    if (v > bv) { bv = v; best = m; }
+  }
+  return best;
+}
+</script>
+
+<!-- ===== 화면·소리·튜토리얼 ===== -->
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('doljabi_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v){ try { localStorage.setItem('doljabi_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const settings = Object.assign({ size: 9, level: 0, myColor: 1 }, store.get('settings', {}));
+let muted = store.get('muted', false);
+const LV = ['입문', '초급', '중급'];
+const CNAME = { 1: '흑', 2: '백' };
+
+/* ---------- 소리 (Web Audio) ---------- */
+let AC = null;
+function ac(){
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+  return AC;
+}
+function noiseClick(t, freq, vol, dur){
+  const a = AC; const len = Math.floor(a.sampleRate*dur); const buf = a.createBuffer(1, len, a.sampleRate); const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1)*Math.pow(1 - i/len, 5);
+  const src = a.createBufferSource(); src.buffer = buf;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 1.4;
+  const g = a.createGain(); g.gain.value = vol; src.connect(bp); bp.connect(g); g.connect(a.destination); src.start(t);
+}
+function tone(t, f1, f2, vol, dur, type){
+  const a = AC; const o = a.createOscillator(); const g = a.createGain(); o.type = type || 'sine';
+  o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const SND = {
+  stone(){ if (muted || !ac()) return; const t = AC.currentTime; noiseClick(t, 2600, 1.1, 0.05); tone(t, 1250, 620, 0.22, 0.07); tone(t + 0.004, 380, 200, 0.18, 0.09); },
+  capture(n){ if (muted || !ac()) return; const t = AC.currentTime + 0.09; const k = Math.min(n, 5); for (let j = 0; j < k; j++) { noiseClick(t + j*0.06, 3400 - j*200, 0.5, 0.03); tone(t + j*0.06, 1800 - j*120, 1400, 0.08, 0.05); } },
+  warn(){ if (muted || !ac()) return; const t = AC.currentTime + 0.1; tone(t, 880, 860, 0.07, 0.12, 'triangle'); tone(t + 0.16, 880, 860, 0.07, 0.12, 'triangle'); },
+  error(){ if (muted || !ac()) return; const t = AC.currentTime; tone(t, 220, 150, 0.15, 0.16, 'triangle'); },
+  good(){ if (muted || !ac()) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, j) => tone(t + j*0.09, f, f, 0.12, 0.22, 'triangle')); },
+  pass(){ if (muted || !ac()) return; const t = AC.currentTime; tone(t, 520, 390, 0.08, 0.18, 'triangle'); }
+};
+
+/* ---------- 토스트 ---------- */
+let toastT;
+function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+const WHY = {
+  suicide: '✕ 자충수예요. 여기에 두면 내 돌의 숨구멍이 0개가 돼서 둘 수 없어요.',
+  ko: '✕ 패예요. 방금 따낸 자리를 바로 되따내면 같은 모양이 끝없이 반복돼서, 다른 곳에 한 수 두고 와야 해요.',
+  occupied: '이미 돌이 있는 자리예요.'
+};
+
+/* ---------- 바둑판 그리기 ---------- */
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const HOSHI = { 9: [[2,2],[6,2],[4,4],[2,6],[6,6]], 13: [[3,3],[9,3],[6,6],[3,9],[9,9]], 19: [[3,3],[9,3],[15,3],[3,9],[9,9],[15,9],[3,15],[9,15],[15,15]] };
+
+class BoardView {
+  constructor(canvas, onTap){
+    this.c = canvas; this.ctx = canvas.getContext('2d'); this.onTap = onTap; this.v = null; this.hover = -1; this.dirty = true; this.S = 300;
+    canvas.addEventListener('pointerdown', (e) => { const i = this.pick(e); if (i >= 0) { e.preventDefault(); ac(); this.onTap(i); } });
+    canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const i = this.pick(e); if (i !== this.hover) { this.hover = i; this.dirty = true; } });
+    canvas.addEventListener('pointerleave', () => { this.hover = -1; this.dirty = true; });
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(canvas.parentElement);
+    window.addEventListener('resize', () => this.resize());
+    const loop = (t) => { this.t = t; if (this.v && this.c.offsetParent && (this.dirty || this.animating())) { this.draw(); this.dirty = false; } requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  set(v){ const resize = !this.v || this.v.N !== v.N; this.v = v; if (resize) this.resize(); this.dirty = true; }
+  animating(){ const v = this.v; return (v.ataris && v.ataris.length) || v.hint >= 0 || (v.libDots && v.libDots.length); }
+  resize(){
+    const par = this.c.parentElement; const w = par.clientWidth || 320;
+    const maxH = window.innerHeight * (window.innerWidth >= 1024 ? 0.82 : 0.62);
+    const S = Math.max(240, Math.floor(Math.min(w, maxH, 620)));
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (S === this.S && this.dpr === dpr && this.wood) { this.geom(); return; }
+    this.S = S; this.dpr = dpr; this.c.style.width = S + 'px'; this.c.style.height = S + 'px';
+    this.c.width = Math.round(S*dpr); this.c.height = Math.round(S*dpr);
+    this.wood = this.makeWood(S, dpr); this.geom(); this.dirty = true;
+  }
+  geom(){ if (!this.v) return; const N = this.v.N; this.cell = this.S / (N + 0.5); this.m = this.cell*0.75; }
+  makeWood(S, dpr){
+    const c = document.createElement('canvas'); c.width = c.height = Math.round(S*dpr); const g = c.getContext('2d'); g.scale(dpr, dpr);
+    const lg = g.createLinearGradient(0, 0, S, S); lg.addColorStop(0, '#EBC17C'); lg.addColorStop(.55, '#DEA95E'); lg.addColorStop(1, '#D09852');
+    g.fillStyle = lg; g.fillRect(0, 0, S, S);
+    const R = mulberry32(11);
+    for (let k = 0; k < 110; k++) {
+      const y0 = R()*S, amp = 1.5 + R()*6, fr = 0.004 + R()*0.012, ph = R()*6;
+      g.beginPath();
+      for (let x = 0; x <= S; x += 5) { const y = y0 + Math.sin(x*fr + ph)*amp + Math.sin(x*fr*3.3 + ph)*amp*0.25; x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.strokeStyle = `rgba(${(115 + R()*35) | 0},${(65 + R()*25) | 0},22,${0.04 + R()*0.08})`; g.lineWidth = 0.5 + R()*2; g.stroke();
+    }
+    const rg = g.createRadialGradient(S*0.4, S*0.35, S*0.1, S/2, S/2, S*0.78);
+    rg.addColorStop(0, 'rgba(255,240,205,.22)'); rg.addColorStop(1, 'rgba(95,52,10,.2)'); g.fillStyle = rg; g.fillRect(0, 0, S, S);
+    return c;
+  }
+  pos(p){ const N = this.v.N; return [this.m + (p % N)*this.cell, this.m + ((p / N) | 0)*this.cell]; }
+  pick(e){
+    if (!this.v) return -1; const r = this.c.getBoundingClientRect(); const N = this.v.N;
+    const x = (e.clientX - r.left - this.m) / this.cell, y = (e.clientY - r.top - this.m) / this.cell;
+    const cx = Math.round(x), cy = Math.round(y);
+    if (cx < 0 || cy < 0 || cx >= N || cy >= N) return -1;
+    if (Math.hypot(x - cx, y - cy) > 0.62) return -1;
+    return cy*N + cx;
+  }
+  stone(x, y, r, color, alpha){
+    const g = this.ctx; g.save(); g.globalAlpha = alpha;
+    g.beginPath(); g.ellipse(x + r*0.12, y + r*0.2, r*0.98, r*0.92, 0, 0, Math.PI*2); g.fillStyle = 'rgba(40,20,0,.32)'; g.fill();
+    const gr = g.createRadialGradient(x - r*0.38, y - r*0.42, r*0.08, x, y, r);
+    if (color === 1) { gr.addColorStop(0, '#6d6f75'); gr.addColorStop(0.35, '#26282d'); gr.addColorStop(1, '#050506'); }
+    else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#ece9e1'); gr.addColorStop(1, '#c4beb0'); }
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fillStyle = gr; g.fill();
+    if (color === 2) { g.lineWidth = 0.6; g.strokeStyle = 'rgba(120,110,90,.5)'; g.stroke(); }
+    g.restore();
+  }
+  draw(){
+    const v = this.v, g = this.ctx, N = v.N, S = this.S, cell = this.cell, m = this.m, t = (this.t || 0)/1000;
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, S, S); g.drawImage(this.wood, 0, 0, S, S);
+    const end = m + (N - 1)*cell;
+    // 영역(집) 칠하기
+    if (v.territory) {
+      for (let p = 0; p < N*N; p++) {
+        const o = v.territory[p]; if (!o || (v.b[p] && !(v.dead && v.dead.has(p)))) continue;
+        const [x, y] = this.pos(p);
+        g.fillStyle = o === 1 ? 'rgba(25,28,40,.30)' : 'rgba(255,255,255,.52)';
+        g.fillRect(x - cell/2, y - cell/2, cell, cell);
+      }
+    }
+    // 줄
+    g.strokeStyle = 'rgba(60,34,10,.82)'; g.lineWidth = Math.max(0.8, cell*0.035);
+    g.beginPath();
+    for (let k = 0; k < N; k++) { const a = m + k*cell; g.moveTo(m, a); g.lineTo(end, a); g.moveTo(a, m); g.lineTo(a, end); }
+    g.stroke(); g.lineWidth = Math.max(1.4, cell*0.06); g.strokeRect(m, m, end - m, end - m);
+    g.fillStyle = 'rgba(55,30,8,.9)';
+    for (const [hx, hy] of (HOSHI[N] || [])) { g.beginPath(); g.arc(m + hx*cell, m + hy*cell, Math.max(2.2, cell*0.1), 0, Math.PI*2); g.fill(); }
+    // 영역 표식(작은 네모)
+    if (v.territory) {
+      for (let p = 0; p < N*N; p++) {
+        const o = v.territory[p]; if (!o || (v.b[p] && !(v.dead && v.dead.has(p)))) continue;
+        const [x, y] = this.pos(p); const s = cell*0.26;
+        g.fillStyle = o === 1 ? '#15171c' : '#fbfaf5'; g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 0.6;
+        g.fillRect(x - s/2, y - s/2, s, s); if (o === 2) g.strokeRect(x - s/2, y - s/2, s, s);
+      }
+    }
+    // 착수금지 X
+    if (v.illegal) {
+      g.strokeStyle = 'rgba(150,45,20,.42)'; g.lineWidth = Math.max(1.2, cell*0.07); g.lineCap = 'round';
+      for (const p of v.illegal.keys()) { const [x, y] = this.pos(p); const s = cell*0.2; g.beginPath(); g.moveTo(x - s, y - s); g.lineTo(x + s, y + s); g.moveTo(x + s, y - s); g.lineTo(x - s, y + s); g.stroke(); }
+    }
+    // 돌
+    const r = cell*0.48;
+    for (let p = 0; p < N*N; p++) if (v.b[p]) { const [x, y] = this.pos(p); this.stone(x, y, r, v.b[p], v.dead && v.dead.has(p) ? 0.38 : 1); }
+    if (v.dead) for (const p of v.dead) if (v.b[p]) {
+      const [x, y] = this.pos(p); const s = r*0.35; g.strokeStyle = '#D93A2B'; g.lineWidth = Math.max(1.5, cell*0.07); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x - s, y - s); g.lineTo(x + s, y + s); g.moveTo(x + s, y - s); g.lineTo(x - s, y + s); g.stroke();
+    }
+    // 마지막 수
+    if (v.last >= 0 && v.b[v.last]) { const [x, y] = this.pos(v.last); g.beginPath(); g.arc(x, y, r*0.26, 0, Math.PI*2); g.fillStyle = '#E8692C'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = v.b[v.last] === 1 ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.25)'; g.stroke(); }
+    const pulse = 0.5 + 0.5*Math.sin(t*6);
+    // 단수 경고 (깜빡이는 빨간 테두리 + 마지막 숨구멍)
+    if (v.ataris) for (const a of v.ataris) {
+      g.lineWidth = Math.max(2, cell*0.09); g.strokeStyle = `rgba(217,58,43,${0.35 + 0.65*pulse})`;
+      for (const p of a.stones) { const [x, y] = this.pos(p); g.beginPath(); g.arc(x, y, r*1.02, 0, Math.PI*2); g.stroke(); }
+      if (a.lib >= 0) { const [x, y] = this.pos(a.lib); g.beginPath(); g.arc(x, y, cell*(0.12 + 0.05*pulse), 0, Math.PI*2); g.fillStyle = 'rgba(217,58,43,.85)'; g.fill(); }
+    }
+    // 튜토리얼: 숨구멍/목표 점
+    if (v.libDots) for (const p of v.libDots) {
+      const [x, y] = this.pos(p); g.beginPath(); g.arc(x, y, cell*(0.2 + 0.08*pulse), 0, Math.PI*2);
+      g.fillStyle = `rgba(232,105,44,${0.25 + 0.25*pulse})`; g.fill();
+      g.beginPath(); g.arc(x, y, cell*0.1, 0, Math.PI*2); g.fillStyle = '#E8692C'; g.fill();
+    }
+    // 힌트
+    if (v.hint >= 0) {
+      const [x, y] = this.pos(v.hint); g.lineWidth = Math.max(2, cell*0.08);
+      g.strokeStyle = `rgba(232,105,44,${0.5 + 0.5*pulse})`; g.beginPath(); g.arc(x, y, r*(0.85 + 0.25*pulse), 0, Math.PI*2); g.stroke();
+      this.stone(x, y, r, v.turn, 0.35);
+    }
+    // 마우스 미리보기
+    if (this.hover >= 0 && v.preview && !v.b[this.hover] && !(v.illegal && v.illegal.has(this.hover))) { const [x, y] = this.pos(this.hover); this.stone(x, y, r, v.preview, 0.4); }
+  }
+}
+
+/* ---------- 공통 계산 ---------- */
+function atarisOf(b, N){
+  const out = []; const an = analyze(b, N);
+  for (const g of an.groups) if (g.libs.size === 1) out.push({ stones: g.stones, lib: [...g.libs][0], color: g.color });
+  return out;
+}
+function illegalOf(b, N, color, ko){
+  const m = new Map();
+  for (let i = 0; i < N*N; i++) if (!b[i]) { const r = tryPlay(b, N, i, color, ko); if (!r.ok) m.set(i, r.code); }
+  return m;
+}
+function setCoach(el, msg, tone){ el.classList.remove('warn', 'good'); if (tone) el.classList.add(tone); el.querySelector('.msg').innerHTML = msg; }
+const P = (x, y, N = 9) => y*N + x;
+
+/* ================= 화면 전환 ================= */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  $('#btnBack').classList.toggle('hidden', id === 'home'); $('#logo').classList.toggle('hidden', id !== 'home' && window.innerWidth < 380);
+  window.scrollTo(0, 0);
+  if (id === 'home') renderHome();
+  setTimeout(() => { tutBoard.resize(); gameBoard.resize(); }, 30);
+}
+$('#btnBack').onclick = () => show('home');
+$('#logo').onclick = () => show('home');
+function syncMute(){ $('#btnMute').textContent = muted ? '🔇' : '🔊'; }
+$('#btnMute').onclick = () => { muted = !muted; store.set('muted', muted); syncMute(); if (!muted) SND.stone(); };
+syncMute();
+
+/* ================= 튜토리얼 ================= */
+const STEPS = [
+  {
+    title: '활로 (숨구멍)',
+    desc: '바둑돌은 <b>위·아래·왼쪽·오른쪽</b>으로 숨을 쉬어요. 돌 바로 옆 빈 자리를 <b>활로(숨구멍)</b>라고 불러요. 대각선은 숨구멍이 아니에요.',
+    setup: { w: [[4,4]], b: [] },
+    target: [4,4], showLibs: true, onlyLibs: true,
+    start: '흰 돌 옆에 반짝이는 점 <b>4개</b>가 숨구멍이에요. 흑돌로 숨구멍 <b>2개</b>를 막아 보세요!',
+    progress: (T) => { const n = groupInfo(T.b, 9, P(4,4)).libs.size; return n <= 3 ? `좋아요! 흰 돌의 숨구멍이 <b>${n}개</b> 남았어요.` : null; },
+    goal: (T) => groupInfo(T.b, 9, P(4,4)).libs.size <= 2,
+    done: '잘했어요! 숨구멍이 줄어들수록 돌이 위험해져요. 숨구멍이 0개가 되면 그 돌은 판에서 사라져요.'
+  },
+  {
+    title: '단수',
+    desc: '숨구멍이 <b>딱 1개</b>만 남은 상태를 <b>단수</b>라고 해요. 다음 수에 잡힐 수 있다는 경고예요.',
+    setup: { w: [[4,4],[5,4]], b: [[4,3],[5,3],[3,4],[4,5]] },
+    target: [4,4], showLibs: true, onlyLibs: true,
+    start: '흰 돌 2개는 서로 붙어 있어서 <b>한 덩어리</b>예요. 숨구멍이 2개 남았네요. 하나를 더 막아 <b>단수</b>로 만들어 보세요!',
+    goal: (T) => groupInfo(T.b, 9, P(4,4)).libs.size === 1,
+    done: '단수 성공! 빨갛게 깜빡이는 게 보이죠? 실전에서도 단수가 되면 이렇게 알려 드려요. 내 돌이 깜빡이면 얼른 살려야 해요.',
+    showAtari: true
+  },
+  {
+    title: '따내기',
+    desc: '마지막 숨구멍까지 막으면 상대 돌을 <b>따낼</b> 수 있어요. 따낸 돌은 판에서 들어내고, 끝날 때 한 개당 1집으로 쳐요.',
+    setup: { w: [[4,4],[4,5]], b: [[4,3],[3,4],[5,4],[3,5],[5,5]] },
+    target: [4,4], showLibs: true, onlyLibs: true, showAtari: true,
+    start: '흰 돌 2개가 단수예요! 빨간 점이 <b>마지막 숨구멍</b>이에요. 거기에 두어 따내 보세요.',
+    goal: (T) => T.caps[1] >= 2,
+    done: '🎉 2개를 따냈어요! 따낸 돌은 계가할 때 내 점수가 돼요.'
+  },
+  {
+    title: '착수금지 (자충수)',
+    desc: '내 돌을 놓았을 때 <b>숨구멍이 0개</b>가 되는 자리는 둘 수 없어요(<b>자충수</b>). 단, 그 수로 <b>상대 돌을 따낼 수 있으면</b> 둘 수 있어요!',
+    setup: { w: [[1,3],[0,4],[2,4],[1,5],[6,3],[5,4],[7,4],[6,5]], b: [[6,2],[5,3],[7,3],[4,4],[5,5],[8,4],[7,5],[6,6]] },
+    marks: [[1,4],[6,4]], only: [[1,4],[6,4]], showX: true,
+    start: '왼쪽 <b>X 자리</b>를 먼저 눌러 보세요. 왜 못 두는지 알려 드릴게요. 그다음 오른쪽 점에 둬 보세요.',
+    onIllegal: (T, code) => { if (code === 'suicide') { T.flag = true; return '맞아요, 여기는 <b>자충수</b>! 흰 돌에 둘러싸여 흑돌의 숨구멍이 0개가 되고, 따낼 흰 돌도 없어서 못 둬요. 이제 <b>오른쪽 점</b>에 둬 보세요.'; } },
+    goal: (T) => T.caps[1] >= 4,
+    done: '대단해요! 오른쪽도 숨구멍 0개처럼 보였지만, <b>흰 돌 4개의 마지막 숨구멍</b>이라 따내면서 둘 수 있었어요. "따낼 수 있으면 둘 수 있다" 꼭 기억하세요!'
+  },
+  {
+    title: '패 (같은 모양 반복 금지)',
+    desc: '서로 돌 하나를 번갈아 끝없이 따낼 수 있는 모양을 <b>패</b>라고 해요. 같은 모양이 반복되지 않게, 따인 쪽은 <b>바로 되따낼 수 없고</b> 다른 곳에 한 수 둔 뒤에 따낼 수 있어요.',
+    setup: { w: [[4,3],[3,4],[4,5],[5,4]], b: [[5,3],[6,4],[5,5]] },
+    last: [5,4], ko: [4,4], showX: true,
+    start: '백이 방금 가운데 흑돌을 따냈어요(주황 점). 가운데 <b>X 자리</b>에 바로 되따내 보세요.',
+    onIllegal: (T, code) => { if (code === 'ko') { T.flag = true; return '바로는 안 돼요, <b>패</b>라서요! 다른 곳에 아무 데나 한 수 두세요(이걸 <b>팻감</b>이라고 해요). 백이 받으면 다시 따낼 수 있어요.'; } },
+    afterMove: (T, r, i) => {
+      if (r.captured.length) return;
+      const spots = [P(1,1), P(7,7), P(1,7), P(7,1), P(2,2), P(6,6)];
+      const wp = spots.find(s => !T.b[s] && Math.abs((s % 9) - (i % 9)) + Math.abs(((s / 9) | 0) - ((i / 9) | 0)) > 1) ?? spots.find(s => !T.b[s]);
+      T.lock = true;
+      setTimeout(() => {
+        const r2 = tryPlay(T.b, 9, wp, 2, T.ko); if (r2.ok) { T.b = r2.board; T.ko = r2.ko; T.last = wp; SND.stone(); }
+        T.lock = false; tutRender();
+        setCoach($('#tutCoach'), '백이 다른 곳에 받았어요. 이제 <b>패를 되따낼 수 있어요!</b> 가운데 자리에 두어 따내 보세요.', '');
+      }, 650);
+      return '팻감 한 수! 백이 어떻게 받는지 볼까요…';
+    },
+    goal: (T) => T.caps[1] >= 1,
+    done: '완벽해요! 이게 <b>패</b>예요. 실전에서 X 표시가 뜬 패 자리는 다른 곳에 한 수 두고 오면 돼요.'
+  },
+  {
+    title: '집 세기',
+    desc: '바둑은 <b>집(내 돌로 둘러싼 빈 자리)</b>이 많은 쪽이 이겨요. 따낸 돌도 1개에 1집이고, 나중에 두는 백은 <b>덤 6.5집</b>을 받아요.',
+    setup: { b: [[4,0],[4,1],[4,2],[4,3],[4,5],[4,6],[4,7],[4,8]], w: [[5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[5,6],[5,7],[5,8]] },
+    marks: [[4,4]], only: [[4,4]],
+    start: '흑 경계에 <b>구멍</b>이 하나 있어요. 이대로면 백이 들어올 수 있어 집이 아니에요. 표시된 곳에 두어 막아 보세요!',
+    goal: (T) => T.b[P(4,4)] === 1,
+    onDone: (T) => { const sc = scoreGame(T.b, 9, new Set(), { 1: 0, 2: 0 }); T.territory = sc.owner; return sc; },
+    done: (sc) => `집이 완성됐어요! 칠해진 칸을 세면 <b>흑 ${sc.tB}집</b>, 백 ${sc.tW}집 + 덤 6.5 = <b>${sc.W}집</b>. <b>흑이 ${(sc.B - sc.W).toFixed(1)}집 차이로 승리!</b> 실전도 끝나면 이렇게 자동으로 세어 드려요.`
+  }
+];
+let T = null;
+const tutDone = new Set(store.get('tutDone', []));
+const tutBoard = new BoardView($('#tutCanvas'), tutTap);
+
+function tutLoad(k){
+  const s = STEPS[k]; T = { step: k, b: new Int8Array(81), ko: -1, caps: { 1: 0, 2: 0 }, last: -1, solved: false, flag: false, lock: false, territory: null };
+  for (const [x, y] of s.setup.b) T.b[P(x,y)] = 1; for (const [x, y] of s.setup.w) T.b[P(x,y)] = 2;
+  if (s.last) T.last = P(...s.last); if (s.ko) T.ko = P(...s.ko);
+  $('#tutNum').textContent = `${k + 1}단계 / 6`; $('#tutTitle').textContent = s.title; $('#tutDesc').innerHTML = s.desc;
+  setCoach($('#tutCoach'), s.start, '');
+  $('#tutNext').classList.add('dis'); $('#tutNext').textContent = k === 5 ? 'AI와 대국하러 가기 ▶' : '다음 단계 →';
+  const steps = $('#tutSteps'); steps.innerHTML = '';
+  STEPS.forEach((_, j) => { const c = document.createElement('div'); c.className = 'stepchip' + (j === k ? ' cur' : tutDone.has(j) ? ' done' : ''); c.title = (j + 1) + '단계'; c.onclick = () => tutLoad(j); steps.appendChild(c); });
+  tutRender();
+}
+function tutRender(){
+  const s = STEPS[T.step]; let libDots = [];
+  if (!T.solved) {
+    if (s.showLibs && T.b[P(...s.target)] === 2) libDots = [...groupInfo(T.b, 9, P(...s.target)).libs];
+    if (s.marks) libDots = s.marks.map(m => P(...m)).filter(p => !T.b[p] && !(s.showX && illegalOf(T.b, 9, 1, T.ko).has(p)));
+  }
+  tutBoard.set({ N: 9, b: T.b, last: T.last, hint: -1, turn: 1, preview: T.solved ? 0 : 1,
+    illegal: s.showX && !T.solved ? illegalOf(T.b, 9, 1, T.ko) : null,
+    ataris: s.showAtari ? atarisOf(T.b, 9).filter(a => a.color === 2) : [],
+    libDots, territory: T.territory, dead: null });
+}
+function tutTap(i){
+  const s = STEPS[T.step]; if (T.lock) return;
+  if (T.solved) { toast('잘했어요! 아래 버튼으로 다음 단계로 가요.'); return; }
+  const r = tryPlay(T.b, 9, i, 1, T.ko);
+  if (!r.ok) {
+    SND.error(); const extra = s.onIllegal && s.onIllegal(T, r.code);
+    if (extra) setCoach($('#tutCoach'), extra, 'warn'); else toast(WHY[r.code]);
+    tutRender(); return;
+  }
+  if (s.onlyLibs) { const libs = groupInfo(T.b, 9, P(...s.target)).libs; if (!libs.has(i)) { SND.error(); setCoach($('#tutCoach'), '흰 돌과 <b>맞닿은 칸</b>(반짝이는 점)에 둬야 숨구멍이 막혀요. 대각선은 숨구멍이 아니에요!', 'warn'); return; } }
+  if (s.only && !s.only.some(o => P(...o) === i)) { SND.error(); setCoach($('#tutCoach'), '반짝이는 <b>표시된 자리</b>에 둬 보세요.', 'warn'); return; }
+  T.b = r.board; T.ko = r.ko; T.last = i; T.caps[1] += r.captured.length;
+  SND.stone(); if (r.captured.length) SND.capture(r.captured.length);
+  if (s.goal(T)) {
+    T.solved = true; let txt = s.done;
+    if (s.onDone) { const sc = s.onDone(T); txt = s.done(sc); }
+    setCoach($('#tutCoach'), '✅ ' + txt, 'good'); SND.good();
+    tutDone.add(T.step); store.set('tutDone', [...tutDone]);
+    $('#tutNext').classList.remove('dis');
+    $('#tutSteps').children[T.step].className = 'stepchip cur';
+  } else {
+    const msg = (s.afterMove && s.afterMove(T, r, i)) || (s.progress && s.progress(T));
+    if (msg) setCoach($('#tutCoach'), msg, '');
+  }
+  tutRender();
+}
+$('#tutReset').onclick = () => tutLoad(T.step);
+$('#tutNext').onclick = () => { if (T.step < 5) tutLoad(T.step + 1); else { show('game'); newGame(); } };
+$('#btnTut').onclick = () => { let k = 0; while (k < 5 && tutDone.has(k)) k++; show('tut'); tutLoad(tutDone.size === 6 ? 0 : k); };
+
+/* ================= 홈 ================= */
+function renderHome(){
+  $('#tutBadge').textContent = `${tutDone.size} / 6`;
+  $('#tutList').innerHTML = STEPS.map((s, j) => `<div class="flex items-center gap-2 py-1"><span class="w-5 h-5 rounded-full grid place-items-center text-[.65rem] font-extrabold ${tutDone.has(j) ? 'bg-[var(--accent)] text-white' : 'bg-[#EFE6D6] text-[var(--muted)]'}">${tutDone.has(j) ? '✓' : j + 1}</span><span class="font-semibold">${s.title.split(' (')[0]}</span></div>`).join('');
+  $('#btnTut').textContent = tutDone.size === 0 ? '배우기 시작 →' : tutDone.size === 6 ? '처음부터 복습하기 →' : '이어서 배우기 →';
+  for (const [id, key] of [['#segSize', 'size'], ['#segLevel', 'level'], ['#segColor', 'myColor']])
+    $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === settings[key]));
+}
+for (const [id, key] of [['#segSize', 'size'], ['#segLevel', 'level'], ['#segColor', 'myColor']])
+  $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; settings[key] = +b.dataset.v; store.set('settings', settings); renderHome(); });
+$('#btnPlay').onclick = () => { show('game'); newGame(); };
+
+/* ================= AI 대국 ================= */
+const TIPS = [
+  '돌은 <b>위·아래·왼쪽·오른쪽</b>으로만 이어져요. 대각선은 연결이 아니에요.',
+  '처음엔 <b>귀(모서리) → 변 → 중앙</b> 순서로 두면 집 짓기가 쉬워요.',
+  '내 돌이 <b>빨갛게 깜빡이면 단수!</b> 이을지, 버릴지 먼저 생각해요.',
+  '돌을 딱 붙이기보다 <b>한 칸씩 띄워</b> 넓게 펼쳐 보세요.',
+  '막힐 땐 <b>💡힌트</b>를 눌러요. 왜 좋은 수인지도 알려 드려요.',
+  '희미한 <b>X 표시</b>는 둘 수 없는 자리예요. 눌러 보면 이유를 알려 줘요.',
+  '더 둘 곳이 없으면 <b>패스</b>! 둘 다 연속으로 패스하면 대국이 끝나고 자동으로 계가해요.'
+];
+let G = null;
+const gameBoard = new BoardView($('#gameCanvas'), gameTap);
+const human = () => settings.myColor, aiC = () => 3 - settings.myColor;
+
+function newGame(){
+  const N = settings.size;
+  G = { N, b: new Int8Array(N*N), turn: 1, ko: -1, caps: { 1: 0, 2: 0 }, last: -1, passes: 0, moveNum: 0, hist: [], over: false, dead: new Set(), hint: -1, thinking: false, score: null, tipK: 0 };
+  $('#gInfo').textContent = `${N}줄 · ${LV[settings.level]} AI · 덤 6.5`;
+  $('#pBname').textContent = human() === 1 ? '나 (흑)' : `AI · ${LV[settings.level]} (흑)`;
+  $('#pWname').textContent = human() === 2 ? '나 (백)' : `AI · ${LV[settings.level]} (백)`;
+  $('#sheet').classList.add('hidden');
+  setCoach($('#gCoach'), human() === 1 ? `안녕하세요! 저는 코치예요. 흑이 먼저 둬요. <b>${N === 9 ? '귀 근처 3선' : '귀의 화점(점 찍힌 곳)'}</b>부터 시작해 볼까요?` : '이번엔 백이에요. AI(흑)가 먼저 둡니다. 덤 6.5집을 받으니 차분하게 둬요!', '');
+  gRender();
+  if (G.turn === aiC()) aiTurn();
+}
+function snap(){ return { b: G.b.slice(), turn: G.turn, ko: G.ko, caps: { ...G.caps }, last: G.last, passes: G.passes, moveNum: G.moveNum }; }
+function gRender(){
+  const myTurn = !G.over && G.turn === human() && !G.thinking;
+  gameBoard.set({ N: G.N, b: G.b, last: G.last, hint: G.hint, turn: G.turn, preview: myTurn ? human() : 0,
+    illegal: myTurn ? illegalOf(G.b, G.N, human(), G.ko) : null,
+    ataris: G.over ? [] : atarisOf(G.b, G.N), libDots: null,
+    territory: G.over && G.score ? G.score.owner : null, dead: G.over ? G.dead : null });
+  $('#capB').textContent = G.caps[1]; $('#capW').textContent = G.caps[2];
+  $('#pB').classList.toggle('turn', !G.over && G.turn === 1); $('#pW').classList.toggle('turn', !G.over && G.turn === 2);
+  $('#gTurn').innerHTML = G.over ? '대국 종료' : G.thinking ? 'AI 생각 중 <span class="think"><i></i><i></i><i></i></span>' : G.turn === human() ? `<span class="text-[var(--ink)]">내 차례 (${CNAME[human()]})</span>` : '';
+  ['#bUndo', '#bHint', '#bPass'].forEach(s => $(s).classList.toggle('dis', G.over || G.thinking));
+  $('#bUndo').classList.toggle('dis', G.thinking || !G.hist.length);
+}
+function gameTap(i){
+  if (G.over) { // 계가 중: 돌 눌러 사석 표시 바꾸기
+    if (!G.b[i]) return; const grp = groupInfo(G.b, G.N, i).stones; const isDead = G.dead.has(i);
+    for (const p of grp) isDead ? G.dead.delete(p) : G.dead.add(p);
+    SND.stone(); calcScore(); return;
+  }
+  if (G.thinking || G.turn !== human()) return;
+  const r = tryPlay(G.b, G.N, i, human(), G.ko);
+  if (!r.ok) { if (r.code !== 'occupied') { SND.error(); toast(WHY[r.code]); } return; }
+  commit(i, r, human());
+}
+function commit(i, r, color){
+  G.hist.push(snap());
+  const myBefore = atarisOf(G.b, G.N).filter(a => a.color === human()).length;
+  G.b = r.board; G.caps[color] += r.captured.length; G.ko = r.ko; G.last = i; G.passes = 0; G.moveNum++; G.turn = 3 - color; G.hint = -1;
+  SND.stone(); if (r.captured.length) SND.capture(r.captured.length);
+  const at = atarisOf(G.b, G.N); const mine = at.filter(a => a.color === human()), theirs = at.filter(a => a.color === aiC());
+  const pct = (a) => a.reduce((s, x) => s + x.stones.length, 0);
+  if (color === human()) {
+    if (r.captured.length) setCoach($('#gCoach'), `🎉 <b>${r.captured.length}개</b>를 따냈어요! 따낸 돌은 끝날 때 내 점수가 돼요.`, 'good');
+    else if (theirs.length) setCoach($('#gCoach'), `좋아요! AI 돌 ${pct(theirs)}개를 <b>단수</b>로 몰았어요. AI가 못 살리면 빨간 점에 둬서 따내요.`, 'good');
+    else if (mine.length) setCoach($('#gCoach'), '⚠️ 앗, 방금 둔 돌이 <b>단수</b>예요. 숨구멍이 1개뿐이라 잡힐 수 있어요. 무르기도 괜찮아요!', 'warn');
+  } else {
+    if (r.captured.length) { setCoach($('#gCoach'), `AI가 내 돌 <b>${r.captured.length}개</b>를 따냈어요. 다음엔 빨갛게 깜빡일 때 먼저 이어서 살려 봐요!`, 'warn'); }
+    else if (mine.length) { setCoach($('#gCoach'), `⚠️ 내 돌 ${pct(mine)}개가 <b>단수</b>예요! 빨간 점(마지막 숨구멍)에 이어서 숨구멍을 늘리거나, AI 돌을 먼저 단수로 몰아 보세요.`, 'warn'); if (mine.length > myBefore) SND.warn(); }
+    else if (theirs.length) setCoach($('#gCoach'), `🎯 AI 돌 ${pct(theirs)}개가 <b>단수</b>예요! 빨간 점에 두면 따낼 수 있어요.`, 'good');
+    else if (G.moveNum % 3 === 0) setCoach($('#gCoach'), '💬 ' + TIPS[G.tipK++ % TIPS.length], '');
+  }
+  gRender();
+  if (G.turn === aiC()) aiTurn();
+}
+function doPass(color){
+  G.hist.push(snap()); G.passes++; G.ko = -1; G.last = -1; G.turn = 3 - color; G.moveNum++; G.hint = -1; SND.pass();
+  if (G.passes >= 2) { endGame(); return; }
+  if (color === human()) setCoach($('#gCoach'), '패스했어요. AI도 더 둘 곳이 없으면 패스해서 대국이 끝나요.', '');
+  else setCoach($('#gCoach'), 'AI가 <b>패스</b>했어요. 나도 더 둘 곳이 없으면 패스 → 대국 종료 & 자동 계가! 아직 둘 곳이 있으면 계속 둬도 돼요.', 'good');
+  gRender();
+  if (G.turn === aiC()) aiTurn();
+}
+function aiTurn(){
+  G.thinking = true; gRender(); const g0 = G;
+  setTimeout(() => {
+    if (G !== g0 || G.over) return;
+    const mv = chooseMove({ b: G.b, N: G.N, ko: G.ko, moveNum: G.moveNum }, aiC(), settings.level, G.passes > 0);
+    G.thinking = false;
+    if (mv.i < 0) doPass(aiC()); else commit(mv.i, tryPlay(G.b, G.N, mv.i, aiC(), G.ko), aiC());
+  }, 380 + Math.random()*250);
+}
+function endGame(){
+  G.over = true; G.thinking = false;
+  setCoach($('#gCoach'), '두 번 연속 패스로 <b>대국 끝!</b> 집을 세는 중이에요…', '');
+  gRender();
+  setTimeout(() => { G.dead = guessDead(G.b, G.N, G.turn, -1); calcScore(); $('#sheet').classList.remove('hidden'); $('#sheet').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+}
+function calcScore(){
+  const sc = G.score = scoreGame(G.b, G.N, G.dead, G.caps); const diff = Math.abs(sc.B - sc.W);
+  const win = sc.B > sc.W ? 1 : 2; const iWin = win === human();
+  $('#sResult').innerHTML = `${CNAME[win]} ${diff.toFixed(1)}집 승 ${iWin ? '🎉' : ''}`;
+  const row = (a, b) => `<div class="row"><span class="text-white/70">${a}</span><span class="font-bold">${b}</span></div>`;
+  $('#sRows').innerHTML =
+    row('⚫ 흑 집 (칠해진 칸)', sc.tB) + row('⚫ 흑이 따낸 돌 + 죽은 백돌', `${sc.capB} + ${sc.deadW}`) + row('⚫ <b class="text-white">흑 합계</b>', `<span class="text-[#F5B58F]">${sc.B}집</span>`) +
+    row('⚪ 백 집 (칠해진 칸)', sc.tW) + row('⚪ 백이 따낸 돌 + 죽은 흑돌', `${sc.capW} + ${sc.deadB}`) + row('⚪ 덤', '6.5') + row('⚪ <b class="text-white">백 합계</b>', `<span class="text-[#F5B58F]">${sc.W}집</span>`);
+  setCoach($('#gCoach'), iWin ? `🎉 <b>이겼어요!</b> ${diff.toFixed(1)}집 차이예요. 실력이 늘고 있어요. 다음엔 한 단계 위 AI나 더 큰 판에 도전해 봐요!` : `아쉽게 ${diff.toFixed(1)}집 차이로 졌어요. 괜찮아요! <b>단수 경고</b>와 <b>💡힌트</b>를 잘 쓰면 금방 이길 수 있어요.`, iWin ? 'good' : '');
+  if (iWin && !G.cheered) { G.cheered = true; SND.good(); }
+  gRender();
+}
+$('#bUndo').onclick = () => {
+  if (G.thinking || !G.hist.length) return;
+  let s = G.hist.pop(); while (s.turn !== human() && G.hist.length) s = G.hist.pop();
+  if (s.turn !== human()) { G.hist.push(s); return; }
+  Object.assign(G, { b: s.b, turn: s.turn, ko: s.ko, caps: s.caps, last: s.last, passes: s.passes, moveNum: s.moveNum, over: false, dead: new Set(), score: null, hint: -1, cheered: false });
+  $('#sheet').classList.add('hidden'); setCoach($('#gCoach'), '한 수 물렀어요. 천천히 다시 생각해 봐요.', ''); SND.pass(); gRender();
+};
+$('#bHint').onclick = () => {
+  if (G.over || G.thinking || G.turn !== human()) return;
+  const list = evalAll({ b: G.b, N: G.N, ko: G.ko, moveNum: G.moveNum }, human());
+  if (!list.length || list[0].score < -10) { setCoach($('#gCoach'), '💡 지금은 둘 만한 곳이 거의 없어요. <b>패스</b>해도 좋아요!', 'good'); return; }
+  G.hint = list[0].i; setCoach($('#gCoach'), `💡 <b>추천 수</b>: 깜빡이는 자리 — ${list[0].reason}`, 'good'); gRender();
+};
+function armed(btn, label, act){
+  if (btn.classList.contains('armed')) { btn.classList.remove('armed'); act(); return; }
+  btn.classList.add('armed'); toast(label); setTimeout(() => btn.classList.remove('armed'), 3000);
+}
+$('#bPass').onclick = () => {
+  if (G.over || G.thinking || G.turn !== human()) return;
+  const go = () => doPass(human());
+  if (G.moveNum < G.N*2) armed($('#bPass'), '아직 둘 곳이 많아요. 그래도 패스하려면 한 번 더 누르세요.', go); else go();
+};
+$('#bNew').onclick = () => { if (G.over || G.moveNum < 2) newGame(); else armed($('#bNew'), '새 대국을 하려면 한 번 더 누르세요.', newGame); };
+$('#sNew').onclick = newGame;
+$('#sBack').onclick = () => $('#bUndo').onclick();
+
+/* ================= 시작 ================= */
+renderHome();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
