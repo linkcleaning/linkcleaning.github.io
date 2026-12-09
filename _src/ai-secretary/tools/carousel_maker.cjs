@@ -1,7 +1,7 @@
 // 디자인실 '숫자형 캐러셀' 고정 틀 v1 (2026-12-09 — 대표님 공유 인스타 「클로드에 깔아야 할 42가지」 접목: 표지 숫자 + 분류 탭 + 번호 카드, 모든 장 같은 틀)
 //  제작 라인 4층(디자이너). 글은 3층 결과, 사실은 1층 출처 그대로. 남의 캐릭터·배치 복제 금지 — 색·캐릭터는 우리 것.
 // 사용: node _src/ai-secretary/tools/carousel_maker.cjs spec.json 출력폴더   → 01.png ~ NN.png (1080×1350)
-// spec: {brand:"salim"|"link"|"ek", series, cover:{badge,num,unit,title,sub,char|photo}, tabs:[..], per:2|1,
+// spec: {brand:"salim"|"link"|"ek", series, cover:{badge,num?(없으면 숫자 안 박음, kicker·topRight 사용),unit,title,sub,char|photo}, tabs:[..], per:2|1,
 //        items:[{tab,title,body,src,img}], end:{title,sub,cta,char}}
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -38,7 +38,7 @@ const C = spec.cover;
 pages.push(`<div class="pg"><div class="top"><span class="badge">${esc(C.badge)}</span><span>${esc(B.handle)}</span></div>
  ${C.photo ? `<div style="margin:40px -64px 0;height:560px;background:url('${img(C.photo)}') center/cover"></div>` : ''}
  <div style="margin-top:${C.photo ? 40 : 120}px"><div style="font-size:${C.photo ? 84 : 104}px;font-weight:900;letter-spacing:-4px;line-height:1.08">${hl(C.title)}</div>
- <div style="display:flex;align-items:baseline;gap:14px;margin-top:18px"><span style="font-size:${C.photo ? 150 : 220}px;font-weight:900;color:${B.acc};line-height:.9;letter-spacing:-6px">${esc(C.num)}</span><span style="font-size:60px;font-weight:900">${esc(C.unit || '가지')}</span></div>
+ ${C.num ? `<div style="display:flex;align-items:baseline;gap:14px;margin-top:18px"><span style="font-size:${C.photo ? 150 : 220}px;font-weight:900;color:${B.acc};line-height:.9;letter-spacing:-6px">${esc(C.num)}</span><span style="font-size:60px;font-weight:900">${esc(C.unit || '가지')}</span></div>` : (C.kicker ? `<div style="display:inline-block;margin-top:24px;background:${B.acc};color:#fff;font-size:44px;font-weight:900;padding:14px 26px;border-radius:18px">${esc(C.kicker)}</div>` : '')}
  <div style="font-size:32px;color:#6E665C;margin-top:26px;line-height:1.5;max-width:${C.char ? 640 : 950}px">${hl(C.sub)}</div></div>
  ${C.char ? `<img class="char" style="width:360px;right:30px;bottom:60px" src="${img(C.char)}">` : ''}
  ${C.photo ? '' : `<div style="position:absolute;left:64px;bottom:110px;display:flex;gap:10px">${tabs.map((t) => `<span class="tab">${esc(t)}</span>`).join('')}</div>`}${foot(1)}</div>`);
@@ -51,7 +51,7 @@ for (let k = 0; k < items.length; k += per) {
       <div class="ct"><h3 style="font-size:64px">${hl(it.title)}</h3><p style="font-size:38px">${hl(it.body)}</p>${it.src ? `<div class="src">${esc(it.src)}</div>` : ''}</div>`;
     return `<div class="card"><div class="no">${n}</div><div class="ct"><h3>${hl(it.title)}</h3><p>${hl(it.body)}</p>${it.src ? `<div class="src">출처 · ${esc(it.src)}</div>` : ''}</div></div>`;
   }).join('');
-  pages.push(`<div class="pg"><div class="top"><span class="series">${esc(spec.series || '')}</span><span>${esc(C.num)}${esc(C.unit || '가지')}</span></div>
+  pages.push(`<div class="pg"><div class="top"><span class="series">${esc(spec.series || '')}</span><span>${C.num ? esc(C.num) + esc(C.unit || '가지') : esc(C.topRight || '')}</span></div>
    <div class="tabs">${tabs.map((t) => `<span class="tab${t === tab ? ' on' : ''}">${esc(t)}</span>`).join('')}</div>${body}
    ${spec.innerChar && !grp[0].img ? `<img class="char" src="${img(spec.innerChar)}">` : ''}${foot(pages.length + 1)}</div>`);
 }
