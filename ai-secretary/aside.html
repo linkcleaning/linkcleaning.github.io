@@ -87,9 +87,10 @@
       <li>맨 위쪽에 <b>AI 브리핑</b>(AI가 정리한 답) 칸이 있는지 봅니다. 있으면 <code>있음</code>, 없으면 <code>없음</code>.</li>
       <li>AI 브리핑 안에 <b>링크클린</b>이나 <b>이케이클린</b>이 나오면 <code>링크클린</code> / <code>이케이클린</code>, 안 나오면 <code>없음</code>.</li>
       <li>AI 브리핑이 추천하거나 인용한 업체·블로그 이름을 3개까지 적습니다.</li>
+      <li><b>AI 브리핑 아래 「출처」 링크</b>가 어느 사이트인지 적습니다(예: 숨고, 미소, 당근, ○○블로그, 플레이스). 우리가 어디에 글·프로필을 둬야 하는지가 여기서 나옵니다.</li>
     </ol>
     <table>
-      <thead><tr><th>질문</th><th>AI 브리핑</th><th>우리 언급</th><th>대신 나온 곳</th></tr></thead>
+      <thead><tr><th>질문</th><th>AI 브리핑</th><th>우리 언급</th><th>대신 나온 곳</th><th>출처 사이트</th></tr></thead>
       <tbody id="aiRows"></tbody>
     </table>
   </div>
@@ -203,12 +204,13 @@ async function load() {
       ${['j','s','e','ad'].map((c) => `<td><input type="text" class="rank" id="pr-${c}-${i}" aria-label="${esc(kw)} ${c}" placeholder="${c === 'ad' ? '0' : '몇 위'}"></td>`).join('')}
     </tr>`).join('');
   const qs = T.aiQuestions || [];
-  $('aiRows').innerHTML = !qs.length ? '<tr><td colspan="4">오늘은 확인할 질문이 없습니다.</td></tr>' : qs.map((q, i) => `
+  $('aiRows').innerHTML = !qs.length ? '<tr><td colspan="5">오늘은 확인할 질문이 없습니다.</td></tr>' : qs.map((q, i) => `
     <tr>
       <td><a class="kw" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${encodeURIComponent(q)}">${esc(q)}</a></td>
       <td><input type="text" class="rank" id="aihas-${i}" aria-label="${esc(q)} AI 브리핑 있음 없음" placeholder="있음/없음"></td>
       <td><input type="text" class="rank" id="aimen-${i}" aria-label="${esc(q)} 우리 언급" placeholder="없음"></td>
       <td><input type="text" id="aiwho-${i}" aria-label="${esc(q)} 대신 나온 곳" placeholder="업체·블로그 이름"></td>
+      <td><input type="text" id="aisrc-${i}" aria-label="${esc(q)} 출처 사이트" placeholder="숨고·미소·당근·블로그"></td>
     </tr>`).join('');
   const bk = T.benchKeywords || [];
   const F = [['blog','블로그 이름'],['title','제목'],['date','작성일'],['chars','글자 수'],['photos','사진 수'],['videos','동영상 수'],['heads','소제목 수'],['map','지도·명함·전화'],['note','특징']];
@@ -230,7 +232,7 @@ $('send').onclick = async () => {
   const ranks = (T.ranks || []).map((kw, i) => ({ kw, rank: $('rank-' + i).value.trim(), title: $('title-' + i).value.trim() }));
   const placeRanks = (T.placeRanks || []).map((kw, i) => { const g = (c) => (($('pr-' + c + '-' + i) || {}).value || '').trim(); return { kw, jeju: g('j'), sgp: g('s'), ek: g('e'), ads: g('ad') }; });
   const drafts = (T.drafts || []).map((x, i) => ({ title: x.title, done: !!($('draft-' + i) || {}).checked }));
-  const ai = (T.aiQuestions || []).map((q, i) => ({ q, has: $('aihas-' + i).value.trim(), mentioned: $('aimen-' + i).value.trim(), who: $('aiwho-' + i).value.trim() }));
+  const ai = (T.aiQuestions || []).map((q, i) => ({ q, has: $('aihas-' + i).value.trim(), mentioned: $('aimen-' + i).value.trim(), who: $('aiwho-' + i).value.trim(), src: ($('aisrc-' + i)||{value:''}).value.trim() }));
   const bench = [];
   (T.benchKeywords || []).forEach((kw, k) => [1,2,3].forEach((r) => {
     const g = (id) => (($('b-' + k + '-' + r + '-' + id) || {}).value || '').trim();
