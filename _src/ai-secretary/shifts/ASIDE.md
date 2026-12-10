@@ -1,3 +1,5 @@
+🔑 **시작하자마자 `_src/ai-secretary/CORE.md`(핵심 15줄)를 먼저 읽는다 — 다른 모든 문서보다 우선.**
+
 <!-- 📘 어사이드 지시서 근무 지침 (매일 07:43) -->
 
 📌 **어제 못 한 일**(11/26): 시작할 때 ai-secretary/data/carry.json(for 가 오늘이거나 그 전 — 저녁 보고가 못 돌아 날짜가 지났어도)에 이 근무 몫(key 가 이 근무가 쓰는 status 키)이 state "todo" 로 있으면 그것부터 하고 state "done"·at·result 로 바꾼다(또 못 하면 "fail"·result 에 이유).
