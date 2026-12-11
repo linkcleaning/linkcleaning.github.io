@@ -239,6 +239,7 @@ function roundAdj(){
   }
 }
 const grand = () => rawTotal() + roundAdj();
+const siteOn = () => !!(est.site && est.site.trim()) && est.showSite !== false;   // 현장 주소는 선택 사항
 
 /* =================== 3. 화면(입력 폼) =================== */
 const sec = document.createElement('section');
@@ -254,7 +255,7 @@ sec.innerHTML = `
       <div><label>견적 날짜</label><input id="e_date" type="date"></div>
       <div><label>고객명 (수신)</label><input id="e_customer" placeholder="예) 서귀포보건소"></div>
     </div>
-    <div class="mb"><label>현장 주소</label><input id="e_site" placeholder="예) 서귀포시 서호동 ○○아파트 101동"></div>
+    <div class="mb"><div class="lblrow"><label>현장 주소 <small style="color:var(--sub);font-weight:500">(선택)</small></label><label class="mini-sw"><input type="checkbox" id="e_showSite"><span>견적서에 표시</span></label></div><input id="e_site" placeholder="예) 서귀포시 서호동 ○○아파트 101동 (비워 두면 안 나옴)"></div>
     <div><label>작업명</label><input id="e_title" placeholder="예) 4층 사무실 및 교육실 청소작업"></div>
   </div>
   <div class="card">
@@ -299,12 +300,13 @@ companySelect(E$('#e_company'));
 function bindEst(){
   fillCompanies();
   E$('#e_layout').value = est.layout; E$('#e_round').value = est.round;
-  E$('#e_date').value = est.date; E$('#e_customer').value = est.customer; E$('#e_site').value = est.site;
+  E$('#e_date').value = est.date; E$('#e_customer').value = est.customer; E$('#e_site').value = est.site; E$('#e_showSite').checked = est.showSite !== false;
   E$('#e_title').value = est.title; E$('#e_vat').checked = est.vat; E$('#e_vatIn').checked = !!est.vatIn; E$('#e_scope').value = est.scope;
   renderItems(); estChanged();
 }
 [['e_date','date'],['e_customer','customer'],['e_site','site'],['e_title','title'],['e_scope','scope']].forEach(([id,k]) =>
   E$('#'+id).addEventListener('input', e => { est[k] = e.target.value; estChanged(); }));
+E$('#e_showSite').onchange = e => { est.showSite = e.target.checked; estChanged(); };
 E$('#e_vat').onchange = e => { est.vat = e.target.checked; renderItems(); estChanged(); };
 E$('#e_vatIn').onchange = e => { est.vatIn = e.target.checked; renderItems(); estChanged(); };
 E$('#e_round').onchange = e => { est.round = e.target.value; estChanged(); };
@@ -428,7 +430,7 @@ function layoutA(){
     <table class="ep-info">
       <colgroup><col style="width:23%"><col></colgroup>
       <tr><th>${jl('작업명')}</th><td>${esc(est.title)}</td></tr>
-      ${est.site ? `<tr><th>${jl('현장주소')}</th><td>${esc(est.site)}</td></tr>` : ''}
+      ${siteOn() ? `<tr><th>${jl('현장주소')}</th><td>${esc(est.site)}</td></tr>` : ''}
       <tr><th>${jl('견적합계금액')}</th><td class="amt">${korLegal(grand())} &nbsp;(₩${won(grand())})</td></tr>
       <tr><th>${jl('견적일자')}</th><td>${krDate(est.date)}</td></tr>
     </table>
@@ -470,7 +472,7 @@ function layoutB(){            // 공급자 오른쪽 배치형 (견 적 서)
     </table>
     <table class="eb-info">
       <colgroup><col style="width:22%"><col></colgroup>
-      <tr><th>${jl('작업명')}</th><td>${esc(est.title)}${est.site ? ` <span class="sm">(${esc(est.site)})</span>` : ''}</td></tr>
+      <tr><th>${jl('작업명')}</th><td>${esc(est.title)}${siteOn() ? ` <span class="sm">(${esc(est.site)})</span>` : ''}</td></tr>
       <tr class="gray"><th>${jl('합계금액')}</th><td><b>${korLegal(grand()).replace('일금 ', '')} (￦ ${won(grand())} )</b> ${est.vat ? '' : '<span class="sm">부가세 별도</span>'}</td></tr>
     </table>
     <table class="eb-items">
@@ -499,7 +501,7 @@ function layoutC(){            // 간단형, 하단 서명 (견적서)
   return `
     <div class="ec-title">견적서</div>
     <div class="ec-line">수&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;신 : ${esc(est.customer)} 귀하</div>
-    <div class="ec-line">작업건명 : ${esc(est.title)}${est.site ? ` (${esc(est.site)})` : ''}</div>
+    <div class="ec-line">작업건명 : ${esc(est.title)}${siteOn() ? ` (${esc(est.site)})` : ''}</div>
     <table class="ec-items">
       <colgroup><col style="width:34%"><col style="width:12%"><col style="width:14%"><col style="width:18%"><col style="width:22%"></colgroup>
       <thead><tr><th>구분</th><th>규격</th><th>인원(수량)</th><th>단가</th><th>금액</th></tr></thead>
