@@ -6,6 +6,7 @@
    ===================================================================== */
 (function(){
 const E$ = s => document.querySelector(s);
+let setDocType = () => {};   // 견적서/작업완료서 전환 (아래에서 채움)
 
 /* =================== 0. 공용 도구 (DocKit) =================== */
 function korLegal(n){           // 1000000 → "일금 일백만원정"
@@ -100,7 +101,9 @@ function switchCompany(id){
 }
 showTab = function(tab){
   // 회사(링크클린/이케이클린)는 상단 선택 상자로 구분
-  const t = tab;
+  // '작업완료서' 탭 = 견적서 화면을 작업완료서 모드로 (내용은 견적서와 같이 씀)
+  if(tab === 'done' || tab === 'estimate') setDocType(tab === 'done' ? 'done' : 'est');
+  const t = tab === 'done' ? 'estimate' : tab;
   Object.values(extraTabs).forEach(x => { x.sec.classList.add('hidden'); x.bar.classList.add('hidden'); });
   if(extraTabs[t]){
     document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -207,7 +210,7 @@ const isDone = () => est.docType === 'done';
 const DOC = () => isDone()
   ? { name:'작업완료서', titleA:'작업완료서', titleB:'작&nbsp;업&nbsp;완&nbsp;료&nbsp;서', date:'작업일자', dateInput:'작업 날짜', top:'아래와 같이 작업을 완료하였습니다.', end:'위와 같이 작업을 완료하였습니다.' }
   : { name:'견적서',   titleA:'見積書',   titleB:'견&nbsp;&nbsp;&nbsp;적&nbsp;&nbsp;&nbsp;서', date:'견적일자', dateInput:'견적 날짜', top:'아래와 같이 견적합니다.', end:'위와 같이 견적합니다.' };
-const LAYOUTS = { A:'見積書 (기본 양식)', B:'견적서 (공급자 오른쪽 배치형)', C:'견적서 (간단형, 하단 서명)' };
+const LAYOUTS = { A:'기본 양식', B:'공급자 오른쪽형', C:'간단형 (하단 서명)' };
 const newItem = (kind = 'item', name = '') => ({ kind, name, spec:'', qty: kind === 'group' ? '' : '1', price:'', note:'' });
 const blankEst = () => ({ id:null, layout: LS.get('rc_est_layout', 'A'), date:today(), customer:'', site:'', title:'', vat:true, round:'none', scope:'',
   items:[ newItem() ] });
@@ -251,7 +254,6 @@ const sec = document.createElement('section');
 sec.id = 'tab-estimate'; sec.className = 'hidden';
 sec.innerHTML = `
   <div class="card">
-    <div class="seg mb" id="e_docSeg"><button data-v="est">견적서</button><button data-v="done">작업완료서</button></div>
     <h2>회사 · 기본 정보</h2>
     <div class="row mb">
       <div><label>공급자(회사)</label><select id="e_company"></select></div>
@@ -313,11 +315,8 @@ function bindEst(){
 }
 [['e_date','date'],['e_customer','customer'],['e_site','site'],['e_title','title'],['e_scope','scope']].forEach(([id,k]) =>
   E$('#'+id).addEventListener('input', e => { est[k] = e.target.value; estChanged(); }));
-function docUI(){
-  document.querySelectorAll('#e_docSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (est.docType || 'est')));
-  E$('#e_dateLbl').textContent = DOC().dateInput;
-}
-document.querySelectorAll('#e_docSeg button').forEach(b => b.onclick = () => { est.docType = b.dataset.v; docUI(); estChanged(); });
+function docUI(){ E$('#e_dateLbl').textContent = DOC().dateInput; }
+setDocType = type => { if(est.docType === type) return; est.docType = type; LS.set(draftKey(curPid), est); };
 E$('#e_showSite').onchange = e => { est.showSite = e.target.checked; estChanged(); };
 E$('#e_vat').onchange = e => { est.vat = e.target.checked; renderItems(); estChanged(); };
 E$('#e_vatIn').onchange = e => { est.vatIn = e.target.checked; renderItems(); estChanged(); };
@@ -543,7 +542,7 @@ E$('#profileSel').addEventListener('change', () => { est = LS.get(draftKey(curPi
 /* =================== 5. 내보내기 · 기록 =================== */
 const estHist = makeHistory({ key:'rc_est_history', title:'견적서 · 작업완료서 기록',
   line: h => ({ t: (h.docType === 'done' ? '[완료서] ' : '') + (h.customer || '(고객명 없음)'), s: `${h.date} · ${h.title || h.items.map(i => i.name).filter(Boolean).join(', ')}`, m: h.total }),
-  onOpen: d => { delete d.total; est = d; est.items.forEach(it => { if(!it.kind) it.kind = 'item'; }); est.layout = est.layout || 'A'; est.round = est.round || 'none'; bindEst(); showTab('estimate'); } });
+  onOpen: d => { delete d.total; est = d; est.items.forEach(it => { if(!it.kind) it.kind = 'item'; }); est.layout = est.layout || 'A'; est.round = est.round || 'none'; bindEst(); showTab(est.docType === 'done' ? 'done' : 'estimate'); } });
 function validEst(){
   if(!est.items.some(it => it.kind !== 'group' && it.name && num(it.price))){ toast('품목과 단가를 입력해 주세요'); return false; }
   return true;
