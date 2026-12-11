@@ -9,8 +9,10 @@ import re, sys, json, argparse, os
 sys.path.insert(0, os.path.dirname(__file__))
 from one_sentence import split_line
 EMO = re.compile('[\U0001F300-\U0001FAFF☀-➿⬀-⯿]')
-def check(title, body, kind='salim', images=None):
+def check(title, body, kind='salim', images=None, keyword=None):
     E = []
+    if kind == 'salim' and not keyword: E.append('황금 키워드(keyword) 없음 — 자동완성에서 실제 검색어를 확인해 keyword 칸에 넣기(12/11 "제목을 제대로")')
+    if keyword and not title.strip().startswith(keyword): E.append(f'제목이 황금 키워드 "{keyword}"로 시작하지 않음 — 12/10 핵심 검색어는 맨 앞')
     t = title.strip(); first = t.split(' ')[0]
     # 제목 (12/8 쉼표 금지, 12/10 황금 키워드 단순·앞, 25자)
     if ',' in t: E.append('제목에 쉼표(,) — 12/8 "키워드 뒤에 쉼표 안 된다"')
@@ -41,9 +43,9 @@ if __name__ == '__main__':
         d = json.load(open(o.homepan))
         for x in d['items']:
             if o.id and x['id'] != o.id: continue
-            for lab, t, b, im in [('대기', x['title'], x['body'], len(x.get('images', [])))] + ([('수정본', x['revise']['title'], x['revise']['body'], len(x['revise'].get('images', [1])))] if 'revise' in x else []):
+            for lab, t, b, im, kw in [('대기', x['title'], x['body'], len(x.get('images', [])), x.get('keyword'))] + ([('수정본', x['revise']['title'], x['revise']['body'], len(x['revise'].get('images', [1])), x['revise'].get('keyword'))] if 'revise' in x else []):
                 if not o.id and lab == '대기' and 'origDate' not in x and x['date'] < '2026-12-12': continue
-                e = check(t, b, 'salim', im); bad += bool(e)
+                e = check(t, b, 'salim', im, kw); bad += bool(e)
                 print(('✗ ' if e else '✓ ') + f"{x['date']} [{lab}] {t}"); [print('   - ' + s) for s in e]
     else:
         e = check(o.title, open(o.body).read(), o.kind, o.images); bad = bool(e)
