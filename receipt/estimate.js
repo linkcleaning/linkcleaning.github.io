@@ -268,7 +268,6 @@ sec.innerHTML = `
   </div>
   <div class="card">
     <h2>품목</h2>
-    <div class="chips" id="e_chips"></div>
     <div id="e_items"></div>
     <div class="row">
       <button class="btn" id="e_add">＋ 품목</button>
@@ -323,14 +322,7 @@ E$('#e_vatIn').onchange = e => { est.vatIn = e.target.checked; renderItems(); es
 E$('#e_round').onchange = e => { est.round = e.target.value; estChanged(); };
 E$('#e_layout').onchange = e => { est.layout = e.target.value; LS.set('rc_est_layout', est.layout); estChanged(); };
 
-E$('#e_chips').innerHTML = EST_PRESETS.map(n => `<button data-n="${n}">＋ ${n}</button>`).join('');
-E$('#e_chips').querySelectorAll('button').forEach(b => b.onclick = () => {
-  const empty = est.items.find(it => it.kind !== 'group' && !it.name && !it.price);
-  let target;
-  if(empty){ empty.name = b.dataset.n; target = empty; } else { target = newItem('item', b.dataset.n); est.items.push(target); }
-  renderItems(); estChanged();
-  const pr = document.querySelectorAll('#e_items .item')[est.items.indexOf(target)]?.querySelector('input[data-k=price]'); if(pr) pr.focus();
-});
+// (빠른 품목 버튼은 대표님 요청으로 뺌 — 품목명은 직접 입력, 자주 쓰는 품목은 입력 칸 자동완성으로)
 E$('#e_add').onclick = () => { est.items.push(newItem('item')); renderItems(); estChanged(); focusLast(); };
 E$('#e_addGroup').onclick = () => { est.items.push(newItem('group')); renderItems(); estChanged(); focusLast(); };
 const focusLast = () => { const ns = document.querySelectorAll('#e_items input[data-k=name]'); ns[ns.length-1].focus(); };
