@@ -15,7 +15,12 @@ def split_line(l):
         ch = s[i]; cur += ch; i += 1
         if ch in '.?!' and not bang and not hl:
             j = i
-            while j < len(s) and s[j] in '"”’)]': cur += s[j]; j += 1
+            quoted = False
+            while j < len(s) and s[j] in '"”’)]': cur += s[j]; j += 1; quoted = True
+            nxt = s[j+1:].split(' ')[0] if j + 1 < len(s) else ''
+            emoji_only = nxt and not re.search(r'[가-힣A-Za-z0-9=!*\[(“"‘]', nxt)
+            if quoted or emoji_only:
+                i = j; continue
             label = re.fullmatch(r'(?:[-•✔]\s*)?(?:\d+|Q\d*|A)\.', cur.strip())
             if not label and j < len(s) and s[j] == ' ' and j + 1 < len(s) and not s[j+1].isdigit():
                 parts.append(cur.strip()); cur = ''; i = j + 1; continue

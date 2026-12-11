@@ -100,3 +100,4 @@
 - 도입 바로 아래 '✔ 한 줄 요약' 3줄, 마지막 줄은 편 가르기 질문 + 👇.
 - 견본: homepan.json id 2026-11-25 의 revise.body (12/11 다시 쓴 보일러 외출모드 글).
 - ⛔ **한 문장 한 줄 기계 검사(대표님 12/11 23:02 "글이 끝나는 부분을 다음 줄로 가는 것도 안 되어 있고 엉망")**: homepan.json 저장 직후·commit 전에 반드시 `TZ=Asia/Seoul python3 _src/ai-secretary/tools/one_sentence.py ai-secretary/data/homepan.json` 실행. 한 줄에 문장이 둘 이상 남은 채 commit 하지 않는다.
+- 🧑‍⚖️ **대표님 지적 검사기(필수 관문, 대표님 12/11 23:05 "매번 내가 점검하듯 무엇이 잘못이네를 말하는 게 짜증 난다")**: commit 직전 `python3 _src/ai-secretary/tools/boss_check.py --homepan ai-secretary/data/homepan.json` — ✗ 가 하나라도 남으면 고쳐서 ✓ 가 될 때까지 다시 돌린다. ✗ 인 채로 commit·발행 금지. 12/14(월) 근무 첫 일 = 대기 글 12/15·17·19·20·22 를 전부 ✓ 로 만들기(중간 소제목 ###·소제목 이모지·편 가르기 질문). 대표님이 새로 지적하면 그날 boss_check.py RULES 에 한 줄 추가.

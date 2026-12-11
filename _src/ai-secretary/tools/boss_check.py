@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""🧑‍⚖️ 대표님 지적 검사기 — 대표님이 한 번이라도 지적한 것을 '기계로' 다시 검사한다.
+대표님 12/11 23:05: "매번 내가 점검하듯 무엇이 잘못이네를 말하는 게 짜증 난다."
+→ 글을 저장·발행하기 전에 반드시 이 검사를 돌리고, 하나라도 ✗ 이면 고친 뒤 다시 돌린다. ✗ 가 남은 글은 발행 금지.
+사용:  python3 boss_check.py --title "제목" --body 본문.txt [--kind salim|linkclean|ek|threads] [--images N] [--cover 표지.png]
+       python3 boss_check.py --homepan ai-secretary/data/homepan.json [--id ID]   (살림 대기 글 전부)
+새 지적이 생기면 RULES 에 한 줄 추가한다(날짜·대표님 말 그대로)."""
+import re, sys, json, argparse, os
+sys.path.insert(0, os.path.dirname(__file__))
+from one_sentence import split_line
+EMO = re.compile('[\U0001F300-\U0001FAFF☀-➿⬀-⯿]')
+def check(title, body, kind='salim', images=None):
+    E = []
+    t = title.strip(); first = t.split(' ')[0]
+    # 제목 (12/8 쉼표 금지, 12/10 황금 키워드 단순·앞, 25자)
+    if ',' in t: E.append('제목에 쉼표(,) — 12/8 "키워드 뒤에 쉼표 안 된다"')
+    if len(t) > 25: E.append(f'제목 {len(t)}자 — 25자 안쪽(12/10 황금 키워드는 단순하게)')
+    if re.search(r'폴리셔|추출기|장비|북카페|안내센터', t): E.append('제목에 장비·건물 묘사 — 12/10 "검색창에 그대로 치는 말"')
+    L = body.split('\n')
+    # 한 문장 한 줄 (12/7, 12/11)
+    multi = [l for l in L if len(split_line(l)) > 1]
+    if multi: E.append(f'한 줄에 두 문장 {len(multi)}곳 — 12/11 "끝나는 부분을 다음 줄로" (예: {multi[0][:30]}…)')
+    if kind in ('salim',):
+        h2 = [l for l in L if l.startswith('## ')]; h3 = [l for l in L if l.startswith('### ')]
+        if len(h2) < 3: E.append('큰 소제목(##) 3개 미만 — 12/11 큰 글씨')
+        noemo = [l for l in h2 if not EMO.search(l)]
+        if noemo: E.append(f'이모지 없는 큰 소제목 {len(noemo)}개 — 12/11 "이모티콘도 넣어서" ({noemo[0][:20]})')
+        if len(h3) < 2: E.append('중간 소제목(###) 2개 미만 — 12/11 중간 글씨')
+        if body.count('!!') < 6 or '==' not in body: E.append('초록 강조(!!)·형광펜(==) 부족 — 문단마다 하나')
+        if not body.startswith('안녕하세요. 살림하는 아빠의 살림기록소입니다.'): E.append('고정 인사로 시작 안 함')
+        last = [l for l in L if l.strip() and not l.startswith(('#', '(참고', '※'))]
+        if not any('?' in l for l in last[-12:]): E.append('마지막에 편 가르기 질문 없음')
+    if re.search(r'저도 (처음|예전|해 ?봤)|제가 해 ?보니|우리 집은 (해|써) ?보니', body): E.append('지어낸 경험담 의심 — 확인된 사실만(11/30)')
+    if kind in ('linkclean', 'ek') and re.search(r'청소 ?12년', body) and body.count('현장') < 2: E.append('누구나 아는 팁에 "청소 12년" — 11/30 "오히려 창피"')
+    if images is not None and images < 1: E.append('사진 0장 — 12/10 "없으면 만들어서라도"')
+    return E
+if __name__ == '__main__':
+    a = argparse.ArgumentParser(); a.add_argument('--title'); a.add_argument('--body'); a.add_argument('--kind', default='salim')
+    a.add_argument('--images', type=int); a.add_argument('--homepan'); a.add_argument('--id'); o = a.parse_args(); bad = 0
+    if o.homepan:
+        d = json.load(open(o.homepan))
+        for x in d['items']:
+            if o.id and x['id'] != o.id: continue
+            for lab, t, b, im in [('대기', x['title'], x['body'], len(x.get('images', [])))] + ([('수정본', x['revise']['title'], x['revise']['body'], len(x['revise'].get('images', [1])))] if 'revise' in x else []):
+                if not o.id and lab == '대기' and 'origDate' not in x and x['date'] < '2026-12-12': continue
+                e = check(t, b, 'salim', im); bad += bool(e)
+                print(('✗ ' if e else '✓ ') + f"{x['date']} [{lab}] {t}"); [print('   - ' + s) for s in e]
+    else:
+        e = check(o.title, open(o.body).read(), o.kind, o.images); bad = bool(e)
+        print('✓ 통과' if not e else '✗ 고칠 것:'); [print(' - ' + s) for s in e]
+    sys.exit(1 if bad else 0)
