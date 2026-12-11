@@ -6,6 +6,9 @@
 //  ⑤ 구역별 전후(구역당 3.4초): 위 '01 후드' 띠 → 전 사진 → 가운데 손잡이가 밀며 후 사진 드러남 → AFTER 딱지 + 자막
 //  ⑥ 마무리(2.8초): 후 사진 넘기며 "다시, ○○○으로" ⑦ 끝 장면(2.4초): 로고·전화
 // 사진은 전부 실제 현장(사진함) — 그림 없는 장면 없음. 소리 없음(업로드 때 음악).
+// v2 (12/12 대표님 "블로그 안 영상은 끝까지 볼 만큼 임팩트, 훅을 더"):
+//  ⓪ 맛보기(1.6초): 가장 심한 구역 BEFORE | 흐린 AFTER '끝까지 보면 공개' — 궁금해서 끝까지 보게
+//  · 화면 위 진행 막대 + '마지막이 제일 심해요' 예고, 컷마다 확 밀어 넣는 줌·흰 번쩍, 공개 순간 번쩍·살짝 흔들림
 // 사용: node _src/ai-secretary/tools/ba_maker.cjs spec.json out.mp4   (PREVIEW=1,5,9 → 그 초 화면만 jpg)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
@@ -27,11 +30,12 @@ if (spec.logo) BR.logo = spec.logo;
 // 시간표
 const seg = []; let acc = 0;
 const add = (type, d, data) => { seg.push({ type, s: acc, d, data }); acc += d; };
-add('hook', 2.8, spec.hook);
+if (spec.tease) add('tease', 1.6, spec.tease);
+add('hook', 2.6, spec.hook);
 (spec.befores || []).forEach((b, i) => add('before', 1.3, { ...b, i, n: spec.befores.length }));
-add('bridge', 2.0, spec.bridge || ['그래서,', BR.name + '이 갑니다']);
+add('bridge', 2.2, spec.bridge || ['그래서,', BR.name + '이 갑니다']);
 (spec.work || []).forEach((w, i) => add('work', 1.2, { ...w, i }));
-(spec.rooms || []).forEach((r, i) => add('room', 3.4, { ...r, i }));
+(spec.rooms || []).forEach((r, i) => add('room', 3.0, { ...r, i, n: spec.rooms.length }));
 add('finale', 2.8, spec.finale);
 add('outro', 2.4, {});
 const TOTAL = acc;
@@ -59,8 +63,30 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:${BG};font-famil
 .real{position:absolute;right:28px;bottom:28px;font-size:24px;opacity:.6}`;
 
 function frame(t) {
+  let i0 = seg.findIndex((x) => t >= x.s && t < x.s + x.d); if (i0 < 0) i0 = seg.length - 1;
+  const S0 = seg[i0], L0 = t - S0.s;
+  let fx = '';
+  // 컷 바뀔 때 흰 번쩍(0.12초)
+  if (L0 < 0.12 && i0 > 0 && ['before','room','work'].includes(S0.type)) fx += `<div style="position:absolute;inset:0;background:#fff;opacity:${(1 - L0 / 0.12) * 0.55}"></div>`;
+  // 공개 순간 번쩍
+  if (S0.type === 'room' && L0 > 1.75 && L0 < 2.0) fx += `<div style="position:absolute;inset:0;background:#fff;opacity:${(1 - (L0 - 1.75) / 0.25) * 0.45}"></div>`;
+  // 진행 막대(끝 장면 전까지)
+  if (S0.type !== 'outro') fx += `<div style="position:absolute;left:0;top:0;height:12px;width:${1080 * t / TOTAL}px;background:${HI};z-index:50"></div>`;
+  const shake = S0.type === 'room' && L0 > 1.75 && L0 < 2.05 ? `transform:translate(${Math.sin(L0 * 90) * 8}px,${Math.cos(L0 * 70) * 6}px)` : '';
+  return `<div style="position:absolute;inset:0;${shake}">${frame0(t)}</div>` + fx;
+}
+function frame0(t) {
   let i = seg.findIndex((x) => t >= x.s && t < x.s + x.d); if (i < 0) i = seg.length - 1;
   const S = seg[i], L = t - S.s, D = S.data, k = L / S.d;
+  if (S.type === 'tease') {
+    const p = ease(L / 0.35), q = ease((L - 0.5) / 0.3);
+    return `<div style="position:absolute;left:0;right:0;top:0;height:960px;overflow:hidden">${cover(D.before, 1.25 - 0.15 * p)}<div style="position:absolute;left:36px;bottom:30px"><span class="tag bf">BEFORE</span></div></div>
+      <div style="position:absolute;left:0;right:0;top:960px;bottom:0;overflow:hidden">${cover(D.after, 1.1, 'filter:blur(28px) brightness(.8)')}
+       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:${q};transform:scale(${0.85 + 0.15 * q})">
+        <div style="font-size:150px;font-weight:900;color:${HI};text-shadow:0 6px 30px rgba(0,0,0,.6)">?</div>
+        <div class="big" style="font-size:72px">${D.l1 || '끝까지 보면 공개'}</div></div></div>
+      <div style="position:absolute;left:0;right:0;top:952px;height:16px;background:${HI}"></div>`;
+  }
   if (S.type === 'hook') {
     const a = type(D.l1, L / 0.6), b = type(D.l2, (L - 0.7) / 0.6), sub = ease((L - 1.5) / 0.4);
     return cover(D.img, 1.04 + 0.08 * k, 'filter:brightness(.55)') + `<div class="dim"></div>
@@ -73,7 +99,7 @@ function frame(t) {
   }
   if (S.type === 'before') {
     const c = ease(L / 0.25);
-    return cover(D.img, 1.0 + 0.06 * k) + `<div class="dim"></div>
+    return cover(D.img, 1.0 + 0.06 * k + 0.18 * (1 - ease(L / 0.3))) + `<div class="dim"></div>
       <div class="cap" style="bottom:300px;opacity:${c};transform:translateY(${(1 - c) * 30}px)"><span class="tag bf">BEFORE</span><div style="margin-top:18px">${D.cap}</div><div class="cnt">${String(D.i + 1).padStart(2, '0')} / ${String(D.n).padStart(2, '0')}</div></div>`;
   }
   if (S.type === 'bridge') {
@@ -85,7 +111,7 @@ function frame(t) {
        <div style="position:absolute;left:0;right:0;top:780px;text-align:center;opacity:${tx}">
         <div style="font-size:50px;font-weight:700;opacity:.85">${D[0]}</div>
         <div class="big" style="font-size:100px;margin-top:14px">${D[1]}</div>
-        <div style="margin:26px auto 0;height:8px;width:${200 * tx}px;background:${HI}"></div></div>`;
+        <div style="margin:26px auto 0;height:8px;width:${200 * tx}px;background:${HI}"></div>${spec.bridgeSub ? `<div style="margin-top:40px;font-size:44px;font-weight:700;opacity:${ease((L - 1.0) / 0.4)}">${spec.bridgeSub}</div>` : ''}</div>`;
   }
   if (S.type === 'work') {
     const c = ease(L / 0.25);
@@ -94,7 +120,7 @@ function frame(t) {
   }
   if (S.type === 'room') {
     // 0~1.1 전, 1.1~2.3 손잡이가 오른쪽→왼쪽으로 밀며 후 공개, 2.3~ 후
-    const sw = ease((L - 1.1) / 1.2), x = 1080 * (1 - sw), after = L > 2.3;
+    const sw = ease((L - 0.8) / 1.0), x = 1080 * (1 - sw), after = L > 1.8;
     const capIn = ease(L / 0.3);
     return `<div class="win">${cover(D.before, 1.0 + 0.03 * k)}
         <div style="position:absolute;top:0;bottom:0;right:0;width:${1080 - x}px;overflow:hidden"><div style="position:absolute;top:0;bottom:0;right:0;width:1080px">${cover(D.after, 1.0 + 0.03 * k)}</div></div>
@@ -102,7 +128,7 @@ function frame(t) {
         <div style="position:absolute;left:36px;top:30px"><span class="tag bf" style="opacity:${after ? 0 : 1}">BEFORE</span></div>
         <div style="position:absolute;right:36px;top:30px"><span class="tag af" style="opacity:${sw > 0.5 ? 1 : 0}">AFTER</span></div>
         <div class="real">실제 현장 사진</div></div>
-      <div class="head"><span class="no">${String(D.i + 1).padStart(2, '0')}</span><span class="nm">${D.name}</span></div>
+      <div class="head"><span class="no">${String(D.i + 1).padStart(2, '0')}</span><span class="nm">${D.name}</span>${D.n >= 3 && D.i === D.n - 2 ? `<span style="margin-left:auto;font-size:34px;font-weight:700;color:${HI}">다음이 제일 심해요 ↓</span>` : D.n >= 3 && D.i === D.n - 1 ? `<span style="margin-left:auto;font-size:34px;font-weight:700;color:#E5383B">🔥 가장 심했던 곳</span>` : ''}</div>
       <div class="foot"><div style="font-size:66px;font-weight:900;letter-spacing:-2px;opacity:${capIn}">${after && D.capAfter ? D.capAfter : D.cap}</div></div>`;
   }
   if (S.type === 'finale') {
