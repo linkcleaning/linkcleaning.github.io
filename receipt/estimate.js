@@ -211,9 +211,21 @@ let est = LS.get(draftKey(curPid), null) || LS.get('rc_est_draft', null) || blan
 est.items.forEach(it => { if(!it.kind) it.kind = 'item'; });
 if(!est.layout) est.layout = 'A'; if(!est.round) est.round = 'none';
 
-const amt    = it => it.kind === 'group' ? 0 : num(it.qty || 0) * num(it.price || 0);
-const supply = () => est.items.reduce((s, it) => s + amt(it), 0);
-const vatAmt = () => est.vat ? Math.round(supply() * 0.1) : 0;
+// 입력한 금액 그대로(수량 × 단가). '부가세 포함 금액으로 입력'이면 이 값이 부가세 포함 금액
+const gross  = it => it.kind === 'group' ? 0 : num(it.qty || 0) * num(it.price || 0);
+const vatIn  = () => est.vat && est.vatIn;                       // 총액(부가세 포함)으로 입력하는 모드
+const grossSum = () => est.items.reduce((s, it) => s + gross(it), 0);
+// 포함 모드: 품목별 공급가액 = 포함 금액 ÷ 1.1 (마지막 품목에서 1원 차이 맞춤 → 합계가 정확히 일치)
+function netMap(){
+  const m = new Map(), list = est.items.filter(it => gross(it) > 0);
+  const total = Math.round(grossSum() / 1.1); let acc = 0;
+  list.forEach((it, i) => { const v = i === list.length - 1 ? total - acc : Math.round(gross(it) / 1.1); m.set(it, v); acc += v; });
+  return m;
+}
+const amt    = it => vatIn() ? (netMap().get(it) || 0) : gross(it);
+const unitShown = it => vatIn() ? Math.round(num(it.price) / 1.1) : num(it.price);   // 견적서에 찍히는 단가(공급가 기준)
+const supply = () => vatIn() ? Math.round(grossSum() / 1.1) : grossSum();
+const vatAmt = () => !est.vat ? 0 : vatIn() ? grossSum() - supply() : Math.round(supply() * 0.1);
 const rawTotal = () => supply() + vatAmt();
 function roundAdj(){
   const t = rawTotal();
@@ -255,6 +267,8 @@ sec.innerHTML = `
     </div>
     <p class="hint">묶음 제목(예: 1. 노무비) 아래에 '세부' 품목을 넣으면 HWP 견적서처럼 들여쓰기로 나옵니다.</p>
     <label class="vatline"><input type="checkbox" id="e_vat"> 부가세 10% 포함</label>
+    <label class="vatline" id="e_vatInRow"><input type="checkbox" id="e_vatIn"><span>단가를 <b>부가세 포함 금액</b>으로 입력 <small style="color:var(--sub)">(총액만 알 때)</small></span></label>
+    <p class="hint" id="e_vatInHint" style="margin:-4px 0 10px">예) 총 55만원이면 단가에 550,000을 넣으면 공급가액 500,000 + 부가세 50,000으로 자동으로 나눠집니다.</p>
     <div class="mb"><label>단수정리 (끝전 맞추기)</label><select id="e_round">${Object.entries(ROUNDS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
     <table class="sumtbl">
       <tr><td>공급가액</td><td id="e_s1"></td></tr>
@@ -286,12 +300,13 @@ function bindEst(){
   fillCompanies();
   E$('#e_layout').value = est.layout; E$('#e_round').value = est.round;
   E$('#e_date').value = est.date; E$('#e_customer').value = est.customer; E$('#e_site').value = est.site;
-  E$('#e_title').value = est.title; E$('#e_vat').checked = est.vat; E$('#e_scope').value = est.scope;
+  E$('#e_title').value = est.title; E$('#e_vat').checked = est.vat; E$('#e_vatIn').checked = !!est.vatIn; E$('#e_scope').value = est.scope;
   renderItems(); estChanged();
 }
 [['e_date','date'],['e_customer','customer'],['e_site','site'],['e_title','title'],['e_scope','scope']].forEach(([id,k]) =>
   E$('#'+id).addEventListener('input', e => { est[k] = e.target.value; estChanged(); }));
-E$('#e_vat').onchange = e => { est.vat = e.target.checked; estChanged(); };
+E$('#e_vat').onchange = e => { est.vat = e.target.checked; renderItems(); estChanged(); };
+E$('#e_vatIn').onchange = e => { est.vatIn = e.target.checked; renderItems(); estChanged(); };
 E$('#e_round').onchange = e => { est.round = e.target.value; estChanged(); };
 E$('#e_layout').onchange = e => { est.layout = e.target.value; LS.set('rc_est_layout', est.layout); estChanged(); };
 
@@ -307,6 +322,10 @@ E$('#e_add').onclick = () => { est.items.push(newItem('item')); renderItems(); e
 E$('#e_addGroup').onclick = () => { est.items.push(newItem('group')); renderItems(); estChanged(); focusLast(); };
 const focusLast = () => { const ns = document.querySelectorAll('#e_items input[data-k=name]'); ns[ns.length-1].focus(); };
 
+// 품목 카드 아래 금액 줄
+const amtLine = it => vatIn()
+  ? `포함 금액 <b>${won(gross(it))}</b>원 → 공급가액 ${won(amt(it))}원`
+  : `공급가액 <b>${won(amt(it))}</b>원`;
 function renderItems(){
   const box = E$('#e_items'); box.innerHTML = '';
   est.items.forEach((it, i) => {
@@ -326,15 +345,15 @@ function renderItems(){
         <div style="flex:1"><label>수량</label><input data-k="qty" value="${esc(it.qty)}" placeholder="예) 3명"></div>
       </div>
       <div class="row">
-        <div style="flex:1.4"><label>단가</label><input data-k="price" value="${it.price ? won(num(it.price)) : ''}" inputmode="numeric" placeholder="0"></div>
+        <div style="flex:1.4"><label>${vatIn() ? '단가 (부가세 포함)' : '단가'}</label><input data-k="price" value="${it.price ? won(num(it.price)) : ''}" inputmode="numeric" placeholder="0"></div>
         <div style="flex:1"><label>비고</label><input data-k="note" value="${esc(it.note)}"></div>
       </div>
-      <div class="amt">공급가액 <b>${won(amt(it))}</b>원</div>`}`;
+      <div class="amt">${amtLine(it)}</div>`}`;
     el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
       const k = inp.dataset.k;
       if(k === 'price'){ const raw = num(inp.value); inp.value = raw ? won(raw) : ''; it.price = raw ? String(raw) : ''; }
       else it[k] = inp.value;
-      const ab = el.querySelector('.amt b'); if(ab) ab.textContent = won(amt(it));
+      const ab = el.querySelector('.amt'); if(ab) ab.innerHTML = amtLine(it);
       estChanged();
     }));
     el.querySelector('select').onchange = e => { it.kind = e.target.value; if(it.kind === 'group'){ it.price = ''; it.qty = ''; } else if(!it.qty) it.qty = '1'; renderItems(); estChanged(); };
@@ -346,6 +365,8 @@ function renderItems(){
 
 let rt;
 function estChanged(){
+  E$('#e_vatInRow').style.display = E$('#e_vatInHint').style.display = est.vat ? '' : 'none';
+  E$('#e_vatInHint').style.display = est.vat && !est.vatIn ? '' : 'none';
   E$('#e_s1').textContent = won(supply()) + '원';
   E$('#e_s2').textContent = est.vat ? won(vatAmt()) + '원' : '별도';
   E$('#e_s4row').style.display = est.round === 'none' ? 'none' : '';
@@ -369,7 +390,7 @@ function estRows(){
   return { rows, n };
 }
 const cellQty = it => esc(it.qty || '');
-const cellPrice = it => it.price ? won(num(it.price)) : '';
+const cellPrice = it => it.price ? won(unitShown(it)) : '';
 
 function layoutA(){
   const p = prof();
@@ -527,7 +548,7 @@ E$('#e_toReceipt').onclick = () => {
   doc = blankDoc();
   doc.customer = est.customer; doc.date = today();
   doc.items = est.items.filter(it => it.kind !== 'group' && it.name && num(it.price)).map(it => ({ md:'', name:it.name, qty: String(num(it.qty) || 1), price:it.price }));
-  if(est.vat) doc.items.push({ md:'', name:'부가세', qty:'1', price:String(vatAmt()) });
+  if(est.vat && !vatIn()) doc.items.push({ md:'', name:'부가세', qty:'1', price:String(vatAmt()) });   // 포함 모드는 이미 부가세가 들어 있음
   if(roundAdj()) doc.items.push({ md:'', name:'단수정리', qty:'1', price:String(roundAdj()) });
   LS.set('rc_draft', doc); bindForm(); showTab('write'); toast('견적 내용으로 영수증을 만들었습니다');
 };

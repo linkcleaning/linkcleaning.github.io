@@ -81,7 +81,7 @@ nav.tabs button.on{background:var(--ink);color:#fff}
 }
 </style>
 <link rel="stylesheet" href="theme.css">
-<script src="/v.js" data-v="v23" defer></script>
+<script src="/v.js" data-v="v24" defer></script>
 </head>
 <body>
 <header>
@@ -669,6 +669,25 @@ window.addEventListener('load', () => document.querySelectorAll('#preview, .ep-w
   if(el.nextElementSibling && el.nextElementSibling.classList.contains('pv-hint')) return;
   const p = document.createElement('p'); p.className = 'pv-hint'; p.innerHTML = '🔍 미리보기를 <b>누르면 크게</b> 볼 수 있어요'; el.after(p);
 }));
+
+/* 입력 칸 ✕ 지우기 버튼: 글자를 하나씩 지우지 않고 한 번에 비우기 (모든 탭 공통) */
+function addClear(inp){
+  if(inp.dataset.clr || inp.readOnly || inp.disabled) return;
+  const t = (inp.getAttribute('type') || 'text').toLowerCase();
+  if(inp.tagName === 'INPUT' && !['text','tel','search','email','url','number'].includes(t)) return;
+  inp.dataset.clr = '1';
+  if(!inp.getAttribute('placeholder')) inp.setAttribute('placeholder', ' ');   // 비었는지 CSS로 판단하려고
+  const wrap = document.createElement('span'); wrap.className = 'clr-wrap' + (inp.tagName === 'TEXTAREA' ? ' ta' : '');
+  inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'clr'; b.setAttribute('aria-label', '지우기'); b.textContent = '✕';
+  b.addEventListener('mousedown', e => e.preventDefault());
+  b.onclick = () => { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles:true })); inp.dispatchEvent(new Event('change', { bubbles:true })); inp.focus(); };
+  wrap.appendChild(b);
+}
+const scanClear = root => (root.querySelectorAll ? root.querySelectorAll('input, textarea') : []).forEach(addClear);
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1){ if(n.matches('input, textarea')) addClear(n); else scanClear(n); } })))
+  .observe(document.body, { childList:true, subtree:true });
+window.addEventListener('load', () => scanClear(document));
 
 let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
 
