@@ -202,6 +202,11 @@ LS.set('rc_profiles', profiles); fillProfileSel();
 /* =================== 2. 견적서 상태 =================== */
 const EST_PRESETS = ['입주청소','준공청소','이사청소','별장관리','유리창청소','폐기물처리','사무실청소','계단청소','외벽청소','후드청소','물탱크청소','장비대여료','노무비','재료비','회사이윤'];
 const ROUNDS = { none:'없음', d1000:'천원 미만 절사', d10000:'만원 미만 절사', d100000:'십만원 미만 절사', u10000:'만원 단위로 올림', u100000:'십만원 단위로 올림' };
+// 문서 종류: 견적서 / 작업완료서 (같은 양식, 제목·날짜 이름·끝 문구만 다름)
+const isDone = () => est.docType === 'done';
+const DOC = () => isDone()
+  ? { name:'작업완료서', titleA:'작업완료서', titleB:'작&nbsp;업&nbsp;완&nbsp;료&nbsp;서', date:'작업일자', dateInput:'작업 날짜', top:'아래와 같이 작업을 완료하였습니다.', end:'위와 같이 작업을 완료하였습니다.' }
+  : { name:'견적서',   titleA:'見積書',   titleB:'견&nbsp;&nbsp;&nbsp;적&nbsp;&nbsp;&nbsp;서', date:'견적일자', dateInput:'견적 날짜', top:'아래와 같이 견적합니다.', end:'위와 같이 견적합니다.' };
 const LAYOUTS = { A:'見積書 (기본 양식)', B:'견적서 (공급자 오른쪽 배치형)', C:'견적서 (간단형, 하단 서명)' };
 const newItem = (kind = 'item', name = '') => ({ kind, name, spec:'', qty: kind === 'group' ? '' : '1', price:'', note:'' });
 const blankEst = () => ({ id:null, layout: LS.get('rc_est_layout', 'A'), date:today(), customer:'', site:'', title:'', vat:true, round:'none', scope:'',
@@ -246,13 +251,14 @@ const sec = document.createElement('section');
 sec.id = 'tab-estimate'; sec.className = 'hidden';
 sec.innerHTML = `
   <div class="card">
+    <div class="seg mb" id="e_docSeg"><button data-v="est">견적서</button><button data-v="done">작업완료서</button></div>
     <h2>회사 · 기본 정보</h2>
     <div class="row mb">
       <div><label>공급자(회사)</label><select id="e_company"></select></div>
       <div><label>양식</label><select id="e_layout">${Object.entries(LAYOUTS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
     </div>
     <div class="row mb">
-      <div><label>견적 날짜</label><input id="e_date" type="date"></div>
+      <div><label id="e_dateLbl">견적 날짜</label><input id="e_date" type="date"></div>
       <div><label>고객명 (수신)</label><input id="e_customer" placeholder="예) 서귀포보건소"></div>
     </div>
     <div class="mb"><div class="lblrow"><label>현장 주소 <small style="color:var(--sub);font-weight:500">(선택)</small></label><label class="mini-sw"><input type="checkbox" id="e_showSite"><span>견적서에 표시</span></label></div><input id="e_site" placeholder="예) 서귀포시 서호동 ○○아파트 101동 (비워 두면 안 나옴)"></div>
@@ -300,12 +306,18 @@ companySelect(E$('#e_company'));
 function bindEst(){
   fillCompanies();
   E$('#e_layout').value = est.layout; E$('#e_round').value = est.round;
+  docUI();
   E$('#e_date').value = est.date; E$('#e_customer').value = est.customer; E$('#e_site').value = est.site; E$('#e_showSite').checked = est.showSite !== false;
   E$('#e_title').value = est.title; E$('#e_vat').checked = est.vat; E$('#e_vatIn').checked = !!est.vatIn; E$('#e_scope').value = est.scope;
   renderItems(); estChanged();
 }
 [['e_date','date'],['e_customer','customer'],['e_site','site'],['e_title','title'],['e_scope','scope']].forEach(([id,k]) =>
   E$('#'+id).addEventListener('input', e => { est[k] = e.target.value; estChanged(); }));
+function docUI(){
+  document.querySelectorAll('#e_docSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (est.docType || 'est')));
+  E$('#e_dateLbl').textContent = DOC().dateInput;
+}
+document.querySelectorAll('#e_docSeg button').forEach(b => b.onclick = () => { est.docType = b.dataset.v; docUI(); estChanged(); });
 E$('#e_showSite').onchange = e => { est.showSite = e.target.checked; estChanged(); };
 E$('#e_vat').onchange = e => { est.vat = e.target.checked; renderItems(); estChanged(); };
 E$('#e_vatIn').onchange = e => { est.vatIn = e.target.checked; renderItems(); estChanged(); };
@@ -416,7 +428,7 @@ function layoutA(){
   body += `<tr class="tot"><td class="nm">총 합계</td><td></td><td></td><td></td><td class="num">₩${won(grand())}</td>
            <td class="nt" style="font-size:12.5px;font-weight:400">${est.vat ? '' : '부가세 별도'}</td></tr>`;
   return `
-    <div class="ep-title">見積書</div>
+    <div class="ep-title${isDone() ? ' done' : ''}">${DOC().titleA}</div>
     <div class="ep-to"><span>${esc(est.customer) || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}&nbsp; 귀하</span></div>
     <table class="ep-sup">
       <colgroup><col style="width:8%"><col style="width:26%"><col style="width:24%"><col style="width:18%"><col style="width:24%"></colgroup>
@@ -432,7 +444,7 @@ function layoutA(){
       <tr><th>${jl('작업명')}</th><td>${esc(est.title)}</td></tr>
       ${siteOn() ? `<tr><th>${jl('현장주소')}</th><td>${esc(est.site)}</td></tr>` : ''}
       <tr><th>${jl('견적합계금액')}</th><td class="amt">${korLegal(grand())} &nbsp;(₩${won(grand())})</td></tr>
-      <tr><th>${jl('견적일자')}</th><td>${krDate(est.date)}</td></tr>
+      <tr><th>${jl(DOC().date)}</th><td>${krDate(est.date)}</td></tr>
     </table>
     <table class="ep-items">
       <colgroup><col style="width:28%"><col style="width:9%"><col style="width:11%"><col style="width:14%"><col style="width:18%"><col style="width:20%"></colgroup>
@@ -440,7 +452,7 @@ function layoutA(){
       <tbody>${body}</tbody>
     </table>
     <div class="ep-scope">${est.scope.trim() ? '작업범위\n' + esc(est.scope.trim()) : '작업범위'}</div>
-    <div class="ep-foot">위와 같이 견적합니다.</div>`;
+    <div class="ep-foot">${DOC().end}</div>`;
 }
 
 function layoutB(){            // 공급자 오른쪽 배치형 (견 적 서)
@@ -457,13 +469,13 @@ function layoutB(){            // 공급자 오른쪽 배치형 (견 적 서)
   const used = rows.length + (est.vat ? 1 : 0) + (est.round !== 'none' ? 1 : 0);
   for(let i = used; i < 14; i++) body += `<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
   return `
-    <div class="eb-title">견&nbsp;&nbsp;&nbsp;적&nbsp;&nbsp;&nbsp;서</div>
+    <div class="eb-title">${DOC().titleB}</div>
     <table class="eb-top">
       <colgroup><col style="width:38%"><col style="width:6%"><col style="width:15%"><col style="width:17%"><col style="width:10%"><col style="width:14%"></colgroup>
       <tr><td rowspan="5" class="eb-left">
           <div>${krDate2(est.date)}</div>
           <div class="eb-cust">${esc(est.customer) || '&nbsp;'} <small>귀하</small></div>
-          <div>아래와 같이 견적합니다.</div></td>
+          <div>${DOC().top}</div></td>
         <th rowspan="5" class="v">공<br>급<br>자</th><th>등록번호</th><td colspan="3">${esc(p.bizno)}</td></tr>
       <tr><th>상 호 명</th><td colspan="3">${esc(p.name)}</td></tr>
       <tr><th>대 표 자</th><td class="rel">${esc(p.owner)}${stampImg('ep-stamp eb-stamp')}</td><th>전화</th><td>${esc(p.tel)}</td></tr>
@@ -499,7 +511,7 @@ function layoutC(){            // 간단형, 하단 서명 (견적서)
   const used = rows.length + (est.vat ? 1 : 0) + (est.round !== 'none' ? 1 : 0);
   for(let i = used; i < 12; i++) body += `<tr><td></td><td></td><td></td><td></td><td></td></tr>`;
   return `
-    <div class="ec-title">견적서</div>
+    <div class="ec-title">${DOC().name}</div>
     <div class="ec-line">수&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;신 : ${esc(est.customer)} 귀하</div>
     <div class="ec-line">작업건명 : ${esc(est.title)}${siteOn() ? ` (${esc(est.site)})` : ''}</div>
     <table class="ec-items">
@@ -509,7 +521,7 @@ function layoutC(){            // 간단형, 하단 서명 (견적서)
       <tfoot><tr><th>합 계</th><td></td><td></td><td></td><td class="r"><b>${won(grand())}</b></td></tr>
         <tr><td colspan="5" class="ec-scope"><b>작업범위</b> ${esc(est.scope.trim())}</td></tr></tfoot>
     </table>
-    <div class="ec-mid">위와 같이 견적합니다.</div>
+    <div class="ec-mid">${DOC().end}</div>
     <div class="ec-date">${krDate2(est.date)}</div>
     <div class="ec-sign">
       <div>상&nbsp;&nbsp;&nbsp;&nbsp;호 : ${esc(p.name)}</div>
@@ -529,8 +541,8 @@ DocKit.onRerender(renderEst);
 E$('#profileSel').addEventListener('change', () => { est = LS.get(draftKey(curPid), null) || blankEst(); est.items.forEach(it => { if(!it.kind) it.kind = 'item'; }); bindEst(); });
 
 /* =================== 5. 내보내기 · 기록 =================== */
-const estHist = makeHistory({ key:'rc_est_history', title:'견적서 기록',
-  line: h => ({ t: h.customer || '(고객명 없음)', s: `${h.date} · ${h.title || h.items.map(i => i.name).filter(Boolean).join(', ')}`, m: h.total }),
+const estHist = makeHistory({ key:'rc_est_history', title:'견적서 · 작업완료서 기록',
+  line: h => ({ t: (h.docType === 'done' ? '[완료서] ' : '') + (h.customer || '(고객명 없음)'), s: `${h.date} · ${h.title || h.items.map(i => i.name).filter(Boolean).join(', ')}`, m: h.total }),
   onOpen: d => { delete d.total; est = d; est.items.forEach(it => { if(!it.kind) it.kind = 'item'; }); est.layout = est.layout || 'A'; est.round = est.round || 'none'; bindEst(); showTab('estimate'); } });
 function validEst(){
   if(!est.items.some(it => it.kind !== 'group' && it.name && num(it.price))){ toast('품목과 단가를 입력해 주세요'); return false; }
@@ -538,8 +550,8 @@ function validEst(){
 }
 wireBar(bar, {
   valid: validEst, html: pageHTML,
-  file: ext => `견적서_${(est.date||'').replace(/-/g,'')}_${safeName(est.customer || '고객')}.${ext}`,
-  text: () => `${prof().name} 견적서 (₩${won(grand())})`,
+  file: ext => `${DOC().name}_${(est.date||'').replace(/-/g,'')}_${safeName(est.customer || '고객')}.${ext}`,
+  text: () => `${prof().name} ${DOC().name} (₩${won(grand())})`,
   save: () => { est.total = grand(); estHist.save(est); delete est.total; LS.set(draftKey(curPid), est); },
   reset: () => { est = blankEst(); bindEst(); window.scrollTo(0,0); }
 });
