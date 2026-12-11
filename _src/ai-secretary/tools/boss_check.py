@@ -38,7 +38,7 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     if kind in ('linkclean', 'ek') and re.search(r'청소 ?12년', body) and body.count('현장') < 2: E.append('누구나 아는 팁에 "청소 12년" — 11/30 "오히려 창피"')
     if kind in ('linkclean', 'ek', 'salim'):
         for i, l in enumerate(L):
-            if l.startswith('#') and ('순서' in l or '단계' in l):
+            if l.startswith(('## ', '### ')) and ('순서' in l or '단계' in l):
                 nxt = [x for x in L[i+1:i+8] if x.strip() and not x.startswith('[')]
                 if not any(re.match(r'^\s*(\d+[.)]|첫째|①)', x) for x in nxt):
                     E.append(f'순서 소제목 아래 번호 순서가 없음 — 12/11 "정확한 내용을 순서대로" ({l[:20]})')
