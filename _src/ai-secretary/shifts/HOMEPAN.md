@@ -99,3 +99,4 @@
 - 본문 줄 앞·끝 이모지는 3~4줄에 1개 정도(✔ 🛒 🧳 💧 ❌ 👇 등) — 줄마다 넣지 않는다.
 - 도입 바로 아래 '✔ 한 줄 요약' 3줄, 마지막 줄은 편 가르기 질문 + 👇.
 - 견본: homepan.json id 2026-11-25 의 revise.body (12/11 다시 쓴 보일러 외출모드 글).
+- ⛔ **한 문장 한 줄 기계 검사(대표님 12/11 23:02 "글이 끝나는 부분을 다음 줄로 가는 것도 안 되어 있고 엉망")**: homepan.json 저장 직후·commit 전에 반드시 `TZ=Asia/Seoul python3 _src/ai-secretary/tools/one_sentence.py ai-secretary/data/homepan.json` 실행. 한 줄에 문장이 둘 이상 남은 채 commit 하지 않는다.
