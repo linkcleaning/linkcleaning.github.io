@@ -21,7 +21,8 @@ const BR = {
   link: { name: '링크클린', en: 'LINK CLEAN', hi: '#2FE0A8', phone: '064-763-4545', logo: 'char/linkclean-3d/logo-3d.png' },
   ek: { name: '이케이클린', en: 'EK CLEAN', hi: '#FFB547', phone: '050-6744-1126', logo: '' }
 }[spec.brand || 'link'];
-const HI = spec.hi || BR.hi, BG = '#0F1A2B';
+const HI = spec.hi || BR.hi, BG = spec.bg || '#0F1A2B', BG2 = spec.bg2 || '#1d3350';
+if (spec.logo) BR.logo = spec.logo;
 
 // 시간표
 const seg = []; let acc = 0;
@@ -115,7 +116,7 @@ function frame(t) {
   // outro
   const c = ease(L / 0.5);
   const logo = BR.logo ? `<img src="${img(BR.logo)}" style="width:360px;height:360px;object-fit:contain;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))">` : `<div style="width:150px;height:150px;border-radius:36px;background:${HI};margin:0 auto"></div>`;
-  return `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#1d3350,${BG})"></div>
+  return `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,${BG2},${BG})"></div>
     <div style="position:absolute;left:0;right:0;top:470px;text-align:center;opacity:${c};transform:scale(${0.94 + 0.06 * c})">
      ${logo}
      <div class="big" style="font-size:120px;margin-top:30px">${BR.name}</div>

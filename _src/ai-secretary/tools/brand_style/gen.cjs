@@ -51,10 +51,10 @@ ek_cover_photo:[1200,675,`<div style="position:absolute;inset:0;background:url($
  <div style="position:absolute;left:470px;top:300px;width:250px;height:330px;border-radius:0 0 36px 0;overflow:hidden"><img src="${I('ek3d-greet.png')}" style="height:330px"></div>`],
 ek_cover_nophoto:[1200,675,`<div style="position:absolute;inset:0;background:${B}"></div>
  <svg style="position:absolute;left:0;bottom:0" width="1200" height="240"><path d="M0,90 C250,10 450,170 700,80 C900,10 1050,60 1200,30 L1200,240 L0,240 Z" fill="${SG}" opacity=".85"/><path d="M0,150 C300,90 500,210 800,140 C1000,100 1100,130 1200,110 L1200,240 L0,240 Z" fill="#a9b597" opacity=".7"/></svg>
- <div style="position:absolute;left:80px;top:70px;background:#fff;border:2px solid ${CO};color:${CO};font:400 26px JUA;padding:8px 20px;border-radius:999px">입주 전에 꼭 물어보세요</div>
- <div style="position:absolute;left:80px;top:140px;font:400 80px/1.15 JUA;color:${CH}">새집 입주청소</div>
- <div style="position:absolute;left:80px;top:236px;font:400 70px/1.15 JUA;color:${CO}">어디까지 해 줘요?</div>
- <div style="position:absolute;left:82px;top:340px;font:400 32px/1.6 GD;color:#5b524d">수납장 안·창틀 레일·욕실 줄눈까지<br>서귀포 여성기업이 차근차근 알려 드려요</div>
+ <div style="position:absolute;left:80px;top:70px;background:#fff;border:2px solid ${CO};color:${CO};font:400 26px JUA;padding:8px 20px;border-radius:999px">입주청소 받기 전에</div>
+ <div style="position:absolute;left:80px;top:140px;font:400 80px/1.15 JUA;color:${CH}">입주청소 순서</div>
+ <div style="position:absolute;left:80px;top:236px;font:400 70px/1.15 JUA;color:${CO}">위에서 아래로 6단계</div>
+ <div style="position:absolute;left:82px;top:340px;font:400 32px/1.6 GD;color:#5b524d">천장 먼지부터 현관 바닥까지,<br>빠지는 곳 없는 순서를 알려 드려요</div>
  <img src="${I('ek3d-consult.png')}" style="position:absolute;right:90px;bottom:20px;height:560px">`],
 ek_ba:[1080,1080,`<div style="position:absolute;inset:0;background:${B}"></div>
  <div style="position:absolute;left:50px;top:60px;font:400 54px JUA;color:${CH}">작업 중 → 마감</div>
@@ -65,12 +65,13 @@ ek_ba:[1080,1080,`<div style="position:absolute;inset:0;background:${B}"></div>
  <div style="position:absolute;left:570px;top:220px;background:${CO};color:#fff;font:400 30px JUA;padding:6px 18px;border-radius:999px">마감</div>
  <div style="position:absolute;left:50px;top:870px;width:980px;background:#fff;border-radius:24px;padding:26px 34px;font:400 32px/1.6 GD;color:${CH}">🌿 상판에 굳은 공사 자국은 스크래퍼로 먼저,<br>그다음 닦아서 마감해요.</div>`],
 ek_card:[1080,1080,`<div style="position:absolute;inset:0;background:#f3eee4"></div>
- <div style="position:absolute;left:60px;top:60px;right:60px;bottom:60px;background:${B};border-radius:44px"></div>
- <div style="position:absolute;left:110px;top:110px;background:${SG};color:#fff;font:400 28px JUA;padding:8px 22px;border-radius:999px">청소 전에 알아 두면 좋아요</div>
- <div style="position:absolute;left:110px;top:180px;font:400 62px/1.2 JUA;color:${CH}">준공청소 전<br><span style="color:${CO}">이것만 확인해요</span></div>
- <div style="position:absolute;left:110px;top:390px;width:600px">${['분진은 위에서 아래로','보호 필름·스티커 떼기','창틀 레일은 마른 먼지 먼저','가구 들어오기 전에'].map(t=>`<div style="display:flex;align-items:center;gap:18px;margin:0 0 26px"><span style="width:46px;height:46px;border-radius:50%;background:${CO};color:#fff;display:flex;align-items:center;justify-content:center;font:400 28px JUA">✓</span><span style="font:400 38px GD;color:${CH}">${t}</span></div>`).join('')}</div>
- <img src="${I('ek3d-thumb.png')}" style="position:absolute;right:100px;bottom:70px;height:470px">
- <div style="position:absolute;left:110px;bottom:100px;font:400 24px GD;color:#8a807a">이케이클린 · 서귀포 여성기업</div>`]
+ <div style="position:absolute;left:50px;top:50px;right:50px;bottom:50px;background:${B};border-radius:44px"></div>
+ <div style="position:absolute;left:96px;top:92px;background:${SG};color:#fff;font:400 28px JUA;padding:8px 22px;border-radius:999px">위에서 아래로 · 마른 먼지 먼저</div>
+ <div style="position:absolute;left:96px;top:158px;font:400 60px/1.15 JUA;color:${CH}">입주청소 <span style="color:${CO}">순서</span></div>
+ <div style="position:absolute;left:96px;top:260px;width:620px">${['천장·몰딩·조명 먼지','벽·문틀·스위치 주변','창틀 레일 → 유리·방충망','수납장·붙박이장 안쪽','주방 → 욕실','베란다 → 바닥은 맨 마지막'].map((t,i)=>`<div style="display:flex;align-items:center;gap:18px;margin:0 0 18px"><span style="flex:none;width:52px;height:52px;border-radius:50%;background:${i==5?CO:SG};color:#fff;display:flex;align-items:center;justify-content:center;font:400 30px JUA">${i+1}</span><span style="font:400 36px GD;color:${CH}">${t}</span></div>`).join('')}</div>
+ <div style="position:absolute;left:96px;bottom:150px;width:600px;font:400 28px/1.5 GD;color:#6b625c">🌿 위를 나중에 털면 닦은 바닥에<br>먼지가 다시 내려앉아요</div>
+ <img src="${I('ek3d-consult.png')}" style="position:absolute;right:80px;bottom:70px;height:470px">
+ <div style="position:absolute;left:96px;bottom:92px;font:400 24px GD;color:#8a807a">이케이클린 · 서귀포 여성기업</div>`]
 };
 (async()=>{const b=await chromium.launch();
 for(const [k,[w,h,html]] of Object.entries(pages)){const pg=await b.newPage({viewport:{width:w,height:h}});
