@@ -9,9 +9,11 @@ import re, sys, json, argparse, os
 sys.path.insert(0, os.path.dirname(__file__))
 from one_sentence import split_line
 EMO = re.compile('[\U0001F300-\U0001FAFF☀-➿⬀-⯿]')
-def check(title, body, kind='salim', images=None, keyword=None):
+def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     E = []
     if kind == 'salim' and not keyword: E.append('황금 키워드(keyword) 없음 — 자동완성에서 실제 검색어를 확인해 keyword 칸에 넣기(12/11 "제목을 제대로")')
+    if kind == 'salim' and not keyword2: E.append('두 번째 검색어(keyword2) 없음 — 쭌쭌맘 틀·CORE 2번 "검색창에 그대로 치는 말 2개" (A와 B)')
+    if keyword2 and keyword2 not in title: E.append(f'제목에 두 번째 검색어 "{keyword2}" 없음')
     if keyword and not title.strip().startswith(keyword): E.append(f'제목이 황금 키워드 "{keyword}"로 시작하지 않음 — 12/10 핵심 검색어는 맨 앞')
     t = title.strip(); first = t.split(' ')[0]
     # 제목 (12/8 쉼표 금지, 12/10 황금 키워드 단순·앞, 25자)
@@ -43,9 +45,9 @@ if __name__ == '__main__':
         d = json.load(open(o.homepan))
         for x in d['items']:
             if o.id and x['id'] != o.id: continue
-            for lab, t, b, im, kw in [('대기', x['title'], x['body'], len(x.get('images', [])), x.get('keyword'))] + ([('수정본', x['revise']['title'], x['revise']['body'], len(x['revise'].get('images', [1])), x['revise'].get('keyword'))] if 'revise' in x else []):
+            for lab, t, b, im, kw, kw2 in [('대기', x['title'], x['body'], len(x.get('images', [])), x.get('keyword'), x.get('keyword2'))] + ([('수정본', x['revise']['title'], x['revise']['body'], len(x['revise'].get('images', [1])), x['revise'].get('keyword'), x['revise'].get('keyword2'))] if 'revise' in x else []):
                 if not o.id and lab == '대기' and 'origDate' not in x and x['date'] < '2026-12-12': continue
-                e = check(t, b, 'salim', im, kw); bad += bool(e)
+                e = check(t, b, 'salim', im, kw, kw2); bad += bool(e)
                 print(('✗ ' if e else '✓ ') + f"{x['date']} [{lab}] {t}"); [print('   - ' + s) for s in e]
     else:
         e = check(o.title, open(o.body).read(), o.kind, o.images); bad = bool(e)
