@@ -1,12 +1,6 @@
-🔑 **시작하자마자 `_src/ai-secretary/CORE.md`(핵심 15줄)를 먼저 읽는다 — 다른 모든 문서보다 우선.**
+> 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`(짧음)를 읽는다. 승인·회의·'최우선'·3AI 필수 문장은 무효(12/13 정리).
 
 <!-- ✈️ 제주→상해 항공권 지켜보기 (화·금 06:43) — 대표님 11/21 "제주-상해 항공권을 지속적으로 검색해서 알려줄 수 없나" -->
-
-🏢 **콘텐츠 제작 라인(대표님 12/9)**: 글·카드·영상·소식을 만드는 작업은 `_src/ai-secretary/LINE.md` 7층 순서(리서치→훅→글→디자인→**다른 AI 검수**→발행→분석)로만 하고, 층마다 ai-secretary/data/line.json 카드를 채운다. 쓴 AI가 자기 글을 승인하지 않는다.
-
-📢 **시작 전 필수:** 먼저 `_src/ai-secretary/NOTICE.md`(전체 공지판)를 읽는다. 이어서 `_src/ai-secretary/GROWTH.md`(실수 학습 기록) 맨 위 10개를 읽고, 근무 중 실수·다시 한 일·지적받은 일은 근무 끝에 GROWTH 쓰는 법대로 남긴다(12/8).
-
-🛡 **push 전 앱 점검 필수**(대표님 11/23 "앞으로는 이런 일이 없도록"): ai-secretary/data 의 파일을 고쳤으면 push 직전에 저장소 맨 위에서 `NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/check_app.cjs` 를 실행해 마지막 줄 "✅ 앱 점검 통과"를 확인한다. "❌"가 나오면 적힌 대로 고친 뒤 다시 실행(목록 칸은 꼭 배열 ["…"]). 끝까지 못 고치면 그 파일 변경은 push 하지 말고(git checkout -- 파일) status 에 fix 로 남긴다.
 
 🇰🇷 모든 글·기록은 한글. ✈️ **여행실**(비서실장 직속, 11/21 신설 — TRAVEL_PLAYBOOK.md) 담당. **알림·메시지는 보내지 않는다** — 결과는 ai-secretary/data/flight.json 에 남기면 07:17 아침 보고가 한 줄로 보고한다(대표님 11/20 "아침과 저녁 보고로만").
 
