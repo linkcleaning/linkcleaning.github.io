@@ -18,6 +18,7 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     t = title.strip(); first = t.split(' ')[0]
     # 제목 (12/8 쉼표 금지, 12/10 황금 키워드 단순·앞, 25자)
     if ',' in t: E.append('제목에 쉼표(,) — 12/8 "키워드 뒤에 쉼표 안 된다"')
+    if re.search(r'1\s?2\s?년', t): E.append('제목에 "12년" — 12/12 대표님 "본문에는 잠깐 넣지만 제목에는 넣지 말자"')
     if len(t) > 25: E.append(f'제목 {len(t)}자 — 25자 안쪽(12/10 황금 키워드는 단순하게)')
     if re.search(r'폴리셔|추출기|장비|북카페|안내센터', t): E.append('제목에 장비·건물 묘사 — 12/10 "검색창에 그대로 치는 말"')
     L = body.split('\n')
