@@ -47,9 +47,24 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
         E.append('"어디까지" 글인데 범위 표 없음 — MOVEIN_BANK 2번 표 + 우리 기준 넣기')
     if images is not None and images < 1: E.append('사진 0장 — 12/10 "없으면 만들어서라도"')
     return E
+def check_queue(path, ids=None):
+    """링크클린·이케이클린 초안: 그림 스타일·영상 검사 (대표님 12/12 "이미지나 영상은 어제 말한 대로")"""
+    d = json.load(open(path)); bad = 0
+    for x in d['items']:
+        if x.get('status') in ('published', 'dropped', 'failed') or (ids and x['id'] not in ids): continue
+        E = check(x.get('title', ''), x.get('body', ''), kind='ek' if 'ekclean' in (x.get('blog') or '') else 'linkclean', keyword=x.get('keyword'))
+        ph = [p.get('url', p) if isinstance(p, dict) else p for p in (x.get('photos') or [])]
+        if not ph: E.append('그림 없음')
+        if not x.get('imagesV2') and not x.get('style'): E.append('그림이 12/11 블로그별 고정 스타일인지 표시 없음(imagesV2/style) — 예전 베이지 2D 카드 금지')
+        if x.get('fieldPhotos') and not x.get('video'): E.append('현장 사진 글인데 전후 영상(ba_maker v2) 없음')
+        print(('✓ ' if not E else '✗ ') + x['id'] + ' ' + x.get('title', '')); [print('   - ' + e) for e in E]
+        bad += bool(E)
+    return bad
+
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('--title'); a.add_argument('--body'); a.add_argument('--kind', default='salim')
-    a.add_argument('--images', type=int); a.add_argument('--homepan'); a.add_argument('--id'); o = a.parse_args(); bad = 0
+    a.add_argument('--images', type=int); a.add_argument('--homepan'); a.add_argument('--id'); a.add_argument('--queue'); o = a.parse_args(); bad = 0
+    if o.queue: sys.exit(1 if check_queue(o.queue, [o.id] if o.id else None) else 0)
     if o.homepan:
         d = json.load(open(o.homepan))
         for x in d['items']:
