@@ -9,9 +9,9 @@ const six=(items)=>`<div style="position:absolute;left:48px;right:48px;top:200px
 const pages={
 a_cover:[1200,675,`<div style="position:absolute;inset:0;${grid}"></div><div style="position:absolute;left:0;top:0;right:0;height:14px;background:${O}"></div>
  <div style="position:absolute;left:60px;top:58px;background:${O};color:#fff;font:700 24px 'Noto Sans CJK KR';padding:7px 18px;border-radius:6px">2027 신구간 · 1/25 ~ 2/1</div>
- <div style="position:absolute;left:60px;top:122px;font:400 92px/1.05 BH;color:#fff;letter-spacing:-2px">제주 신구간</div>
- <div style="position:absolute;left:60px;top:228px;font:400 92px/1.05 BH;color:${O};letter-spacing:-2px">이사청소 범위</div>
- <div style="position:absolute;left:60px;top:362px;width:560px;background:rgba(255,255,255,.08);border-left:6px solid ${O};padding:18px 22px;font:500 28px/1.55 'Noto Sans CJK KR';color:#fff">나가는 집, 어디까지 닦을까?<br>계약서 특약 → 입주 사진 → 문자 확인</div>
+ <div style="position:absolute;left:60px;top:122px;font:400 92px/1.05 BH;color:#fff;letter-spacing:-2px">셀프 이사청소</div>
+ <div style="position:absolute;left:60px;top:228px;font:400 92px/1.05 BH;color:${O};letter-spacing:-2px">어디까지 할까</div>
+ <div style="position:absolute;left:60px;top:362px;width:560px;background:rgba(255,255,255,.08);border-left:6px solid ${O};padding:18px 22px;font:500 28px/1.55 'Noto Sans CJK KR';color:#fff">업체 없이 직접 할 때,<br>나가는 집 청소 범위와 순서</div>
  <img src="${I('move-in-keys.png')}" style="position:absolute;right:40px;bottom:-4px;height:560px">
  <div style="position:absolute;right:24px;top:30px;font:700 20px 'Noto Sans CJK KR';color:#fff;letter-spacing:3px">LINK CLEAN</div>`],
 a_points:[1080,950,`<div style="position:absolute;inset:0;background:${IV}"></div>${head('짐 빼면 먼저 볼 곳 6군데','나가는 집은 위에서 아래로, 마른 먼지부터')}
@@ -22,11 +22,11 @@ a_compare:[1200,620,`<div style="position:absolute;inset:0;background:${IV}"></d
  <div style="position:absolute;left:560px;top:330px;width:80px;height:80px;border-radius:50%;background:${T2};color:#fff;font:400 34px BH;display:flex;align-items:center;justify-content:center;border:5px solid ${IV}">VS</div>`],
 b_cover:[1200,675,`<div style="position:absolute;inset:0;background:url(${I('lc_b.jpg')}) center/cover;filter:brightness(.55)"></div>
  <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,56,54,.94) 0%,rgba(11,56,54,.78) 50%,rgba(11,56,54,0) 78%)"></div><div style="position:absolute;left:0;top:0;right:0;height:14px;background:${O}"></div>
- <div style="position:absolute;left:60px;top:58px;background:${O};color:#fff;font:700 24px 'Noto Sans CJK KR';padding:7px 18px;border-radius:6px">링크클린 현장 노트</div>
+ <div style="position:absolute;left:60px;top:58px;background:${O};color:#fff;font:700 24px 'Noto Sans CJK KR';padding:7px 18px;border-radius:6px">주방 후드 셀프 청소</div>
  <div style="position:absolute;left:60px;top:122px;font:400 92px/1.05 BH;color:#fff;letter-spacing:-2px">후드 기름때</div>
  <div style="position:absolute;left:60px;top:228px;font:400 92px/1.05 BH;color:${O};letter-spacing:-2px">필터 뒤까지</div>
  <div style="position:absolute;left:60px;top:362px;width:560px;background:rgba(255,255,255,.08);border-left:6px solid ${O};padding:18px 22px;font:500 28px/1.55 'Noto Sans CJK KR';color:#fff">필터만 닦으면 냄새가 남는 이유,<br>기름 김이 올라가는 길에 있어요</div>
- <div style="position:absolute;left:60px;bottom:44px;display:flex;gap:10px;font:700 22px 'Noto Sans CJK KR';color:#fff"><span style="border:2px solid #fff;padding:6px 14px;border-radius:4px">현장 사진</span><span style="border:2px solid ${O};color:${O};padding:6px 14px;border-radius:4px">집 재료로 하는 법</span></div>
+ <div style="position:absolute;left:60px;bottom:44px;display:flex;gap:10px;font:700 22px 'Noto Sans CJK KR';color:#fff"><span style="border:2px solid #fff;padding:6px 14px;border-radius:4px">집에서 셀프로</span><span style="border:2px solid ${O};color:${O};padding:6px 14px;border-radius:4px">어디까지 닦을 수 있나</span></div>
  <img src="${I('surprised.png')}" style="position:absolute;right:30px;bottom:-4px;height:520px">`],
 b_points:[1080,950,`<div style="position:absolute;inset:0;background:${IV}"></div>${head('후드 냄새, 어디서 날까?','필터 → 안쪽 면 → 팬·덕트 순서로')}
  ${six([['🧽','알루미늄 망 필터','가볍고 은색, 여러 겹 망','세제 물에 20~30분, 소다는 짧게'],['🔩','스테인리스 배플','무겁고 비스듬한 판','뜨거운 세제 물 + 베이킹소다'],['⬛','숯(활성탄) 필터','검은 패드 모양','씻지 말고 교체'],['🔦','필터 뒤 안쪽 면','손전등에 노랗게 번들','세제 물을 걸레에 꼭 짜서'],['💧','기름받이','가장자리로 기름이 똑똑','비우고 세제 물로 닦기'],['🌀','팬·덕트','씻어도 흡입 약함·소음','분해 영역 — 전문 점검']])}
