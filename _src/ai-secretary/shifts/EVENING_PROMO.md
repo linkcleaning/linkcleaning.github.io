@@ -7,6 +7,8 @@
 ⑥ 이사·입주·준공청소의 순서·범위·확인 항목은 제미나이·챗GPT 협의 + 다른 사이트 2곳 이상 대조 후에만 쓰고 초안에 `crossCheck` 기록(대표님 12/12 20:23, BLOG_PLAYBOOK 「🤝 이사·입주·준공」).
 ⑤ 초안 저장 전 `python3 _src/ai-secretary/tools/boss_check.py --queue ai-secretary/data/draft-queue.json` ✓ 필수(그림 스타일·영상·제목 검사).
 
+💰 **12/13 수입 내기 최우선**(`orders/2026-12-13-income-push.md`): ① 쿠팡 파트너스에서 `salim.json coupang`·`coupang2` 둘 다 링크(link 칸)를 만든다(이미 있으면 그대로). ② 살림기록소 저녁 일반 글을 올리고 30분 이상 지나 `coupang2` 쿠팡 글 1편을 올린다(첫 댓글 링크·대가성 두 곳, 이미지 승인 없으면 글만). posted.coupang2={at,url}, coupang-links.json post 칸 기록. 이 근무의 '링크 글은 올리지 않는다' 옛 규칙보다 우선.
+
 🔑 **시작하자마자 `_src/ai-secretary/CORE.md`(핵심 15줄)를 먼저 읽는다 — 다른 모든 문서보다 우선.**
 
 <!-- 📣 저녁 홍보 근무 지침 (매일 20:47) — 예약 작업이 이 파일을 읽고 그대로 수행한다. 작업 PIN 은 예약 작업 지시에만 있다(공개 저장소). 고칠 때는 이 파일만 고치면 된다. -->
