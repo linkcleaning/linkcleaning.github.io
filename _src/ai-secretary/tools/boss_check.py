@@ -56,6 +56,11 @@ def check_queue(path, ids=None):
         ph = [p.get('url', p) if isinstance(p, dict) else p for p in (x.get('photos') or [])]
         if not ph: E.append('그림 없음')
         if not x.get('imagesV2') and not x.get('style'): E.append('그림이 12/11 블로그별 고정 스타일인지 표시 없음(imagesV2/style) — 예전 베이지 2D 카드 금지')
+        import re as _re
+        if _re.search(r'이사청소|입주청소|준공청소|퇴실청소', x.get('title','') + x.get('body','')) and _re.search(r'순서|범위|확인|군데|단계', x.get('title','') + x.get('body','')):
+            cc = x.get('crossCheck') or {}
+            if not (cc.get('gemini') and cc.get('chatgpt') and len(cc.get('sources') or []) >= 2):
+                E.append('이사·입주·준공 순서·범위 글인데 crossCheck(제미나이·챗GPT 협의 + 다른 사이트 2곳) 없음 — 12/12 20:23')
         if x.get('fieldPhotos') and not x.get('video'): E.append('현장 사진 글인데 전후 영상(ba_maker v2) 없음')
         print(('✓ ' if not E else '✗ ') + x['id'] + ' ' + x.get('title', '')); [print('   - ' + e) for e in E]
         bad += bool(E)
