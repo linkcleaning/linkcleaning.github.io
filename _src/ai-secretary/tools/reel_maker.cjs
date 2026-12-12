@@ -1,3 +1,4 @@
+// v1.4 (12/12 대표님이 보낸 PICKIT 쇼츠 분석 반영): spec.gauge={label,pct} 훅 위 '○○ 50%' 게이지(반만 찬 막대 — 손해 자극), 단계 장면 오른쪽 위 '01·이름 → 02·이름' 단계 표시
 // 디자인실 쇼츠·릴스 템플릿 v1.3 (2026-12-01 대표님 "디자인팀이 확인한 거 미치겠다" — 유튜브 채널 격자에서 쇼츠 6개가 전부 빨간 '1' 카드):
 //  ① 진행 막대 삭제(인스타 스토리 흉내라 유튜브에선 가짜 화면처럼 보임) ② 모든 장면 맨 위에 주제 띠(spec.topic) — 유튜브가 어느 장면을 썸네일로 잡아도 무슨 얘기인지 보이게
 //  ③ 배경색은 영상마다 시작색을 바꿔 돌림(전부 빨강 금지) ④ 이모지 대신 3D 아이콘(steps[].icon3d = promo/3d 파일 이름) ⑤ 3D 캐릭터(spec.char = data/char/... 경로)를 장면 오른쪽 아래에
@@ -77,7 +78,7 @@ function frame(t) {
       <div class="l1" style="opacity:${ease(t / 0.15)};transform:translateY(${(1 - ease(t / 0.25)) * 40}px)">${esc(spec.hook[0])}</div>
       <div class="l2" style="transform:scale(${pop((t - 0.05) / 0.22)});transform-origin:left center">${esc(spec.hook[1])}</div>
       ${spec.hookSub ? `<div class="sub" style="opacity:${ease((t - 0.9) / 0.3)}">${esc(spec.hookSub)}</div>` : ''}
-    </div>`;
+    </div>${spec.gauge ? `<div style="position:absolute;left:70px;right:70px;top:250px;z-index:5"><div style="font:900 44px sans-serif;color:#fff;margin-bottom:14px">${esc(spec.gauge.label)} <span style="color:${PAL.hi}">${Math.round(spec.gauge.pct * Math.min(1, ease(t / 0.8)))}%</span></div><div style="height:34px;border-radius:17px;background:rgba(255,255,255,.18);overflow:hidden"><div style="height:100%;width:${spec.gauge.pct * Math.min(1, ease(t / 0.8))}%;background:${PAL.hi}"></div></div></div>` : ''}`;
   } else if (t < HOOK + PUNCH) {
     local = t - HOOK; bg = '#111'; img = '';
     inner = `<div class="c"><div class="punch" style="transform:scale(${pop(local / 0.3)});transform-origin:left center">${spec.punch || '정답은 <em>' + steps.length + '가지</em> 👇'}</div></div>`;
@@ -91,6 +92,7 @@ function frame(t) {
         <div class="st">${esc(s.title)}</div>
         ${s.desc ? `<div class="sd" style="opacity:${ease((local - 0.35) / 0.3)}">${esc(s.desc)}</div>` : ''}
       </div>
+      <div style="position:absolute;right:40px;top:370px;z-index:6;display:flex;flex-direction:column;gap:8px;align-items:flex-end">${steps.map((x, j) => `<span style="font:800 28px sans-serif;padding:6px 14px;border-radius:10px;background:${j === i ? PAL.hi : 'rgba(0,0,0,.45)'};color:${j === i ? '#111' : 'rgba(255,255,255,.75)'}">${String(j + 1).padStart(2, '0')}·${esc(x.short || x.title)}</span>`).join('')}</div>
       ${s.icon3d ? `<img class="i3d" src="${ICON3D(s.icon3d)}" style="transform:translateY(${Math.sin(local * 5) * 14}px) scale(${pop((local - .15) / .3)})">` : s.icon ? `<div class="icon" style="transform:translateY(${Math.sin(local * 5) * 18}px) scale(${pop((local - .15) / .3)})">${s.icon}</div>` : ''}`;
   } else if (spec.brand === 'link') {
     // 링크클린 끝 장면(대표님 11/29·12/1): 3D 로고 + 링크클린 + 전화번호(다른 색)
