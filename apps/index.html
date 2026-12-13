@@ -85,15 +85,23 @@ h2 em { font-style: normal; font-family: var(--font-body); font-size: 12px; colo
 #toast.on { opacity: 1; }
 .empty { color: var(--muted); text-align: center; padding: 24px 0; }
 footer { color: var(--muted); font-size: 12px; }
+.star h2 { color: var(--orange); }
+.one { display: flex; gap: 6px; }
+.one .lk { flex: 1; background: var(--orange); color: #fff; }
+.one .lk b { background: #fff; color: var(--orange); }
+.pin { margin-left: auto; appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: inherit; font-size: 12px; border-radius: 8px; padding: 3px 9px; cursor: pointer; }
+.pin.on { color: var(--orange); border-color: var(--orange); font-weight: 600; }
+.desc.clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.more { appearance: none; border: 0; background: none; color: var(--teal); font: inherit; font-size: 12.5px; font-weight: 600; padding: 0; cursor: pointer; justify-self: start; }
 @media (max-width: 420px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 </style>
-<script src="/v.js" data-v="v24" defer></script>
+<script src="/v.js" data-v="v25" defer></script>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>링크 앱 <span>현황판</span></h1>
-    <p class="sub">한승우 대표가 Claude와 만든 앱 전체 · 2026년 11월 6일 기준</p>
+    <p class="sub">한승우 대표가 Claude와 만든 앱 전체 · 2026년 12월 13일 기준</p>
   </header>
 
   <div class="tiles" id="tiles"></div>
@@ -101,7 +109,7 @@ footer { color: var(--muted); font-size: 12px; }
   <input id="q" class="search" type="search" placeholder="앱 이름으로 찾기 (예: 영수증, 화장실)">
   <main id="list" style="display:grid; gap:22px;"></main>
 
-  <footer>PWA는 주소를 눌러 열고, 사파리 공유 → 홈 화면에 추가로 설치해요. 스토어 앱은 주황색 버튼으로 열려요. 상태가 바뀌면 Claude에게 “현황판 업데이트해줘”라고 말해 주세요.</footer>
+  <footer>PWA는 주소를 눌러 열고, 사파리 공유 → 홈 화면에 추가로 설치해요. 스토어 앱은 주황색 버튼으로 열려요. 스토어 앱의 <b>한 번에</b> 주소는 받는 사람 휴대폰을 알아서 구분해 App Store나 Google Play로 보내 줘요. ‘▲ 위로’로 올린 순서는 이 휴대폰에만 기억돼요. 상태가 바뀌면 Claude에게 “현황판 업데이트해줘”라고 말해 주세요.</footer>
 </div>
 
 <script>
@@ -140,12 +148,12 @@ const apps = [
   { cat: "세무", name: "세금통장", s: "merged", d: "세금 적립 대시보드·간편장부", n: "세무장부에 합침" },
   { cat: "세무", name: "부가세 셀프신고", s: "plan", d: "세무대리인 없이 홈택스 데이터로 부가세 신고, 무료 방식 우선" },
 
-  { cat: "출시·공개용 앱", name: "기억지도", s: "store", d: "전국 장례식장·화장시설 안내", n: "App Store·Google Play 둘 다 출시 (11/23 확인)", l: [["store", "https://apps.apple.com/kr/app/id6828444470", "App Store"], ["store", P+"com.linkclean.memorialmap", "Google Play"], ["web", G+"memorial-map/", "고객 지원"]] },
-  { cat: "출시·공개용 앱", name: "장실 전국 공중화장실", s: "store", d: "전국 공중화장실 지도, 길안내, 이용자 사진 (구 빼기·Ddong)", n: "App Store·Google Play 출시, 홍보 페이지 운영 · 구글 플레이 표시 이름은 아직 'Bbaegi – Korea Toilet Finder'(12/10 확인, Play Console에서 바꿔야 함)", l: [["web", G+"bbaegi/", "홍보 페이지"], ["store", "https://apps.apple.com/kr/app/id6822303047", "App Store"], ["store", P+"com.linkdole.ddong", "Google Play"]] },
+  { cat: "출시·공개용 앱", name: "기억지도", s: "store", one: G+"a/memorial/", d: "전국 장례식장·화장시설 안내", n: "App Store·Google Play 둘 다 출시 (11/23 확인)", l: [["store", "https://apps.apple.com/kr/app/id6828444470", "App Store"], ["store", P+"com.linkclean.memorialmap", "Google Play"], ["web", G+"memorial-map/", "고객 지원"]] },
+  { cat: "출시·공개용 앱", name: "장실 전국 공중화장실", s: "store", one: G+"a/jangsil/", d: "전국 공중화장실 지도, 길안내, 이용자 사진 (구 빼기·Ddong)", n: "App Store·Google Play 출시, 홍보 페이지 운영 · 구글 플레이 표시 이름은 아직 'Bbaegi – Korea Toilet Finder'(12/10 확인, Play Console에서 바꿔야 함)", l: [["web", G+"bbaegi/", "홍보 페이지"], ["store", "https://apps.apple.com/kr/app/id6822303047", "App Store"], ["store", P+"com.linkdole.ddong", "Google Play"]] },
   { cat: "출시·공개용 앱", name: "제주·서울경기·부산 화장실", s: "merged", d: "지역별 Ddong 앱 3종", n: "전국판 하나로 합침" },
-  { cat: "링크클린 업무용", name: "링크클린 앱 (스토어)", s: "store", d: "제주 입주·이사·사무실·쓰레기집 청소 방문 견적 — 고객용 앱", n: "App Store·Google Play 출시 (11/23 확인)", l: [["store", "https://apps.apple.com/kr/app/id6814692486", "App Store"], ["store", P+"com.swing2app.v3.de40e4b35d93e45df848ead117f936856", "Google Play"]] },
-  { cat: "출시·공개용 앱", name: "사주뽑기 (구 띠링)", s: "store", d: "로또 추첨기식 오늘의 운세 + 2027 신년운세 (일진·당사주·주역)", n: "웹은 사주뽑기로 바뀜 · App Store는 아직 '띠링 · 오늘의 운세와 관상'(1.1.0 제출 때 이름 변경) · 1.1.0 심사 제출 준비 완료 · 구글 플레이 새 앱 등록 중", l: [["store", "https://apps.apple.com/kr/app/id6830185828", "App Store"], ["web", "https://ttiring.han0829.workers.dev", "웹"]] },
-  { cat: "출시·공개용 앱", name: "행운로또 생성기", s: "store", d: "가족 생일·차량 번호 가중치로 5게임 추첨, 당첨 확인", n: "iOS 먼저 출시 예정, 이후 구글 플레이", l: [["text", "GitHub · lucky-lotto (주소 알려주세요)"]] },
+  { cat: "링크클린 업무용", name: "링크클린 앱 (스토어)", s: "store", one: G+"a/linkclean/", d: "제주 입주·이사·사무실·쓰레기집 청소 방문 견적 — 고객용 앱", n: "App Store·Google Play 출시 (11/23 확인)", l: [["store", "https://apps.apple.com/kr/app/id6814692486", "App Store"], ["store", P+"com.swing2app.v3.de40e4b35d93e45df848ead117f936856", "Google Play"]] },
+  { cat: "출시·공개용 앱", name: "사주뽑기 (구 띠링)", s: "store", one: G+"a/saju/", d: "로또 추첨기식 오늘의 운세 + 2027 신년운세 (일진·당사주·주역)", n: "웹은 사주뽑기로 바뀜 · App Store는 아직 '띠링 · 오늘의 운세와 관상'(1.1.0 제출 때 이름 변경) · 1.1.0 심사 제출 준비 완료 · 구글 플레이 새 앱 등록 중", l: [["store", "https://apps.apple.com/kr/app/id6830185828", "App Store"], ["web", "https://ttiring.han0829.workers.dev", "웹"]] },
+  { cat: "출시·공개용 앱", name: "행운로또 생성기", s: "dev", d: "가족 생일·차량 번호 가중치로 5게임 추첨, 당첨 확인", n: "iOS 먼저 출시 예정, 이후 구글 플레이", l: [["text", "GitHub · lucky-lotto (주소 알려주세요)"]] },
   { cat: "출시·공개용 앱", name: "스시자로 길잡이", s: "live", d: "일본 마운자로 처방 안내 — 도쿄·오사카·후쿠오카 클리닉 33곳(한국어·관광객·진찰료 0원·당일 방문 필터, 검색, 싼 순), 헛걸음 주의 목록, 용량별 비용·반입 계산기, 11.12 시행 반입 기준(12펜), 냉장 귀국 팁, 일본어 음성 카드·체크리스트", l: [["web", G+"sushi/"]] },
   { cat: "출시·공개용 앱", name: "픽컷", s: "live", d: "베스트 컷 고르기, 비슷한 사진 묶기, 로고 자동 삽입", l: [["web", G+"pickcut/"]] },
   { cat: "출시·공개용 앱", name: "세이프브릿지", s: "dev", d: "70세 이상 어르신 NFC·QR 안심 팔찌·목걸이 + 보호자 앱 (실종·응급·매일 안부)", n: "비공개 저장소 + Cloudflare 배포, 시험 후 정식 앱 출시", l: [["web", "https://safebridge.han0829.workers.dev/"]] },
@@ -211,22 +219,30 @@ function card(a){
     return `<div class="lkrow"><a class="lk ${k}" href="${u}" target="_blank" rel="noopener"><b>${esc(tag)}</b><span>${esc(txt)}</span></a><button type="button" class="cp" data-u="${esc(u)}" aria-label="${esc(a.name)} 주소 복사">복사</button></div>`;
   });
   return `<div class="row ${a.s==="merged"?"merged":""}" style="--c:${st.c}">
-    <div class="top"><span class="name">${esc(a.name)}</span><span class="pill">${st.label}</span></div>
-    <p class="desc">${esc(a.d)}</p>
+    <div class="top"><span class="name">${esc(a.name)}</span><span class="pill">${st.label}</span>${pinBtn(a)}</div>
+    ${a.one ? `<div class="one"><a class="lk" href="${a.one}" target="_blank" rel="noopener"><b>한 번에</b><span>아이폰·갤럭시 같은 주소 · ${esc(a.one.replace(/^https?:\/\//,"").replace(/\/$/,""))}</span></a><button type="button" class="cp send" data-u="${esc(a.one)}" data-n="${esc(a.name)}">보내기</button></div>` : ""}
+    <p class="desc${a.d.length > 70 ? " clip" : ""}">${esc(a.d)}</p>${a.d.length > 70 ? `<button type="button" class="more">더보기</button>` : ""}
     ${a.n ? `<p class="note">${esc(a.n)}</p>` : ""}
     ${links.length ? `<div class="links">${links.join("")}</div>` : ""}
   </div>`;
 }
 
+// 위로 올린 앱 (이 휴대폰에 기억)
+let pins = []; try { pins = JSON.parse(localStorage.getItem("apps.pins") || "[]"); } catch {}
+function savePins(){ try { localStorage.setItem("apps.pins", JSON.stringify(pins)); } catch {} }
+function pinBtn(a){ const i = pins.indexOf(a.name); return i < 0 ? `<button type="button" class="pin" data-name="${esc(a.name)}">▲ 위로</button>` : `<button type="button" class="pin on" data-name="${esc(a.name)}">${i === 0 ? "📌 맨 위 · 내리기" : "▲ 한 칸 더 위로"}</button>`; }
+const pinRank = a => { const i = pins.indexOf(a.name); return i < 0 ? 999 : i; };
 function render(){
   const q = document.getElementById("q").value.trim().toLowerCase();
-  const html = cats.map(c => {
-    const list = apps.filter(a => a.cat === c)
-      .filter(a => !filter || a.s === filter)
-      .filter(a => !q || (a.name + a.d + (a.n||"") + (a.repo||"")).toLowerCase().includes(q))
+  const ok = a => (!filter || a.s === filter) && (!q || (a.name + a.d + (a.n||"") + (a.repo||"")).toLowerCase().includes(q));
+  const sec = (title, list, cls) => list.length ? `<section class="${cls||""}"><h2>${title}<em>${list.length}개</em></h2>${list.map(card).join("")}</section>` : "";
+  const star = apps.filter(a => a.s === "store" && ok(a)).sort((x, y) => pinRank(x) - pinRank(y));
+  const pinned = apps.filter(a => a.s !== "store" && pins.includes(a.name) && ok(a)).sort((x, y) => pinRank(x) - pinRank(y));
+  let html = sec("⭐ 스토어 출시 앱", star, "star") + sec("📌 위로 올린 앱", pinned);
+  html += cats.map(c => {
+    const list = apps.filter(a => a.cat === c && a.s !== "store" && !pins.includes(a.name) && ok(a))
       .sort((x, y) => order.indexOf(x.s) - order.indexOf(y.s));
-    if (!list.length) return "";
-    return `<section><h2>${esc(c)}<em>${list.length}개</em></h2>${list.map(card).join("")}</section>`;
+    return sec(esc(c), list);
   }).join("");
   document.getElementById("list").innerHTML = html || `<p class="empty">찾는 앱이 없어요. 다른 이름으로 검색해 보세요.</p>`;
 }
@@ -241,7 +257,18 @@ async function copyText(t){
   try { const ta = Object.assign(document.createElement("textarea"), { value: t }); ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
 }
 document.getElementById("list").addEventListener("click", async (e) => {
+  const pb = e.target.closest(".pin");
+  if (pb) { const n = pb.dataset.name, i = pins.indexOf(n);
+    if (i < 0) { pins.push(n); toast("위로 올렸어요. 한 번 더 누르면 더 위로 가요"); }
+    else if (i === 0) { pins.splice(0, 1); toast("원래 자리로 내렸어요"); }
+    else { pins.splice(i, 1); pins.splice(i - 1, 0, n); }
+    savePins(); render(); return; }
+  const mb = e.target.closest(".more");
+  if (mb) { const d = mb.previousElementSibling; const open = d.classList.toggle("clip"); mb.textContent = open ? "더보기" : "접기"; return; }
   const b = e.target.closest(".cp"); if (!b) return;
+  if (b.classList.contains("send") && navigator.share) {
+    try { await navigator.share({ title: b.dataset.n, text: b.dataset.n + " — 아이폰·갤럭시 모두 이 주소로 설치돼요", url: b.dataset.u }); } catch {}
+    return; }
   const ok = await copyText(b.dataset.u);
   if (ok) { b.textContent = "복사됨"; b.classList.add("done"); toast("주소를 복사했어요. 카톡에 붙여넣으세요"); setTimeout(() => { b.textContent = "복사"; b.classList.remove("done"); }, 1500); }
   else toast("복사가 안 됐어요. 주소를 길게 눌러 복사해 주세요");
