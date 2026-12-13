@@ -32,7 +32,8 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
         if noemo: E.append(f'이모지 없는 큰 소제목 {len(noemo)}개 — 12/11 "이모티콘도 넣어서" ({noemo[0][:20]})')
         if len(h3) < 2: E.append('중간 소제목(###) 2개 미만 — 12/11 중간 글씨')
         if body.count('!!') < 6 or '==' not in body: E.append('초록 강조(!!)·형광펜(==) 부족 — 문단마다 하나')
-        if not body.startswith('안녕하세요. 살림하는 아빠의 살림기록소입니다.'): E.append('고정 인사로 시작 안 함')
+        _b = body.split('\n', 1)[1] if body.startswith('(광고)') else body  # 쇼핑커넥트 글은 첫 줄 대가성 문구 다음이 인사(HOMEPAN 12/13)
+        if not _b.startswith('안녕하세요. 살림하는 아빠의 살림기록소입니다.'): E.append('고정 인사로 시작 안 함')
         last = [l for l in L if l.strip() and not l.startswith(('#', '(참고', '※'))]
         if not any('?' in l for l in last[-12:]): E.append('마지막에 편 가르기 질문 없음')
     if re.search(r'저도 (처음|예전|해 ?봤)|제가 해 ?보니|우리 집은 (해|써) ?보니', body): E.append('지어낸 경험담 의심 — 확인된 사실만(11/30)')
