@@ -47,6 +47,7 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     if kind in ('linkclean', 'ek') and re.search(r'입주청소|이사청소|준공청소', title + body) and re.search(r'어디까지', title + body) and '|' not in body:
         E.append('"어디까지" 글인데 범위 표 없음 — MOVEIN_BANK 2번 표 + 우리 기준 넣기')
     if re.search(r'\[(명함|스마트플레이스|지도|사진:|이미지)[^\]]*\]', body): E.append('자리표시 문구([명함 이미지 · 스마트플레이스 지도] 같은 대괄호)가 본문에 남음 — 12/14 대표님 캡처: 발행된 글에 그대로 보임. 지울 것(지도는 placeMap:true 로 어사이드가 넣음)')
+    if re.search(r'(?m)^\s*#[^#\s]', body): E.append('본문에 #해시태그 줄 — 12/14 대표님 "바꿔라": 태그는 tags 칸(네이버 태그 입력란)에만')
     if images is not None and images < 1: E.append('사진 0장 — 12/10 "없으면 만들어서라도"')
     return E
 def check_queue(path, ids=None):
