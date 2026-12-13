@@ -42,7 +42,7 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
         for i, l in enumerate(L):
             if l.startswith(('## ', '### ')) and ('순서' in l or '단계' in l):
                 nxt = [x for x in L[i+1:i+8] if x.strip() and not x.startswith('[')]
-                if not any(re.match(r'^\s*(\d+[.)]|첫째|①)', x) for x in nxt):
+                if not any(re.match(r'^\s*(\d+[.)]|첫째|①|\|\s*\d)', x) for x in nxt):
                     E.append(f'순서 소제목 아래 번호 순서가 없음 — 12/11 "정확한 내용을 순서대로" ({l[:20]})')
     if kind in ('linkclean', 'ek') and re.search(r'입주청소|이사청소|준공청소', title + body) and re.search(r'어디까지', title + body) and '|' not in body:
         E.append('"어디까지" 글인데 범위 표 없음 — MOVEIN_BANK 2번 표 + 우리 기준 넣기')
