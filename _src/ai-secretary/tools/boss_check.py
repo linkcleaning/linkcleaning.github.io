@@ -60,6 +60,11 @@ def title_plan(x, made):
     E = []; g = x.get('golden3') or []; ts = x.get('titles') or []
     if len(g) != 3: E.append('golden3(세부 황금키워드 3개: 문제 상황+해결 방법+대상) 없음 — 12/14 제목 규칙')
     if len(ts) != 3: E.append('titles(제목 후보 3개) 없음 — 12/14 제목 규칙')
+    if not x.get('mainKw'): E.append('mainKw(메인 키워드) 없음 — 12/14 보고 맨 위 표시용')
+    v = x.get('video') or {}
+    if v:
+        c = v.get('conti') if isinstance(v, dict) else None
+        if not c or c.get('format') not in ('A','B','C','D') or not c.get('hook') or len(c.get('cuts') or []) < 3: E.append('영상 conti(format A~D·첫 1.5초 hook·cuts 3~4) 없음 — 12/14 숏폼 기획 규칙(CHANNELS.md)')
     elif x.get('title') != ts[0]: E.append('title 이 후보 1번(titles[0])과 다름 — 1번으로 임시저장')
     for t in ts:
         if re.search(r'[,!！]|1\s?2\s?년', t): E.append(f'제목 후보에 쉼표·느낌표·12년: {t}')

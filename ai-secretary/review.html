@@ -61,7 +61,7 @@
   <div class="how"><b>SNS 초안(S번호)</b>은 비서실 대화에 “S3 올려”라고 하시면 그때 게시돼요(말씀 없으면 안 올라감, 2일 지나면 폐기). <b>블로그(B번호)</b>는 네이버 임시저장까지만 되니 블로그 앱 ‘임시저장 글’에서 1분 확인 후 발행 버튼을 눌러 주세요.</div>
   <div id="list"></div>
 </main>
-<div class="v">v3</div>
+<div class="v">v4</div>
 <script>
 const BASE='./data/';
 const BLOG={linkclean:{name:'링크클린',c:'#FF6A00',when:'다음 08:00 네이버 임시저장 예정'},ek:{name:'이케이클린',c:'#D77C67',when:'다음 08:00 네이버 임시저장 예정'},salim:{name:'살림기록소',c:'#1F9D55',when:''},sns:{name:'SNS 초안',c:'#5B5BD6',when:''}};
@@ -95,6 +95,16 @@ function render(p,photos,video,shop){
   return{h,warns};
 }
 
+function gem(x,i){const t=`[블로그 키워드·제목 검증 요청]
+블로그: ${BLOG[x.kind].name} 네이버 블로그
+메인 키워드: ${x.mainKw||''}
+세부 황금키워드: ${(x.golden3||[]).join(' / ')}
+제목 후보:
+${(x.titles||[]).map((v,k)=>`${k+1}. ${v}`).join('\n')}
+본문 첫 줄: ${String(x.body||'').split('\n').find(l=>l.trim()&&!/^\[|^\(광고\)/.test(l))||''}
+
+질문: 1) 위 황금키워드가 실제 네이버·구글 검색창에서 사람들이 치는 말인지, 검색량·경쟁을 생각할 때 더 나은 세부 키워드가 있는지 2) 제목 후보 3개 중 검색 의도에 가장 맞는 것과 이유 3) 쉼표·느낌표·과장 없이 25자 안쪽으로 더 나은 제목 1개. 한글로 짧게.`;
+ const id='g'+i;return `<div class="say" style="background:#F3F0FF"><b>제미나이 검증 요청 블록</b> <button onclick="navigator.clipboard.writeText(document.getElementById('${id}').innerText);this.textContent='복사됨'" style="border:0;border-radius:8px;padding:3px 10px;background:#5B5BD6;color:#fff;font-weight:700">복사</button><pre id="${id}" style="white-space:pre-wrap;font-size:13px;line-height:1.5;font-family:inherit;margin:8px 0 0">${esc(t)}</pre></div>`}
 function card(x,i){i=x.code;
   const B=BLOG[x.kind];const {h,warns}=render(x,x.photos,x.video,x.shop);
   const tags=(Array.isArray(x.tags)?x.tags:[]).map(t=>'#'+esc(t)).join(' ');
@@ -104,7 +114,7 @@ function card(x,i){i=x.code;
     <div class="no" style="background:${B.c}">${i}</div>
     <div class="thumb" style="background-image:url('${x.thumb||''}')"></div>
     <div class="ht"><b>${esc(x.title)}</b><small>${B.name} · ${esc(x.when)}</small>${w}</div></div>
-   <div class="post">${x.kind==='sns'?(x.photos||[]).map(u=>`<img loading="lazy" src="${url(u)}">`).join(''):(x.thumb?`<img src="${x.thumb}">`:'')}<h2 class="t">${esc(x.title)}</h2>${x.titles&&x.titles.length?`<div class="say" style="margin:0 0 12px"><b>제목 후보</b><br>${x.titles.map((t,k)=>`${k+1}. ${esc(t)}${k===0?' ← 임시저장 제목':''}`).join('<br>')}${x.golden3?`<br><small>황금키워드: ${x.golden3.map(esc).join(' · ')}</small>`:''}</div>`:''}${h}<div class="tags">${tags}</div>${x.comment?`<div class="shop"><i>💬</i><div><b>첫 댓글</b><br><small>${esc(x.comment)}</small></div></div>`:''}
+   <div class="post">${x.kind==='sns'?(x.photos||[]).map(u=>`<img loading="lazy" src="${url(u)}">`).join(''):(x.thumb?`<img src="${x.thumb}">`:'')}<h2 class="t">${esc(x.title)}</h2>${x.titles&&x.titles.length?`<div class="say" style="margin:0 0 12px"><b>제목 후보</b><br>${x.titles.map((t,k)=>`${k+1}. ${esc(t)}${k===0?' ← 임시저장 제목':''}`).join('<br>')}${x.golden3?`<br><small>${x.mainKw?'메인: '+esc(x.mainKw)+' · ':''}황금키워드: ${x.golden3.map(esc).join(' · ')}</small>`:''}</div>`:''}${x.conti?`<div class="say" style="margin:0 0 12px;background:#FFF4EC"><b>🎬 영상 콘티 — 포맷 ${esc(x.conti.format)}</b><br>첫 1.5초: ${esc(x.conti.hook)}<br>${(x.conti.cuts||[]).map((c,k)=>`${k+1}컷 ${esc(c)}`).join('<br>')}${x.conti.product?'<br>연결 상품: '+esc(x.conti.product):''}${x.conti.service?'<br>연결: '+esc(x.conti.service):''}</div>`:''}${h}<div class="tags">${tags}</div>${x.titles&&x.titles.length?gem(x,i):''}${x.comment?`<div class="shop"><i>💬</i><div><b>첫 댓글</b><br><small>${esc(x.comment)}</small></div></div>`:''}
     <div class="say">${x.kind==='sns'?`올리려면 “<b>${i} 올려</b>”, 빼려면 “${i} 빼”, 고치려면 “${i} ○○ 바꿔”`:`네이버 블로그 앱 → 임시저장 글에서 열어 발행하세요. 고칠 것은 “<b>${i}</b> ○○ 바꿔”`}</div></div></div>`;
 }
 
@@ -113,10 +123,10 @@ async function load(){
   try{const d=await (await fetch(BASE+'draft-queue.json?'+Date.now())).json();
     for(const it of d.items||[]){if(['published','dropped','failed','cancelled'].includes(it.status))continue;if(it.status==='saved'&&String(it.savedAt||it.id).slice(0,10)<new Date(Date.now()-10*864e5).toISOString().slice(0,10))continue;if(!it.publish&&!it.hold&&it.status!=='saved')continue;
       const kind=/ekclean/.test(it.blog||'')?'ek':'linkclean';
-      const ph=(it.photos||[]);out.push({kind,titles:it.titles,golden3:it.golden3,title:it.title,body:it.body,tags:it.tags,photos:ph,video:it.video,thumb:url(it.cover||ph[0]),when:(it.status==='saved'?'✅ 네이버 임시저장됨 — 블로그 앱 임시저장 글에서 확인 후 발행':(it.publish?BLOG[kind].when:'검사 중'))+(it.hold&&it.status!=='saved'?' · 보류 메모 있음':''),sort:'1'+(it.id||'')})}}catch(e){}
+      const ph=(it.photos||[]);out.push({kind,mainKw:it.mainKw,conti:(it.video||{}).conti,titles:it.titles,golden3:it.golden3,title:it.title,body:it.body,tags:it.tags,photos:ph,video:it.video,thumb:url(it.cover||ph[0]),when:(it.status==='saved'?'✅ 네이버 임시저장됨 — 블로그 앱 임시저장 글에서 확인 후 발행':(it.publish?BLOG[kind].when:'검사 중'))+(it.hold&&it.status!=='saved'?' · 보류 메모 있음':''),sort:'1'+(it.id||'')})}}catch(e){}
   try{const d=await (await fetch(BASE+'homepan.json?'+Date.now())).json();
     for(const it of d.items||[]){if(!it.date||it.date<today||it.dropped)continue;
-      const im=it.images||[];out.push({kind:'salim',titles:it.titles,golden3:it.golden3,title:it.title,body:it.body,tags:it.tags,photos:im,video:it.video,shop:it.shop,thumb:url(im[0]),when:it.date.slice(5).replace('-','/')+' 글 · 15:30에 네이버 임시저장 → 블로그 앱에서 발행',sort:'2'+it.date})}}catch(e){}
+      const im=it.images||[];out.push({kind:'salim',mainKw:it.mainKw,conti:(it.video||{}).conti,titles:it.titles,golden3:it.golden3,title:it.title,body:it.body,tags:it.tags,photos:im,video:it.video,shop:it.shop,thumb:url(im[0]),when:it.date.slice(5).replace('-','/')+' 글 · 15:30에 네이버 임시저장 → 블로그 앱에서 발행',sort:'2'+it.date})}}catch(e){}
   try{const d=await (await fetch(BASE+'sns-drafts.json?'+Date.now())).json();
     for(const it of d.items||[]){if(!['pending','approved'].includes(it.status))continue;
       out.push({kind:'sns',code:'S'+it.no,title:(it.text||'').split('\n')[0].slice(0,40),body:it.text,photos:(it.images||[]),thumb:url((it.images||[])[0]),comment:it.comment,when:(CH[it.channel]||it.channel)+(it.account?' @'+it.account:'')+' · '+(it.status==='approved'?'✅ 승인됨 — 다음 근무가 게시':'승인 대기 — "S'+it.no+' 올려"')+(it.when?' · 권장 '+it.when:''),sort:'0'+String(it.no).padStart(5,'0')})}}catch(e){}
