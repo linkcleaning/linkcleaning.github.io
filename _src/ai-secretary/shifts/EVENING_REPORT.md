@@ -27,7 +27,7 @@ done:false 와 기록 없는 정기 일을 이어 붙인다(이미 끝난 것은
 
 ## 5. 보고 (PushNotification 1번 + SendUserMessage 1번, 짧게)
 1. **📊 오늘 숫자 + ⚖️ 현장 vs 살림 비교**: 채널별 4가지 한 줄씩 + 비교 한 줄(CHANNELS.md 맨 아래).
-2. **📝 발행 전 확인 N편**: 블로그 임시저장 대기·SNS 초안 S번호 목록 + https://linkcleaning.github.io/ai-secretary/review.html ("S번호 올려"로 승인)
+2. **📝 발행 전 확인 N편**: 블로그 임시저장 대기·SNS 초안 S번호 목록 — 블로그는 글마다 제목 후보 3개(1번 = 임시저장 제목)와 황금키워드 3개를 함께 + https://linkcleaning.github.io/ai-secretary/review.html ("S번호 올려"로 승인)
 3. 오늘 게시된 것(대표님 승인분)·발행된 블로그 주소, 후기 답글 초안(번호)
 4. 📌 내일 먼저 할 일(못 한 일): 무엇 — 왜 / 조치 / 대표님 할 일
 5. 내일 일정, 금요일이면 부수입 기회 2개(옛 작업 0-2)

@@ -18,6 +18,7 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     t = title.strip(); first = t.split(' ')[0]
     # 제목 (12/8 쉼표 금지, 12/10 황금 키워드 단순·앞, 25자)
     if ',' in t: E.append('제목에 쉼표(,) — 12/8 "키워드 뒤에 쉼표 안 된다"')
+    if '!' in t or '！' in t: E.append('제목에 느낌표(!) — 12/14 대표님 제목 규칙')
     if re.search(r'1\s?2\s?년', t): E.append('제목에 "12년" — 12/12 대표님 "본문에는 잠깐 넣지만 제목에는 넣지 말자"')
     if len(t) > 25: E.append(f'제목 {len(t)}자 — 25자 안쪽(12/10 황금 키워드는 단순하게)')
     if re.search(r'폴리셔|추출기|장비|북카페|안내센터', t): E.append('제목에 장비·건물 묘사 — 12/10 "검색창에 그대로 치는 말"')
@@ -53,6 +54,17 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     if re.search(r'(?m)^\s*#[^#\s]', body): E.append('본문에 #해시태그 줄 — 12/14 대표님 "바꿔라": 태그는 tags 칸(네이버 태그 입력란)에만')
     if images is not None and images < 1: E.append('사진 0장 — 12/10 "없으면 만들어서라도"')
     return E
+def title_plan(x, made):
+    """12/14 대표님: 황금키워드 3개(문제 상황+해결 방법+대상) → 제목 후보 3개 → 1번으로 임시저장. 12/15 이후 새 글만 검사."""
+    if (made or '') < '2026-12-15': return []
+    E = []; g = x.get('golden3') or []; ts = x.get('titles') or []
+    if len(g) != 3: E.append('golden3(세부 황금키워드 3개: 문제 상황+해결 방법+대상) 없음 — 12/14 제목 규칙')
+    if len(ts) != 3: E.append('titles(제목 후보 3개) 없음 — 12/14 제목 규칙')
+    elif x.get('title') != ts[0]: E.append('title 이 후보 1번(titles[0])과 다름 — 1번으로 임시저장')
+    for t in ts:
+        if re.search(r'[,!！]|1\s?2\s?년', t): E.append(f'제목 후보에 쉼표·느낌표·12년: {t}')
+    return E
+
 def check_queue(path, ids=None):
     """링크클린·이케이클린 초안: 그림 스타일·영상 검사 (대표님 12/12 "이미지나 영상은 어제 말한 대로")"""
     d = json.load(open(path)); bad = 0
@@ -67,6 +79,7 @@ def check_queue(path, ids=None):
             cc = x.get('crossCheck') or {}
             if not (cc.get('gemini') and cc.get('chatgpt') and len(cc.get('sources') or []) >= 2):
                 E.append('이사·입주·준공 순서·범위 글인데 crossCheck(제미나이·챗GPT 협의 + 다른 사이트 2곳) 없음 — 12/12 20:23')
+        E += title_plan(x, x['id'][:10])
         if not x.get('video'): E.append('영상 없음 — 12/12 21:53 모든 정보 글에 영상(현장 사진 있으면 ba_maker v2, 없으면 reel_maker)')
         print(('✓ ' if not E else '✗ ') + x['id'] + ' ' + x.get('title', '')); [print('   - ' + e) for e in E]
         bad += bool(E)
@@ -82,7 +95,7 @@ if __name__ == '__main__':
             if o.id and x['id'] != o.id: continue
             for lab, t, b, im, kw, kw2 in [('대기', x['title'], x['body'], len(x.get('images', [])), x.get('keyword'), x.get('keyword2'))] + ([('수정본', x['revise']['title'], x['revise']['body'], len(x['revise'].get('images', [1])), x['revise'].get('keyword'), x['revise'].get('keyword2'))] if 'revise' in x else []):
                 if not o.id and lab == '대기' and 'origDate' not in x and x['date'] < '2026-12-12': continue
-                e = check(t, b, 'salim', im, kw, kw2); bad += bool(e)
+                e = check(t, b, 'salim', im, kw, kw2) + (title_plan(x, x.get('date')) if lab == '대기' else []); bad += bool(e)
                 print(('✗ ' if e else '✓ ') + f"{x['date']} [{lab}] {t}"); [print('   - ' + s) for s in e]
     else:
         e = check(o.title, open(o.body).read(), o.kind, o.images); bad = bool(e)

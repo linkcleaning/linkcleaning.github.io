@@ -19,7 +19,7 @@
 ## 보고 (PushNotification 1번 + SendUserMessage 1번, 짧게)
 1. **📊 어제 숫자**: metrics.json — 채널별 발행·조회·링크 클릭·문의 4가지만(CHANNELS.md).
 2. 오늘·내일 일정, 📞 놓친 전화(뒤 4자리), 🧾 세무 마감(해당 날만), 🧳 동선.
-3. **📝 발행 전 확인 N편**(블로그 임시저장 대기 + SNS 초안 S번호 목록) + https://linkcleaning.github.io/ai-secretary/review.html — "S번호 올려"로 승인. 어제 게시된 것은 주소.
+3. **📝 발행 전 확인 N편**(블로그 임시저장 대기 + SNS 초안 S번호 목록) — 블로그는 글마다 제목 후보 3개(1번 = 임시저장 제목)와 황금키워드 3개를 함께 + https://linkcleaning.github.io/ai-secretary/review.html — "S번호 올려"로 승인. 어제 게시된 것은 주소.
 4. 🌙 어젯밤(night-report.json), ✈️ 항공권(화·금 flight.json 오늘이면).
 5. ❌ 못 한 것: 무엇 — 왜 / 비서실 조치 / 대표님 할 일.
 
