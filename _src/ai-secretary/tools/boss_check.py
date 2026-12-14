@@ -85,6 +85,12 @@ def check_queue(path, ids=None):
             if not (cc.get('gemini') and cc.get('chatgpt') and len(cc.get('sources') or []) >= 2):
                 E.append('이사·입주·준공 순서·범위 글인데 crossCheck(제미나이·챗GPT 협의 + 다른 사이트 2곳) 없음 — 12/12 20:23')
         E += title_plan(x, x['id'][:10])
+        if 'linkcleaning' in (x.get('blog') or '') and x['id'][:10] >= '2026-12-15':
+            tb = x.get('title', '') + '\n' + x.get('body', '')
+            if not _re.match(r'\s*(제주|서귀포|애월|조천|구좌|한림|한경|대정|안덕|남원|표선|성산|중문)', x.get('title', '')): E.append('링크클린 제목이 지역(제주·서귀포 등)으로 시작하지 않음 — 12/14 지역+업종 키워드')
+            if '064-763-4545' not in tb or '톡톡' not in tb or '견적' not in tb: E.append('링크클린 유도형 ④(견적 기준 + 064-763-4545 + 톡톡 상담) 빠짐 — 12/14')
+            if _re.search(r'셀프', x.get('title', '')): E.append('링크클린 블로그에 셀프 청소법 제목 — 12/14부터 유도형만')
+            if _re.search(r'관공서|공공기관|급식실|청사|주민센터|기업\s?사무실', x.get('title', '')): E.append('관공서·공공기관·기업 건은 이케이클린 블로그로 — 12/14 채널 분리')
         if not x.get('video'): E.append('영상 없음 — 12/12 21:53 모든 정보 글에 영상(현장 사진 있으면 ba_maker v2, 없으면 reel_maker)')
         print(('✓ ' if not E else '✗ ') + x['id'] + ' ' + x.get('title', '')); [print('   - ' + e) for e in E]
         bad += bool(E)
