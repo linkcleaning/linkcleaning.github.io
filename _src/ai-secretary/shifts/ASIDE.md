@@ -4,7 +4,7 @@
 블로그: 링크클린 blog.naver.com/linkcleaning · 이케이클린 blog.naver.com/ekclean · 살림 blog.naver.com/linkdole
 
 1. **지시서 먼저**: ai-secretary/data/aside-today.json 통째로 {date, by, note, ourBlogs, ranks, placeRanks, aiQuestions, drafts, memo}.
-   - drafts = draft-queue.json 에서 publish:true 이고 아직 published 아닌 글 전부(오래된 것부터, 블로그별 그날 최대 2편). 수정할 글(fix)은 맨 앞. 각 글에 어느 프로필(직장/이케이클)인지.
+   - drafts = draft-queue.json 에서 publish:true 이고 아직 published 아닌 글 전부(오래된 것부터, 블로그별 그날 최대 2편). 수정할 글(fix)은 맨 앞. **aside-asks 의 "이미 올라간 우리 글 고치기" 요청도 drafts 에 {edit:true, title, url, fix:고칠 것, profile} 로 넣는다 — memo 에만 두면 어사이드가 공개 수정을 안 함(12/14 점검).** 각 글에 어느 프로필(직장/이케이클)인지.
    - ranks = keywords.json focus + 고정 7개(제주 유품정리·제주 입주청소·제주 이사청소·서귀포 입주청소·서귀포 이사청소·제주 곰팡이 청소·제주 청소업체) + 발행 3일째·7일째 글 키워드.
    - placeRanks = 고정 6개(제주 청소업체·제주 입주청소·제주 이사청소·서귀포 청소업체·서귀포 입주청소·서귀포 이사청소).
    - aiQuestions 4개(제주 청소업체 추천·제주 입주청소 업체 추천·서귀포 입주청소 추천·제주 이사청소 비용).
