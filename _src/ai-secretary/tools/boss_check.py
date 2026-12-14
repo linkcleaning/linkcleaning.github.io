@@ -65,7 +65,7 @@ def title_plan(x, made):
     if v:
         c = v.get('conti') if isinstance(v, dict) else None
         if not c or c.get('format') not in ('A','B','C','D') or not c.get('hook') or len(c.get('cuts') or []) < 3: E.append('영상 conti(format A~D·첫 1.5초 hook·cuts 3~4) 없음 — 12/14 숏폼 기획 규칙(CHANNELS.md)')
-    elif x.get('title') != ts[0]: E.append('title 이 후보 1번(titles[0])과 다름 — 1번으로 임시저장')
+    if ts and x.get('title') != ts[0]: E.append('title 이 후보 1번(titles[0])과 다름 — 1번으로 임시저장')
     for t in ts:
         if re.search(r'[,!！]|1\s?2\s?년', t): E.append(f'제목 후보에 쉼표·느낌표·12년: {t}')
     return E
