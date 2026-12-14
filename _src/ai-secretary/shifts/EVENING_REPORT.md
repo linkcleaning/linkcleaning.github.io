@@ -19,7 +19,8 @@ status.json·today.json·캘린더(읽기만)로 day-report.json 을 쓴다. 견
 ## 4. 못 한 일 → carry.json (옛 '어제 못 한 일' 절)
 done:false 와 기록 없는 정기 일을 이어 붙인다(이미 끝난 것은 뺀다). 같은 일이 3일 넘게 못 되면 "왜 계속 안 되나"를 fix.why 에 구체적으로.
 
-## 4-1. 일요일만 — 트렌드 함·보강 채널 (대표님 12/14)
+## 4-1. 일요일만 — 트렌드 함·수정 메모·보강 채널 (대표님 12/14)
+- fix-notes.json 의 status:"new" 수정 메모를 묶어 지시서(근무 파일·발행기 지시)를 한 번에 고치고 status "done" — 이미 발행·예약된 글은 고치지 않는다(NOTICE 글 관리 3원칙).
 - trend-box.json 의 status:"new" 항목을 제미나이·챗GPT와 한 번에 따져 각각 한다/일부만/안 한다 + 이유. 쓸 것은 최대 2개만 다음 주 해당 근무 파일에 넣고 status 를 "used"/"no" 로. 보고에 결론 한 줄씩.
 - 지난 7일 metrics.json·threads-posted.json 으로 숫자가 가장 약한 채널 1개를 다음 주 '보강 채널'로 정해 NOTICE 운영 원칙 칸의 채널 이름만 바꾼다. 보고에 왜(숫자) 한 줄.
 
