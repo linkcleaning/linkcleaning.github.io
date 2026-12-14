@@ -20,7 +20,7 @@
   .how{background:#FFF7E6;border:1px solid #F1DDB5;border-radius:14px;padding:10px 12px;font-size:13.5px}
   .item{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.04)}
   .head{display:flex;gap:12px;padding:12px;cursor:pointer;align-items:center}
-  .no{flex:none;width:38px;height:38px;border-radius:12px;color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+  .no{flex:none;min-width:38px;padding:0 6px;height:38px;border-radius:12px;color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
   .thumb{flex:none;width:64px;height:64px;border-radius:12px;background:#ddd center/cover}
   .ht{flex:1;min-width:0}
   .ht b{display:block;font-size:15.5px;line-height:1.4}
@@ -54,22 +54,23 @@
 <body>
 <header>
   <h1>📝 발행 전 확인</h1>
-  <p>블로그 3곳의 발행 대기 글 · 눌러서 실제 글처럼 보기</p>
+  <p>블로그 임시저장·SNS 초안 · 눌러서 실제 글처럼 보기</p>
   <div class="tabs" id="tabs"></div>
 </header>
 <main>
-  <div class="how">고칠 게 있으면 Claude 비서실 대화에 <b>“2번 제목 바꿔”, “3번 빼”</b>처럼 번호로 말씀해 주세요. 말씀이 없으면 정해진 시간에 그대로 발행돼요.</div>
+  <div class="how"><b>SNS 초안(S번호)</b>은 비서실 대화에 “S3 올려”라고 하시면 그때 게시돼요(말씀 없으면 안 올라감, 2일 지나면 폐기). <b>블로그(B번호)</b>는 네이버 임시저장까지만 되니 블로그 앱 ‘임시저장 글’에서 1분 확인 후 발행 버튼을 눌러 주세요.</div>
   <div id="list"></div>
 </main>
-<div class="v">v1</div>
+<div class="v">v2</div>
 <script>
 const BASE='./data/';
-const BLOG={linkclean:{name:'링크클린',c:'#FF6A00',when:'화·금 08:00 발행'},ek:{name:'이케이클린',c:'#D77C67',when:'월·수·금 다음 날 08:00 발행'},salim:{name:'살림기록소',c:'#1F9D55',when:''}};
+const BLOG={linkclean:{name:'링크클린',c:'#FF6A00',when:'다음 08:00 네이버 임시저장 예정'},ek:{name:'이케이클린',c:'#D77C67',when:'다음 08:00 네이버 임시저장 예정'},salim:{name:'살림기록소',c:'#1F9D55',when:''},sns:{name:'SNS 초안',c:'#5B5BD6',when:''}};
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const inl=s=>esc(s).replace(/!!(.+?)!!/g,'<b class="o">$1</b>').replace(/==(.+?)==/g,'<b class="h">$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const url=u=>{u=typeof u==='object'&&u?u.url:u;if(!u)return'';u=String(u);if(/^https?:/.test(u))return u.replace(/^https:\/\/linkcleaning\.github\.io\/ai-secretary\//,'./');return u.replace(/^ai-secretary\//,'./').replace(/^data\//,'./data/')};
 const kst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 let ALL=[],TAB='all';
+const CH={'linkclean-threads':'링크클린 스레드','salim-threads':'살림 스레드','salim-link':'살림 링크 글','place':'플레이스 소식','insta':'인스타','google':'구글','daangn':'당근','kakao':'카카오','youtube':'유튜브'};
 
 function render(p,photos,video,shop){
   const lines=String(p.body||'').split('\n');let h='',tbl=[];const warns=[];
@@ -94,32 +95,35 @@ function render(p,photos,video,shop){
   return{h,warns};
 }
 
-function card(x,i){
+function card(x,i){i=x.code;
   const B=BLOG[x.kind];const {h,warns}=render(x,x.photos,x.video,x.shop);
   const tags=(Array.isArray(x.tags)?x.tags:[]).map(t=>'#'+esc(t)).join(' ');
   const w=warns.length?[...new Set(warns)].map(s=>`<span class="warn">${s}</span>`).join(''):'<span class="warn ok">이상 표시 없음</span>';
-  return `<div class="item" style="--c:${B.c}" id="p${i}">
+  return `<div class="item" style="--c:${B.c}" id="p-${i}">
    <div class="head" onclick="this.parentNode.classList.toggle('open')">
     <div class="no" style="background:${B.c}">${i}</div>
     <div class="thumb" style="background-image:url('${x.thumb||''}')"></div>
     <div class="ht"><b>${esc(x.title)}</b><small>${B.name} · ${esc(x.when)}</small>${w}</div></div>
-   <div class="post">${x.thumb?`<img src="${x.thumb}">`:''}<h2 class="t">${esc(x.title)}</h2>${h}<div class="tags">${tags}</div>
-    <div class="say">고칠 것이 있으면 “<b>${i}번</b> ○○ 바꿔”라고 말씀해 주세요.</div></div></div>`;
+   <div class="post">${x.kind==='sns'?(x.photos||[]).map(u=>`<img loading="lazy" src="${url(u)}">`).join(''):(x.thumb?`<img src="${x.thumb}">`:'')}<h2 class="t">${esc(x.title)}</h2>${h}<div class="tags">${tags}</div>${x.comment?`<div class="shop"><i>💬</i><div><b>첫 댓글</b><br><small>${esc(x.comment)}</small></div></div>`:''}
+    <div class="say">${x.kind==='sns'?`올리려면 “<b>${i} 올려</b>”, 빼려면 “${i} 빼”, 고치려면 “${i} ○○ 바꿔”`:`네이버 블로그 앱 → 임시저장 글에서 열어 발행하세요. 고칠 것은 “<b>${i}</b> ○○ 바꿔”`}</div></div></div>`;
 }
 
 async function load(){
   const today=kst();const out=[];
   try{const d=await (await fetch(BASE+'draft-queue.json?'+Date.now())).json();
-    for(const it of d.items||[]){if(['published','dropped','failed','saved','cancelled'].includes(it.status))continue;if(!it.publish&&!it.hold)continue;
+    for(const it of d.items||[]){if(['published','dropped','failed','cancelled'].includes(it.status))continue;if(it.status==='saved'&&String(it.savedAt||it.id).slice(0,10)<new Date(Date.now()-10*864e5).toISOString().slice(0,10))continue;if(!it.publish&&!it.hold&&it.status!=='saved')continue;
       const kind=/ekclean/.test(it.blog||'')?'ek':'linkclean';
-      const ph=(it.photos||[]);out.push({kind,title:it.title,body:it.body,tags:it.tags,photos:ph,video:it.video,thumb:url(it.cover||ph[0]),when:(it.publish?BLOG[kind].when:'검사 중 — 고친 뒤 발행')+(it.hold?' · 보류 메모 있음':''),sort:'1'+(it.id||'')})}}catch(e){}
+      const ph=(it.photos||[]);out.push({kind,title:it.title,body:it.body,tags:it.tags,photos:ph,video:it.video,thumb:url(it.cover||ph[0]),when:(it.status==='saved'?'✅ 네이버 임시저장됨 — 블로그 앱 임시저장 글에서 확인 후 발행':(it.publish?BLOG[kind].when:'검사 중'))+(it.hold&&it.status!=='saved'?' · 보류 메모 있음':''),sort:'1'+(it.id||'')})}}catch(e){}
   try{const d=await (await fetch(BASE+'homepan.json?'+Date.now())).json();
-    for(const it of d.items||[]){if(!it.date||it.date<=today||it.dropped)continue;
-      const im=it.images||[];out.push({kind:'salim',title:it.title,body:it.body,tags:it.tags,photos:im,video:it.video,shop:it.shop,thumb:url(im[0]),when:it.date.slice(5).replace('-','/')+' 글 · 순서대로 15:30 발행(이미 예약된 글일 수 있음)',sort:'2'+it.date})}}catch(e){}
-  out.sort((a,b)=>a.sort<b.sort?-1:1);ALL=out;draw();
+    for(const it of d.items||[]){if(!it.date||it.date<today||it.dropped)continue;
+      const im=it.images||[];out.push({kind:'salim',title:it.title,body:it.body,tags:it.tags,photos:im,video:it.video,shop:it.shop,thumb:url(im[0]),when:it.date.slice(5).replace('-','/')+' 글 · 15:30에 네이버 임시저장 → 블로그 앱에서 발행',sort:'2'+it.date})}}catch(e){}
+  try{const d=await (await fetch(BASE+'sns-drafts.json?'+Date.now())).json();
+    for(const it of d.items||[]){if(!['pending','approved'].includes(it.status))continue;
+      out.push({kind:'sns',code:'S'+it.no,title:(it.text||'').split('\n')[0].slice(0,40),body:it.text,photos:(it.images||[]),thumb:url((it.images||[])[0]),comment:it.comment,when:(CH[it.channel]||it.channel)+(it.account?' @'+it.account:'')+' · '+(it.status==='approved'?'✅ 승인됨 — 다음 근무가 게시':'승인 대기 — "S'+it.no+' 올려"')+(it.when?' · 권장 '+it.when:''),sort:'0'+String(it.no).padStart(5,'0')})}}catch(e){}
+  let b=0;out.sort((a,b)=>a.sort<b.sort?-1:1);out.forEach(x=>{if(!x.code)x.code='B'+(++b)});ALL=out;draw();
 }
 function draw(){
-  const tabs=[['all','전체'],['linkclean','링크클린'],['ek','이케이클린'],['salim','살림기록소']];
+  const tabs=[['all','전체'],['sns','SNS 초안'],['linkclean','링크클린'],['ek','이케이클린'],['salim','살림기록소']];
   document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';draw()">${n} ${k==='all'?ALL.length:ALL.filter(x=>x.kind===k).length}</button>`).join('');
   const L=ALL.map((x,i)=>[x,i+1]).filter(([x])=>TAB==='all'||x.kind===TAB);
   document.getElementById('list').innerHTML=L.length?L.map(([x,i])=>card(x,i)).join(''):'<div class="empty">발행 대기 글이 없어요</div>';

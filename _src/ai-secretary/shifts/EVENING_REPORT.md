@@ -8,7 +8,8 @@
 - 릴스·쇼츠: 만들 수 있으면 reel_maker 로 1개(못 만들면 건너뜀 — 글이 우선).
 - status.coupang.
 
-## 2. 숫자 기록 — metrics.json (CORE 3)
+## 2. 숫자 기록 — metrics.json (CORE 3, 12/14 개편: CHANNELS.md 맨 끝 4가지)
+- days[오늘].ch = {"linkclean-blog"|"ek-blog"|"salim-blog"|"linkclean-threads"|"salim-threads"|"place": {"posts":N,"views":N|null,"clicks":N|null,"inquiries":N|null}} 를 먼저 채운다(아래 옛 칸은 있으면 같이).
 days[오늘] = {"blog":{"linkclean":N,"ekclean":N,"salim":N},"threads":{"linkclean":{"posts":N,"views":N},"salim":{"posts":N,"views":N}},"place":N,"coupang":{"posts":N,"clicks":N|null,"buys":N|null},"shopconnect":N,"problems":["…"]}.
 - 블로그 수는 공개 주소로 확인된 것만. 쿠팡 클릭·구매는 PC 크롬 쿠팡 파트너스 리포트(로그인돼 있을 때, 금액은 보고에만). 모르면 null(0으로 쓰지 않는다).
 - 토요일 격주(12/27부터)는 최근 14일 합계로 '계속/바꿈' 회의 한 줄씩(숫자 근거).
@@ -25,9 +26,12 @@ done:false 와 기록 없는 정기 일을 이어 붙인다(이미 끝난 것은
 - 지난 7일 metrics.json·threads-posted.json 으로 숫자가 가장 약한 채널 1개를 다음 주 '보강 채널'로 정해 NOTICE 운영 원칙 칸의 채널 이름만 바꾼다. 보고에 왜(숫자) 한 줄.
 
 ## 5. 보고 (PushNotification 1번 + SendUserMessage 1번, 짧게)
-1. **💰 오늘 링크 글: 스레드 쿠팡 N/1 · 블로그 상품 N/1 · 어제 쿠팡 클릭 N·구매 N** (수입 0원이 이어지면 이유 한 줄)
-2. **📊 오늘 숫자**: 블로그 발행 N(주소) · 스레드 N(조회) · 플레이스 N
-3. 올린 것 전문·주소(링크클린·이케이클린·살림), 후기 답글 초안(번호)
+1. **📊 오늘 숫자**: 채널별 발행·조회·링크 클릭·문의 4가지(CHANNELS.md) 한 줄씩.
+2. **📝 발행 전 확인 N편**: 블로그 임시저장 대기·SNS 초안 S번호 목록 + https://linkcleaning.github.io/ai-secretary/review.html ("S번호 올려"로 승인)
+3. 오늘 게시된 것(대표님 승인분)·발행된 블로그 주소, 후기 답글 초안(번호)
 4. 📌 내일 먼저 할 일(못 한 일): 무엇 — 왜 / 조치 / 대표님 할 일
 5. 내일 일정, 금요일이면 부수입 기회 2개(옛 작업 0-2)
 6. 승인하실 것(번호) — "'1번 해줘'처럼 답장"
+
+## 대표님이 이 세션에 답장하면
+- "S번호 올려" → CHANNELS.md 맨 끝 승인 처리대로 그 초안을 바로 게시(PC 브라우저 연결 시) 또는 status approved. "S번호 빼/○○ 바꿔" → rejected·수정. "B번호 ○○ 바꿔" → 아직 임시저장 전이면 draft 를 고치고, 이미 임시저장됐으면 fix-notes 에 남기고 대표님께 "임시저장 글에서 직접 고치시거나 다음 글부터 반영"이라고 답한다.

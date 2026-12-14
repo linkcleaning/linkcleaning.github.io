@@ -3,11 +3,12 @@
 
 ## 순서 (끝날 때마다 commit·push, 거부되면 pull --rebase)
 0. **어제 못 한 일**: carry.json 에서 이 근무가 할 수 있는 것부터 처리.
+0-1. **승인된 SNS 초안 먼저**: sns-drafts.json 의 approved 를 게시(CHANNELS.md 맨 끝).
 1. **아침 보고 today.json**(옛 작업 1): 캘린더(읽기만)·날씨·제주 소식. 목록 칸은 배열. status.report.
-2. **링크클린 블로그(화·금만)**: 초안 **2편**을 draft-queue.json 에(형식 옛 작업 1·aside 연동). 사진함(photobox.json) 먼저, 그림은 tools/brand_style 생성기, 영상은 ba_maker/reel_maker, `python3 _src/ai-secretary/tools/boss_check.py --queue ai-secretary/data/draft-queue.json` ✓ 이면 publish:true. 이사·입주·준공 순서 글은 crossCheck 필수. status.blog.
+2. **링크클린 블로그(화·금만)**: CHANNELS.md 링크클린 5줄 + 표준 샘플 구조로 초안 **2편**을 draft-queue.json 에(형식 옛 작업 1·aside 연동). 사진함(photobox.json) 먼저, 그림은 tools/brand_style 생성기, 영상은 ba_maker/reel_maker, `python3 _src/ai-secretary/tools/boss_check.py --queue ai-secretary/data/draft-queue.json` ✓ 이면 publish:true(= 내일 08:00 어사이드가 **임시저장**, 발행은 대표님). 이사·입주·준공 순서 글은 crossCheck 필수. status.blog.
 3. **입찰(평일)·지원사업(월·수·금)**: 옛 작업 2·2-2. bids.json·grants.json. status.bids·grants.
-4. **링크클린 스레드 1편**(옛 작업 3): PC 크롬, 프로필 /@linkcleaning 확인. 먼저 지난 글 3편 조회·좋아요·댓글을 threads-posted.json 에 기록(빈칸 금지). THREADS_PLAYBOOK 12/14 새 틀: 첫 줄 현장 장면·반전, 경험으로 단정, **끝 질문 금지**, '~래/~대' 인용 금지, 실사진 1~2장, 링크·전화·해시태그 금지. 30분 뒤 답글(send_later). status.threads 에 전문·주소.
-5. **살림기록소 아침 글**(옛 작업 6): 내장 브라우저, /@linkdole2026 확인, salim.json morning. posted.morning. status.salimmorning.
+4. **링크클린 스레드 1편 — 초안만**(12/14 개편: 게시는 대표님 승인 후): 프로필 /@linkcleaning 에서 지난 글 숫자만 읽고, 먼저 지난 글 3편 조회·좋아요·댓글을 threads-posted.json 에 기록(빈칸 금지). THREADS_PLAYBOOK 12/14 새 틀: 첫 줄 현장 장면·반전, 경험으로 단정, **끝 질문 금지**, '~래/~대' 인용 금지, 실사진 1~2장, 링크·전화·해시태그 금지. 글은 게시하지 않고 sns-drafts.json 에 초안(channel linkclean-threads, when 오늘 낮). status.threads 에 "초안 S번호"+전문.
+5. **살림기록소 아침 글 — 초안만**: salim.json morning 을 sns-drafts.json 에(channel salim-threads, account linkdole2026). status.salimmorning "초안 S번호".
 6. **이웃 댓글 3~5개**(옛 작업 5): 장사 티·링크 금지, 맞팔 안 함. status.neighbors.
 7. **구글 순위 기록**(옛 작업 4): google.json 만 기록. 하락 회의는 하지 않는다(월요일에만 한 줄 원인·조치).
 8. **부속실·수행비서·세무·놓친 전화**(옛 작업 7~10): 각 한 줄. 건강 수치·전화번호는 공개 파일 금지.
@@ -16,8 +17,11 @@
 매일 순위 하락 회의, 월요일 교과서 점검·해외 정찰·색인 기록(정찰 근무 몫), 비서실장 대화창 기록 새로 고치기.
 
 ## 보고 (PushNotification 1번 + SendUserMessage 1번, 짧게)
-1. **💰📊 숫자 한 줄**: metrics.json 어제 칸 — "블로그 N · 스레드 N(조회 N·좋아요 N) · 쿠팡 글 N/2 클릭 N 구매 N · 쇼핑커넥트 N".
+1. **📊 어제 숫자**: metrics.json — 채널별 발행·조회·링크 클릭·문의 4가지만(CHANNELS.md).
 2. 오늘·내일 일정, 📞 놓친 전화(뒤 4자리), 🧾 세무 마감(해당 날만), 🧳 동선.
-3. 비서실이 올린 것: 글 전문·주소(링크클린 스레드, 살림 아침 글, 블로그 초안 제목).
+3. **📝 발행 전 확인 N편**(블로그 임시저장 대기 + SNS 초안 S번호 목록) + https://linkcleaning.github.io/ai-secretary/review.html — "S번호 올려"로 승인. 어제 게시된 것은 주소.
 4. 🌙 어젯밤(night-report.json), ✈️ 항공권(화·금 flight.json 오늘이면).
 5. ❌ 못 한 것: 무엇 — 왜 / 비서실 조치 / 대표님 할 일.
+
+## 대표님이 이 세션에 답장하면
+- "S번호 올려" → CHANNELS.md 맨 끝 승인 처리대로 그 초안을 바로 게시(PC 브라우저 연결 시) 또는 status approved. "S번호 빼/○○ 바꿔" → rejected·수정. "B번호 ○○ 바꿔" → 아직 임시저장 전이면 draft 를 고치고, 이미 임시저장됐으면 fix-notes 에 남기고 대표님께 "임시저장 글에서 직접 고치시거나 다음 글부터 반영"이라고 답한다.
