@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>발행 전 확인 · 링크 미래전략실</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F1A2B">
+<style>
+  :root{--ink:#1B2433;--bg:#F3F1EC;--card:#fff;--line:#E3DED4;--mute:#7A7468;--lc:#FF6A00;--ek:#D77C67;--sa:#1F9D55}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  header{position:sticky;top:0;z-index:5;background:#0F1A2B;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:2px 0 0;font-size:12.5px;opacity:.75}
+  .tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+  .tabs button{flex:none;border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.12);color:#fff}
+  .tabs button.on{background:#fff;color:#0F1A2B}
+  main{max-width:640px;margin:0 auto;padding:12px 12px 80px}
+  .how{background:#FFF7E6;border:1px solid #F1DDB5;border-radius:14px;padding:10px 12px;font-size:13.5px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+  .head{display:flex;gap:12px;padding:12px;cursor:pointer;align-items:center}
+  .no{flex:none;width:38px;height:38px;border-radius:12px;color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+  .thumb{flex:none;width:64px;height:64px;border-radius:12px;background:#ddd center/cover}
+  .ht{flex:1;min-width:0}
+  .ht b{display:block;font-size:15.5px;line-height:1.4}
+  .ht small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+  .warn{display:inline-block;background:#FDE8E8;color:#B3261E;border-radius:6px;padding:1px 6px;font-size:11.5px;font-weight:700;margin:2px 4px 0 0}
+  .ok{background:#E6F4EA;color:#1E7A3C}
+  .post{display:none;border-top:1px solid var(--line);padding:18px 16px 22px;font-size:16px}
+  .open .post{display:block}
+  .post h2.t{font-size:21px;line-height:1.45;margin:0 0 14px}
+  .post p{margin:0;min-height:1em}
+  .post .gap{height:14px}
+  .post h3{font-size:19px;margin:18px 0 6px}
+  .post h4{font-size:17px;margin:14px 0 4px}
+  .post img,.post video{display:block;width:100%;border-radius:10px;margin:10px 0}
+  .cap{font-size:12px;color:var(--mute);text-align:center;margin-top:-4px}
+  .post .o{color:var(--c)}
+  .post .h{background:color-mix(in srgb,var(--c) 18%,#fff)}
+  .post table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+  .post td,.post th{border:1px solid var(--line);padding:6px;text-align:center}
+  .post th{background:color-mix(in srgb,var(--c) 12%,#fff)}
+  .post blockquote{margin:10px 0;padding:6px 12px;border-left:4px solid var(--c);background:#FAF8F4}
+  .miss{border:2px dashed #E5383B;color:#B3261E;border-radius:10px;padding:10px;font-size:13.5px;margin:10px 0;text-align:center}
+  .shop{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;margin:10px 0;background:#FAFAF7}
+  .shop i{font-style:normal;font-size:30px}
+  .tags{color:#3B6FD8;font-size:13.5px;margin-top:16px}
+  .say{margin-top:16px;background:#F1F5FF;border-radius:12px;padding:10px 12px;font-size:13.5px}
+  .empty{text-align:center;color:var(--mute);padding:40px 0}
+  .v{position:fixed;right:8px;bottom:6px;font-size:10px;opacity:.35}
+</style>
+</head>
+<body>
+<header>
+  <h1>📝 발행 전 확인</h1>
+  <p>블로그 3곳의 발행 대기 글 · 눌러서 실제 글처럼 보기</p>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main>
+  <div class="how">고칠 게 있으면 Claude 비서실 대화에 <b>“2번 제목 바꿔”, “3번 빼”</b>처럼 번호로 말씀해 주세요. 말씀이 없으면 정해진 시간에 그대로 발행돼요.</div>
+  <div id="list"></div>
+</main>
+<div class="v">v1</div>
+<script>
+const BASE='./data/';
+const BLOG={linkclean:{name:'링크클린',c:'#FF6A00',when:'화·금 08:00 발행'},ek:{name:'이케이클린',c:'#D77C67',when:'월·수·금 다음 날 08:00 발행'},salim:{name:'살림기록소',c:'#1F9D55',when:''}};
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const inl=s=>esc(s).replace(/!!(.+?)!!/g,'<b class="o">$1</b>').replace(/==(.+?)==/g,'<b class="h">$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const url=u=>{u=typeof u==='object'&&u?u.url:u;if(!u)return'';u=String(u);if(/^https?:/.test(u))return u.replace(/^https:\/\/linkcleaning\.github\.io\/ai-secretary\//,'./');return u.replace(/^ai-secretary\//,'./').replace(/^data\//,'./data/')};
+const kst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+let ALL=[],TAB='all';
+
+function render(p,photos,video,shop){
+  const lines=String(p.body||'').split('\n');let h='',tbl=[];const warns=[];
+  const flush=()=>{if(!tbl.length)return;const rows=tbl.filter(r=>!/^\|\s*-/.test(r)).map(r=>r.replace(/^\||\|$/g,'').split('|'));h+='<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i?`<td>${inl(c.trim())}</td>`:`<th>${inl(c.trim())}</th>`).join('')+'</tr>').join('')+'</table>';tbl=[]};
+  for(const raw of lines){const l=raw.trimEnd();
+    if(/^\|/.test(l)){tbl.push(l);continue}flush();
+    let m;
+    if(!l.trim()){h+='<div class="gap"></div>';continue}
+    if(m=l.match(/^\[(?:그림|사진)\s*(\d+)[^\]]*\]/)){const ph=photos[+m[1]-1];if(ph&&url(ph)){h+=`<img loading="lazy" src="${url(ph)}">`;if(ph.caption)h+=`<div class="cap">${esc(ph.caption)}</div>`}else{h+=`<div class="miss">⚠️ 그림 ${m[1]} 없음 — 이대로면 이 줄은 지워져요</div>`;warns.push('그림 빠짐')}continue}
+    if(/^\[영상/.test(l)){if(video&&url(video))h+=`<video src="${url(video)}" controls playsinline preload="metadata"></video>`;else{h+='<div class="miss">⚠️ 영상 없음</div>';warns.push('영상 없음')}continue}
+    if(m=l.match(/^\[상품:\s*([^\]]+)\]/)){h+=`<div class="shop"><i>🛒</i><div><b>${esc(m[1])}</b><br><small>발행 때 상품 사진 카드가 들어가요(쇼핑커넥트 링크)</small></div></div>`;continue}
+    if(/^\[/.test(l)){h+=`<div class="miss">⚠️ 자리표시 글씨: ${esc(l)}</div>`;warns.push('자리표시');continue}
+    if(/^#[^#\s]/.test(l)){h+=`<div class="miss">⚠️ 본문 해시태그 줄: ${esc(l)}</div>`;warns.push('해시태그 줄');continue}
+    if(m=l.match(/^###\s*(.*)/)){h+=`<h4>${inl(m[1])}</h4>`;continue}
+    if(m=l.match(/^##\s*(.*)/)){h+=`<h3>${inl(m[1])}</h3>`;continue}
+    if(m=l.match(/^>\s*(.*)/)){h+=`<blockquote>${inl(m[1])}</blockquote>`;continue}
+    if(m=l.match(/^-\s+(.*)/)){h+=`<p>• ${inl(m[1])}</p>`;continue}
+    h+=`<p>${inl(l)}</p>`}
+  flush();
+  if(video&&url(video)&&!/\[영상/.test(p.body||''))h=`<video src="${url(video)}" controls playsinline preload="metadata"></video>`+h;
+  if(shop&&!/\[상품:/.test(p.body||''))h+=`<div class="shop"><i>🛒</i><div><b>${esc(shop.name||shop.query)}</b><br><small>글에 나온 물건 — 발행 때 상품 사진 카드</small></div></div>`;
+  return{h,warns};
+}
+
+function card(x,i){
+  const B=BLOG[x.kind];const {h,warns}=render(x,x.photos,x.video,x.shop);
+  const tags=(Array.isArray(x.tags)?x.tags:[]).map(t=>'#'+esc(t)).join(' ');
+  const w=warns.length?[...new Set(warns)].map(s=>`<span class="warn">${s}</span>`).join(''):'<span class="warn ok">이상 표시 없음</span>';
+  return `<div class="item" style="--c:${B.c}" id="p${i}">
+   <div class="head" onclick="this.parentNode.classList.toggle('open')">
+    <div class="no" style="background:${B.c}">${i}</div>
+    <div class="thumb" style="background-image:url('${x.thumb||''}')"></div>
+    <div class="ht"><b>${esc(x.title)}</b><small>${B.name} · ${esc(x.when)}</small>${w}</div></div>
+   <div class="post">${x.thumb?`<img src="${x.thumb}">`:''}<h2 class="t">${esc(x.title)}</h2>${h}<div class="tags">${tags}</div>
+    <div class="say">고칠 것이 있으면 “<b>${i}번</b> ○○ 바꿔”라고 말씀해 주세요.</div></div></div>`;
+}
+
+async function load(){
+  const today=kst();const out=[];
+  try{const d=await (await fetch(BASE+'draft-queue.json?'+Date.now())).json();
+    for(const it of d.items||[]){if(['published','dropped','failed','saved','cancelled'].includes(it.status))continue;if(!it.publish&&!it.hold)continue;
+      const kind=/ekclean/.test(it.blog||'')?'ek':'linkclean';
+      const ph=(it.photos||[]);out.push({kind,title:it.title,body:it.body,tags:it.tags,photos:ph,video:it.video,thumb:url(it.cover||ph[0]),when:(it.publish?BLOG[kind].when:'검사 중 — 고친 뒤 발행')+(it.hold?' · 보류 메모 있음':''),sort:'1'+(it.id||'')})}}catch(e){}
+  try{const d=await (await fetch(BASE+'homepan.json?'+Date.now())).json();
+    for(const it of d.items||[]){if(!it.date||it.date<=today||it.dropped)continue;
+      const im=it.images||[];out.push({kind:'salim',title:it.title,body:it.body,tags:it.tags,photos:im,video:it.video,shop:it.shop,thumb:url(im[0]),when:it.date.slice(5).replace('-','/')+' 글 · 순서대로 15:30 발행(이미 예약된 글일 수 있음)',sort:'2'+it.date})}}catch(e){}
+  out.sort((a,b)=>a.sort<b.sort?-1:1);ALL=out;draw();
+}
+function draw(){
+  const tabs=[['all','전체'],['linkclean','링크클린'],['ek','이케이클린'],['salim','살림기록소']];
+  document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';draw()">${n} ${k==='all'?ALL.length:ALL.filter(x=>x.kind===k).length}</button>`).join('');
+  const L=ALL.map((x,i)=>[x,i+1]).filter(([x])=>TAB==='all'||x.kind===TAB);
+  document.getElementById('list').innerHTML=L.length?L.map(([x,i])=>card(x,i)).join(''):'<div class="empty">발행 대기 글이 없어요</div>';
+  if(location.hash){const el=document.querySelector(location.hash);if(el){el.classList.add('open');el.scrollIntoView()}}
+}
+load();
+</script>
+</body>
+</html>

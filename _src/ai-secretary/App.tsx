@@ -3613,6 +3613,7 @@ function CallsTab({ hub, hasPin, toast, onOpenSettings, onAddDeal }: { hub: HubD
 }
 
 const DRAWER_APPS: { name: string; url: string; ic: string; d: string }[] = [
+  { name: '📝 발행 전 확인', url: './review.html', ic: '📝', d: '블로그 3곳 발행 대기 글 미리보기(번호로 수정 지시)' },
   { name: '부속실·건강', url: './?action=health', ic: '💊', d: '약 체크·걸음·혈압·한마디' },
   { name: '살림 블로그 글', url: './homepan.html', ic: '🏠', d: '홈판용 살림 글·그림 복사(월·수·금)' },
   { name: '전략기획실', url: './office.html', ic: '🏛️', d: '비서실 지시·비서실장 대화' },
