@@ -4335,7 +4335,7 @@ function CarryBox({ today }: { today: string }) {
           <li key={i} className={x.state === 'done' ? 'cr-done' : x.state === 'fail' ? 'cr-fail' : ''}>
             <span className="cr-ic">{x.state === 'done' ? '✅' : x.state === 'fail' ? '⚠️' : '⏳'}</span>
             <span className="cr-body">
-              <b>{x.title}</b>{x.state !== 'done' && daysOf(x.since) >= 2 && <span className="cr-why" style={{ color: daysOf(x.since) >= 3 ? '#B42318' : undefined, fontWeight: 800 }}> · {daysOf(x.since)}일째{daysOf(x.since) >= 3 ? ' 🚨' : ''}</span>}
+              <b>{x.title || (x as { what?: string }).what || x.key}</b>{x.state !== 'done' && daysOf(x.since) >= 2 && <span className="cr-why" style={{ color: daysOf(x.since) >= 3 ? '#B42318' : undefined, fontWeight: 800 }}> · {daysOf(x.since)}일째{daysOf(x.since) >= 3 ? ' 🚨' : ''}</span>}
               {x.state === 'done' ? (
                 <span> · {x.at ? `${x.at} ` : ''}처리함{x.result ? ` — ${x.result}` : ''}</span>
               ) : (
