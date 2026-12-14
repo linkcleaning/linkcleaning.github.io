@@ -43,6 +43,7 @@
   .post th{background:color-mix(in srgb,var(--c) 12%,#fff)}
   .post blockquote{margin:10px 0;padding:6px 12px;border-left:4px solid var(--c);background:#FAF8F4}
   .miss{border:2px dashed #E5383B;color:#B3261E;border-radius:10px;padding:10px;font-size:13.5px;margin:10px 0;text-align:center}
+  .jump{display:block;margin:10px 0 2px;padding:13px;border-radius:12px;background:#03C75A;color:#fff;text-align:center;font-weight:800;text-decoration:none}.jump.dark{background:#191919}
   .shop{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;margin:10px 0;background:#FAFAF7}
   .shop i{font-style:normal;font-size:30px}
   .tags{color:#3B6FD8;font-size:13.5px;margin-top:16px}
@@ -115,7 +116,7 @@ function card(x,i){i=x.code;
     <div class="thumb" style="background-image:url('${x.thumb||''}')"></div>
     <div class="ht"><b>${esc(x.title)}</b><small>${B.name} · ${esc(x.when)}</small>${w}</div></div>
    <div class="post">${x.kind==='sns'?(x.photos||[]).map(u=>`<img loading="lazy" src="${url(u)}">`).join(''):(x.thumb?`<img src="${x.thumb}">`:'')}<h2 class="t">${esc(x.title)}</h2>${x.titles&&x.titles.length?`<div class="say" style="margin:0 0 12px"><b>제목 후보</b><br>${x.titles.map((t,k)=>`${k+1}. ${esc(t)}${k===0?' ← 임시저장 제목':''}`).join('<br>')}${x.golden3?`<br><small>${x.mainKw?'메인: '+esc(x.mainKw)+' · ':''}황금키워드: ${x.golden3.map(esc).join(' · ')}</small>`:''}</div>`:''}${x.conti?`<div class="say" style="margin:0 0 12px;background:#FFF4EC"><b>🎬 영상 콘티 — 포맷 ${esc(x.conti.format)}</b><br>첫 1.5초: ${esc(x.conti.hook)}<br>${(x.conti.cuts||[]).map((c,k)=>`${k+1}컷 ${esc(c)}`).join('<br>')}${x.conti.product?'<br>연결 상품: '+esc(x.conti.product):''}${x.conti.service?'<br>연결: '+esc(x.conti.service):''}</div>`:''}${h}<div class="tags">${tags}</div>${x.titles&&x.titles.length?gem(x,i):''}${x.comment?`<div class="shop"><i>💬</i><div><b>첫 댓글</b><br><small>${esc(x.comment)}</small></div></div>`:''}
-    <div class="say">${x.kind==='sns'?`올리려면 “<b>${i} 올려</b>”, 빼려면 “${i} 빼”, 고치려면 “${i} ○○ 바꿔”`:`네이버 블로그 앱 → 임시저장 글에서 열어 발행하세요. 고칠 것은 “<b>${i}</b> ○○ 바꿔”`}</div></div></div>`;
+    <div class="say">${x.kind==='sns'?`올리려면 “<b>${i} 올려</b>”, 빼려면 “${i} 빼”, 고치려면 “${i} ○○ 바꿔”`:`네이버 블로그 앱 → 임시저장 글에서 열어 발행하세요. 고칠 것은 “<b>${i}</b> ○○ 바꿔”`}</div>${x.kind!=='sns'?'<a class="jump" href="https://m.blog.naver.com/" target="_blank" rel="noreferrer">📝 네이버 블로그 열기 → 임시저장 글</a>':(x.ch==='place'?'<a class="jump dark" href="https://new.smartplace.naver.com/" target="_blank" rel="noreferrer">📍 스마트플레이스 관리 열기</a>':'')}</div></div>`;
 }
 
 async function load(){
@@ -129,7 +130,7 @@ async function load(){
       const im=it.images||[];out.push({kind:'salim',mainKw:it.mainKw,conti:(it.video||{}).conti,titles:it.titles,golden3:it.golden3,title:it.title,body:it.body,tags:it.tags,photos:im,video:it.video,shop:it.shop,thumb:url(im[0]),when:it.date.slice(5).replace('-','/')+' 글 · 15:30에 네이버 임시저장 → 블로그 앱에서 발행',sort:'2'+it.date})}}catch(e){}
   try{const d=await (await fetch(BASE+'sns-drafts.json?'+Date.now())).json();
     for(const it of d.items||[]){if(!['pending','approved'].includes(it.status))continue;
-      out.push({kind:'sns',code:'S'+it.no,title:(it.text||'').split('\n')[0].slice(0,40),body:it.text,photos:(it.images||[]),thumb:url((it.images||[])[0]),comment:it.comment,when:(CH[it.channel]||it.channel)+(it.account?' @'+it.account:'')+' · '+(it.status==='approved'?'✅ 승인됨 — 다음 근무가 게시':'승인 대기 — "S'+it.no+' 올려"')+(it.when?' · 권장 '+it.when:''),sort:'0'+String(it.no).padStart(5,'0')})}}catch(e){}
+      out.push({kind:'sns',ch:it.channel,code:'S'+it.no,title:(it.text||'').split('\n')[0].slice(0,40),body:it.text,photos:(it.images||[]),thumb:url((it.images||[])[0]),comment:it.comment,when:(CH[it.channel]||it.channel)+(it.account?' @'+it.account:'')+' · '+(it.status==='approved'?'✅ 승인됨 — 다음 근무가 게시':'승인 대기 — "S'+it.no+' 올려"')+(it.when?' · 권장 '+it.when:''),sort:'0'+String(it.no).padStart(5,'0')})}}catch(e){}
   let b=0;out.sort((a,b)=>a.sort<b.sort?-1:1);out.forEach(x=>{if(!x.code)x.code='B'+(++b)});ALL=out;draw();
 }
 function draw(){

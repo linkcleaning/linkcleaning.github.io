@@ -3902,6 +3902,114 @@ interface DayReport { date?: string; at?: string; headline?: string; done?: stri
  *  🔔 알림함 · 📣 오늘 나간 홍보 (대표님 11/19: "여기서 모든 정보·회사 홍보·소식 알림을")
  * ========================================================= */
 const goCard = (id: string) => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+/* 12/14 대표님: 현장에서 한 손으로 — 원터치 문자 복사 · 네이버 바로가기 · 지난 기록 접기 */
+const QT_KEY = 'sec_quick_texts_v1';
+interface QuickText { id: string; title: string; text: string; alts?: { label: string; text: string }[] }
+const QT_DEFAULT: QuickText[] = [
+  {
+    id: 'review', title: '⭐ 링크클린 리뷰 부탁 문자', text: '',
+    alts: [
+      { label: '제주시점', text: '안녕하세요, 링크클린입니다.\n오늘 청소 맡겨 주셔서 감사합니다.\n혹시 마음에 안 드시는 곳이 있으면 이 번호로 편하게 말씀해 주세요. 바로 다시 봐 드리겠습니다.\n괜찮으셨다면 네이버에 짧은 후기 한 줄 남겨 주시면 큰 힘이 됩니다.\n▶ https://m.place.naver.com/place/1564342189/review/visitor\n링크클린 064-763-4545' },
+      { label: '서귀포점', text: '안녕하세요, 링크클린입니다.\n오늘 청소 맡겨 주셔서 감사합니다.\n혹시 마음에 안 드시는 곳이 있으면 이 번호로 편하게 말씀해 주세요. 바로 다시 봐 드리겠습니다.\n괜찮으셨다면 네이버에 짧은 후기 한 줄 남겨 주시면 큰 힘이 됩니다.\n▶ https://m.place.naver.com/place/37742213/review/visitor\n링크클린 064-763-4545' },
+    ],
+  },
+  { id: 'ek', title: '🏢 이케이클린 기관·상가 상담 안내', text: '안녕하세요, 이케이클린입니다.\n문의 주셔서 감사합니다.\n저희는 여성기업으로, 관공서·상가·사무실 정기 청소와 준공·입주 청소를 하고 있습니다.\n현장 위치와 면적(평수), 원하시는 청소 범위와 날짜를 알려 주시면 견적을 정리해 보내 드리겠습니다.\n여성기업 확인서와 사업자등록증 등 필요한 서류는 말씀해 주시면 바로 보내 드립니다.\n이케이클린 050-6744-1126' },
+  { id: 'biz', title: '🧾 사업자 정보·입금 계좌', text: '링크클린 사업자 정보 안내드립니다.\n상호: 링크클린\n사업자등록번호: 687-54-00154\n입금 계좌: (은행) (계좌번호) (예금주)\n입금 후 문자 주시면 확인해 드리겠습니다.\n링크클린 064-763-4545' },
+];
+function QuickTextsCard({ toast }: { toast: (m: string) => void }) {
+  const [saved, setSaved] = useState<Record<string, string>>(() => { try { return JSON.parse(localStorage.getItem(QT_KEY) || '{}') || {}; } catch { return {}; } });
+  const [alt, setAlt] = useState<Record<string, number>>({});
+  const [edit, setEdit] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const keyOf = (q: QuickText) => (q.alts ? `${q.id}:${alt[q.id] ?? 0}` : q.id);
+  const textOf = (q: QuickText) => saved[keyOf(q)] ?? (q.alts ? q.alts[alt[q.id] ?? 0].text : q.text);
+  const store = (k: string, v: string | null) => {
+    const n = { ...saved }; if (v == null) delete n[k]; else n[k] = v;
+    setSaved(n); try { localStorage.setItem(QT_KEY, JSON.stringify(n)); } catch { /* 저장 실패해도 화면은 유지 */ }
+  };
+  return (
+    <section className={card}>
+      <SectionTitle icon={Copy} title="📋 원터치 문자 복사" />
+      <div className="space-y-3">
+        {QT_DEFAULT.map((q) => {
+          const k = keyOf(q); const t = textOf(q); const blank = /\((은행|계좌번호|예금주)\)/.test(t);
+          return (
+            <div key={q.id} className="rounded-2xl bg-[#F2F3F5] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[14px] font-extrabold">{q.title}</p>
+                <button onClick={() => { setEdit(edit === k ? null : k); setDraft(t); }} className="shrink-0 whitespace-nowrap text-[12px] font-bold text-slate-400">{edit === k ? '닫기' : '✏️ 고치기'}</button>
+              </div>
+              {q.alts && (
+                <div className="mt-2 flex gap-1.5">
+                  {q.alts.map((a, i) => (
+                    <button key={i} onClick={() => { setAlt({ ...alt, [q.id]: i }); setEdit(null); }} className={`rounded-full px-3 py-1 text-[12px] font-bold ${(alt[q.id] ?? 0) === i ? 'bg-[#191919] text-white' : 'bg-white text-slate-400'}`}>{a.label}</button>
+                  ))}
+                </div>
+              )}
+              {edit === k ? (
+                <>
+                  <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={7} className="mt-2 w-full rounded-xl border border-[#E9EAEE] bg-white p-2 text-[13px] leading-snug" />
+                  <div className="mt-2 flex gap-2">
+                    <button onClick={() => { store(k, draft); setEdit(null); toast('이 폰에 저장했어요'); }} className="flex-1 rounded-xl bg-[#191919] py-2 text-[13px] font-extrabold text-white">저장</button>
+                    <button onClick={() => { store(k, null); setEdit(null); toast('기본 문구로 되돌렸어요'); }} className="rounded-xl bg-white px-3 py-2 text-[13px] font-bold text-slate-400">처음 문구로</button>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">고친 문구는 이 폰에만 저장돼요(인터넷에 올라가지 않음).</p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 line-clamp-3 whitespace-pre-line text-[12px] leading-snug text-[#45474D]">{t}</p>
+                  {blank && <p className="mt-1 text-[11px] font-bold text-[#B54708]">계좌는 '✏️ 고치기'에서 한 번만 넣어 주세요. 이 폰에만 저장돼요.</p>}
+                  <button onClick={async () => { if (await copyText(t)) toast('복사했어요 — 문자에 붙여넣기 하세요'); else toast('복사가 안 됐어요. 길게 눌러 복사해 주세요'); }} className="mt-2 w-full rounded-xl bg-[#191919] py-2.5 text-[14px] font-extrabold text-cw active:scale-[0.98]">복사</button>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+function NaverJump({ blog = true, place = true }: { blog?: boolean; place?: boolean }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {blog && <a href="https://m.blog.naver.com/" target="_blank" rel="noreferrer" className={`${place ? '' : 'col-span-2 '}rounded-xl bg-[#03C75A] py-2.5 text-center text-[13px] font-extrabold text-white active:scale-[0.98]`}>📝 네이버 블로그 열기</a>}
+      {place && <a href="https://new.smartplace.naver.com/" target="_blank" rel="noreferrer" className={`${blog ? '' : 'col-span-2 '}rounded-xl bg-[#191919] py-2.5 text-center text-[13px] font-extrabold text-white active:scale-[0.98]`}>📍 스마트플레이스 관리 열기</a>}
+    </div>
+  );
+}
+function ArchiveBox({ today }: { today: string }) {
+  const [open, setOpen] = useState(false);
+  const [c, setC] = useState<CarryData | null>(null);
+  useEffect(() => { if (open && !c) fetchAgentJson<CarryData>('carry.json').then((x) => setC(x)); }, [open, c]);
+  const items = c?.items || [];
+  const paused = items.filter((x) => (x.state as string) === 'paused');
+  const done = items.filter((x) => x.state === 'done');
+  return (
+    <div className="space-y-3">
+      <button onClick={() => setOpen(!open)} className="w-full rounded-[18px] border border-[#E9EAEE] bg-white py-3 text-[14px] font-extrabold text-[#45474D] active:scale-[0.99]">
+        {open ? '▲ 지난 기록·보류함 접기' : '🗄 지난 기록·보류함 보기'}
+      </button>
+      {open && (
+        <>
+          {paused.length > 0 && (
+            <section className={card}>
+              <p className="text-[14px] font-extrabold">⏸ 12/31까지 멈춘 일 {paused.length}개</p>
+              <ul className="mt-2 space-y-1.5 text-[12px] leading-snug text-[#45474D]">{paused.map((x, i) => <li key={i}>· <b>{x.title}</b>{x.why ? ` — ${x.why}` : ''}</li>)}</ul>
+              <p className="mt-2 text-[11px] text-slate-400">1월 1일 아침 보고에서 다시 할지 여쭤요.</p>
+            </section>
+          )}
+          {done.length > 0 && (
+            <section className={card}>
+              <p className="text-[14px] font-extrabold">✅ 처리 끝난 '못 한 일' {done.length}개</p>
+              <ul className="mt-2 space-y-1.5 text-[12px] leading-snug text-[#45474D]">{done.map((x, i) => <li key={i}>· <b>{x.title}</b>{x.result ? ` — ${x.result}` : ''}</li>)}</ul>
+            </section>
+          )}
+          <OrdersCard today={today} />
+        </>
+      )}
+    </div>
+  );
+}
 function Section({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div id={id} className="scroll-mt-3 space-y-4">
@@ -3940,6 +4048,7 @@ function ApproveTopCard({ placeNews, ek, today, hubPin, toast }: { placeNews: Pl
           </li>
         ))}
       </ul>
+      <div className="mt-3"><NaverJump blog={false} /></div>
     </section>
   );
 }
@@ -4212,7 +4321,7 @@ function CarryBox({ today }: { today: string }) {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
-  const items = c && c.for && c.for <= today ? c.items || [] : [];
+  const items = (c && c.for && c.for <= today ? c.items || [] : []).filter((x) => x.state !== 'done' && (x.state as string) !== 'paused');
   const daysOf = (d?: string) => (d ? Math.round((Date.parse(today) - Date.parse(d)) / 86400000) + 1 : 0);
   if (!items.length) return null;
   const done = items.filter((x) => x.state === 'done').length;
@@ -5828,6 +5937,18 @@ export default function App() {
     ? Object.values(hub.ledger.data.months[today.slice(0, 7)]).reduce((acc, x) => acc + ((x as HubLedgerBiz)?.sales || 0), 0)
     : null;
   const rankMoves = useMemo(() => rankMovesBetween(ranks, keywords, today, today), [ranks, keywords, today]);
+  // 12/14 대표님: 매출 칸을 직접 눌러 고치기 — 이 폰에만 저장, 직접 넣은 값이 있으면 그걸 보여 줌
+  const [manualSales, setManualSales] = useState<{ m: string; won: number } | null>(() => { try { return JSON.parse(localStorage.getItem('sec_sales_manual') || 'null'); } catch { return null; } });
+  const shownSales = manualSales && manualSales.m === today.slice(0, 7) ? manualSales.won : hubMonthSales;
+  const editSales = () => {
+    const cur = shownSales == null ? '' : String(Math.round(shownSales / 10000));
+    const v = window.prompt(`${Number(today.slice(5, 7))}월 매출을 만원 단위로 적어 주세요 (예: 850)\n비우면 자동 집계로 돌아가요`, cur);
+    if (v == null) return;
+    const n = Number(v.replace(/[^0-9.]/g, ''));
+    const next = v.trim() === '' || !n ? null : { m: today.slice(0, 7), won: Math.round(n * 10000) };
+    setManualSales(next);
+    try { if (next) localStorage.setItem('sec_sales_manual', JSON.stringify(next)); else localStorage.removeItem('sec_sales_manual'); } catch { /* 무시 */ }
+  };
 
   // 날씨 위치: 기본은 휴대폰 현재 위치(자동). 위치 권한이 없으면 설정의 기본 지역으로.
   const [here, setHere] = useLocal<HerePos | null>('here', null);
@@ -6395,9 +6516,9 @@ export default function App() {
 
           {/* 3칸 숫자 */}
           <div className="mt-4 grid grid-cols-4 divide-x divide-[#191919]/10 lux-stat rounded-[20px] bg-white/60 py-3 text-center">
-            <button onClick={() => setTab('routine')}>
-              <p className="text-[11px] font-bold text-[#6B6E76]">{mm}월 매출</p>
-              <p className="mt-0.5 text-[16px] font-black tracking-tight">{hubMonthSales == null ? '-' : fmtWon(hubMonthSales)}</p>
+            <button onClick={editSales}>
+              <p className="text-[11px] font-bold text-[#6B6E76]">{mm}월 매출 ✏️</p>
+              <p className="mt-0.5 text-[16px] font-black tracking-tight">{shownSales == null ? '-' : fmtWon(shownSales)}</p>
             </button>
             <button onClick={() => setTab('sales')}>
               <p className="text-[11px] font-bold text-[#6B6E76]">오늘 전화</p>
@@ -6476,7 +6597,6 @@ export default function App() {
                   <ApproveTopCard placeNews={placeNews} ek={ekData} today={today} hubPin={hubPin} toast={toast} />
                   <InboxCard status={agentStatus} bids={bids} grants={grants} dayRep={dayRep} agent={agent} placeNews={placeNews} ek={ekData} today={today} />
                   <DayReportCard rep={dayRep} today={today} />
-                  <OrdersCard today={today} />
                   <MeetingCard today={today} />
                 </div>
                 <Section id="sec-work" label="📋 오늘 비서실 보고">
@@ -6500,10 +6620,12 @@ export default function App() {
                 <Section id="sec-naver" label="📲 네이버에 대표님이 올릴 것">
                   <PlaceNewsCard data={placeNews} toast={toast} hubPin={hubPin} />
                   <EkCard data={ekData} toast={toast} today={today} hubPin={hubPin} />
+                  <NaverJump />
                 </Section>
                 <Section id="sec-money" label="📋 입찰·공고">
                   <BidsCard bids={bids} today={today} />
                 </Section>
+                <ArchiveBox today={today} />
               </>
             }
             bottom={null && (
@@ -6521,6 +6643,7 @@ export default function App() {
           />
         )}
         {tab === 'routine' && <MoneyTab hub={hub} hasPin={!!hubPin} today={today} onOpenSettings={() => setShowSettings(true)} stats={salesStats} grants={grants} salim={salim} goBrief={() => setTab('brief')} exec={<ExecBrief stats={salesStats} moves={rankMoves} goTab={setTab} deals={deals} setDeals={setDeals} setTarget={(w) => setSettings((p) => ({ ...p, monthlyTarget: w }))} today={today} toast={toast} />} />}
+        {tab === 'sales' && <QuickTextsCard toast={toast} />}
         {tab === 'sales' && <CallsTab hub={hub} hasPin={!!hubPin} toast={toast} onOpenSettings={() => setShowSettings(true)} onAddDeal={(c) => {
                     const d = new Date(c.t);
                     const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
