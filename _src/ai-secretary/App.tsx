@@ -2882,7 +2882,7 @@ function FailBox({ it }: { it: { note?: string; detail?: string; fix?: FailFix }
     </div>
   );
 }
-interface SecJob { key: string; label: string; who: string; when: string }
+interface SecJob { key: string; keys?: string[]; label: string; who: string; when: string }
 type SecGroup = 'write' | 'find' | 'report';
 const SEC_GROUP: Record<string, SecGroup> = { report: 'report', dayreport: 'report', google: 'find', bids: 'find', grants: 'find', keywords: 'find', rankmeeting: 'find', appcare: 'find', sidejobs: 'find', aside: 'find', scout: 'find', aivis: 'find', aitodo: 'write' };
 const secGroupOf = (k: string): SecGroup => SEC_GROUP[k] ?? 'write';
@@ -2892,34 +2892,20 @@ const SEC_GROUPS: { g: SecGroup; title: string }[] = [
   { g: 'find', title: '🔎 찾기·조사' },
 ];
 function secJobsFor(date: string): SecJob[] {
+  // 12/14 대표님 "일일 작업 21건 → 핵심 10건 이내(12/31까지)": 현장(링크클린·이케이클린)·살림기록소 핵심만. 부수 작업(구글 순위·회의·AI 노출·정찰·개인 블로그·칼럼·동네 페이지·뉴스픽·틱톡 등)은 12/31까지 멈춤
   const [y, m, d] = date.split('-').map(Number);
   const wd = new Date(y, m - 1, d).getDay(); // 0=일
+  const wk = wd >= 1 && wd <= 5;
   const jobs: SecJob[] = [{ key: 'report', label: '아침 보고서', who: '비서실장 한정호', when: '07:17' }];
-  jobs.push({ key: 'blog', label: '블로그 초안', who: '홍보수석 한정민', when: '07:17' });
-  jobs.push({ key: 'threads', label: '아침 스레드 게시', who: '소통수석 김기훈', when: '07:17' });
-  if (wd === 2 || wd === 5) jobs.push({ key: 'tip', label: '청소팁 카드', who: '홍보수석실 콘텐츠비서관', when: '13:17' });
-  jobs.push({ key: 'neighbors', label: '스레드 이웃 댓글', who: '소통수석 김기훈', when: '07:17' });
-  jobs.push({ key: 'replies', label: '스레드 댓글 답글', who: '소통수석 김기훈', when: wd >= 1 && wd <= 5 ? '13:17' : '20:47' });
-  jobs.push({ key: 'google', label: '구글 순위 확인', who: '전략수석 최영길', when: '07:17' });
-  jobs.push({ key: 'rankmeeting', label: '순위 하락 회의', who: '전략수석 최영길', when: '07:17' });
-  if (wd >= 1 && wd <= 5) jobs.push({ key: 'bids', label: '입찰·공고 찾기', who: '영업수석실 입찰비서관', when: '07:17' });
-  if (wd === 1 || wd === 4) jobs.push({ key: 'grants', label: '소상공인 지원사업 찾기', who: '영업수석실 지원사업비서관', when: '07:17' });
-  if (wd === 1) jobs.push({ key: 'keywords', label: '주간 키워드 리포트', who: '전략수석 최영길', when: '13:17' });
-  if (wd >= 1 && wd <= 5) jobs.push({ key: 'placenews', label: '플레이스 소식·영상', who: '홍보수석 한정민', when: '13:17' });
-  if (wd === 1 || wd === 4 || date === '2026-11-20') jobs.push({ key: 'aivis', label: 'AI 추천 노출 점검·회의', who: '전략수석 최영길', when: '09:47' });
-  if (wd >= 1 && wd <= 5) jobs.push({ key: 'aitodo', label: 'AI 노출 할 일', who: '전략수석 최영길', when: '13:17' });
-  if (date >= '2026-11-20') jobs.push({ key: 'aside', label: '네이버 블로그 순위 (어사이드)', who: '홍보수석실 블로그 순위 담당', when: '07:43' });
-  if (((wd === 1 || wd === 4) && date >= '2026-11-23') || date === '2026-11-19') jobs.push({ key: 'scout', label: 'AI 도구·자동화 정찰', who: '전략수석실 정보비서관', when: '10:43' });
-  if (wd === 4) jobs.push({ key: 'appcare', label: '앱 점검·정비', who: '전략수석실 앱정비비서관', when: '13:17' });
-  if (wd === 1 || wd === 3 || wd === 5) jobs.push({ key: 'ekpromo', label: '이케이클린 글 준비', who: '홍보수석실 이케이클린 담당', when: '13:17' });
-  if (wd === 2 || wd === 5) jobs.push({ key: 'column', label: '홈페이지 특수 분야 칼럼', who: '전략수석 최영길', when: '13:17' });
-  if ((wd === 1 || wd === 3) && date >= '2026-11-23') jobs.push({ key: 'pblog', label: '개인 구글 블로그 글', who: '홍보수석실 블로그비서관', when: '13:17' });
-  if (wd === 3 || wd === 5) jobs.push({ key: 'areapage', label: '홈페이지 동네 페이지', who: '전략수석 최영길', when: '13:17' });
-  jobs.push({ key: 'coupang', label: '살림기록소 글·릴스 준비', who: '제휴수석 박시은', when: '18:57' });
-  jobs.push({ key: 'dayreport', label: '저녁 하루 보고', who: '비서실장 한정호', when: '18:57' });
-  if (wd === 1 || wd === 3 || wd === 5) jobs.push({ key: 'homepan', label: '살림기록소 블로그 글', who: '제휴수석 박시은', when: '14:47' });
-  if (wd === 2 || wd === 5) jobs.push({ key: 'evening', label: '저녁 6곳 홍보', who: '홍보수석 한정민', when: '20:47' });
-  jobs.push({ key: 'salim', label: '살림기록소 게시·이웃 댓글', who: '제휴수석 박시은', when: '20:47' });
+  jobs.push({ key: 'threads', label: '링크클린 스레드 초안', who: '소통수석 김기훈', when: '07:17' });
+  if (wd === 2 || wd === 5) jobs.push({ key: 'blog', label: '링크클린 블로그 초안', who: '홍보수석 한정민', when: '07:17' });
+  if (wk) jobs.push({ key: 'bids', label: '입찰·공고(참가 가능만)', who: '영업수석실 입찰비서관', when: '07:17' });
+  jobs.push({ key: 'aside', label: '네이버 임시저장·리뷰·문의 숫자(어사이드)', who: '홍보수석실', when: '07:43' });
+  jobs.push({ key: 'salimlink', keys: ['salimlink', 'coupang'], label: '살림 링크 글 초안(핵심 15개)', who: '제휴수석 박시은', when: '12:20' });
+  if (wk) jobs.push({ key: 'place', keys: ['place', 'placenews', 'ekblog', 'ekpromo', 'replies'], label: '낮 근무: 이케이클린 블로그·플레이스 소식·답글', who: '홍보수석 한정민', when: '13:17' });
+  jobs.push({ key: 'homepan', label: '살림 블로그 글 2편', who: '제휴수석 박시은', when: '14:47' });
+  jobs.push({ key: 'dayreport', keys: ['dayreport', 'coupang'], label: '저녁 보고·숫자 비교·살림 내일 준비', who: '비서실장 한정호', when: '18:57' });
+  if (wd === 2 || wd === 5) jobs.push({ key: 'evening', label: '저녁 6곳 홍보 초안', who: '홍보수석 한정민', when: '20:47' });
   return jobs.sort((x, y) => x.when.localeCompare(y.when));
 }
 // 예약 시간이 지났는데 아직 보고가 없으면 '진행 중'(일하는 중), 1시간 반 넘으면 '늦어짐'
@@ -2936,8 +2922,8 @@ function runLabel(when: string, today: string): string {
 }
 
 function secJobState(job: SecJob, status: AgentStatus | null, agent: AgentDaily | null, today: string): 'done' | 'fail' | 'wait' {
-  const it = status && status.date === today ? status.items?.[job.key] : undefined;
-  if (it) return it.done ? 'done' : 'fail';
+  const its = status && status.date === today ? (job.keys || [job.key]).map((k) => status.items?.[k]).filter(Boolean) : [];
+  if (its.length) return its.some((x) => x && x.done) ? 'done' : 'fail';
   // 예전 방식 호환: 아침 보고서·블로그는 today.json 으로 확인
   if (agent && agent.date === today) {
     if (job.key === 'report') return 'done';
@@ -2951,7 +2937,10 @@ interface BidsData { date?: string; updatedAt?: string; note?: string; items?: B
 
 function BidsCard({ bids, today, title = '입찰·공고 비서관', intro, empty }: { bids: BidsData | null; today: string; title?: string; intro?: ReactNode; empty?: string }) {
   const [all, setAll] = useState(false);
-  const items = (bids?.items || []).filter((b) => !b.deadline || b.deadline >= today);
+  // 12/14 대표님: 청소업·여성기업 자격으로 참가할 수 없는 공고(폐기물 처리업 허가·건설업 면허 등)는 숨김
+  const NO = /폐기물\s*(수집|운반|처리)|처리업\s*허가|허가\s*필요|건설업|전문건설|면허\s*필요|정보통신공사|전기공사|소방시설공사|조경|경비업|용역\s*근로자\s*\d{2,}|물품\s*구매|제조/;
+  const OK = /청소|미화|위생|방역|소독|입주|준공|유리창|외벽|유품|특수청소|세척/;
+  const items = (bids?.items || []).filter((b) => (!b.deadline || b.deadline >= today) && !NO.test(`${b.title} ${b.why || ''}`) && OK.test(`${b.title} ${b.why || ''}`));
   const shown = all ? items : items.slice(0, 4);
   const dday = (d?: string) => {
     if (!d) return '';
@@ -5781,6 +5770,7 @@ export default function App() {
   const [agent, setAgent] = useLocal<AgentDaily | null>('agent', null);
   const [agentRanks, setAgentRanks] = useLocal<AgentRanks | null>('agentRanks', null);
   const [agentStatus, setAgentStatus] = useLocal<AgentStatus | null>('agentStatus', null);
+  const [salimClicks, setSalimClicks] = useState<number | null>(null);
   const [bids, setBids] = useLocal<BidsData | null>('bids', null);
   const [grants, setGrants] = useLocal<BidsData | null>('grants', null);
   const [salim, setSalim] = useLocal<SalimStats | null>('salimStats', null);
@@ -6001,6 +5991,14 @@ export default function App() {
       fetchAgentJson<SalimStats>('salim.json').then((x) => x && setSalim({ stats: x.stats }));
       fetchAgentJson<EkData>('ek.json').then((x) => x && x.date && setEkData(x));
       fetchAgentJson<DayReport>('day-report.json').then((x) => x && x.date && setDayRep(x));
+      // 12/14 대표님: 첫 화면에 '살림 클릭수(어제)' — metrics.json 어제 칸(살림 링크 클릭 합)
+      fetchAgentJson<{ days?: Record<string, any> }>('metrics.json').then((x) => {
+        const yd = new Date(Date.now() + 9 * 3600e3 - 864e5).toISOString().slice(0, 10);
+        const dd = x?.days?.[yd]; if (!dd) return setSalimClicks(null);
+        const ch = dd.ch || {}; const a = ch['salim-threads']?.clicks, b = ch['salim-blog']?.clicks, c = dd.coupang?.clicks;
+        const vals = [a, b].filter((v) => typeof v === 'number') as number[];
+        setSalimClicks(vals.length ? vals.reduce((p, q) => p + q, 0) : typeof c === 'number' ? c : null);
+      });
       if (d && d.date) setAgent(d);
       if (r && r.byDate) setAgentRanks(r);
       if (st && st.date) setAgentStatus(st);
@@ -6396,7 +6394,7 @@ export default function App() {
           </div>
 
           {/* 3칸 숫자 */}
-          <div className="mt-4 grid grid-cols-3 divide-x divide-[#191919]/10 lux-stat rounded-[20px] bg-white/60 py-3 text-center">
+          <div className="mt-4 grid grid-cols-4 divide-x divide-[#191919]/10 lux-stat rounded-[20px] bg-white/60 py-3 text-center">
             <button onClick={() => setTab('routine')}>
               <p className="text-[11px] font-bold text-[#6B6E76]">{mm}월 매출</p>
               <p className="mt-0.5 text-[16px] font-black tracking-tight">{hubMonthSales == null ? '-' : fmtWon(hubMonthSales)}</p>
@@ -6412,6 +6410,10 @@ export default function App() {
                 <span className="text-[#14B86A]">▲</span> {rankMoves.filter((m) => m.diff < 0).length}
                 <span className="text-[#F04438]">▼</span>
               </p>
+            </button>
+            <button onClick={() => window.open('./review.html', '_self')}>
+              <p className="text-[11px] font-bold text-[#6B6E76]">살림 클릭(어제)</p>
+              <p className="mt-0.5 text-[16px] font-black tracking-tight">{salimClicks == null ? '-' : salimClicks}</p>
             </button>
           </div>
 

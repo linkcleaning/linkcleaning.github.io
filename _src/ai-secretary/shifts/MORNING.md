@@ -6,11 +6,11 @@
 0-1. **승인된 SNS 초안 먼저**: sns-drafts.json 의 approved 를 게시(CHANNELS.md 맨 끝).
 1. **아침 보고 today.json**(옛 작업 1): 캘린더(읽기만)·날씨·제주 소식. 목록 칸은 배열. status.report.
 2. **링크클린 블로그(화·금만)**: CHANNELS.md 링크클린 5줄 + 표준 샘플 구조로 초안 **2편**을 draft-queue.json 에(형식 옛 작업 1·aside 연동). 사진함(photobox.json) 먼저, 그림은 tools/brand_style 생성기, 영상은 ba_maker/reel_maker, `python3 _src/ai-secretary/tools/boss_check.py --queue ai-secretary/data/draft-queue.json` ✓ 이면 publish:true(= 내일 08:00 어사이드가 **임시저장**, 발행은 대표님). 이사·입주·준공 순서 글은 crossCheck 필수. status.blog.
-3. **입찰(평일)·지원사업(월·수·금)**: 옛 작업 2·2-2. bids.json·grants.json. status.bids·grants.
+3. **입찰(평일)**: 옛 작업 2. bids.json — **청소업·여성기업 자격으로 실제 투찰 가능한 건물위생관리·청소·미화·방역·소독 공고만** 넣는다(폐기물 처리업 허가·건설업 면허·물품 구매 등 참가 불가 공고는 넣지 않음, 대표님 12/14). status.bids. (지원사업 찾기는 12/31까지 멈춤)
 4. **링크클린 스레드 1편 — 초안만**(12/14 개편: 게시는 대표님 승인 후): 프로필 /@linkcleaning 에서 지난 글 숫자만 읽고, 먼저 지난 글 3편 조회·좋아요·댓글을 threads-posted.json 에 기록(빈칸 금지). THREADS_PLAYBOOK 12/14 새 틀: 첫 줄 현장 장면·반전, 경험으로 단정, **끝 질문 금지**, '~래/~대' 인용 금지, 실사진 1~2장, 링크·전화·해시태그 금지. 글은 게시하지 않고 sns-drafts.json 에 초안(channel linkclean-threads, when 오늘 낮). status.threads 에 "초안 S번호"+전문.
 5. **살림기록소 아침 글 — 초안만**: salim.json morning 을 sns-drafts.json 에(channel salim-threads, account linkdole2026). status.salimmorning "초안 S번호".
-6. **이웃 댓글 3~5개**(옛 작업 5): 장사 티·링크 금지, 맞팔 안 함. status.neighbors.
-7. **구글 순위 기록**(옛 작업 4): google.json 만 기록. 하락 회의는 하지 않는다(월요일에만 한 줄 원인·조치).
+6. ~~이웃 댓글~~ — 12/31까지 멈춤(대표님 12/14 "일일 작업 10건 이내").
+7. ~~구글 순위 기록~~ — 12/31까지 멈춤(대표님 12/14).
 8. **부속실·수행비서·세무·놓친 전화**(옛 작업 7~10): 각 한 줄. 건강 수치·전화번호는 공개 파일 금지.
 
 ## 하지 않는 것 (12/13 정리로 뺌)
