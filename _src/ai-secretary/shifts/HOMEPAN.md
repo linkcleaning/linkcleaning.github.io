@@ -1,7 +1,7 @@
 # 🏠 살림 블로그 글 (매일 14:47) — 제휴수석
 > 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`(짧음)를 읽는다. 방법·글 틀이 필요하면 `archive/2026-12-12/shifts/HOMEPAN.md` 의 '2. 글 쓰기(쭌쭌맘 틀)'·'🔠 큰 글씨'·'3. 그림'·'4. 올리기·기록' 절만 참고. 승인·회의·'최우선'·3AI 필수·요일 쉬는 날 문장은 무효.
 
-- **CHANNELS.md 살림기록소 5줄 + 표준 샘플(정해지면) 구조를 그대로** — 아래 줄과 다르면 CHANNELS 가 우선.
+- **CHANNELS.md 살림기록소 5줄 + 표준 샘플(정해지면) 구조를 그대로** — 아래 줄과 다르면 CHANNELS 가 우선. **쓰기 전 🤝 AI 친구 점검**(제목·황금키워드·방향을 제미나이·챗GPT에 — CHANNELS.md, aiCheck 기록, 12/15).
 - 블로그 blog.naver.com/linkdole(살림기록소). 청소·링크클린·회사 이야기 금지.
 - **매일 2편**을 homepan.json items 맨 앞에(PC 발행기가 15:30에 네이버 **임시저장**, 발행은 대표님). 그중 **1편**에 쇼핑커넥트 상품(**salim-15.json 핵심 15개 안에서만**): shop 칸 {query,name,why,card}(card = ai-secretary/data/salim/shopcards/{품목}.jpg 가 있으면 그 전체 주소 https://linkcleaning.github.io/ai-secretary/data/salim/shopcards/... — 12/15 상품 카드 그림, 누르면 상품으로), 본문 첫 줄 "(광고) 이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.", 본문 끝 "## 👇 글에 나온 물건" + `[상품: 이름]` 줄(PC 발행기가 링크 앞 대가성 문구 + 썸네일 링크 카드로 바꿈). 쿠팡 링크는 블로그에 넣지 않는다.
 - 주제: 지금 사람들이 보는 계절 살림(최근 14일 겹침 금지). 제목은 자동완성(suggestqueries.google.com/complete/search?client=firefox&hl=ko&q=)에 그대로 있는 말로 시작, 25자 안쪽, 쉼표 없음.
