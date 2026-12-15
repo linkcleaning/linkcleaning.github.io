@@ -3977,6 +3977,37 @@ function NaverJump({ blog = true, place = true }: { blog?: boolean; place?: bool
     </div>
   );
 }
+/* ✈️ 항공권 지켜보기 — 대표님 12/15 "비서진에 계속 올려줘 볼 수 있게" (flight.json, 화·금 06:43 갱신) */
+interface FlightData { route?: string; updatedAt?: string; change?: string; good?: boolean;
+  best?: { price?: number; total2?: number; dates?: string; stay?: string; airline?: string; direct?: boolean; site?: string; url?: string; times?: string };
+  months?: { m: string; price?: number; site?: string }[]; events?: { name: string; until?: string; what?: string; url?: string; new?: boolean }[] }
+function FlightCard() {
+  const [f, setF] = useState<FlightData | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { fetchAgentJson<FlightData>('flight.json').then((x) => setF(x)); }, []);
+  if (!f || !f.best) return null;
+  const won = (n?: number) => (n ? `${Math.round(n / 1000) / 10}만` : '-');
+  return (
+    <section className={card}>
+      <button onClick={() => setOpen(!open)} className="w-full text-left">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[15px] font-extrabold">✈️ {f.route || '항공권'} · 1월</p>
+          <span className="shrink-0 text-[11px] font-bold text-slate-400">{(f.updatedAt || '').slice(5)} 확인 {open ? '▲' : '▼'}</span>
+        </div>
+        <p className="mt-1 text-[13px] text-[#45474D]">최저 <b className="text-[18px] font-black text-[#191919]">{won(f.best.price)}</b> /1인 · {f.best.dates} {f.best.stay} · {f.best.airline}{f.best.direct ? ' 직항' : ''}{f.change ? <span className="ml-1 text-[11px] font-bold text-[#B54708]">{f.change}</span> : null}</p>
+      </button>
+      {open && (
+        <div className="mt-2 space-y-1.5 text-[12px] leading-snug text-[#45474D]">
+          {(f.months || []).map((m, i) => <p key={i}>· <b>{m.m}</b> {won(m.price)} — {m.site}</p>)}
+          {f.best.times ? <p className="text-slate-400">시간: {f.best.times}</p> : null}
+          {(f.events || []).slice(0, 3).map((e, i) => <p key={i}>🎁 <b>{e.name}</b>{e.until ? ` (~${e.until.slice(5)})` : ''} — {e.what}</p>)}
+          {f.best.url ? <a href={f.best.url} target="_blank" rel="noreferrer" className="mt-1 block rounded-xl bg-[#F2F3F5] py-2 text-center text-[13px] font-extrabold">{f.best.site || '가격'} 보러 가기</a> : null}
+          <p className="text-[11px] text-slate-400">화·금 아침 자동 확인 · 예약·결제는 하지 않아요</p>
+        </div>
+      )}
+    </section>
+  );
+}
 function ArchiveBox({ today }: { today: string }) {
   const [open, setOpen] = useState(false);
   const [c, setC] = useState<CarryData | null>(null);
@@ -6625,6 +6656,7 @@ export default function App() {
                 <Section id="sec-money" label="📋 입찰·공고">
                   <BidsCard bids={bids} today={today} />
                 </Section>
+                <FlightCard />
                 <ArchiveBox today={today} />
               </>
             }
