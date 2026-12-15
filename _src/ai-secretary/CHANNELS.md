@@ -51,6 +51,12 @@
 - 비교 한 줄(매일): "현장 — 발행 N · 문의 N · 리뷰 +N (발행 1건당 문의 0.x) / 살림 — 발행 N · 클릭 N · 구매 N (발행 1건당 클릭 x)" + 일요일엔 7일 합계로 어느 쪽 효율이 나은지 한 줄.
 - 작업량 5:5(현장:살림)는 발행 건수로 본다 — 한쪽이 7일 합계 60%를 넘으면 저녁 보고에 한 줄(근무 수는 12/27까지 그대로).
 
+## 💬 링크클린 카카오 소식 (12/15 대표님 시안 B 확정)
+- 틀: `_src/ai-secretary/templates/kakao-news-b.html` (1080×1800 세로 4장, 따뜻한 크림 바탕·3D 링크클린 캐릭터). 표준 샘플: ai-secretary/data/kakao/2026-12-15-hood-1~4.jpg.
+- 4장 고정: ① "사장님 체크" 질문 한 줄 + 원 안 실제 현장 사진 + 놀란 캐릭터 ② "이런 신호면" 체크 4개 + 생각하는 캐릭터 ③ 실제 작업 현장 전·후 사진(같은 자리가 아니면 "작업 전 · ○○ / 작업 후 · ○○"로 무엇인지 표기, 같은 곳인 척 금지) ④ 주황 상담 카드(사진 한 장 견적 3단계·064-763-4545·톡 버튼) — 4장은 매번 그대로.
+- 글자판만 있는 카드·'v1' 같은 내부 표시·가격·확인 안 된 약속 금지. 사진은 그 업종 실제 현장만(관공서·기업 현장은 이케이클린 몫).
+- 게시는 sns-drafts 초안(channel kakao) → 대표님 "S번호 올려".
+
 ## 🗂 SNS 초안·승인 처리 (sns-drafts.json)
 - 형식: `{"next":N,"items":[{"no":번호(계속 증가),"date","channel":"linkclean-threads|salim-threads|salim-link|place|insta|google|daangn|kakao|youtube","account","text","images":[저장소 경로],"comment":"첫 댓글(링크·대가성 문구)","ref":"place-news 등 원본 id","when":"권장 게시 시각","by":"근무","status":"pending|approved|posted|rejected|expired","postedUrl","postedAt"}]}`. 초안을 넣을 때 no = next, next+1.
 - 대표님이 어느 비서실 대화(이 대화·아침/저녁 보고 대화)에서든 "S3 올려"(또는 "3번 올려")라고 하면: 그 대화가 바로 게시할 수 있으면(PC 크롬·내장 브라우저 연결) 게시 → status posted·postedUrl. 못 하면 status approved 로 두고, **PC를 쓰는 다음 근무(아침·낮·점심·저녁 홍보)가 시작하자마자 approved 를 먼저 게시**한다. 플레이스 소식은 place-news 의 그 글 approval.publish=true 로 바꿔 다음 08:00 어사이드가 올린다.
