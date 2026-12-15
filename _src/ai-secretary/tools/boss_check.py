@@ -4,6 +4,7 @@
 → 글을 저장·발행하기 전에 반드시 이 검사를 돌리고, 하나라도 ✗ 이면 고친 뒤 다시 돌린다. ✗ 가 남은 글은 발행 금지.
 사용:  python3 boss_check.py --title "제목" --body 본문.txt [--kind salim|linkclean|ek|threads] [--images N] [--cover 표지.png]
        python3 boss_check.py --homepan ai-secretary/data/homepan.json [--id ID]   (살림 대기 글 전부)
+🔤 12/16 글부터 kiwipiepy 로 메인 키워드가 본문에 있는지·같은 말 과다 반복을 함께 본다(pip install --break-system-packages kiwipiepy).
 새 지적이 생기면 RULES 에 한 줄 추가한다(날짜·대표님 말 그대로)."""
 import re, sys, json, argparse, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -54,6 +55,32 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     if re.search(r'(?m)^\s*#[^#\s]', body): E.append('본문에 #해시태그 줄 — 12/14 대표님 "바꿔라": 태그는 tags 칸(네이버 태그 입력란)에만')
     if images is not None and images < 1: E.append('사진 0장 — 12/10 "없으면 만들어서라도"')
     return E
+def kiwi_notes(title, body, kws):
+    """🔤 kiwipiepy(형태소 분석, 12/15 대표님 채용) — 황금키워드가 본문에 실제로 들어갔는지, 같은 말 과다 반복.
+    없으면 조용히 넘어감(pip install --break-system-packages kiwipiepy)."""
+    try:
+        from kiwipiepy import Kiwi
+    except Exception:
+        return [], ['ℹ kiwipiepy 없음 — 키워드·반복 검사 건너뜀']
+    import collections
+    k = Kiwi(); E = []; N = []
+    txt = re.sub(r'\[[^\]]*\]', ' ', body or '')
+    nouns = [t.form for t in k.tokenize(txt) if t.tag in ('NNG', 'NNP')]
+    joined = re.sub(r'\s+', '', txt)
+    for i, kw in enumerate([w for w in kws if w][:4]):
+        n = joined.count(re.sub(r'\s+', '', kw))
+        parts = [p for p in re.split(r'\s+', kw) if len(p) > 1]
+        hit = sum(1 for p in parts if p in joined)
+        if n: N.append(f'ℹ 키워드 "{kw}" 본문 {n}번')
+        elif hit == len(parts): N.append(f'ℹ 키워드 "{kw}" 낱말은 모두 있음(붙은 형태 0번)')
+        elif i == 0: E.append(f'메인 키워드 "{kw}" 낱말이 본문에 없음({hit}/{len(parts)}) — 본문에도 자연스럽게 2~4번')
+        else: N.append(f'ℹ 세부 키워드 "{kw}" 낱말 {hit}/{len(parts)}만 본문에 있음')
+    c = collections.Counter(w for w in nouns if len(w) > 1)
+    tot = max(1, sum(c.values()))
+    over = [f'{w}({n})' for w, n in c.most_common(5) if n >= 12 and n / tot > 0.06]
+    if over: N.append('ℹ 많이 반복된 말: ' + ', '.join(over) + ' — 너무 같은 말만 되풀이하면 AI 글처럼 보임')
+    return E, N
+
 def title_plan(x, made):
     """12/14 대표님: 황금키워드 3개(문제 상황+해결 방법+대상) → 제목 후보 3개 → 1번으로 임시저장. 12/15 이후 새 글만 검사."""
     if (made or '') < '2026-12-15': return []
@@ -94,8 +121,10 @@ def check_queue(path, ids=None):
             if '064-763-4545' not in tb or '톡톡' not in tb or '견적' not in tb: E.append('링크클린 유도형 ④(견적 기준 + 064-763-4545 + 톡톡 상담) 빠짐 — 12/14')
             if _re.search(r'셀프', x.get('title', '')): E.append('링크클린 블로그에 셀프 청소법 제목 — 12/14부터 유도형만')
             if _re.search(r'관공서|공공기관|급식실|청사|주민센터|기업\s?사무실', x.get('title', '')): E.append('관공서·공공기관·기업 건은 이케이클린 블로그로 — 12/14 채널 분리')
+        _e, _n = kiwi_notes(x.get('title',''), x.get('body',''), [x.get('mainKw')] + list(x.get('golden3') or [])[:2]) if x['id'][:10] >= '2026-12-16' else ([], [])
+        E += _e
         if not x.get('video'): E.append('영상 없음 — 12/12 21:53 모든 정보 글에 영상(현장 사진 있으면 ba_maker v2, 없으면 reel_maker)')
-        print(('✓ ' if not E else '✗ ') + x['id'] + ' ' + x.get('title', '')); [print('   - ' + e) for e in E]
+        print(('✓ ' if not E else '✗ ') + x['id'] + ' ' + x.get('title', '')); [print('   - ' + e) for e in E]; [print('   ' + n) for n in (_n if x['id'][:10] >= '2026-12-16' else [])]
         bad += bool(E)
     return bad
 
@@ -109,8 +138,9 @@ if __name__ == '__main__':
             if o.id and x['id'] != o.id: continue
             for lab, t, b, im, kw, kw2 in [('대기', x['title'], x['body'], len(x.get('images', [])), x.get('keyword'), x.get('keyword2'))] + ([('수정본', x['revise']['title'], x['revise']['body'], len(x['revise'].get('images', [1])), x['revise'].get('keyword'), x['revise'].get('keyword2'))] if 'revise' in x else []):
                 if not o.id and lab == '대기' and 'origDate' not in x and x['date'] < '2026-12-12': continue
-                e = check(t, b, 'salim', im, kw, kw2) + (title_plan(x, x.get('date')) if lab == '대기' else []); bad += bool(e)
-                print(('✗ ' if e else '✓ ') + f"{x['date']} [{lab}] {t}"); [print('   - ' + s) for s in e]
+                _ke, _kn = kiwi_notes(t, b, [x.get('mainKw')] + list(x.get('golden3') or [])[:2]) if (lab == '대기' and x.get('date','') >= '2026-12-16') else ([], [])
+                e = check(t, b, 'salim', im, kw, kw2) + (title_plan(x, x.get('date')) if lab == '대기' else []) + _ke; bad += bool(e)
+                print(('✗ ' if e else '✓ ') + f"{x['date']} [{lab}] {t}"); [print('   - ' + s) for s in e]; [print('   ' + n) for n in _kn]
     else:
         e = check(o.title, open(o.body).read(), o.kind, o.images); bad = bool(e)
         print('✓ 통과' if not e else '✗ 고칠 것:'); [print(' - ' + s) for s in e]
