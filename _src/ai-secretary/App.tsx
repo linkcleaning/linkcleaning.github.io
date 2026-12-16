@@ -3602,6 +3602,7 @@ function CallsTab({ hub, hasPin, toast, onOpenSettings, onAddDeal }: { hub: HubD
 }
 
 const DRAWER_APPS: { name: string; url: string; ic: string; d: string }[] = [
+  { name: '📖 블로그 글 미리보기', url: './post.html', ic: '📖', d: '사진·영상까지 실제 글처럼 한 편씩' },
   { name: '📝 발행 전 확인', url: './review.html', ic: '📝', d: '블로그 3곳 발행 대기 글 미리보기(번호로 수정 지시)' },
   { name: '부속실·건강', url: './?action=health', ic: '💊', d: '약 체크·걸음·혈압·한마디' },
   { name: '살림 블로그 글', url: './homepan.html', ic: '🏠', d: '홈판용 살림 글·그림 복사(월·수·금)' },
@@ -4055,6 +4056,56 @@ const SEC_LABEL: Record<string, string> = {
   google: '구글 순위', bids: '입찰·공고', grants: '지원사업', keywords: '주간 키워드', rankmeeting: '순위 하락 회의', areapage: '홈페이지 동네 페이지', column: '홈페이지 칼럼', pblog: '개인 블로그', appcare: '앱 정비', dayreport: '저녁 보고', sidejobs: '부수입 리포트',
 };
 /* 대표님 11/21: "메인 위에 내가 승인할 칸을 만들어서 누르면 승인됨이 되면 — 보다가 있는 것도 몰랐어" */
+/* 📖 블로그 글 미리보기 — 사진까지 실제 글처럼 (12/16 대표님 "비서실에서 보기 좋게") */
+type BlogPv = { id: string; kind: 'linkclean' | 'ek' | 'salim'; title: string; cover: string; status: string; ai: 'ok' | 'skip' | 'none'; photos: number };
+function BlogPreviewCard({ today }: { today: string }) {
+  const [list, setList] = useState<BlogPv[] | null>(null);
+  useEffect(() => {
+    const J = (v: any) => { if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return v; } } return v; };
+    const U = (u: any) => { u = u && typeof u === 'object' ? u.url : u; if (!u) return ''; u = String(u); return u.replace(/^https:\/\/linkcleaning\.github\.io\/ai-secretary\//, './').replace(/^ai-secretary\//, './').replace(/^data\//, './data/'); };
+    const cut = new Date(Date.now() + 9 * 3600e3 - 7 * 864e5).toISOString().slice(0, 10);
+    Promise.all([
+      fetch('./data/draft-queue.json?' + Date.now()).then((r) => r.json()).catch(() => ({})),
+      fetch('./data/homepan.json?' + Date.now()).then((r) => r.json()).catch(() => ({})),
+    ]).then(([dq, hp]: any[]) => {
+      const out: BlogPv[] = [];
+      for (const it of dq.items || []) {
+        if (['dropped', 'failed', 'cancelled', 'published'].includes(it.status) || String(it.id).slice(0, 10) < cut) continue;
+        const ph = J(it.photos) || []; const a = J(it.aiCheck);
+        out.push({ id: it.id, kind: /ekclean/.test(it.blog || '') ? 'ek' : 'linkclean', title: it.title, cover: U(it.cover || ph[0]), status: it.status || '', ai: !a ? 'none' : a.skip ? 'skip' : 'ok', photos: ph.length });
+      }
+      for (const it of hp.items || []) {
+        if (it.dropped === true || String(it.id).includes('sample') || String(it.id).slice(0, 10) < cut || it.status === 'published') continue;
+        const ph = J(it.images) || []; const a = J(it.aiCheck);
+        out.push({ id: it.id, kind: 'salim', title: it.title, cover: U(it.cover || ph[0]), status: it.status || '', ai: !a ? 'none' : a.skip ? 'skip' : 'ok', photos: ph.length });
+      }
+      out.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+      setList(out);
+    });
+  }, [today]);
+  if (!list || !list.length) return null;
+  const B = { linkclean: { n: '링크클린', c: '#FF6A00' }, ek: { n: '이케이클린', c: '#D77C67' }, salim: { n: '살림기록소', c: '#1F9D55' } } as const;
+  const st = (s: string) => (s === 'saved' ? ['네이버 임시저장됨', 'ok'] : s === 'pending' ? ['네이버 대기', 'wait'] : [s || '초안', '']);
+  return (
+    <section className={card}>
+      <SectionTitle icon={ClipboardList} title="📖 이번 주 블로그 글" right={<a href="./post.html" className="bpv-all">전체 보기 ›</a>} />
+      <p className="bpv-lead">사진을 누르면 실제 블로그처럼 사진·영상·키워드·AI 친구 점검까지 한 번에 보여요.</p>
+      <div className="bpv-row">
+        {list.map((x) => { const [sl, sc] = st(x.status); return (
+          <a key={x.id} href={'./post.html?id=' + encodeURIComponent(x.id)} className="bpv-tile">
+            <div className="bpv-im" style={{ backgroundImage: x.cover ? `url('${x.cover}')` : undefined }} />
+            <div className="bpv-tx">
+              <p className="bpv-who" style={{ color: B[x.kind].c }}>{B[x.kind].n} · {Number(x.id.slice(5, 7))}/{Number(x.id.slice(8, 10))} · 사진 {x.photos}장</p>
+              <p className="bpv-t">{x.title}</p>
+              <p className="bpv-chips"><span className={sc}>{sl}</span><span className={x.ai === 'ok' ? 'ok' : 'no'}>{x.ai === 'ok' ? 'AI 친구 점검 완료' : 'AI 친구 점검 못 함'}</span></p>
+            </div>
+          </a>
+        ); })}
+      </div>
+    </section>
+  );
+}
+
 function ApproveTopCard({ placeNews, ek, today, hubPin, toast }: { placeNews: PlaceNewsData | null; ek: EkData | null; today: string; hubPin: string; toast: (m: string) => void }) {
   const recent = (d?: string) => !!d && d <= today && daysBetween(d, today) <= 3;
   const rows: { id: string; place: 'jeju' | 'seogwipo' | 'ek'; label: string; title: string; body: string; photos: string[]; date: string }[] = [];
@@ -6625,6 +6676,7 @@ export default function App() {
             top={
               <>
                 <div id="sec-top" className="space-y-4">
+                  <BlogPreviewCard today={today} />
                   <ApproveTopCard placeNews={placeNews} ek={ekData} today={today} hubPin={hubPin} toast={toast} />
                   <InboxCard status={agentStatus} bids={bids} grants={grants} dayRep={dayRep} agent={agent} placeNews={placeNews} ek={ekData} today={today} />
                   <DayReportCard rep={dayRep} today={today} />
