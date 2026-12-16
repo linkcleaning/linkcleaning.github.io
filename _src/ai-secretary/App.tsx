@@ -3603,6 +3603,7 @@ function CallsTab({ hub, hasPin, toast, onOpenSettings, onAddDeal }: { hub: HubD
 
 const DRAWER_APPS: { name: string; url: string; ic: string; d: string }[] = [
   { name: '📖 블로그 글 미리보기', url: './post.html', ic: '📖', d: '사진·영상까지 실제 글처럼 한 편씩' },
+  { name: '🗓 비서실 하루 흐름', url: './routine.html', ic: '🗓', d: '시간표·블로그가 올라가는 순서·대표님 할 일 한눈에' },
   { name: '📝 발행 전 확인', url: './review.html', ic: '📝', d: '블로그 3곳 발행 대기 글 미리보기(번호로 수정 지시)' },
   { name: '부속실·건강', url: './?action=health', ic: '💊', d: '약 체크·걸음·혈압·한마디' },
   { name: '살림 블로그 글', url: './homepan.html', ic: '🏠', d: '홈판용 살림 글·그림 복사(월·수·금)' },
@@ -4089,7 +4090,7 @@ function BlogPreviewCard({ today }: { today: string }) {
   return (
     <section className={card}>
       <SectionTitle icon={ClipboardList} title="📖 이번 주 블로그 글" right={<a href="./post.html" className="bpv-all">전체 보기 ›</a>} />
-      <p className="bpv-lead">사진을 누르면 실제 블로그처럼 사진·영상·키워드·AI 친구 점검까지 한 번에 보여요.</p>
+      <p className="bpv-lead">사진을 누르면 실제 블로그처럼 사진·영상·키워드·AI 친구 점검까지 한 번에 보여요. <a href="./routine.html" className="bpv-all">🗓 비서실 하루 흐름 ›</a></p>
       <div className="bpv-row">
         {list.map((x) => { const [sl, sc] = st(x.status); return (
           <a key={x.id} href={'./post.html?id=' + encodeURIComponent(x.id)} className="bpv-tile">
