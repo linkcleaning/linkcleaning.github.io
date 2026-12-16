@@ -71,7 +71,7 @@
 <div class="bar"><a href="./post.html" id="back">☰ 목록</a><span class="who" id="who"></span><a href="./">🏠 비서실</a></div>
 <div id="app"><p style="padding:40px;text-align:center;color:#8B95A1">불러오는 중…</p></div>
 <div class="toast" id="toast">복사했어요</div>
-<div class="v">v2</div>
+<div class="v">v3</div>
 <script>
 const BASE='./data/';
 const BLOG={linkclean:{n:'링크클린 블로그',c:'#FF6A00'},ek:{n:'이케이클린 블로그',c:'#D77C67'},salim:{n:'살림기록소 블로그',c:'#1F9D55'}};
@@ -98,11 +98,13 @@ async function getAll(){
 }
 function statusChip(x){
   const s=x.status;
-  if(s==='saved')return'<span class="chip ok">네이버 임시저장됨 → 대표님 발행</span>';
   if(s==='published')return'<span class="chip ok">발행됨</span>';
+  if(okd(x))return'<span class="chip ok">🚀 대표님 확인 — 어사이드가 차례로 발행</span>';
+  if(s==='saved')return'<span class="chip ok">네이버 임시저장됨 · 확인 대기</span>';
   if(s==='pending')return'<span class="chip no">아직 네이버에 안 들어감(어사이드 대기)</span>';
   return s?`<span class="chip">${esc(s)}</span>`:'';
 }
+const okd=x=>{const a=J(x.approval);return a&&typeof a==='object'&&a.bossOk};
 function aiChip(a){if(!a)return'<span class="chip no">AI 친구 점검 없음</span>';if(a.skip)return'<span class="chip no">AI 친구 점검 못 함</span>';return'<span class="chip ok">AI 친구 점검 완료</span>'}
 
 function list(all){
@@ -181,12 +183,14 @@ function one(all,id){
     <div class="kw">세부 ${kws.map(k=>`<span>${esc(k)}</span>`).join('')||'-'}</div>
     <ol>${tl.map(t=>`<li class="${t===x.title?'pick':''}">${esc(t)}${t===x.title?' ← 지금 제목':''}</li>`).join('')}</ol></div>
    ${aiBox(x.aiCheck)}
+   ${okd(x)||x.status==='published'?'':`<button class="copy" id="go" style="background:#1E7A3C">🚀 이 글 올려 주세요 (복사해서 Claude에게)</button>`}
    <button class="copy" id="cp">📋 제미나이·챗GPT에 물어볼 글 복사</button>
    <article>${body(x)}</article>
    ${tags?`<div class="tags">${tags}<br><small style="color:#8B95A1">↑ 태그는 네이버 '태그' 칸에만 들어가요(본문엔 없음)</small></div>`:''}
    ${facts.length?`<div class="end">📚 확인한 자료: ${facts.map(f=>f.source?`<a href="${esc(f.source)}" target="_blank">${esc((f.used||'').slice(0,24))}…</a>`:'').join(' · ')}</div>`:''}
    <div class="nav"><a class="${prev?'':'off'}" href="?id=${prev?encodeURIComponent(prev.id):''}">← 이전 글</a><a href="./post.html">목록</a><a class="${next?'':'off'}" href="?id=${next?encodeURIComponent(next.id):''}">다음 글 →</a></div>`;
   document.getElementById('cp').onclick=()=>{navigator.clipboard.writeText(gemText(x)).then(()=>toast('복사했어요 — 제미나이에 붙여 넣으세요'),()=>toast('복사가 안 됐어요'))};
+  const g=document.getElementById('go');if(g)g.onclick=()=>{navigator.clipboard.writeText(`블로그 올려: ${x.id} (${x.title})`).then(()=>toast('복사했어요 — Claude 대화에 붙여 보내 주세요'),()=>toast('복사가 안 됐어요'))};
   scrollTo(0,0);
 }
 
