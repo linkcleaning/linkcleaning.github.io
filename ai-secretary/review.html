@@ -126,7 +126,7 @@ async function load(){
       const kind=/ekclean/.test(it.blog||'')?'ek':'linkclean';
       const ph=(it.photos||[]);out.push({kind,mainKw:it.mainKw,conti:(it.video||{}).conti,titles:it.titles,golden3:it.golden3,title:it.title,body:it.body,tags:it.tags,photos:ph,video:it.video,thumb:url(it.cover||ph[0]),when:(it.status==='saved'?'✅ 네이버 임시저장됨 — 블로그 앱 임시저장 글에서 확인 후 발행':(it.publish?BLOG[kind].when:'검사 중'))+(it.hold&&it.status!=='saved'?' · 보류 메모 있음':''),sort:'1'+(it.id||'')})}}catch(e){}
   try{const d=await (await fetch(BASE+'homepan.json?'+Date.now())).json();
-    for(const it of d.items||[]){if(!it.date||it.date<today||it.dropped)continue;
+    for(const it of d.items||[]){if(!it.date||it.date<today||it.dropped===true)continue;
       const im=it.images||[];out.push({kind:'salim',mainKw:it.mainKw,conti:(it.video||{}).conti,titles:it.titles,golden3:it.golden3,title:it.title,body:it.body,tags:it.tags,photos:im,video:it.video,shop:it.shop,thumb:url(im[0]),when:it.date.slice(5).replace('-','/')+' 글 · 15:30에 네이버 임시저장 → 블로그 앱에서 발행',sort:'2'+it.date})}}catch(e){}
   try{const d=await (await fetch(BASE+'sns-drafts.json?'+Date.now())).json();
     for(const it of d.items||[]){if(!['pending','approved'].includes(it.status))continue;
