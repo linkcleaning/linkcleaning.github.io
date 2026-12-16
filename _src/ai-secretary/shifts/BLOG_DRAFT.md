@@ -1,0 +1,27 @@
+# ✍️ 블로그 초안 근무 (월·화·수·금 06:41 · ☁️ 클라우드 — PC 꺼져도 돈다)
+> 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`·`CHANNELS.md` 를 읽는다. 글 틀·형식이 필요하면 `archive/2026-12-12/shifts/MORNING.md`(링크클린)·`archive/2026-12-12/shifts/MIDDAY.md`(이케이클린)의 블로그 절만 참고.
+> 12/17 대표님 개편: "재고가 쌓이지 않게 1편씩", "초안 작성과 자체 점검은 PC가 꺼져 있어도 클라우드에서 먼저". 이 근무는 PC를 쓰지 않는다.
+
+## 오늘 쓸 글 (요일로 정함, 각 **1편만**)
+- **화·금 → 링크클린 1편**(blog.naver.com/linkcleaning): 12/14 전화 문의 유도형 — Before → 일반 청소로 안 되는 이유 → 장비·약품 After → 견적 기준(사진 견적·무리한 추가금 없음)+전화 064-763-4545·톡톡. 지역+업종 키워드. 가정·상가·식당·특수청소만(관공서·기업 글 금지).
+- **월·수·금 → 이케이클린 1편**(blog.naver.com/ekclean): 관공서·공공기관·학교 급식실·기업·사무실 청소. 다정한 상담 말투, 링크클린 사진·문장·번호 섞지 않기. 카테고리 "🧹 현장 이야기 > 입주·이사청소".
+- 금요일은 두 블로그 1편씩 = 2편. 목·토·일은 쓰지 않고 끝낸다(살림 글은 HOMEPAN 근무).
+- **재고 확인 먼저**: draft-queue.json 에서 그 블로그의 아직 발행 안 된 글(status pending·saved, dropped 제외)이 **3편 이상**이면 새로 쓰지 않는다 — status 에 "대기 글 N편 — 대표님 확인 기다림"만 남긴다.
+
+## 쓰는 법
+1. 제목: CHANNELS.md 순서대로 `golden3`(실제 검색어 '문제+해결+대상' 3개) → `titles` 후보 3개(쉼표·느낌표·과장·'12년' 금지, 25자 안쪽) → 1번을 `title`. 검색수는 `tools/kw_volume.py`(키 파일이 PC에만 있어 클라우드에선 못 쓰면 자동완성 suggestqueries 로 확인, mainKw 옆에 "검색수: PC 꺼짐" 표시).
+2. 사진: `ai-secretary/data/photobox.json` 에서 그 업체(brand) 사진 중 usedBy 가 비어 있는 것(이미 얼굴·번호판 가림 처리된 사진만 저장소에 있음). 쓴 사진은 usedBy 에 글 id. 사진이 없으면 tools/brand_style 생성기 그림으로 쓰고 보고에 "현장 사진 없음".
+3. 영상: ba_maker/reel_maker 로 전후 영상 1개(못 만들면 비워 두고 글은 쓴다).
+4. 본문 규칙: 한 줄 한 문장, 해시태그 줄·명함/지도 자리표시 글씨 금지(태그는 tags 칸), 확인된 사실만.
+
+## ☁️ 자체 점검 (클라우드에서 끝까지)
+- `python3 _src/ai-secretary/tools/one_sentence.py` 와 `python3 _src/ai-secretary/tools/boss_check.py --queue ai-secretary/data/draft-queue.json` ✓.
+- 처음 보는 검토자 1명(Agent)에게 글만 주고 점수·가장 약한 항목을 받아 고친다 → approval.chief {score, memo}.
+- 사실 확인 1번(가격·숫자·법·안전 문장 출처) → approval.check.
+- 🤝 AI 친구(제미나이·챗GPT) 점검은 PC 브라우저가 필요하다 → 여기서는 `aiCheck: {"skip": "클라우드 작성 — PC가 켜지면 낮 근무가 덧붙임(미리보기의 복사 버튼으로 대표님도 확인 가능)"}`.
+- 통과하면 `publish: true`(= 어사이드가 임시저장). **발행은 대표님 확인(approval.bossOk) 뒤** 어사이드가 블로그별 하루 1편.
+
+## 기록
+- draft-queue.json items 끝에 추가(id `YYYY-MM-DD-blog` / `YYYY-MM-DD-ek-blog`, blog, profile 직장|이케이클, mainKw, golden3, titles, title, tags, category, cover, photos[{url,caption}], body, video, aiCheck, approval, publish, status "pending").
+- status.json(date 가 오늘이 아니면 새로) items.blog / items.ekblog = {done, at, note 메인 키워드, detail 제목+미리보기 주소 https://linkcleaning.github.io/ai-secretary/post.html?id=글id}.
+- commit "블로그 초안 {M/D}" + attribution → push(거부되면 pull --rebase). 알림·메시지 없음(07:17 아침 보고가 보고).

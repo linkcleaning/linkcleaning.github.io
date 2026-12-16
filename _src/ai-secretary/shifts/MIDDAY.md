@@ -2,7 +2,7 @@
 > 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`(짧음)를 읽는다. 방법(게시·첨부·로그인 확인·데이터 형식)이 필요하면 `archive/2026-12-12/shifts/MIDDAY.md` 의 같은 이름 작업 절만 찾아 읽는다. 그 안의 승인·회의·'최우선'·3AI 필수·line.json 문장은 무효.
 
 ## 순서 — 위에서부터, 1~4가 끝나기 전에는 5를 하지 않는다
-1. **이케이클린 블로그(월·수·금)**(옛 작업 D, 15:30 전 push): 12/14 관공서·공공기관·학교 급식실·기업·사무실 청소 글은 이케이클린 몫(링크클린에 안 씀). CHANNELS.md 이케이클린 5줄 + 표준 샘플(정해지면) 구조로 초안 **2편**을 draft-queue.json 에(publish:true = 다음 날 08:00 어사이드가 **임시저장**, 대표님 확인 뒤 어사이드가 블로그별 하루 1편 발행 — 12/17). 이케이클린 고정 스타일(베이지·코랄, tools/brand_style)·사진함 이케이클린 사진·영상(ba_maker/reel_maker)·boss_check ✓ → publish:true. 링크클린 사진·캐릭터·번호 섞지 않기. **카테고리는 당분간 "🧹 현장 이야기 > 입주·이사청소" 하나로 몰기**(플레이스 블로그 연결 조건: 한 카테고리에 글 3개 이상 + 6개월 안 1개 — 대표님 12/13 연결 시도 실패), 3개 넘으면 저녁 보고에 "플레이스에 블로그 연결 가능" 한 줄. status.ekblog. **쓰기 전 🤝 AI 친구 점검**(제목·황금키워드·방향을 제미나이·챗GPT에 — CHANNELS.md, aiCheck 기록, 12/15).
+1. ~~이케이클린 블로그 초안~~ — 12/17부터 06:41 ☁️ 블로그 초안 근무가 1편씩 쓴다. 대신 **🤝 AI 친구 점검 덧붙이기**(PC 브라우저): 오늘·어제 클라우드 초안 중 aiCheck 가 skip 인 글(링크클린·이케이클린 draft-queue, 살림 homepan)의 제목·황금키워드·방향을 제미나이·챗GPT에 물어 aiCheck {gemini, chatgpt, adopted, at} 로 채우고, 제목을 바꿔야 하면 titles·title 만 고친다(이미 임시저장된 글은 fix-notes 에만).
 0. **승인된 SNS 초안 먼저**: sns-drafts.json approved 게시(CHANNELS.md 맨 끝).
 2. **플레이스 소식 — 초안만**: 4곳 중 오늘 차례, 사진 1장 이상(없으면 표지 카드), PLACES.md. place-news.json 에 approval.publish:false 로 넣고 sns-drafts.json 에 초안(channel place, ref). 대표님 승인 시 publish:true. status.place "초안 S번호".
 3. **답글**(우리 글에 달린 댓글 답글은 지금처럼 — 개편 대상 아님): 스레드 내 글 댓글 답글(옛 작업 R), 리뷰 답글 초안(옛 작업 H). status.replies·reviews.
