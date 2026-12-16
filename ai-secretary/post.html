@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>블로그 글 미리보기 · 링크 미래전략실</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--ink:#191F28;--mute:#8B95A1;--line:#EEF0F3;--bg:#fff;--soft:#F7F8FA;--c:#FF6A00}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{font:17px/1.8 "Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;max-width:680px;margin:0 auto}
+  .bar{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+       display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+  .bar a,.bar button{font:inherit;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--soft);border:0;border-radius:999px;padding:7px 12px}
+  .bar .who{flex:1;font-size:13px;font-weight:800;color:var(--c);text-align:center}
+  /* 목록 */
+  .list{padding:14px}
+  .list h1{font-size:22px;margin:6px 2px 2px}
+  .list p.s{color:var(--mute);font-size:13.5px;margin:0 2px 14px}
+  .tile{display:block;text-decoration:none;color:inherit;border-radius:18px;overflow:hidden;background:var(--soft);margin:0 0 16px}
+  .tile .im{aspect-ratio:16/10;background:#e9ecef center/cover}
+  .tile .tx{padding:12px 14px 14px}
+  .tile b{display:block;font-size:17.5px;line-height:1.45}
+  .tile small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+  .chip{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;margin:6px 4px 0 0;background:#fff}
+  .chip.ok{color:#1E7A3C;background:#E6F4EA}.chip.no{color:#B3261E;background:#FDE8E8}
+  /* 한 편 보기 */
+  .cover{width:100%;display:block}
+  .head{padding:18px 18px 6px}
+  .cat{font-size:13px;color:var(--c);font-weight:800}
+  h1.t{font-size:25px;line-height:1.4;margin:6px 0 10px;letter-spacing:-.02em}
+  .meta{font-size:13px;color:var(--mute)}
+  .box{margin:14px 16px;border-radius:16px;background:var(--soft);padding:14px 16px;font-size:14.5px;line-height:1.65}
+  .box h3{margin:0 0 6px;font-size:15px}
+  .box ol{margin:4px 0 0;padding-left:20px}
+  .box li.pick{font-weight:800}
+  .box .kw span{display:inline-block;background:#fff;border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font-size:13.5px}
+  .ai p{margin:6px 0 0}
+  .ai .who{font-weight:800}
+  .ai.skip{background:#FFF4E5}
+  article{padding:8px 18px 10px}
+  article p{margin:0;min-height:1em}
+  article .gap{height:16px}
+  article h2{font-size:21px;line-height:1.45;margin:26px 0 8px;padding-left:10px;border-left:4px solid var(--c)}
+  article h3{font-size:18px;margin:18px 0 6px}
+  article .o{color:var(--c);font-size:1.12em}
+  article .h{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--c) 28%,transparent) 0)}
+  figure{margin:16px -18px 18px}
+  figure img,figure video{display:block;width:100%;background:#f1f3f5}
+  figcaption{font-size:13px;color:var(--mute);text-align:center;padding:6px 18px 0}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+  td,th{border:1px solid #E5E8EB;padding:7px 6px;text-align:center}
+  th{background:color-mix(in srgb,var(--c) 10%,#fff)}
+  blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--c);background:var(--soft)}
+  .miss{border:2px dashed #E5383B;color:#B3261E;border-radius:12px;padding:12px;font-size:14px;margin:12px 0;text-align:center}
+  .tags{padding:4px 18px 8px;color:#3B6FD8;font-size:14.5px;line-height:1.9}
+  .end{margin:10px 16px 18px;font-size:13px;color:var(--mute)}
+  .copy{display:block;width:calc(100% - 32px);margin:6px 16px 10px;border:0;border-radius:14px;padding:14px;font:inherit;font-size:15px;font-weight:800;background:#6E56CF;color:#fff}
+  .nav{display:flex;gap:8px;padding:6px 16px calc(28px + env(safe-area-inset-bottom))}
+  .nav a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:var(--soft);border-radius:14px;padding:13px 8px;font-weight:800;font-size:14.5px}
+  .nav a.off{opacity:.35;pointer-events:none}
+  .v{position:fixed;right:8px;bottom:4px;font-size:9px;color:#c9cdd2}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191F28;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;opacity:0;transition:.2s}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="bar"><a href="./post.html" id="back">☰ 목록</a><span class="who" id="who"></span><a href="./" >비서실</a></div>
+<div id="app"><p style="padding:40px;text-align:center;color:#8B95A1">불러오는 중…</p></div>
+<div class="toast" id="toast">복사했어요</div>
+<div class="v">v1</div>
+<script>
+const BASE='./data/';
+const BLOG={linkclean:{n:'링크클린 블로그',c:'#FF6A00'},ek:{n:'이케이클린 블로그',c:'#D77C67'},salim:{n:'살림기록소 블로그',c:'#1F9D55'}};
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const inl=s=>esc(s).replace(/!!(.+?)!!/g,'<b class="o">$1</b>').replace(/==(.+?)==/g,'<b class="h">$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const U=u=>{u=(u&&typeof u==='object')?u.url:u;if(!u)return'';u=String(u);
+  if(/^https?:/.test(u))return u.replace(/^https:\/\/linkcleaning\.github\.io\/ai-secretary\//,'./');
+  return u.replace(/^ai-secretary\//,'./').replace(/^data\//,'./data/')};
+const cap=u=>(u&&typeof u==='object')?(u.caption||''):'';
+const J=v=>{if(typeof v==='string'){try{return JSON.parse(v)}catch(e){return v}}return v};
+const kst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1400)}
+
+async function getAll(){
+  const out=[];
+  try{const d=await (await fetch(BASE+'draft-queue.json?'+Date.now())).json();
+    for(const it of d.items||[]){if(['dropped','failed','cancelled'].includes(it.status))continue;
+      out.push({id:it.id,kind:/ekclean/.test(it.blog||'')?'ek':'linkclean',status:it.status,...it,photos:J(it.photos)||[],video:J(it.video),aiCheck:J(it.aiCheck),factCheck:J(it.factCheck),body:J(it.body)})}}catch(e){}
+  try{const d=await (await fetch(BASE+'homepan.json?'+Date.now())).json();
+    for(const it of d.items||[]){if(it.dropped===true||String(it.id).includes('sample'))continue;
+      out.push({id:it.id,kind:'salim',status:it.status||'',...it,photos:J(it.images)||[],video:J(it.video),aiCheck:J(it.aiCheck)})}}catch(e){}
+  out.sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  return out;
+}
+function statusChip(x){
+  const s=x.status;
+  if(s==='saved')return'<span class="chip ok">네이버 임시저장됨 → 대표님 발행</span>';
+  if(s==='published')return'<span class="chip ok">발행됨</span>';
+  if(s==='pending')return'<span class="chip no">아직 네이버에 안 들어감(어사이드 대기)</span>';
+  return s?`<span class="chip">${esc(s)}</span>`:'';
+}
+function aiChip(a){if(!a)return'<span class="chip no">AI 친구 점검 없음</span>';if(a.skip)return'<span class="chip no">AI 친구 점검 못 함</span>';return'<span class="chip ok">AI 친구 점검 완료</span>'}
+
+function list(all){
+  document.getElementById('who').textContent='블로그 글 미리보기';
+  document.getElementById('back').style.visibility='hidden';
+  const cut=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
+  const L=all.filter(x=>String(x.id).slice(0,10)>=cut&&x.status!=='published');
+  document.getElementById('app').innerHTML=`<div class="list"><h1>📖 블로그 글 미리보기</h1><p class="s">사진·영상까지 실제 글처럼 보여요. 눌러서 한 편씩 보세요.</p>`+
+   (L.length?L.map(x=>{const B=BLOG[x.kind];const cv=U(x.cover||x.photos[0]);
+    return `<a class="tile" href="?id=${encodeURIComponent(x.id)}"><div class="im" style="background-image:url('${cv}')"></div><div class="tx">
+     <small style="color:${B.c};font-weight:800;margin:0 0 2px">${B.n} · ${esc(String(x.id).slice(5,10).replace('-','/'))}</small><b>${esc(x.title)}</b>${statusChip(x)}${aiChip(x.aiCheck)}</div></a>`}).join(''):'<p class="s">최근 2주 안에 볼 글이 없어요.</p>')+'</div>';
+}
+
+function body(x){
+  const lines=String(x.body||'').split('\n');let h='',tbl=[];
+  const fig=(u,c)=>`<figure><img loading="lazy" src="${U(u)}">${c?`<figcaption>${esc(c)}</figcaption>`:''}</figure>`;
+  const vid=v=>`<figure><video src="${U(v)}" controls playsinline preload="metadata" poster="${U(x.cover)}"></video>${cap(v)?`<figcaption>🎬 ${esc(cap(v))}</figcaption>`:''}</figure>`;
+  const flush=()=>{if(!tbl.length)return;const rows=tbl.filter(r=>!/^\|\s*:?-/.test(r)).map(r=>r.replace(/^\||\|$/g,'').split('|'));
+    h+='<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i?`<td>${inl(c.trim())}</td>`:`<th>${inl(c.trim())}</th>`).join('')+'</tr>').join('')+'</table>';tbl=[]};
+  let usedVideo=false;
+  for(const raw of lines){const l=raw.trimEnd();let m;
+    if(/^\|/.test(l)){tbl.push(l);continue}flush();
+    if(!l.trim()){h+='<div class="gap"></div>';continue}
+    if(m=l.match(/^\[(?:그림|사진)\s*(\d+)\s*:?\s*([^\]]*)\]/)){const ph=x.photos[+m[1]-1];
+      h+=ph&&U(ph)?fig(ph,cap(ph)||m[2]):`<div class="miss">⚠️ 사진 ${m[1]} 없음 — ${esc(m[2])}</div>`;
+      if(+m[1]===1&&x.video&&U(x.video)&&!/\[영상/.test(x.body||'')){h+=vid(x.video);usedVideo=true}continue}
+    if(/^\[영상/.test(l)){h+=x.video&&U(x.video)?vid(x.video):'<div class="miss">⚠️ 영상 없음</div>';usedVideo=true;continue}
+    if(m=l.match(/^\[(명함|지도|상담 ?카드)[^\]]*\]/)){h+=`<div class="miss" style="border-color:#C9CDD2;color:#8B95A1">📍 여기에 ${esc(m[1])}·지도가 들어가요(발행 때 네이버에서)</div>`;continue}
+    if(m=l.match(/^\[상품:\s*([^\]]+)\]/)){h+=`<div class="box">🛒 <b>${esc(m[1])}</b><br><small>발행 때 상품 사진 카드가 들어가요</small></div>`;continue}
+    if(/^\[/.test(l)){h+=`<div class="miss">⚠️ 자리표시 글씨: ${esc(l)}</div>`;continue}
+    if(m=l.match(/^###\s*(.*)/)){h+=`<h3>${inl(m[1])}</h3>`;continue}
+    if(m=l.match(/^##\s*(.*)/)){h+=`<h2>${inl(m[1])}</h2>`;continue}
+    if(m=l.match(/^>\s*(.*)/)){h+=`<blockquote>${inl(m[1])}</blockquote>`;continue}
+    if(m=l.match(/^[-•]\s+(.*)/)){h+=`<p>• ${inl(m[1])}</p>`;continue}
+    h+=`<p>${inl(l)}</p>`}
+  flush();
+  if(x.video&&U(x.video)&&!usedVideo)h=vid(x.video)+h;
+  if(x.shop&&!/\[상품:/.test(x.body||''))h+=`<div class="gap"></div>${x.shop.card?fig(x.shop.card,'글에 나온 물건 — 누르면 상품으로'):''}<div class="box">🛒 <b>${esc(x.shop.name||x.shop.query)}</b></div>`;
+  return h;
+}
+
+function aiBox(a){
+  if(!a)return`<div class="box ai skip"><h3>🤝 AI 친구 점검</h3>이 글은 점검 기록이 없어요.</div>`;
+  if(a.skip)return`<div class="box ai skip"><h3>🤝 AI 친구 점검 — 못 함</h3>${esc(a.skip)}</div>`;
+  const row=(n,v)=>v?`<p><span class="who">${n}</span> ${esc(typeof v==='string'?v:JSON.stringify(v))}</p>`:'';
+  return`<div class="box ai"><h3>🤝 AI 친구 점검 결과</h3>${row('제미나이:',a.gemini)}${row('챗GPT:',a.chatgpt)}${row('트렌드:',a.trend)}${row('✅ 반영한 것:',a.adopted)}</div>`;
+}
+
+function gemText(x){
+  return `[블로그 키워드·제목 검증 요청]
+블로그: ${BLOG[x.kind].n}
+메인 키워드: ${x.mainKw||x.keyword||''}
+세부 황금키워드: ${(x.golden3||x.golden||[]).join(' / ')}
+제목 후보:
+${(x.titles||[x.title]).map((v,k)=>`${k+1}. ${v}`).join('\n')}
+
+질문: 1) 위 황금키워드가 실제로 사람들이 네이버 검색창에 치는 말인지, 더 나은 세부 키워드가 있는지 2) 제목 후보 중 검색에 가장 잘 걸리고 눌러 보고 싶은 것은 몇 번인지, 고친다면 어떻게(쉼표·느낌표·과장 없이) 3) 첫 화면(표지·첫 문장)이 끝까지 읽고 싶게 만드는지`;
+}
+
+function one(all,id){
+  const i=all.findIndex(x=>x.id===id);const x=all[i];
+  if(!x){document.getElementById('app').innerHTML='<p style="padding:40px;text-align:center">이 글을 찾지 못했어요. <a href="./post.html">목록으로</a></p>';return}
+  const B=BLOG[x.kind];document.documentElement.style.setProperty('--c',B.c);
+  document.getElementById('who').textContent=B.n;document.title=x.title+' · 미리보기';
+  const tl=(x.titles&&x.titles.length?x.titles:[x.title]);
+  const kws=(x.golden3||x.golden||[]);
+  const tags=(Array.isArray(x.tags)?x.tags:[]).map(t=>'#'+esc(String(t).replace(/^#/,''))).join(' ');
+  const facts=Array.isArray(x.factCheck)?x.factCheck:[];
+  const prev=all[i+1],next=all[i-1];
+  document.getElementById('app').innerHTML=`
+   ${x.cover?`<img class="cover" src="${U(x.cover)}">`:''}
+   <div class="head"><div class="cat">${esc(x.category||B.n)}</div><h1 class="t">${esc(x.title)}</h1>
+    <div class="meta">${esc(String(x.id).slice(0,10))} 초안 · ${statusChip(x)}</div></div>
+   <div class="box"><h3>🔑 키워드·제목</h3>
+    <div class="kw">메인 <span><b>${esc(x.mainKw||x.keyword||'-')}</b></span></div>
+    <div class="kw">세부 ${kws.map(k=>`<span>${esc(k)}</span>`).join('')||'-'}</div>
+    <ol>${tl.map(t=>`<li class="${t===x.title?'pick':''}">${esc(t)}${t===x.title?' ← 지금 제목':''}</li>`).join('')}</ol></div>
+   ${aiBox(x.aiCheck)}
+   <button class="copy" id="cp">📋 제미나이·챗GPT에 물어볼 글 복사</button>
+   <article>${body(x)}</article>
+   ${tags?`<div class="tags">${tags}<br><small style="color:#8B95A1">↑ 태그는 네이버 '태그' 칸에만 들어가요(본문엔 없음)</small></div>`:''}
+   ${facts.length?`<div class="end">📚 확인한 자료: ${facts.map(f=>f.source?`<a href="${esc(f.source)}" target="_blank">${esc((f.used||'').slice(0,24))}…</a>`:'').join(' · ')}</div>`:''}
+   <div class="nav"><a class="${prev?'':'off'}" href="?id=${prev?encodeURIComponent(prev.id):''}">← 이전 글</a><a href="./post.html">목록</a><a class="${next?'':'off'}" href="?id=${next?encodeURIComponent(next.id):''}">다음 글 →</a></div>`;
+  document.getElementById('cp').onclick=()=>{navigator.clipboard.writeText(gemText(x)).then(()=>toast('복사했어요 — 제미나이에 붙여 넣으세요'),()=>toast('복사가 안 됐어요'))};
+  scrollTo(0,0);
+}
+
+(async()=>{const all=await getAll();const id=new URLSearchParams(location.search).get('id');id?one(all,id):list(all)})();
+</script>
+</body>
+</html>
