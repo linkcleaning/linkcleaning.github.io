@@ -113,7 +113,7 @@ function list(all){
   const cut=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
   const L=all.filter(x=>String(x.id).slice(0,10)>=cut&&x.status!=='published');
   document.getElementById('app').innerHTML=`<div class="list"><h1>📖 블로그 글 미리보기</h1><p class="s">사진·영상까지 실제 글처럼 보여요. 눌러서 한 편씩 보세요.</p>`+
-   (L.length?L.map(x=>{const B=BLOG[x.kind];const cv=U(x.cover||x.photos[0]);
+   (L.length?L.map(x=>{const B=BLOG[x.kind];const cv=U(x.cover)||U(x.photos[0]);
     return `<a class="tile" href="?id=${encodeURIComponent(x.id)}"><div class="im" style="background-image:url('${cv}')"></div><div class="tx">
      <small style="color:${B.c};font-weight:800;margin:0 0 2px">${B.n} · ${esc(String(x.id).slice(5,10).replace('-','/'))}</small><b>${esc(x.title)}</b>${statusChip(x)}${aiChip(x.aiCheck)}</div></a>`}).join(''):'<p class="s">최근 2주 안에 볼 글이 없어요.</p>')+'</div>';
 }
@@ -157,7 +157,7 @@ function gemText(x){
   return `[블로그 키워드·제목 검증 요청]
 블로그: ${BLOG[x.kind].n}
 메인 키워드: ${x.mainKw||x.keyword||''}
-세부 황금키워드: ${(x.golden3||x.golden||[]).join(' / ')}
+세부 황금키워드: ${[].concat(x.golden3||x.golden||[]).join(' / ')}
 제목 후보:
 ${(x.titles||[x.title]).map((v,k)=>`${k+1}. ${v}`).join('\n')}
 
@@ -170,12 +170,12 @@ function one(all,id){
   const B=BLOG[x.kind];document.documentElement.style.setProperty('--c',B.c);
   document.getElementById('who').textContent=B.n;document.title=x.title+' · 미리보기';
   const tl=(x.titles&&x.titles.length?x.titles:[x.title]);
-  const kws=(x.golden3||x.golden||[]);
+  const kws=[].concat(x.golden3||x.golden||[]);
   const tags=(Array.isArray(x.tags)?x.tags:[]).map(t=>'#'+esc(String(t).replace(/^#/,''))).join(' ');
   const facts=Array.isArray(x.factCheck)?x.factCheck:[];
   const prev=all[i+1],next=all[i-1];
   document.getElementById('app').innerHTML=`
-   ${x.cover?`<img class="cover" src="${U(x.cover)}">`:''}
+   ${U(x.cover)?`<img class="cover" src="${U(x.cover)}">`:''}
    <div class="head"><div class="cat">${esc(x.category||B.n)}</div><h1 class="t">${esc(x.title)}</h1>
     <div class="meta">${esc(String(x.id).slice(0,10))} 초안 · ${statusChip(x)}</div></div>
    <div class="box"><h3>🔑 키워드·제목</h3>
