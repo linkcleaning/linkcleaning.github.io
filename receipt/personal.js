@@ -69,7 +69,7 @@ function cardHTML(){
     ${lines().length ? `<ul class="pc-list">${lines().map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
     ${pq.when.trim() ? `<div class="pc-row"><span>작업 가능일</span><b>${esc(pq.when.trim())}</b></div>` : ''}
     ${pq.memo.trim() ? `<div class="pc-memo">${esc(pq.memo.trim())}</div>` : ''}
-    <div class="pc-foot"><div><b>${esc(p.name)}</b>${p.tel ? ` · ${esc(p.tel)}` : ''}<br><span>${d} 발행</span></div>${K.stampImg('pc-stamp')}</div>`;
+    <div class="pc-foot"><div><b>${esc(p.name)}</b>${p.tel ? ` · ${esc(p.tel)}` : ''}<br><span>${d} 발행</span></div>${p.id === 'linkclean' ? '<img class="pc-char" src="char-house.png" alt="">' : ''}</div>`;   // 도장 대신 링크클린 캐릭터(집 모양) — 링크클린일 때만
 }
 function render(){ E$('#p_card').innerHTML = cardHTML(); }
 K.onRerender(render);
