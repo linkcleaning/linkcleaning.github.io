@@ -34,7 +34,7 @@
   textarea, input, select { font-size: 17px !important; }
   .tab-on { color:#0369a1; } .tab-on .tab-dot { opacity:1; }
 </style>
-<script src="/v.js" data-v="v48" defer></script>
+<script src="/v.js" data-v="v49" defer></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased">
 
@@ -618,23 +618,6 @@ function smsHref(noBody) {
   const b = encodeURIComponent(message());
   return isIOS ? `sms:${n}&body=${b}` : `sms:${n}?body=${b}`;
 }
-// 지정한 글을 본문으로 하는 문자 링크 (예약 카드 보낼 때 계좌 정보만 글자로)
-function smsHrefText(text) {
-  const n = digits($('phone').value);
-  if (!text) return `sms:${n}`;
-  const b = encodeURIComponent(text);
-  return isIOS ? `sms:${n}&body=${b}` : `sms:${n}?body=${b}`;
-}
-// 예약 문자 본문에서 계좌 정보 부분만 뽑아 (고객이 복사할 수 있게)
-function cardAccountText() {
-  const lines = (composeFromTpl(curTpl()) || '').split('\n');
-  const start = lines.findIndex(l => l.includes('🏦') || l.includes('계좌'));
-  if (start < 0) return '';
-  let end = start;
-  for (let i = start; i < lines.length; i++) { end = i; if (lines[i].includes('예금주')) break; }
-  return lines.slice(start, end + 1).join('\n').trim();
-}
-
 /* ============ 렌더: 보내기 ============ */
 function renderChips() {
   $('chips').innerHTML = S.templates.map(t => {
@@ -824,7 +807,7 @@ function prebuildPicked() { clearTimeout(_ptTimer); _ptTimer = setTimeout(() => 
 function setDraftFromTpl() { $('draft').value = composeFromTpl(curTpl()); draftDirty = false; $('btnRestore').classList.add('hidden'); renderCount(); }
 function renderCount() {
   const m = message(); const bytes = [...m].reduce((a, c) => a + (c.charCodeAt(0) > 127 ? 2 : 1), 0);
-  const kind = tplImgs(curTpl()).length ? 'MMS(사진)' : bytes > 90 ? 'LMS(장문)' : 'SMS(단문)';
+  const kind = tplImgs(curTpl()).length ? '사진+문구 한 장' : bytes > 90 ? 'LMS(장문)' : 'SMS(단문)';
   $('charInfo').textContent = `${m.length}자 · ${kind}`;
 }
 function renderRecent() {
@@ -910,29 +893,6 @@ $('sendImgs').onclick = e => {
   const b = e.target.closest('[data-pimg]'); if (b) { pickedImg = +b.dataset.pimg; vib(); renderSendImgs(); }
 };
 
-// 사진을 '공유'로 보내기 (붙여넣기 없이 공유창 → 메시지 선택). 안 되면 복사→문자앱으로 대체
-async function shareImage(readyBlob, fname, method, build) {
-  vib();
-  // 1) 공유하기 — 공유창에서 '메시지'를 고르면 사진이 이미 첨부된 채 열림 (붙여넣기 불필요)
-  try {
-    const blob = readyBlob || await build(); // 미리 못 만든 경우 지금 만듦 (이땐 복사로 대체될 수 있음)
-    const file = new File([blob], fname, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file] });
-      record(method);
-      toast('📤 공유창에서 메시지/카톡을 선택하세요', 'ok');
-      return;
-    }
-  } catch (e) { if (e && e.name === 'AbortError') return; } // 사용자가 취소 → 아무 것도 안 함
-  // 2) 공유가 안 되는 경우: 복사 → 문자 앱 열기
-  try {
-    if (!(navigator.clipboard && window.ClipboardItem)) { toast('이 기기는 사진 보내기를 지원하지 않아요', 'err'); return; }
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': readyBlob || build() })]);
-    record(method);
-    toast('📋 복사됨! 문자창을 꾹 눌러 붙여넣으세요', 'ok');
-    location.href = smsHref(true);
-  } catch (e) { toast('보내기에 실패했어요. 다시 시도해 주세요', 'err'); }
-}
 // 사진은 복사 → '문자 앱 열기'를 누르면 번호(+문구)가 채워진 문자창이 열림 → 붙여넣기만
 let _openBody = true;
 const SC_NAME = '링크클린문자';
@@ -940,6 +900,13 @@ function scRender() {
   const on = isIOS && !!S.sc;
   $('btnRunSc').classList.toggle('hidden', !on); $('scHint').classList.toggle('hidden', !on);
   $('btnScSetup').classList.toggle('hidden', !isIOS || !!S.sc);
+  // 단축어를 켜면 ⚡가 주력 — '문자 앱 열기'는 보조 버튼으로 낮춰 헷갈리지 않게
+  const ob = $('btnOpenSms');
+  if (ob) {
+    ob.classList.toggle('bg-brand-600', !on); ob.classList.toggle('text-white', !on); ob.classList.toggle('h-14', !on); ob.classList.toggle('text-[17px]', !on);
+    ob.classList.toggle('bg-slate-100', on); ob.classList.toggle('text-slate-600', on); ob.classList.toggle('ring-1', on); ob.classList.toggle('ring-slate-200', on); ob.classList.toggle('h-12', on); ob.classList.toggle('text-[15px]', on);
+    ob.textContent = on ? '또는 문자 앱에서 직접 붙여넣기' : '💬 문자 앱 열고 붙여넣기';
+  }
   if ($('scState')) $('scState').innerHTML = S.sc ? '<span class="text-emerald-600">✅ 켜짐 — 보낼 때 ⚡ 버튼이 나와요</span>' : '<span class="text-slate-400">꺼짐 — 아직 단축어를 안 만들었어요</span>';
 }
 function scUrl() {
@@ -979,23 +946,6 @@ $('btnShareAll').onclick = async () => {
   await copyThenSheet(ready || pickedBlob(), '사진+문자', false, '사진+문구가 한 장으로 복사되었어요');
 };
 
-if ($('btnImgSms')) $('btnImgSms').onclick = async () => {
-  if (!guard()) return;
-  const imgs = tplImgs(curTpl());
-  if (!imgs.length) { toast('🖼️ 등록된 사진이 없어요. 공통 홍보 사진을 넣어주세요'); if (usesCommon(curTpl())) go('msgs'); else openEditor(curTpl().id); return; }
-  if (!navigator.clipboard || !window.ClipboardItem) { toast("사진 복사를 지원하지 않아요. '📤 공유'를 이용해 주세요", 'err'); return; }
-  vib();
-  try {
-    // iOS Safari는 Promise를 그대로 넘겨야 터치 동작으로 인정됨
-    const item = isIOS ? new ClipboardItem({ 'image/png': toPng(imgs[0]) }) : new ClipboardItem({ 'image/png': await toPng(imgs[0]) });
-    await navigator.clipboard.write([item]);
-    record('사진+문자');
-    $('pasteMore').classList.toggle('hidden', imgs.length < 2);
-    $('pasteSheet').classList.remove('hidden');
-    toast('📋 사진 복사 완료! 문자창에서 꾹 눌러 붙여넣기', 'ok');
-    location.href = smsHref();
-  } catch (e) { toast("사진 복사에 실패했어요. '📤 공유'로 보내 주세요", 'err'); }
-};
 $('btnOpenSms').onclick = () => { location.href = smsHref(!_openBody); };
 $('btnRunSc').onclick = () => { vib(); location.href = scUrl(); }; // 단축어가 클립보드 사진 + 문구를 번호로 바로 전송
 $('btnScSetup').onclick = () => { $('pasteSheet').classList.add('hidden'); $('scSheet').classList.remove('hidden'); };
@@ -1010,28 +960,6 @@ $('draft').addEventListener('focus', () => $('sendBar').classList.add('hidden'))
 $('draft').addEventListener('blur', () => { if (document.querySelector('.tab-page:not(.hidden)')?.id === 'tab-send') $('sendBar').classList.remove('hidden'); });
 // 문자 앱에 갔다 돌아오면 안내 창 자동으로 닫기
 document.addEventListener('visibilitychange', () => { if (!document.hidden) $('pasteSheet').classList.add('hidden'); });
-
-if ($('btnShare')) $('btnShare').onclick = async () => {
-  const text = message(); if (!text) { toast('💬 문자 내용이 비어 있어요', 'err'); return; }
-  const n = digits($('phone').value);
-  if (n.length >= 8 && S.excludes.some(e => digits(e.phone) === n)) { toast('🚫 발송제외 번호예요', 'err'); return; }
-  if (!navigator.share) { copy(text, '공유를 지원하지 않아 문자 내용을 복사했어요'); return; }
-  vib();
-  try {
-    let data = { text };
-    const files = tplImgs(curTpl()).map((u, i) => { const b = dataUrlToBlob(u); return new File([b], `linkclean_${i + 1}.jpg`, { type: b.type }); });
-    if (files.length && navigator.canShare && navigator.canShare({ files })) data = { files, text };
-    await navigator.share(data);
-    if (n.length >= 8) record('공유');
-    toast('📤 공유 완료', 'ok');
-  } catch (e) { if (e?.name !== 'AbortError') toast('공유에 실패했어요', 'err'); }
-};
-async function copy(text, msg) {
-  try { await navigator.clipboard.writeText(text); toast(`📝 ${msg || '문자 내용을 복사했어요'}`, 'ok'); }
-  catch (e) { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast(`📝 ${msg || '문자 내용을 복사했어요'}`, 'ok'); } catch (e2) { toast('복사 실패', 'err'); } ta.remove(); }
-}
-if ($('btnCopy')) $('btnCopy').onclick = () => { vib(); copy(message()); };
 
 /* ============ 문자설정 ============ */
 function renderTplList() {
