@@ -48,6 +48,7 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
                     E.append(f'순서 소제목 아래 번호 순서가 없음 — 12/11 "정확한 내용을 순서대로" ({l[:20]})')
     if kind in ('linkclean', 'ek') and re.search(r'입주청소|이사청소|준공청소', title + body) and re.search(r'어디까지', title + body) and '|' not in body:
         E.append('"어디까지" 글인데 범위 표 없음 — MOVEIN_BANK 2번 표 + 우리 기준 넣기')
+    if '[확인 필요' in (body or ''): E.append('[확인 필요] 표시가 본문에 남음 — 대표님 12/17 수호자: 확인 후 지우거나 그 문장을 빼야 발행 가능')
     if re.search(r'\[(명함|스마트플레이스|지도|사진:|이미지)[^\]]*\]', body): E.append('자리표시 문구([명함 이미지 · 스마트플레이스 지도] 같은 대괄호)가 본문에 남음 — 12/14 대표님 캡처: 발행된 글에 그대로 보임. 지울 것(지도는 placeMap:true 로 어사이드가 넣음)')
     _last=[l.strip() for l in body.split('\n') if l.strip() and not l.strip().startswith(('[','※','👉','(광고)','##'))]
     _q=[l for l in _last[-8:] if re.search(r'[?？]\s*[👇👆🙋😊🤔]*\s*$', l) and re.search(r'여러분|너네|너넨|파예요|파인가요|편이에요|어떻게 하세요|하시나요', l)]
