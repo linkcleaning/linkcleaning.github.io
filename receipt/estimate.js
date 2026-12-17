@@ -168,20 +168,88 @@ E$('#stampDel').addEventListener('click', () => setTimeout(refreshAll, 50));
 function makeBar(id){
   const bar = document.createElement('div'); bar.className = 'bar hidden'; bar.id = id;
   bar.innerHTML = `<button class="btn" data-a="new">새로</button><button class="btn" data-a="png">이미지</button>
-    <button class="btn" data-a="pdf">PDF</button><button class="btn pri" data-a="share">보내기</button>`;
+    <button class="btn" data-a="pdf">PDF</button><button class="btn msg" data-a="msg">💬문자</button><button class="btn pri" data-a="share">보내기</button>`;
   document.body.appendChild(bar);
   return bar;
 }
 // 하단 버튼 동작 연결
-function wireBar(bar, { valid, html, file, text, save, reset }){
+function wireBar(bar, { valid, html, file, text, save, reset, msg }){
   const q = a => bar.querySelector(`[data-a=${a}]`);
+  if(msg) q('msg').onclick = () => valid() && openMsg(msg()); else q('msg').remove();
   q('png').onclick   = e => valid() && busy(e.target, async () => { save(); await share(await makePNG(html()), file('png'), 'image/png', text()); });
   q('pdf').onclick   = e => valid() && busy(e.target, async () => { save(); dl(await makePDF(html()), file('pdf')); });
   q('share').onclick = e => valid() && busy(e.target, async () => { save(); await share(await makePDF(html()), file('pdf'), 'application/pdf', text()); });
   q('new').onclick   = () => { if(confirm('새로 작성할까요?')) reset(); };
 }
 
-window.DocKit = { korLegal, krDate, krDate2, signed, makePDF, makePNG, share, dl, busy, fitPreview, safeName, stampImg,
+/* ---------- 💬 손님에게 카톡·문자 보내기 창 (영수증·견적서·작업완료서·청구서 공용) ---------- */
+const sheet = document.createElement('div'); sheet.id = 'msgSheet';
+sheet.innerHTML = `<div class="ms-panel">
+  <div class="ms-head"><b id="ms_title"></b><button id="ms_close" aria-label="닫기">✕</button></div>
+  <div class="seg mb" id="ms_seg"><button data-v="short">짧게</button><button data-v="long">자세히</button></div>
+  <textarea id="ms_text" rows="12" class="msgbox" data-clr="1"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="btn kakao" id="ms_kakao">카톡으로</button><button class="btn" id="ms_sms">문자로</button><button class="btn" id="ms_copy">복사</button>
+  </div>
+  <button class="btn" id="ms_reset" style="margin-top:8px;font-size:13px;padding:9px">↺ 고친 내용 버리고 다시 만들기</button>
+  <p class="hint" style="text-align:center;margin:8px 0 0">보내기 전에 위 내용을 직접 고쳐도 됩니다.</p>
+</div>`;
+document.body.appendChild(sheet);
+let msgCur = null, msgStyle = LS.get('rc_msg_style', 'short');
+function fillSheet(){
+  document.querySelectorAll('#ms_seg button').forEach(b => b.classList.toggle('on', b.dataset.v === msgStyle));
+  E$('#ms_text').value = msgCur.build(msgStyle);
+}
+function openMsg(opts){
+  msgCur = opts; E$('#ms_title').textContent = opts.title;
+  E$('#ms_seg').style.display = opts.styles ? '' : 'none';
+  fillSheet(); sheet.classList.add('on'); document.body.style.overflow = 'hidden';
+}
+function closeMsg(){ sheet.classList.remove('on'); document.body.style.overflow = ''; }
+E$('#ms_close').onclick = closeMsg;
+sheet.addEventListener('click', e => { if(e.target === sheet) closeMsg(); });
+document.querySelectorAll('#ms_seg button').forEach(b => b.onclick = () => { msgStyle = b.dataset.v; LS.set('rc_msg_style', msgStyle); fillSheet(); });
+E$('#ms_reset').onclick = fillSheet;
+const msgText = () => E$('#ms_text').value.trim();
+async function copyMsg(){
+  try{ await navigator.clipboard.writeText(msgText()); return true; }
+  catch(e){ const t = E$('#ms_text'); t.select(); try{ document.execCommand('copy'); return true; }catch(_){ return false; } }
+}
+E$('#ms_copy').onclick = async () => { if(!msgText()) return; toast(await copyMsg() ? '복사했습니다. 카톡·문자에 붙여 넣으세요' : '길게 눌러 직접 복사해 주세요'); };
+// 카톡: 공유 창에서 카카오톡 선택 (공유 창이 없으면 복사 후 카카오톡 열기)
+E$('#ms_kakao').onclick = async () => {
+  if(!msgText()) return;
+  if(navigator.share){ try{ await navigator.share({ text: msgText() }); return; } catch(e){ if(e.name === 'AbortError') return; } }
+  await copyMsg(); toast('복사했습니다. 카톡 대화방에 붙여 넣으세요'); location.href = 'kakaotalk://';
+};
+// 문자: 문자 앱을 열고 내용 자동 입력 (아이폰·안드로이드 공통)
+E$('#ms_sms').onclick = () => {
+  if(!msgText()) return;
+  const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?';
+  location.href = `sms:${sep}body=${encodeURIComponent(msgText())}`;
+};
+
+// 영수증 탭 문자 (하단 💬문자 버튼)
+function receiptMsg(){
+  const p = prof(), isBill = doc.mode === '청구';
+  const items = doc.items.filter(it => it.name || num(it.price));
+  const who = (doc.customer || '').trim() ? `${doc.customer.trim()}님, ` : '';
+  const L = [`안녕하세요, ${p.name}입니다 😊`, isBill ? `${who}청구 금액 안내드립니다.` : `${who}영수증 내용 보내드립니다.`, ''];
+  if(doc.date) L.push(`■ 날짜 : ${krDate(doc.date)}`);
+  if(items.length === 1) L.push(`■ 내역 : ${items[0].name}`);
+  else { L.push('■ 내역'); items.forEach(it => L.push(`- ${it.name} : ${won(lineAmt(it))}원`)); }
+  L.push(`■ ${isBill ? '청구 금액' : '받은 금액'} : ${won(total())}원`);
+  const acct = (p.accounts || [])[0];
+  if(isBill && acct) L.push(`■ 입금 계좌 : ${acct.bank} ${acct.account} (${acct.holder})`);
+  L.push('', isBill ? '확인하시고 입금 부탁드립니다.\n감사합니다.' : '이용해 주셔서 감사합니다.', `${p.name}${p.tel ? ' ' + p.tel : ''}`);
+  return L.join('\n');
+}
+if(E$('#msgBtn')) E$('#msgBtn').onclick = () => {
+  if(!doc.items.some(it => it.name && num(it.price))){ toast('품목과 단가를 입력해 주세요'); return; }
+  openMsg({ title: doc.mode === '청구' ? '💬 청구 안내 문자' : '💬 영수증 문자 보내기', styles:false, build: receiptMsg });
+};
+
+window.DocKit = { openMsg, korLegal, krDate, krDate2, signed, makePDF, makePNG, share, dl, busy, fitPreview, safeName, stampImg,
   addTab:(name, sec, bar, onShow) => extraTabs[name] = { sec, bar, onShow },
   makeHistory, companySelect, fillCompanies, makeBar, wireBar, onRerender: f => rerenders.push(f) };
 
@@ -290,18 +358,6 @@ sec.innerHTML = `
     <h2>작업범위 · 특이사항</h2>
     <textarea id="e_scope" rows="4" placeholder="- 사무실 바닥 및 구석 청소&#10;- 작업인원 : 3명 (1일 소요)"></textarea>
   </div>
-  <div class="card" id="e_msgCard">
-    <h2>💬 손님에게 카톡·문자로 보내기</h2>
-    <p class="hint" style="margin:-4px 0 10px">개인 손님은 A4 서류 대신 이 문자 한 통이 편합니다. 위에 적은 내용으로 자동으로 만들어지고, 보내기 전에 고쳐도 됩니다.</p>
-    <div class="seg mb" id="e_msgSeg"><button data-v="short">짧게</button><button data-v="long">자세히</button></div>
-    <textarea id="e_msg" rows="13" class="msgbox" data-clr="1"></textarea>
-    <div class="row" style="margin-top:10px">
-      <button class="btn kakao" id="e_msgKakao">카톡으로</button>
-      <button class="btn" id="e_msgSms">문자로</button>
-      <button class="btn" id="e_msgCopy">복사</button>
-    </div>
-    <button class="btn" id="e_msgReset" style="margin-top:8px;font-size:13px;padding:9px">↺ 고친 내용 버리고 다시 만들기</button>
-  </div>
   <div class="card">
     <h2>미리보기 (A4)</h2>
     <div class="ep-wrap" id="e_wrap"><div class="ep" id="e_page"></div></div>
@@ -392,13 +448,11 @@ function estChanged(){
   E$('#e_kor').textContent = korLegal(grand());
   LS.set(draftKey(curPid), est);
   clearTimeout(rt); rt = setTimeout(renderEst, 80);
-  fillMsg();
 }
 
 /* ---------- 손님용 카톡·문자 견적 ---------- */
-let msgStyle = LS.get('rc_msg_style', 'short'), msgEdited = false;
-function buildMsg(){
-  const p = prof(), done = isDone(), long = msgStyle === 'long';
+function buildMsg(style){
+  const p = prof(), done = isDone(), long = style === 'long';
   const items = est.items.filter(it => it.kind !== 'group' && it.name && num(it.price));
   const work = (est.title || '').trim() || items.map(it => it.name).join(', ') || '청소';
   const vatTxt = est.vat ? '부가세 포함' : '부가세 별도';
@@ -432,33 +486,7 @@ function buildMsg(){
   L.push(`${p.name}${p.tel ? ' ' + p.tel : ''}`);
   return L.join('\n');
 }
-function fillMsg(force){
-  document.querySelectorAll('#e_msgSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === msgStyle));
-  E$('#e_msgCard h2').textContent = isDone() ? '💬 손님에게 완료 안내 보내기' : '💬 손님에게 카톡·문자로 보내기';
-  if(msgEdited && !force) return;
-  E$('#e_msg').value = buildMsg(); msgEdited = false;
-}
-E$('#e_msg').addEventListener('input', () => { msgEdited = true; });
-document.querySelectorAll('#e_msgSeg button').forEach(b => b.onclick = () => { msgStyle = b.dataset.v; LS.set('rc_msg_style', msgStyle); fillMsg(true); });
-E$('#e_msgReset').onclick = () => fillMsg(true);
-const msgText = () => E$('#e_msg').value.trim();
-async function copyMsg(){
-  try{ await navigator.clipboard.writeText(msgText()); return true; }
-  catch(e){ const t = E$('#e_msg'); t.select(); try{ document.execCommand('copy'); return true; }catch(_){ return false; } }
-}
-E$('#e_msgCopy').onclick = async () => { if(!msgText()) return; toast(await copyMsg() ? '복사했습니다. 카톡·문자에 붙여 넣으세요' : '길게 눌러 직접 복사해 주세요'); };
-// 카톡: 공유 창에서 카카오톡 선택 (공유 창이 없으면 복사 후 카카오톡 열기)
-E$('#e_msgKakao').onclick = async () => {
-  if(!msgText()) return;
-  if(navigator.share){ try{ await navigator.share({ text: msgText() }); return; } catch(e){ if(e.name === 'AbortError') return; } }
-  await copyMsg(); toast('복사했습니다. 카톡 대화방에 붙여 넣으세요'); location.href = 'kakaotalk://';
-};
-// 문자: 문자 앱을 열고 내용 자동 입력 (아이폰·안드로이드 공통)
-E$('#e_msgSms').onclick = () => {
-  if(!msgText()) return;
-  const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?';
-  location.href = `sms:${sep}body=${encodeURIComponent(msgText())}`;
-};
+// (보내기 창은 위 openMsg 공용 창을 씀)
 
 /* =================== 4. 견적서 양식 (HTML 템플릿 3종) =================== */
 // 표 줄 만들기: 묶음/세부/일반 + 소계·부가세·단수정리
@@ -621,6 +649,7 @@ wireBar(bar, {
   valid: validEst, html: pageHTML,
   file: ext => `${DOC().name}_${(est.date||'').replace(/-/g,'')}_${safeName(est.customer || '고객')}.${ext}`,
   text: () => `${prof().name} ${DOC().name} (₩${won(grand())})`,
+  msg: () => ({ title: isDone() ? '💬 작업 완료 안내 문자' : '💬 견적 문자 보내기', styles:true, build: buildMsg }),
   save: () => { est.total = grand(); estHist.save(est); delete est.total; LS.set(draftKey(curPid), est); },
   reset: () => { est = blankEst(); bindEst(); window.scrollTo(0,0); }
 });

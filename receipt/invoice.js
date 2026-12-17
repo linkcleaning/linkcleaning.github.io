@@ -181,7 +181,16 @@ K.wireBar(bar, {
   file: ext => `청구서_${(iv.date||'').replace(/-/g,'')}_${K.safeName(iv.to || '수신인')}.${ext}`,
   text: () => `${prof().name} 청구서 (₩${won(num(iv.amount))})`,
   save: () => hist.save(iv),
-  reset: () => { iv = blank(); bind(); window.scrollTo(0,0); }
+  reset: () => { iv = blank(); bind(); window.scrollTo(0,0); },
+  msg: () => ({ title:'💬 청구 안내 문자', styles:false, build: () => {
+    const p = prof(), A = curAcct();
+    const L = [`안녕하세요, ${p.name}입니다 😊`, `${iv.to ? iv.to.trim() + '님, ' : ''}청구 금액 안내드립니다.`, ''];
+    L.push(`■ 품명 : ${iv.title}`);
+    if(iv.memo) L.push(`■ 내용 : ${iv.memo}`);
+    L.push(`■ 청구 금액 : ${won(num(iv.amount))}원`);
+    if(A) L.push(`■ 입금 계좌 : ${A.bank} ${A.account} (${A.holder})`);
+    L.push('', '확인하시고 입금 부탁드립니다.', '감사합니다.', `${p.name}${p.tel ? ' ' + p.tel : ''}`);
+    return L.join('\n'); } })
 });
 
 // 견적서에서 넘어올 때
