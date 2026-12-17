@@ -290,6 +290,18 @@ sec.innerHTML = `
     <h2>작업범위 · 특이사항</h2>
     <textarea id="e_scope" rows="4" placeholder="- 사무실 바닥 및 구석 청소&#10;- 작업인원 : 3명 (1일 소요)"></textarea>
   </div>
+  <div class="card" id="e_msgCard">
+    <h2>💬 손님에게 카톡·문자로 보내기</h2>
+    <p class="hint" style="margin:-4px 0 10px">개인 손님은 A4 서류 대신 이 문자 한 통이 편합니다. 위에 적은 내용으로 자동으로 만들어지고, 보내기 전에 고쳐도 됩니다.</p>
+    <div class="seg mb" id="e_msgSeg"><button data-v="short">짧게</button><button data-v="long">자세히</button></div>
+    <textarea id="e_msg" rows="13" class="msgbox" data-clr="1"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn kakao" id="e_msgKakao">카톡으로</button>
+      <button class="btn" id="e_msgSms">문자로</button>
+      <button class="btn" id="e_msgCopy">복사</button>
+    </div>
+    <button class="btn" id="e_msgReset" style="margin-top:8px;font-size:13px;padding:9px">↺ 고친 내용 버리고 다시 만들기</button>
+  </div>
   <div class="card">
     <h2>미리보기 (A4)</h2>
     <div class="ep-wrap" id="e_wrap"><div class="ep" id="e_page"></div></div>
@@ -380,7 +392,73 @@ function estChanged(){
   E$('#e_kor').textContent = korLegal(grand());
   LS.set(draftKey(curPid), est);
   clearTimeout(rt); rt = setTimeout(renderEst, 80);
+  fillMsg();
 }
+
+/* ---------- 손님용 카톡·문자 견적 ---------- */
+let msgStyle = LS.get('rc_msg_style', 'short'), msgEdited = false;
+function buildMsg(){
+  const p = prof(), done = isDone(), long = msgStyle === 'long';
+  const items = est.items.filter(it => it.kind !== 'group' && it.name && num(it.price));
+  const work = (est.title || '').trim() || items.map(it => it.name).join(', ') || '청소';
+  const vatTxt = est.vat ? '부가세 포함' : '부가세 별도';
+  const L = [];
+  L.push(`안녕하세요, ${p.name}입니다 😊`);
+  const who = est.customer ? `${est.customer.trim()}님, ` : '';
+  L.push(done ? `${who}요청하신 작업이 완료되어 안내드립니다.` : `${who}문의 주신 ${work} 견적 안내드립니다.`);
+  L.push('');
+  L.push(`■ 작업 : ${work}`);
+  if(siteOn()) L.push(`■ 장소 : ${est.site.trim()}`);
+  if(done && est.date) L.push(`■ 작업일 : ${krDate(est.date)}`);
+  L.push(`■ ${done ? '작업 금액' : '금액'} : ${won(grand())}원 (${vatTxt})`);
+  if(long){
+    if(items.length > 1){
+      L.push(''); L.push('✔ 내역');
+      items.forEach(it => L.push(`- ${it.name}${it.spec ? ' ' + it.spec : ''} : ${won(vatIn() ? gross(it) : amt(it))}원`));
+      if(est.vat && !vatIn()) L.push(`- 부가세 : ${won(vatAmt())}원`);
+    }
+    const scope = (est.scope || '').split('\n').map(s => s.trim()).filter(Boolean);
+    if(scope.length){ L.push(''); L.push(done ? '✔ 작업 내용' : '✔ 포함 작업'); scope.forEach(s => L.push(s.startsWith('-') ? s : '- ' + s)); }
+  }
+  const acct = (p.accounts || [])[0];
+  if(done){
+    if(acct){ L.push(''); L.push(`■ 입금 계좌 : ${acct.bank} ${acct.account} (${acct.holder})`); }
+    L.push(''); L.push('확인해 보시고 불편한 점 있으면 편하게 말씀해 주세요.');
+  } else {
+    if(long){ L.push(''); L.push(`■ 결제 : 작업 후 확인하시고 계좌이체 (현금영수증·세금계산서 가능)`); }
+    L.push(''); L.push('원하시는 날짜 알려 주시면 일정 바로 잡아 드리겠습니다.');
+  }
+  L.push('감사합니다.');
+  L.push(`${p.name}${p.tel ? ' ' + p.tel : ''}`);
+  return L.join('\n');
+}
+function fillMsg(force){
+  document.querySelectorAll('#e_msgSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === msgStyle));
+  E$('#e_msgCard h2').textContent = isDone() ? '💬 손님에게 완료 안내 보내기' : '💬 손님에게 카톡·문자로 보내기';
+  if(msgEdited && !force) return;
+  E$('#e_msg').value = buildMsg(); msgEdited = false;
+}
+E$('#e_msg').addEventListener('input', () => { msgEdited = true; });
+document.querySelectorAll('#e_msgSeg button').forEach(b => b.onclick = () => { msgStyle = b.dataset.v; LS.set('rc_msg_style', msgStyle); fillMsg(true); });
+E$('#e_msgReset').onclick = () => fillMsg(true);
+const msgText = () => E$('#e_msg').value.trim();
+async function copyMsg(){
+  try{ await navigator.clipboard.writeText(msgText()); return true; }
+  catch(e){ const t = E$('#e_msg'); t.select(); try{ document.execCommand('copy'); return true; }catch(_){ return false; } }
+}
+E$('#e_msgCopy').onclick = async () => { if(!msgText()) return; toast(await copyMsg() ? '복사했습니다. 카톡·문자에 붙여 넣으세요' : '길게 눌러 직접 복사해 주세요'); };
+// 카톡: 공유 창에서 카카오톡 선택 (공유 창이 없으면 복사 후 카카오톡 열기)
+E$('#e_msgKakao').onclick = async () => {
+  if(!msgText()) return;
+  if(navigator.share){ try{ await navigator.share({ text: msgText() }); return; } catch(e){ if(e.name === 'AbortError') return; } }
+  await copyMsg(); toast('복사했습니다. 카톡 대화방에 붙여 넣으세요'); location.href = 'kakaotalk://';
+};
+// 문자: 문자 앱을 열고 내용 자동 입력 (아이폰·안드로이드 공통)
+E$('#e_msgSms').onclick = () => {
+  if(!msgText()) return;
+  const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?';
+  location.href = `sms:${sep}body=${encodeURIComponent(msgText())}`;
+};
 
 /* =================== 4. 견적서 양식 (HTML 템플릿 3종) =================== */
 // 표 줄 만들기: 묶음/세부/일반 + 소계·부가세·단수정리
