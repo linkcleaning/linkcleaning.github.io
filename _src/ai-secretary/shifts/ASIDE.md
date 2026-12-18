@@ -15,4 +15,5 @@
 2. **어제 결과 읽기**: PC 크롬 새 탭에서 허브의 어사이드 보고를 읽는다(옛 2번). 발행된 글 주소 → draft-queue status "published"+url. 실패 글은 tries+1(3번 넘으면 status "failed", fix.why).
 3. **숫자 기록**: naver-blog.json(블로그 순위·AI 브리핑), naver-place.json(플레이스 순위), homepan-stats.json(살림 홈판). 회의는 하지 않는다 — 숫자만 기록, 판단은 2주 숫자 회의.
 4. **발행 글 직접 확인**: 어제 발행된 글 1편 이상을 m.blog.naver.com 주소로 열어(내장 브라우저 또는 PC 화면) 표지·사진·서식 기호 남음 여부 확인. 이상하면 그 글 fix 를 다음 지시서 맨 앞에.
+   - 🔍 9층 고정 항목(STANDARD 1번, 2027-06까지): 발행된 링크클린·이케이클린 글마다 **[구글 연동: 자사몰 / 블로거 / GBP 반영 여부]** 를 status.aside.google {글 id: {site, blogger, gbp: true|false}} 로 남긴다. 반영은 네이버 본문 복붙이 아니라 요약·구조화(핵심 3줄 + 표/체크리스트 + 사진 1~2장)로 — 못 했으면 false 와 이유.
 5. status.aside {done, at, note "보고 받음·발행 N·실패 N"}. commit "어사이드 지시서 {날짜}". 알림 없음.

@@ -57,7 +57,9 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     if re.search(r'(?m)^\s*#[^#\s]', body): E.append('본문에 #해시태그 줄 — 12/14 대표님 "바꿔라": 태그는 tags 칸(네이버 태그 입력란)에만')
     # 🤖 12/18 대표님 "네이버 AI에 최대한 뜰 수 있게" — AI_SEARCH_PLAYBOOK 2-2 + 브랜드 문단(AI 브리핑은 글 전체가 아니라 문단을 인용, 업체 이름이 든 문단이 인용되면 이름도 같이 나옴)
     _hs = [l for l in L if l.startswith(('## ', '### '))]
-    if kind in ('linkclean', 'ek', 'salim') and _hs and not any(re.search(r'[?？]\s*$', re.sub(r'[\U0001F300-\U0001FAFF\u2600-\u27BF]', '', l).strip()) for l in _hs):
+    _qh = sum(1 for l in _hs if re.search(r'[?？]\s*$', re.sub(r'[\U0001F300-\U0001FAFF\u2600-\u27BF]', '', l).strip()))
+    if kind in ('linkclean', 'ek', 'salim') and _hs and 0 < _qh < 2: E.append(f'질문형 소제목 {_qh}개 — STANDARD 2번(2027-06까지 고정): Q&A 소제목 2개 이상')
+    if kind in ('linkclean', 'ek', 'salim') and _hs and not _qh:
         E.append('물음표로 끝나는 소제목 0개 — AI 브리핑은 손님 질문에 답하는 문단을 인용(AI_SEARCH_PLAYBOOK 2-2: 소제목 하나는 손님 질문 그대로)')
     if kind in ('linkclean', 'ek'):
         _brand = '링크클린' if kind == 'linkclean' else '이케이클린'
@@ -111,7 +113,10 @@ def title_plan(x, made):
     if ts and x.get('title') != ts[0]: E.append('title 이 후보 1번(titles[0])과 다름 — 1번으로 임시저장')
     for t in ts:
         if re.search(r'[,!！]|1\s?2\s?년', t): E.append(f'제목 후보에 쉼표·느낌표·12년: {t}')
+    if (x.get('id') or '')[:10] >= '2026-12-19' and ts and not any(re.search(r'[?？]\s*$', t) for t in ts): E.append('제목 후보에 [AI] 질문형(물음표로 끝남) 없음 — STANDARD 2번: 홈판 1 + 질문 1 + 검색 1')
     return E
+
+import re as _re_mod
 
 def check_queue(path, ids=None):
     """링크클린·이케이클린 초안: 그림 스타일·영상 검사 (대표님 12/12 "이미지나 영상은 어제 말한 대로")"""
@@ -121,6 +126,12 @@ def check_queue(path, ids=None):
         E = check(x.get('title', ''), x.get('body', ''), kind='ek' if 'ekclean' in (x.get('blog') or '') else 'linkclean', keyword=x.get('keyword'))
         ph = [p.get('url', p) if isinstance(p, dict) else p for p in (x.get('photos') or [])]
         if not ph: E.append('그림 없음')
+        if x['id'][:10] >= '2026-12-19':  # 📐 STANDARD 2·3번(2027-06까지 고정)
+            _real = [p for p in ph if not _re_mod.search(r'thumb|card|brand_style|endcard|cover', str(p))]
+            if len(_real) < 3: E.append(f'현장 실사진 {len(_real)}장 — STANDARD: 링크클린·이케이클린은 실사진 3~5장(없으면 발행 대기)')
+            if not _re_mod.search(r'\d+\s*(시간|분|평|명)', x.get('body', '')): E.append('현장 수치(소요 시간·평수·인원) 없음 — STANDARD 3~5F 본문 구조')
+            _top = [l for l in (x.get('body') or '').split('\n') if l.strip() and not l.startswith('[')][:2]
+            if not _top: E.append('첫 2줄 결론 없음')
         if not x.get('imagesV2') and not x.get('style'): E.append('그림이 12/11 블로그별 고정 스타일인지 표시 없음(imagesV2/style) — 예전 베이지 2D 카드 금지')
         import re as _re
         if _re.search(r'이사청소|입주청소|준공청소|퇴실청소', x.get('title','') + x.get('body','')) and _re.search(r'순서|범위|확인|군데|단계', x.get('title','') + x.get('body','')):
