@@ -513,7 +513,7 @@ function htBizKey() {
 }
 function htLastDay(ym) { var p = ym.split('-'); var d = new Date(+p[0], +p[1], 0); return ym + '-' + String(d.getDate()).padStart(2, '0'); }
 function htImport(data) {
-  var key = htBizKey(); if (!key) return { n: 0, msg: '지금 고른 사업자 이름에 "이케이클린"이 들어가야 해요(설정에서 사업자 이름 확인).' };
+  var key = htBizKey(); if (!key) return { n: 0, msg: '지금 고른 사업자 이름을 알아볼 수 없어요. 설정에서 이름에 "링크클린"이나 "이케이클린"이 들어가게 해 주세요.' };
   var months = (data.biz && data.biz[key]) || {}; var n = 0, ms = [];
   Object.keys(months).sort().forEach(function (ym) {
     var d = months[ym], date = htLastDay(ym);
@@ -533,7 +533,7 @@ function htImport(data) {
     put('invoiceBuy', { type: 'purchase', total: d.invoiceBuy || 0, item: 'outsource', evid: 'invoice', light: 'green', memo: '홈택스 ' + ym + ' 세금계산서 매입 합계' });
     ms.push(ym.slice(5) + '월');
   });
-  return { n: n, msg: n ? ms.join('·') + ' 홈택스 합계 ' + n + '건을 넣었어요. 매출 내역을 따로도 적었다면 겹치지 않게 확인해 주세요.' : '아직 이 사업자의 홈택스 자료가 없어요.' };
+  return { n: n, msg: n ? ms.join('·') + ' 홈택스 합계 ' + n + '건을 넣었어요. 같은 달에 직접 적은 내역이 있으면 그걸로 계산하고, 차이가 있으면 신고표에 알려 드려요. 카드 매입 중 식대·승용차처럼 부가세 공제가 안 되는 건 홈택스에서 "불공제"로 바꿔 주세요.' : '아직 이 사업자의 홈택스 자료가 없어요.' };
 }
 // ---------- 🔗 링크 허브: 월별 합계만 AI 비서실로 보냄 (거래 메모·이름은 보내지 않음) ----------
 var HUB_URL = 'https://linkclean-promo.han0829.workers.dev/api/hub/ledger';
@@ -630,8 +630,8 @@ function calcDaily(total, days) {
 }
 // 신용카드매출전표 등 발행세액공제 (직전연도 공급가액 10억 이하 개인사업자)
 function cardRule(y) {
-  if (y <= 2026) return { rate: 0.013, limit: 10000000, note: '1.3% · 연 1,000만원 한도 (2026년 공급분까지)' };
-  return { rate: 0.012, limit: 5000000, note: '1.2% · 연 500만원 한도 (2027년~ 정부 개편안 기준, 국회 확정 여부 확인)' };
+  if (y <= 2027) return { rate: 0.013, limit: 10000000, note: '1.3% · 연 1,000만원 한도 (2027년 공급분까지 연장 — 2026.12 국회 의결)' };
+  return { rate: 0.01, limit: 5000000, note: '1% · 연 500만원 한도 (2028년~, 추가 연장이 없을 때 기준)' };
 }
 // 종합소득세 기본세율 (2023년 귀속~)
 var BRACKETS = [
@@ -865,7 +865,35 @@ function periodName() {
   return y + '년 연간 · 종합소득세 신고 ' + (y + 1) + '.5.1~5.31';
 }
 
+// 같은 달·같은 결제수단에 직접 적은 내역이 있으면 홈택스 합계는 계산에서 빼고 대조용으로만 씀
+function htChan(t) {
+  if (t.type === 'sale') return { card: 's-card', cashReceipt: 's-cr', invoice: 's-inv' }[t.pay] || null;
+  if (t.type === 'purchase') return { bizCard: 'p-card', cashReceipt: 'p-cr', invoice: 'p-inv' }[t.evid] || null;
+  return null;
+}
+function dedupeHt(list) {
+  var manual = {}, out = [], shadow = [];
+  list.forEach(function (t) { var c = htChan(t); if (c && !t.hometax) { var k = (t.date || '').slice(0, 7) + c; manual[k] = (manual[k] || 0) + (t.total || 0); } });
+  list.forEach(function (t) {
+    var c = htChan(t), k = c && (t.date || '').slice(0, 7) + c;
+    if (t.hometax && k && manual[k] !== undefined) shadow.push({ t: t, manual: manual[k] }); else out.push(t);
+  });
+  return { list: out, shadow: shadow };
+}
+var HT_CH_NAME = { 's-card': '카드 매출', 's-cr': '현금영수증 매출', 's-inv': '세금계산서 매출', 'p-card': '사업용카드 매입', 'p-cr': '현금영수증 매입', 'p-inv': '세금계산서 매입' };
+function htDiffHTML(list) {
+  var sh = dedupeHt(list).shadow.filter(function (x) { return Math.abs(x.t.total - x.manual) >= 1000; });
+  if (!sh.length) return '';
+  return '<div class="rounded-2xl border-2 border-orange-400 bg-orange-50 p-4 text-sm space-y-1"><div class="font-extrabold">🔎 홈택스 숫자와 직접 적은 숫자가 달라요</div>' +
+    sh.map(function (x) {
+      var d = x.t.total - x.manual, m = parseInt(x.t.date.slice(5, 7), 10);
+      return '<div class="text-xs leading-snug">• ' + m + '월 ' + HT_CH_NAME[htChan(x.t)] + ': 홈택스 ' + comma(x.t.total) + ' / 직접 ' + comma(x.manual) + ' → ' +
+        (d > 0 ? '<b>홈택스가 ' + comma(d) + '원 많아요. 빠뜨린 ' + (x.t.type === 'sale' ? '매출' : '지출') + '이 있는지 확인하세요.</b>' : '직접 적은 게 ' + comma(-d) + '원 많아요. 중복 입력이나 날짜를 확인하세요.') + '</div>';
+    }).join('') +
+    '<div class="text-[11px] text-slate-500">계산에는 직접 적은 숫자를 써요(두 번 더해지지 않아요). 신고할 때는 홈택스 숫자가 기준이니, 차이가 있으면 내역을 맞춰 주세요.</div></div>';
+}
 function summarize(list) {
+  list = dedupeHt(list).list;
   var S = {
     saleCardCash: { supply: 0, vat: 0, total: 0 }, saleCard: { total: 0 }, saleCashReceipt: { total: 0 },
     saleInvoice: { supply: 0, vat: 0, total: 0 }, saleCash: { supply: 0, vat: 0, total: 0 },
@@ -978,7 +1006,7 @@ function renderDashboard() {
   $('cardSales').textContent = won(S.salesTotal);
   $('cardExpense').textContent = won(S.expenseTotal);
   $('cardFlowTitle').textContent = view.period === 'ALL' ? '📊 올해 전체' : '📊 이번 반기';
-  $('deadlineTxt').textContent = view.period === 'H1' ? '신고 ~' + y + '.7.25' : view.period === 'H2' ? '신고 ~' + (y + 1) + '.1.25' : '종소세 ~' + (y + 1) + '.5.31';
+  $('deadlineTxt').textContent = view.period === 'ALL' ? '종소세 ~' + rollWeekend((y + 1) + '-05-31').replace(/-0?/g, '.') : '신고 ~' + vatDue(y, view.period).replace(/-0?/g, '.');
 }
 
 // ---------- 렌더: 신고표 ----------
@@ -996,7 +1024,8 @@ function steps(title, arr) {
 }
 
 // 기한 지난 신고 (기한후신고) 판단
-function vatDue(y, half) { return half === 'H1' ? y + '-07-25' : (y + 1) + '-01-25'; }
+function rollWeekend(ds) { var d = new Date(ds + 'T00:00:00'); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function vatDue(y, half) { return rollWeekend(half === 'H1' ? y + '-07-25' : (y + 1) + '-01-25'); }
 function lateInfo(y, half) {
   var due = vatDue(y, half), today = todayStr();
   if (today <= due) return null;
@@ -1180,9 +1209,9 @@ function renderHometax() {
   var y = view.year, html = '';
   var S = summarize(myTx().filter(inPeriod));
   if (view.period === 'ALL') {
-    html = incomeSectionHTML(y) + laborMonthlyHTML(y, 'ALL') + checklistHTML('ALL') + catHTML(S);
+    html = htDiffHTML(myTx().filter(inPeriod)) + incomeSectionHTML(y) + laborMonthlyHTML(y, 'ALL') + checklistHTML('ALL') + catHTML(S);
   } else {
-    html = checklistHTML(view.period) + vatSectionHTML(y, view.period) + laborMonthlyHTML(y, view.period) + catHTML(S);
+    html = htDiffHTML(myTx().filter(inPeriod)) + checklistHTML(view.period) + vatSectionHTML(y, view.period) + laborMonthlyHTML(y, view.period) + catHTML(S);
   }
   html += '<div class="text-[11px] text-slate-400 leading-snug px-1">이 화면은 앱 기록을 바탕으로 한 예상치예요. 홈택스 신고서의 칸 번호는 화면 개편에 따라 조금 다를 수 있어요. 최종 금액은 홈택스 계산을 따르세요.</div>';
   $('hometaxBody').innerHTML = html;
@@ -1838,5 +1867,6 @@ renderAll();
 if (autoMade) setTimeout(function () { toast('📌 고정비 ' + autoMade + '건을 자동으로 입력했어요'); }, 400);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && runRecurring()) { renderAll(); toast('📌 고정비를 자동으로 입력했어요'); } });
 </script>
+<div style="position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));font-size:9px;color:#b8c2c4;pointer-events:none;z-index:60">v5</div>
 </body>
 </html>
