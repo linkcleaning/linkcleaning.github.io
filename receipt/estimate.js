@@ -186,9 +186,12 @@ function wireBar(bar, { valid, html, file, text, save, reset, msg }){
 const sheet = document.createElement('div'); sheet.id = 'msgSheet';
 sheet.innerHTML = `<div class="ms-panel">
   <div class="ms-head"><b id="ms_title"></b><button id="ms_close" aria-label="닫기">✕</button></div>
+  <div id="ms_imgBox" class="ms-img"><img id="ms_img" alt=""><button class="btn pri" id="ms_withImg">🖼 사진 + 글 함께 보내기</button>
+    <p class="hint" style="margin:6px 0 0;text-align:center">누르면 공유 창이 뜹니다 → <b>메시지</b>(문자) 또는 <b>카카오톡</b>을 고르세요</p></div>
   <div class="seg mb" id="ms_seg"><button data-v="short">짧게</button><button data-v="long">자세히</button></div>
   <textarea id="ms_text" rows="12" class="msgbox" data-clr="1"></textarea>
-  <div class="row" style="margin-top:10px">
+  <p class="hint" id="ms_textOnly" style="margin:8px 0 0">글만 보낼 때 ↓</p>
+  <div class="row" style="margin-top:6px">
     <button class="btn kakao" id="ms_kakao">카톡으로</button><button class="btn" id="ms_sms">문자로</button><button class="btn" id="ms_copy">복사</button>
   </div>
   <button class="btn" id="ms_reset" style="margin-top:8px;font-size:13px;padding:9px">↺ 고친 내용 버리고 다시 만들기</button>
@@ -200,11 +203,24 @@ function fillSheet(){
   document.querySelectorAll('#ms_seg button').forEach(b => b.classList.toggle('on', b.dataset.v === msgStyle));
   E$('#ms_text').value = msgCur.build(msgStyle);
 }
-function openMsg(opts){
+let msgImg = null;   // 함께 보낼 사진(개인견적 카드 등)
+async function openMsg(opts){
   msgCur = opts; E$('#ms_title').textContent = opts.title;
   E$('#ms_seg').style.display = opts.styles ? '' : 'none';
+  E$('#ms_imgBox').style.display = opts.image ? '' : 'none'; E$('#ms_textOnly').style.display = opts.image ? '' : 'none';
+  msgImg = null; E$('#ms_img').removeAttribute('src');
   fillSheet(); sheet.classList.add('on'); document.body.style.overflow = 'hidden';
+  if(opts.image){ msgImg = await opts.image(); E$('#ms_img').src = URL.createObjectURL(msgImg); }
 }
+// 사진 + 글 함께: 공유 창에서 메시지(문자)·카카오톡 선택 → 사진에 글이 같이 붙어서 감
+E$('#ms_withImg').onclick = async () => {
+  if(!msgImg){ toast('사진을 만드는 중입니다. 잠시 후 다시 눌러 주세요'); return; }
+  const f = new File([msgImg], msgCur.imageName || '견적.png', { type:'image/png' });
+  if(navigator.canShare && navigator.canShare({ files:[f] })){
+    try{ await navigator.share({ files:[f], text: msgText() }); return; } catch(e){ if(e.name === 'AbortError') return; }
+  }
+  dl(msgImg, f.name); await copyMsg(); toast('사진은 저장, 글은 복사했습니다. 문자·카톡에 사진 첨부 후 글을 붙여 넣으세요');
+};
 function closeMsg(){ sheet.classList.remove('on'); document.body.style.overflow = ''; }
 E$('#ms_close').onclick = closeMsg;
 sheet.addEventListener('click', e => { if(e.target === sheet) closeMsg(); });
