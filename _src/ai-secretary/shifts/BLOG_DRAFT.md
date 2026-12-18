@@ -1,5 +1,5 @@
 # ✍️ 블로그 초안 근무 (매일 06:41 · ☁️ 클라우드 — PC 꺼져도 돈다)
-> 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`·`CHANNELS.md` 를 읽는다. 글 틀·형식이 필요하면 `archive/2026-12-12/shifts/MORNING.md`(링크클린)·`archive/2026-12-12/shifts/MIDDAY.md`(이케이클린)의 블로그 절만 참고.
+> 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`·`CHANNELS.md` 와 **그 글 회사의 주문장 `books/`(LINKCLEAN·EKCLEAN·SALIM)만** 읽는다(12/18 회사별 본부 — 다른 회사 주문장은 열지 않음). 글 틀·형식이 필요하면 `archive/2026-12-12/shifts/MORNING.md`(링크클린)·`archive/2026-12-12/shifts/MIDDAY.md`(이케이클린)의 블로그 절만 참고.
 > 12/17 대표님 개편: "재고가 쌓이지 않게 1편씩", "초안 작성과 자체 점검은 PC가 꺼져 있어도 클라우드에서 먼저". 이 근무는 PC를 쓰지 않는다.
 
 ## 오늘 쓸 글 (요일로 정함, 각 **1편만**)

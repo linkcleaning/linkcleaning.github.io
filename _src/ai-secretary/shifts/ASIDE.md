@@ -1,5 +1,5 @@
 # 📘 어사이드 지시서 (매일 07:43, 08:00 전에 push)
-> 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`(짧음)를 읽는다. 데이터 형식·보고 읽는 법은 `archive/2026-12-12/shifts/ASIDE.md` 2~5번 참고. 그 안의 승인·회의·'최우선'·벤치마크 분석·취재 문장은 무효(시간 남으면만).
+> 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`(짧음)와 **그 글 회사의 주문장 `books/`만** 읽는다(12/18 — 다른 회사 주문장은 열지 않음). 데이터 형식·보고 읽는 법은 `archive/2026-12-12/shifts/ASIDE.md` 2~5번 참고. 그 안의 승인·회의·'최우선'·벤치마크 분석·취재 문장은 무효(시간 남으면만).
 
 블로그: 링크클린 blog.naver.com/linkcleaning · 이케이클린 blog.naver.com/ekclean · 살림 blog.naver.com/linkdole
 
