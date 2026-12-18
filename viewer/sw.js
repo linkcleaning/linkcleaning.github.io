@@ -1,8 +1,9 @@
 /* 추억의만화빵 서비스워커 — index.html 안의 sw-source 와 같은 내용 */
-const CACHE = 'neomgim-v11';
+const CACHE = 'neomgim-v12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const CDN = [
   'https://cdn.tailwindcss.com',
+  'https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.27.0/dist/zip.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
   'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css',
   'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap'

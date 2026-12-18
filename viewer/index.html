@@ -28,7 +28,8 @@
     } }
   };
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.27.0/dist/zip.min.js" defer></script>   <!-- 큰 ZIP도 필요한 쪽만 꺼내 읽음 (메모리 절약) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>   <!-- 예비용 -->
 
 <!-- 홈 화면 아이콘: 아이폰은 실제 그림 파일만 읽어서 같은 폴더의 PNG를 연결 -->
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -250,6 +251,13 @@
   .bk .nm { font-size:12.5px; font-weight:700; line-height:17px; margin:7px 2px 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-all; }
   .bk .pg2 { font-size:11px; color:var(--muted); margin:2px 2px 0; display:flex; align-items:center; gap:5px; }
   .bk .dot { width:7px; height:7px; border-radius:999px; flex:none; }
+  .search { display:flex; align-items:center; gap:8px; background:#fff; border-radius:14px; padding:0 14px; height:44px; margin-bottom:8px; color:var(--muted); }
+  .search svg { width:18px; height:18px; flex:none; }
+  .search input { flex:1; border:0; outline:0; background:none; font:inherit; font-size:15px; color:var(--ink); }
+  .bk .more { position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:999px; background:rgba(20,38,42,.55); color:#fff; display:grid; place-items:center; }
+  .bk .more svg { width:16px; height:16px; }
+  #bookMenu { position:fixed; inset:0; z-index:90; background:rgba(11,59,64,.45); display:flex; align-items:flex-end; justify-content:center; padding:12px 12px calc(env(safe-area-inset-bottom) + 12px); }
+  #bookMenu .lm-t { padding:14px 16px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .bk .del { position:absolute; top:10px; right:10px; width:24px; height:24px; border-radius:999px; background:rgba(20,38,42,.55); color:#fff; font-size:11px; display:grid; place-items:center; }
   .empty { padding:36px 16px; text-align:center; font-size:14px; line-height:22px; color:var(--muted); }
   .empty .pc { display:block; font-size:12px; margin-top:8px; }
@@ -343,7 +351,12 @@
       <h2>내 서재 <span id="libCount"></span></h2>
       <button id="btnSort" class="chip"></button>
     </div>
+    <div id="searchWrap" class="hidden search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="search" type="search" placeholder="책 이름으로 찾기" autocomplete="off">
+    </div>
     <div id="books" class="shelf"></div>
+    <div id="noHit" class="hidden card empty">찾는 책이 없어요.</div>
     <div id="empty" class="hidden card empty">아직 열어 본 책이 없어요.<br>위 버튼으로 만화나 사진을 불러오세요.<span class="pc">PC에서는 파일을 이 창에 끌어다 놓아도 돼요.</span></div>
 
     <div id="iosTip" class="hidden card tip"><b>앱처럼 쓰기</b> · Safari 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>를 누르면 주소창 없이 열려요.</div>
@@ -467,6 +480,15 @@
     <button id="lockForgot" class="lk-forgot">비밀번호를 잊었어요</button>
   </div>
 </div>
+<div id="bookMenu" class="hidden">
+  <div class="lm-box">
+    <div class="lm-t" id="bookMenuName"></div>
+    <button data-b="rename">이름 바꾸기</button>
+    <button data-b="restart">처음부터 다시 읽기</button>
+    <button data-b="del" class="lm-red">서재에서 지우기</button>
+    <button data-b="close" class="lm-close">닫기</button>
+  </div>
+</div>
 <div id="lockMenu" class="hidden">
   <div class="lm-box">
     <div class="lm-t">비밀번호 잠금</div>
@@ -475,7 +497,7 @@
     <button data-m="close" class="lm-close">닫기</button>
   </div>
 </div>
-<div id="ver" aria-hidden="true">v11</div>
+<div id="ver" aria-hidden="true">v12</div>
 
 <!--
   서비스워커 코드 (오프라인 실행용)
@@ -484,10 +506,11 @@
     (linkcleaning.github.io/viewer/ 에는 이미 올려 두었습니다)
 -->
 <script type="text/plain" id="sw-source">
-const CACHE = 'neomgim-v11';
+const CACHE = 'neomgim-v12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const CDN = [
   'https://cdn.tailwindcss.com',
+  'https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.27.0/dist/zip.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
   'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css',
   'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap'
@@ -616,6 +639,15 @@ async function trimBlob(blob) {
 
 /* ---------- 책 만들기 ---------- */
 async function pagesFromRecord(rec) {
+  if (rec.kind === 'zip' && window.zip && window.zip.ZipReader) {
+    /* zip.js: 파일 전체를 메모리에 올리지 않고, 볼 쪽만 그때그때 꺼내 읽음 → 수백 MB 파일도 아이폰에서 안정적 */
+    try { zip.configure({ useWebWorkers: false }); } catch {}
+    const reader = new zip.ZipReader(new zip.BlobReader(rec.data), { filenameEncoding: 'euc-kr' });
+    const entries = (await reader.getEntries({ filenameEncoding: 'euc-kr' }))
+      .filter(e => !e.directory && IMG_RE.test(e.filename) && !/(^|\/)(__MACOSX\/|\.)/.test(e.filename));
+    entries.sort((a, b) => collator.compare(a.filename, b.filename));
+    return entries.map(e => ({ name: e.filename.split('/').pop(), blob: () => e.getData(new zip.BlobWriter(mimeOf(e.filename))) }));
+  }
   if (rec.kind === 'zip') {
     if (!window.JSZip) throw new Error('압축 해제 도구를 아직 못 불러왔어요. 인터넷 연결 후 다시 시도해 주세요');
     const zip = await JSZip.loadAsync(rec.data);
@@ -678,6 +710,7 @@ async function openRecord(rec, isNew) {
     if (!pages.length) { loading(false); return toast('이미지가 들어 있지 않아요'); }
     if (isNew && !(await DB.get(rec.id).catch(() => null))) addToLibrary(rec, pages).catch(() => toast('아이폰 저장공간이 부족해 서재에 못 넣었어요 (이번에만 열려요)'));
     meta[rec.id] = Object.assign({ pos: 0 }, meta[rec.id], { opened: Date.now() });
+    if (meta[rec.id].done && meta[rec.id].pos >= pages.length - 2) meta[rec.id].pos = 0;   // 다 읽은 책은 처음부터 다시
     saveMeta();
     startReader(rec, pages);
   } catch (e) {
@@ -695,7 +728,7 @@ async function trimLibrary() {
 }
 
 /* ---------- 서재 ---------- */
-let libUrls = [];
+let libUrls = [], libQuery = '', menuBook = null;
 const recent = b => (meta[b.id] || {}).opened || b.added || 0;
 function sortBooks(books) { return books.sort(settings.sort === 'name' ? (a, b) => collator.compare(a.name, b.name) : (a, b) => recent(b) - recent(a)); }
 async function renderLib() {
@@ -747,7 +780,10 @@ async function renderLib() {
   }
 
   const box = $('#books'); box.innerHTML = '';
-  for (const b of sortBooks(books)) {
+  $('#searchWrap').classList.toggle('hidden', books.length < 9 && !libQuery);
+  const q = libQuery.trim().toLowerCase(), shown = sortBooks(books).filter(b => !q || b.name.toLowerCase().includes(q));
+  $('#noHit').classList.toggle('hidden', !(books.length && !shown.length));
+  for (const b of shown) {
     const m = meta[b.id] || {}, pos = m.pos || 0, cnt = b.count || 1;
     const pct = Math.round((pos + 1) / cnt * 100), src = coverUrl(b);
     const state = m.done ? ['#3F8F2E', '완독'] : !m.opened ? ['#D9691F', 'NEW'] : pos > 0 ? null : ['#9AA6A7', '펼쳐 봄'];
@@ -760,13 +796,10 @@ async function renderLib() {
         <div class="nm"></div>
         <div class="pg2">${state ? `<span class="dot" style="background:${state[0]}"></span>${state[1]} · ${cnt}쪽` : `<b style="color:#D9691F">${pct}%</b> · ${pos + 1}/${cnt}쪽`}</div>
       </button>
-      <button class="del" aria-label="삭제">✕</button>`;
+      <button class="more" aria-label="책 메뉴"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg></button>`;
     el.querySelector('.nm').textContent = b.name;
     el.querySelector('.open').onclick = () => openRecord(b, false);
-    el.querySelector('.del').onclick = async () => {
-      if (!confirm(`'${b.name}'을(를) 서재에서 지울까요?\n(기기의 원본 파일은 그대로예요)`)) return;
-      await DB.del(b.id).catch(() => {}); delete meta[b.id]; saveMeta(); renderLib();
-    };
+    el.querySelector('.more').onclick = e => { e.stopPropagation(); openBookMenu(b); };
     box.appendChild(el);
   }
   if (navigator.storage && navigator.storage.estimate) {
@@ -777,6 +810,31 @@ async function renderLib() {
   }
 }
 $('#btnSort').onclick = () => { settings.sort = settings.sort === 'name' ? 'recent' : 'name'; saveSettings(); renderLib(); };
+let searchT;
+$('#search').oninput = e => { libQuery = e.target.value; clearTimeout(searchT); searchT = setTimeout(renderLib, 150); };
+
+/* 책 메뉴: 이름 바꾸기 · 처음부터 · 지우기 */
+function openBookMenu(b) { menuBook = b; $('#bookMenuName').textContent = b.name; $('#bookMenu').classList.remove('hidden'); }
+$('#bookMenu').onclick = async e => {
+  const btn = e.target.closest('button');
+  if (!btn && e.target !== $('#bookMenu')) return;
+  $('#bookMenu').classList.add('hidden');
+  const b = menuBook; if (!btn || !b) return;
+  const act = btn.dataset.b;
+  if (act === 'rename') {
+    const nm = (prompt('새 이름을 적어 주세요', b.name) || '').trim();
+    if (!nm || nm === b.name) return;
+    const rec = await DB.get(b.id).catch(() => null);
+    if (rec) { rec.name = nm.slice(0, 80); await DB.put(rec).catch(() => toast('이름을 못 바꿨어요')); }
+    renderLib(); toast('이름을 바꿨어요');
+  } else if (act === 'restart') {
+    meta[b.id] = Object.assign(meta[b.id] || {}, { pos: 0, done: false, moved: false });
+    saveMeta(); openRecord(b, false);
+  } else if (act === 'del') {
+    if (!confirm(`'${b.name}'을(를) 서재에서 지울까요?\n(기기의 원본 파일은 그대로예요)`)) return;
+    await DB.del(b.id).catch(() => {}); delete meta[b.id]; saveMeta(); renderLib(); toast('지웠어요');
+  }
+};
 $('#btnAdd').onclick = e => { e.stopPropagation(); $('#addMenu').classList.toggle('hidden'); };
 $('#addMenu').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#addMenu').classList.add('hidden'); $(b.dataset.a === 'zip' ? '#fZip' : '#fImg').click(); };
 document.addEventListener('click', e => { if (!e.target.closest('#addMenu')) $('#addMenu').classList.add('hidden'); });
@@ -995,7 +1053,7 @@ async function showEnd() {
   $('#endNext').onclick = () => { $('#end').classList.add('hidden'); openRecord(nx, false); };
   $('#endNext').classList.remove('hidden');
 }
-$('#endRestart').onclick = () => { $('#end').classList.add('hidden'); go(0); };
+$('#endRestart').onclick = () => { $('#end').classList.add('hidden'); if (R.rec && meta[R.rec.id]) meta[R.rec.id].done = false; go(0); };
 $('#endLib').onclick = () => { $('#end').classList.add('hidden'); $('#btnBack').click(); };
 $('#endClose').onclick = () => $('#end').classList.add('hidden');
 
@@ -1298,10 +1356,13 @@ $('#scrim').onclick = closeDrawer;
 $('#grid').onclick = e => { const b = e.target.closest('.th'); if (!b) return; go(+b.dataset.i); closeDrawer(); };
 
 /* ---------- 파일 열기 · 끌어다 놓기 · 뒤로가기 · 화면 회전 ---------- */
+let picking = 0;   // 파일 고르는 창이 떠 있는 동안엔 잠그지 않기 (안드로이드는 이때 앱이 숨겨진 걸로 처리됨)
+['#fZip', '#fImg'].forEach(s => { $(s).addEventListener('click', () => { picking = Date.now(); }); $(s).addEventListener('cancel', () => { picking = 0; }); });
+addEventListener('focus', () => setTimeout(() => { picking = 0; }, 1500));
 $('#btnZip').onclick = () => $('#fZip').click();
 $('#btnImg').onclick = () => $('#fImg').click();
-$('#fZip').onchange = e => { openFiles(e.target.files); e.target.value = ''; };
-$('#fImg').onchange = e => { openFiles(e.target.files); e.target.value = ''; };
+$('#fZip').onchange = e => { picking = 0; openFiles(e.target.files); e.target.value = ''; };
+$('#fImg').onchange = e => { picking = 0; openFiles(e.target.files); e.target.value = ''; };
 $('#btnBack').onclick = () => { if (history.state && history.state.reader) history.back(); else closeReader(); };
 addEventListener('popstate', () => { if (document.body.classList.contains('reading')) closeReader(); });
 
@@ -1373,7 +1434,14 @@ async function padDone() {
     ls.set(PIN_KEY, { salt, h: await pinHash(pin, salt) });
     padHide(); lockBtn(); return toast('비밀번호를 걸었어요');
   }
-  if (!info || (await pinHash(pin, info.salt)) !== info.h) return padWrong('비밀번호가 틀렸어요');
+  const wait = ls.get('pinWait', 0);
+  if (wait > Date.now()) return padWrong(`너무 많이 틀렸어요. ${Math.ceil((wait - Date.now()) / 1000)}초 뒤에 다시 눌러 주세요`);
+  if (!info || (await pinHash(pin, info.salt)) !== info.h) {
+    const n = ls.get('pinFail', 0) + 1; ls.set('pinFail', n);
+    if (n >= 5) { ls.set('pinWait', Date.now() + 30000); ls.set('pinFail', 0); return padWrong('5번 틀려서 30초 동안 잠겨요'); }
+    return padWrong(`비밀번호가 틀렸어요 (${n}/5)`);
+  }
+  ls.set('pinFail', 0);
   if (PAD.mode === 'unlock') return padHide();
   if (PAD.mode === 'off') { ls.del(PIN_KEY); padHide(); lockBtn(); return toast('잠금을 껐어요'); }
   if (PAD.mode === 'change') return padShow('set');
@@ -1412,8 +1480,9 @@ $('#lockMenu').onclick = e => {
   if (b && b.dataset.m === 'off') padShow('off');
 };
 /* 앱을 나가는 순간 잠금 화면을 덮어서, 앱 전환 화면에도 만화가 안 보이게 */
-document.addEventListener('visibilitychange', () => { if (document.hidden && pinInfo() && PAD.mode !== 'set') padShow('unlock'); });
-addEventListener('pagehide', () => { if (pinInfo() && PAD.mode !== 'set') padShow('unlock'); });
+const pickingNow = () => picking && Date.now() - picking < 10 * 60 * 1000;
+document.addEventListener('visibilitychange', () => { if (document.hidden && pinInfo() && PAD.mode !== 'set' && !pickingNow()) padShow('unlock'); });
+addEventListener('pagehide', () => { if (pinInfo() && PAD.mode !== 'set' && !pickingNow()) padShow('unlock'); });
 lockBtn();
 if (pinInfo()) padShow('unlock');
 
@@ -1424,7 +1493,7 @@ applySettings();
     const rec = await DB.get(last).catch(() => null);
     if (rec) {
       const resume = () => openRecord(rec, false);
-      if (rec.kind === 'zip' && !window.JSZip && document.readyState !== 'complete') addEventListener('load', resume, { once: true }); else resume();
+      if (rec.kind === 'zip' && !window.zip && !window.JSZip && document.readyState !== 'complete') addEventListener('load', resume, { once: true }); else resume();
       renderLib(); return;
     }
     ls.del('reading');
