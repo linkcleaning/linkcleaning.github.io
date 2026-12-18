@@ -154,15 +154,23 @@ function aiBox(a){
   return`<div class="box ai"><h3>🤝 AI 친구 점검 결과</h3>${row('제미나이:',a.gemini)}${row('챗GPT:',a.chatgpt)}${row('트렌드:',a.trend)}${row('✅ 반영한 것:',a.adopted)}</div>`;
 }
 
-function gemText(x){
-  return `[블로그 키워드·제목 검증 요청]
-블로그: ${BLOG[x.kind].n}
-메인 키워드: ${x.mainKw||x.keyword||''}
-세부 황금키워드: ${[].concat(x.golden3||x.golden||[]).join(' / ')}
-제목 후보:
+function gemText(x){ // 12/18 대표님 "발행 전 최종 검수" 질문(STANDARD 4번)
+  const NAME=BLOG[x.kind].n.replace(/ 블로그$/,'');
+  const salim=/살림/.test(NAME);
+  const body=String(x.body||'').split('\n').filter(l=>!/^\s*\[(그림|사진|영상|상품)/.test(l)).join('\n').trim();
+  return `이 글은 ${NAME} 네이버 블로그에 올릴 글이야. 발행 전 최종 검수해 줘.
+1) 제목 3개 — 홈판용(클릭하고 싶게) 1, 질문형(AI 브리핑용, 물음표로 끝) 1, 검색어 그대로 1. 쉼표·느낌표·과장·같은 낱말 두 번 금지.${salim?'':' 자극 표현 금지, 지역명 + 실제 현장 사실로.'}
+2) 세부 키워드 3개 — 사람들이 검색창에 실제로 치는 말
+3) 썸네일 문구 — 큰 글씨 한 줄(12자 안) + 작은 글씨 한 줄
+4) 수정할 곳 — 본문 문장을 그대로 인용해서 최대 5곳 (사실 틀림, 순서 빠짐, 첫 2줄 결론, 질문형 소제목 2개)
+※ 본문에 없는 수치·후기·효과는 새로 만들지 마. 한글로 짧게.
+
+[지금 안] 메인 키워드: ${x.mainKw||x.keyword||''} / 세부: ${[].concat(x.golden3||x.golden||[]).join(' / ')}
+[지금 제목 후보]
 ${(x.titles||[x.title]).map((v,k)=>`${k+1}. ${v}`).join('\n')}
 
-질문: 1) 위 황금키워드가 실제로 사람들이 네이버 검색창에 치는 말인지, 더 나은 세부 키워드가 있는지 2) 제목 후보 중 검색에 가장 잘 걸리고 눌러 보고 싶은 것은 몇 번인지, 고친다면 어떻게(쉼표·느낌표·과장 없이) 3) 첫 화면(표지·첫 문장)이 끝까지 읽고 싶게 만드는지`;
+[본문]
+${body}`;
 }
 
 function one(all,id){
@@ -185,12 +193,12 @@ function one(all,id){
     <ol>${tl.map(t=>`<li class="${t===x.title?'pick':''}">${esc(t)}${t===x.title?' ← 지금 제목':''}</li>`).join('')}</ol></div>
    ${aiBox(x.aiCheck)}
    ${okd(x)||x.status==='published'?'':`<button class="copy" id="go" style="background:#1E7A3C">🚀 이 글 올려 주세요 (복사해서 Claude에게)</button>`}
-   <button class="copy" id="cp">📋 제미나이·챗GPT에 물어볼 글 복사</button>
+   <button class="copy" id="cp">📋 AI 친구 최종 검수 질문 복사</button>
    <article>${body(x)}</article>
    ${tags?`<div class="tags">${tags}<br><small style="color:#8B95A1">↑ 태그는 네이버 '태그' 칸에만 들어가요(본문엔 없음)</small></div>`:''}
    ${facts.length?`<div class="end">📚 확인한 자료: ${facts.map(f=>f.source?`<a href="${esc(f.source)}" target="_blank">${esc((f.used||'').slice(0,24))}…</a>`:'').join(' · ')}</div>`:''}
    <div class="nav"><a class="${prev?'':'off'}" href="?id=${prev?encodeURIComponent(prev.id):''}">← 이전 글</a><a href="./post.html">목록</a><a class="${next?'':'off'}" href="?id=${next?encodeURIComponent(next.id):''}">다음 글 →</a></div>`;
-  document.getElementById('cp').onclick=()=>{navigator.clipboard.writeText(gemText(x)).then(()=>toast('복사했어요 — 제미나이에 붙여 넣으세요'),()=>toast('복사가 안 됐어요'))};
+  document.getElementById('cp').onclick=()=>{navigator.clipboard.writeText(gemText(x)).then(()=>toast('복사했어요 — 제미나이·챗GPT에 그대로 붙여 넣으세요'),()=>toast('복사가 안 됐어요'))};
   const g=document.getElementById('go');if(g)g.onclick=()=>{navigator.clipboard.writeText(`블로그 올려: ${x.id} (${x.title})`).then(()=>toast('복사했어요 — Claude 대화에 붙여 보내 주세요'),()=>toast('복사가 안 됐어요'))};
   scrollTo(0,0);
 }

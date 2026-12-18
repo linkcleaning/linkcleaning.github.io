@@ -96,16 +96,25 @@ function render(p,photos,video,shop){
   return{h,warns};
 }
 
-function gem(x,i){const t=`[블로그 키워드·제목 검증 요청]
-블로그: ${BLOG[x.kind].name} 네이버 블로그
-메인 키워드: ${x.mainKw||''}
-세부 황금키워드: ${(x.golden3||[]).join(' / ')}
-제목 후보:
-${(x.titles||[]).map((v,k)=>`${k+1}. ${v}`).join('\n')}
-본문 첫 줄: ${String(x.body||'').split('\n').find(l=>l.trim()&&!/^\[|^\(광고\)/.test(l))||''}
+function gem(x,i){const t=(function(){ // 12/18 대표님 "발행 전 최종 검수" 질문(STANDARD 4번)
+  const NAME=BLOG[x.kind].name;
+  const salim=/살림/.test(NAME);
+  const body=String(x.body||'').split('\n').filter(l=>!/^\s*\[(그림|사진|영상|상품)/.test(l)).join('\n').trim();
+  return `이 글은 ${NAME} 네이버 블로그에 올릴 글이야. 발행 전 최종 검수해 줘.
+1) 제목 3개 — 홈판용(클릭하고 싶게) 1, 질문형(AI 브리핑용, 물음표로 끝) 1, 검색어 그대로 1. 쉼표·느낌표·과장·같은 낱말 두 번 금지.${salim?'':' 자극 표현 금지, 지역명 + 실제 현장 사실로.'}
+2) 세부 키워드 3개 — 사람들이 검색창에 실제로 치는 말
+3) 썸네일 문구 — 큰 글씨 한 줄(12자 안) + 작은 글씨 한 줄
+4) 수정할 곳 — 본문 문장을 그대로 인용해서 최대 5곳 (사실 틀림, 순서 빠짐, 첫 2줄 결론, 질문형 소제목 2개)
+※ 본문에 없는 수치·후기·효과는 새로 만들지 마. 한글로 짧게.
 
-질문: 1) 위 황금키워드가 실제 네이버·구글 검색창에서 사람들이 치는 말인지, 검색량·경쟁을 생각할 때 더 나은 세부 키워드가 있는지 2) 제목 후보 3개 중 검색 의도에 가장 맞는 것과 이유 3) 쉼표·느낌표·과장 없이 25자 안쪽으로 더 나은 제목 1개. 한글로 짧게.`;
- const id='g'+i;return `<div class="say" style="background:#F3F0FF"><b>제미나이 검증 요청 블록</b> <button onclick="navigator.clipboard.writeText(document.getElementById('${id}').innerText);this.textContent='복사됨'" style="border:0;border-radius:8px;padding:3px 10px;background:#5B5BD6;color:#fff;font-weight:700">복사</button><pre id="${id}" style="white-space:pre-wrap;font-size:13px;line-height:1.5;font-family:inherit;margin:8px 0 0">${esc(t)}</pre></div>`}
+[지금 안] 메인 키워드: ${x.mainKw||x.keyword||''} / 세부: ${[].concat(x.golden3||x.golden||[]).join(' / ')}
+[지금 제목 후보]
+${(x.titles||[x.title]).map((v,k)=>`${k+1}. ${v}`).join('\n')}
+
+[본문]
+${body}`;
+})();
+ const id='g'+i;return `<div class="say" style="background:#F3F0FF"><b>🤝 AI 친구 최종 검수 질문</b> <small>제미나이·챗GPT에 그대로</small> <button onclick="navigator.clipboard.writeText(document.getElementById('${id}').innerText);this.textContent='복사됨'" style="border:0;border-radius:8px;padding:3px 10px;background:#5B5BD6;color:#fff;font-weight:700">복사</button><pre id="${id}" style="white-space:pre-wrap;font-size:13px;line-height:1.5;font-family:inherit;margin:8px 0 0">${esc(t)}</pre></div>`}
 function card(x,i){i=x.code;
   const B=BLOG[x.kind];const {h,warns}=render(x,x.photos,x.video,x.shop);
   const tags=(Array.isArray(x.tags)?x.tags:[]).map(t=>'#'+esc(t)).join(' ');
