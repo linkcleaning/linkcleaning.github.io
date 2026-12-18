@@ -120,6 +120,16 @@
   .fit-width .wrap { align-items:flex-start; }
   .fit-width .pg { width:calc(100% / var(--n,1)); height:auto; }
   .pg { display:block; flex:0 1 auto; min-width:0; -webkit-user-drag:none; pointer-events:none; }
+  #vscroll { position:fixed; inset:0; overflow-y:auto; overflow-x:hidden; background:var(--bg); -webkit-overflow-scrolling:touch; overscroll-behavior:contain; overflow-anchor:none; }
+  #vlist { max-width:860px; margin:0 auto; }
+  .vp { position:relative; width:100%; background:#17191c; }
+  .vp:not(.ok) { aspect-ratio:var(--ar, .7); }
+  .vp:not(.ok)::after { content:attr(data-n); position:absolute; left:50%; top:40%; transform:translateX(-50%); color:#3a3d42; font:700 28px/1 system-ui,sans-serif; }
+  .vp img { display:block; width:100%; height:auto; -webkit-user-drag:none; }
+  #vend { max-width:860px; margin:0 auto; padding:48px 24px calc(env(safe-area-inset-bottom) + 120px); text-align:center; }
+  .ve-t { color:#6CC24A; font-weight:700; font-size:14px; }
+  #vend button { margin-top:14px; padding:13px 22px; border-radius:999px; background:#F2964F; color:#111214; font-weight:800; font-size:15px; }
+  .tool.dim { opacity:.35; }
   #dim { position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:10; transition:opacity .15s; }
 
   .bar { position:fixed; left:0; right:0; z-index:20; background:var(--bar); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); transition:transform .22s ease, opacity .22s ease; }
@@ -261,6 +271,14 @@
   .bk .del { position:absolute; top:10px; right:10px; width:24px; height:24px; border-radius:999px; background:rgba(20,38,42,.55); color:#fff; font-size:11px; display:grid; place-items:center; }
   .empty { padding:36px 16px; text-align:center; font-size:14px; line-height:22px; color:var(--muted); }
   .empty .pc { display:block; font-size:12px; margin-top:8px; }
+  .backup { margin-top:24px; padding:16px; }
+  .bu-t { font-size:15px; font-weight:700; }
+  .bu-s { font-size:12.5px; color:var(--muted); margin-top:4px; line-height:18px; }
+  .bu-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .bu-btns button { text-align:left; padding:12px; border-radius:12px; background:var(--tint); }
+  .bu-btns button b { display:block; font-size:14px; }
+  .bu-btns button span { font-size:11.5px; color:var(--muted); }
+  .bu-btns .bu-load { grid-column:span 2; background:#F4F1EA; border:1.5px dashed var(--lineL); }
   .tip { margin-top:24px; padding:14px 16px; font-size:13px; line-height:20px; color:var(--muted); }
   .tip b { color:var(--ink); }
   .to-top { position:fixed; right:16px; bottom:calc(env(safe-area-inset-bottom) + 18px); width:46px; height:46px; border-radius:999px; background:var(--deep); color:#fff; display:grid; place-items:center; box-shadow:0 8px 22px rgba(11,59,64,.3); opacity:0; transform:translateY(12px); pointer-events:none; transition:all .2s; z-index:14; }
@@ -313,7 +331,7 @@
       </button>
     </div>
     <div id="addMenu" class="hidden">
-      <button data-a="zip"><b>압축파일</b><span>ZIP · CBZ · 여러 권 한 번에</span></button>
+      <button data-a="zip"><b>만화 파일</b><span>ZIP · CBZ · RAR · CBR · 7z · PDF · 여러 권 한 번에</span></button>
       <button data-a="img"><b>이미지 여러 장</b><span>JPG · PNG · WebP</span></button>
     </div>
   </header>
@@ -339,7 +357,7 @@
     <div class="two">
       <button id="btnZip" class="card act">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M12 12v9M4 7.5l8 4.5 8-4.5"/></svg>
-        <b>압축파일 열기</b><span>ZIP · CBZ · 여러 권</span>
+        <b>만화 파일 열기</b><span>ZIP · RAR · PDF · 여러 권</span>
       </button>
       <button id="btnImg" class="card act">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="m3 16 4-4 4 4 2-2 4 4"/></svg>
@@ -359,6 +377,15 @@
     <div id="noHit" class="hidden card empty">찾는 책이 없어요.</div>
     <div id="empty" class="hidden card empty">아직 열어 본 책이 없어요.<br>위 버튼으로 만화나 사진을 불러오세요.<span class="pc">PC에서는 파일을 이 창에 끌어다 놓아도 돼요.</span></div>
 
+    <div class="card backup">
+      <div class="bu-t">백업 · 다른 폰으로 옮기기</div>
+      <div class="bu-s">책과 읽던 기록은 이 폰 안에만 있어요. 폰을 바꾸거나 앱을 지우기 전에 받아 두세요.</div>
+      <div class="bu-btns">
+        <button id="buMeta"><b>기록만 백업</b><span>읽던 쪽·완독 · 아주 작은 파일</span></button>
+        <button id="buFull"><b>책까지 전체 백업</b><span>책 파일 통째로 · 큰 파일</span></button>
+        <button id="buLoad" class="bu-load"><b>백업 불러오기</b><span>받아 둔 백업 파일 고르기</span></button>
+      </div>
+    </div>
     <div id="iosTip" class="hidden card tip"><b>앱처럼 쓰기</b> · Safari 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>를 누르면 주소창 없이 열려요.</div>
   </main>
   <button id="toTop" class="to-top" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></svg></button>
@@ -371,6 +398,13 @@
       <div class="slot"><div class="wrap"></div></div>
       <div class="slot"><div class="wrap"></div></div>
       <div class="slot"><div class="wrap"></div></div>
+    </div>
+  </div>
+  <div id="vscroll" class="hidden">
+    <div id="vlist"></div>
+    <div id="vend">
+      <div class="ve-t">끝까지 다 읽었어요</div>
+      <button id="vendBtn">다음 권 · 처음부터 보기</button>
     </div>
   </div>
   <div id="dim"></div>
@@ -419,6 +453,10 @@
 
   <div id="sheet" class="pop hidden rounded-2xl bg-panel border border-line px-4 py-4 shadow-2xl space-y-4 text-[13.5px]">
     <div>
+      <div class="text-[12px] text-mute mb-1.5">보는 방식</div>
+      <div class="seg" id="segView"><button data-v="page">한 장씩 넘기기</button><button data-v="scroll">세로로 쭉 (웹툰)</button></div>
+    </div>
+    <div>
       <div class="text-[12px] text-mute mb-1.5">읽기 방향</div>
       <div class="seg" id="segDir"><button data-v="ltr">왼쪽 → 오른쪽</button><button data-v="rtl">오른쪽 → 왼쪽 (만화)</button></div>
     </div>
@@ -458,6 +496,7 @@
 </section>
 
 <input id="fZip" type="file" class="hidden" multiple>
+<input id="fBak" type="file" class="hidden" accept=".json,.zip,application/json,application/zip">
 <input id="fImg" type="file" class="hidden" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.avif" multiple>
 
 <div id="toast" class="rounded-full bg-panel border border-line px-4 py-2 text-[13px] shadow-xl whitespace-nowrap"></div>
@@ -497,7 +536,7 @@
     <button data-m="close" class="lm-close">닫기</button>
   </div>
 </div>
-<div id="ver" aria-hidden="true">v12</div>
+<div id="ver" aria-hidden="true">v13</div>
 
 <!--
   서비스워커 코드 (오프라인 실행용)
@@ -506,7 +545,7 @@
     (linkcleaning.github.io/viewer/ 에는 이미 올려 두었습니다)
 -->
 <script type="text/plain" id="sw-source">
-const CACHE = 'neomgim-v12';
+const CACHE = 'neomgim-v13';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const CDN = [
   'https://cdn.tailwindcss.com',
@@ -561,7 +600,7 @@ const ls = {
   set(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(LS + k); } catch {} }
 };
-const settings = Object.assign({ spread: 'auto', fit: 'height', bright: 100, rtl: false, anim: 'slide', trim: false, cover: true, sort: 'recent' }, ls.get('settings', {}));
+const settings = Object.assign({ spread: 'auto', fit: 'height', bright: 100, rtl: false, anim: 'slide', trim: false, cover: true, sort: 'recent', view: 'page' }, ls.get('settings', {}));
 if (settings.spread === true) settings.spread = 'two'; else if (settings.spread === false) settings.spread = 'one';   // v1 설정 옮기기
 const saveSettings = () => ls.set('settings', settings);
 const meta = ls.get('meta', {});            // { [책id]: { pos, opened, done } }
@@ -637,33 +676,87 @@ async function trimBlob(blob) {
   return (await toBlob(o, 'image/jpeg', 0.92)) || blob;
 }
 
-/* ---------- 책 만들기 ---------- */
+/* ---------- 책 만들기 (ZIP·CBZ / RAR·CBR·7z / PDF / 사진) ---------- */
+const RAR_RE = /\.(rar|cbr|7z|cb7|tar|cbt)$/i;
+const PDF_RE = /\.pdf$/i;
+const kindOf = f => ARC_RE.test(f.name) || /zip/.test(f.type) ? 'zip' : RAR_RE.test(f.name) ? 'rar' : PDF_RE.test(f.name) || f.type === 'application/pdf' ? 'pdf' : null;
+const libUrl = n => new URL('lib/' + n, location.href).href;
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+let archiveLib = null;
+async function getArchiveLib() {          // RAR·7z 해제 도구: 필요할 때만 불러옴 (약 1MB)
+  if (!archiveLib) {
+    const m = await import(libUrl('libarchive.js'));
+    m.Archive.init({ workerUrl: libUrl('worker-bundle.js') });
+    archiveLib = m.Archive;
+  }
+  return archiveLib;
+}
+async function getPdfLib() {              // PDF 도구: 필요할 때만 불러옴 (약 1.4MB)
+  if (!window.pdfjsLib) { await loadScript(libUrl('pdf.min.js')); pdfjsLib.GlobalWorkerOptions.workerSrc = libUrl('pdf.worker.min.js'); }
+  return window.pdfjsLib;
+}
+const NET_MSG = '해제 도구를 불러오지 못했어요. 인터넷에 한 번 연결된 상태에서 열어 주세요';
+const isPage = p => IMG_RE.test(p) && !/(^|\/)(__MACOSX\/|\.)/.test(p);
+
 async function pagesFromRecord(rec) {
   if (rec.kind === 'zip' && window.zip && window.zip.ZipReader) {
     /* zip.js: 파일 전체를 메모리에 올리지 않고, 볼 쪽만 그때그때 꺼내 읽음 → 수백 MB 파일도 아이폰에서 안정적 */
     try { zip.configure({ useWebWorkers: false }); } catch {}
     const reader = new zip.ZipReader(new zip.BlobReader(rec.data), { filenameEncoding: 'euc-kr' });
-    const entries = (await reader.getEntries({ filenameEncoding: 'euc-kr' }))
-      .filter(e => !e.directory && IMG_RE.test(e.filename) && !/(^|\/)(__MACOSX\/|\.)/.test(e.filename));
+    const entries = (await reader.getEntries({ filenameEncoding: 'euc-kr' })).filter(e => !e.directory && isPage(e.filename));
     entries.sort((a, b) => collator.compare(a.filename, b.filename));
     return entries.map(e => ({ name: e.filename.split('/').pop(), blob: () => e.getData(new zip.BlobWriter(mimeOf(e.filename))) }));
   }
   if (rec.kind === 'zip') {
     if (!window.JSZip) throw new Error('압축 해제 도구를 아직 못 불러왔어요. 인터넷 연결 후 다시 시도해 주세요');
-    const zip = await JSZip.loadAsync(rec.data);
+    const z = await JSZip.loadAsync(rec.data);
     const names = [];
-    zip.forEach((p, f) => { if (!f.dir && IMG_RE.test(p) && !/(^|\/)(__MACOSX\/|\.)/.test(p)) names.push(p); });
+    z.forEach((p, f) => { if (!f.dir && isPage(p)) names.push(p); });
     names.sort(collator.compare);
-    return names.map(n => ({ name: n.split('/').pop(), blob: async () => new Blob([await zip.file(n).async('arraybuffer')], { type: mimeOf(n) }) }));
+    return names.map(n => ({ name: n.split('/').pop(), blob: async () => new Blob([await z.file(n).async('arraybuffer')], { type: mimeOf(n) }) }));
+  }
+  if (rec.kind === 'rar') {
+    let Archive; try { Archive = await getArchiveLib(); } catch (e) { throw new Error(NET_MSG); }
+    const archive = await Archive.open(rec.data);
+    if (await archive.hasEncryptedData().catch(() => false)) throw new Error('비밀번호가 걸린 압축파일은 열 수 없어요');
+    const list = (await archive.getFilesArray()).map(x => ({ file: x.file, full: x.path + x.file.name })).filter(x => x.file.extract && isPage(x.full));
+    list.sort((a, b) => collator.compare(a.full, b.full));
+    let q = Promise.resolve();           // 한 번에 한 장씩 꺼내기 (해제 도구가 꼬이지 않게)
+    return list.map(x => ({ name: x.file.name, blob: () => (q = q.then(() => x.file.extract()).then(f => new Blob([f], { type: mimeOf(x.full) }))) }));
+  }
+  if (rec.kind === 'pdf') {
+    let lib; try { lib = await getPdfLib(); } catch (e) { throw new Error(NET_MSG); }
+    const doc = await lib.getDocument({ data: new Uint8Array(await rec.data.arrayBuffer()) }).promise;
+    let q = Promise.resolve();
+    const render = async n => {
+      const pg = await doc.getPage(n), v1 = pg.getViewport({ scale: 1 });
+      const scale = Math.min(3, Math.max(1, 1500 / v1.width)), v = pg.getViewport({ scale });
+      const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvasContext: x, viewport: v }).promise;
+      const out = await toBlob(c, 'image/jpeg', 0.9); c.width = c.height = 0; pg.cleanup();
+      return out;
+    };
+    return Array.from({ length: doc.numPages }, (_, i) => ({ name: `${i + 1}쪽`, blob: () => (q = q.then(() => render(i + 1))) }));
   }
   return rec.data.map(d => ({ name: d.name, blob: async () => d.blob }));
 }
-const zipRec = f => ({ id: 'z' + hash(f.name + '|' + f.size + '|' + f.lastModified), name: stripExt(f.name), kind: 'zip', data: f });
+const extOf = n => (n.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
+const fileRec = f => { const kind = kindOf(f); return { id: kind[0] + hash(f.name + '|' + f.size + '|' + f.lastModified), name: stripExt(f.name), orig: stripExt(f.name), ext: extOf(f.name), kind, data: f }; };
+const zipRec = fileRec;
+
+/* 백업에서 불러온 읽은 기록을, 같은 책(이름·쪽수)을 다시 넣으면 이어 붙이기 */
+function adoptRestored(rec, count) {
+  if (meta[rec.id]) return;
+  const R0 = ls.get('restored', {}), hit = R0[(rec.orig || rec.name) + '|' + count] || R0[rec.name + '|' + count];
+  if (hit) { meta[rec.id] = Object.assign({}, hit); saveMeta(); }
+}
 
 async function addToLibrary(rec, pages) {
-  rec.count = pages.length; rec.added = Date.now();
+  rec.count = pages.length; rec.added = rec.added || Date.now();
   try { rec.cover = await makeThumb(await pages[0].blob(), 360); } catch {}
   await DB.put(rec);
+  adoptRestored(rec, pages.length);
   await trimLibrary();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
@@ -671,35 +764,35 @@ async function addToLibrary(rec, pages) {
 async function openFiles(list) {
   const files = [...(list || [])];
   if (!files.length) return;
-  const arcs = files.filter(f => ARC_RE.test(f.name) || /zip/.test(f.type));
+  const arcs = files.filter(f => kindOf(f));
   const imgs = files.filter(f => IMG_RE.test(f.name) || /^image\//.test(f.type));
   if (arcs.length > 1) {                       // 여러 권 → 서재에 한꺼번에 넣기
     arcs.sort((a, b) => collator.compare(a.name, b.name));
-    let ok = 0;
+    let ok = 0, fail = 0;
     for (let k = 0; k < arcs.length; k++) {
       loading(true, `서재에 넣는 중… ${k + 1} / ${arcs.length}`);
       try {
-        const rec = zipRec(arcs[k]);
+        const rec = fileRec(arcs[k]);
         if (await DB.get(rec.id).catch(() => null)) { ok++; continue; }
         const pages = await pagesFromRecord(rec);
-        if (pages.length) { await addToLibrary(rec, pages); ok++; }
-      } catch (e) { console.error(e); }
+        if (pages.length) { await addToLibrary(rec, pages); ok++; } else fail++;
+      } catch (e) { console.error(e); fail++; }
     }
     loading(false);
-    toast(`${ok}권을 서재에 넣었어요`);
+    toast(fail ? `${ok}권 넣었어요 · ${fail}권은 못 열었어요` : `${ok}권을 서재에 넣었어요`);
     return renderLib();
   }
   let rec;
-  if (arcs.length) rec = zipRec(arcs[0]);
+  if (arcs.length) rec = fileRec(arcs[0]);
   else if (imgs.length) {
     const unique = new Set(imgs.map(f => f.name)).size === imgs.length;
     if (unique) imgs.sort((a, b) => collator.compare(a.name, b.name));   // 이름이 다 다르면 번호순, 같으면(아이폰 사진) 고른 순서
     const d = new Date();
     const name = imgs.length === 1 ? stripExt(imgs[0].name) : `사진 ${imgs.length}장 · ${d.getMonth() + 1}월 ${d.getDate()}일`;
-    rec = { id: 'i' + hash(imgs.map(f => f.name + f.size).join('|')), name, kind: 'images', data: imgs.map(f => ({ name: f.name, blob: f })) };
-  } else if (files.some(f => /\.(cbr|rar|7z|cb7|pdf)$/i.test(f.name))) {
-    return toast('RAR·7z·PDF는 아직 못 열어요. ZIP·CBZ로 바꿔 주세요');
-  } else return toast('열 수 있는 파일이 없어요');
+    rec = { id: 'i' + hash(imgs.map(f => f.name + f.size).join('|')), name, orig: name, kind: 'images', data: imgs.map(f => ({ name: f.name, blob: f })) };
+  } else if (files.some(f => /\.json$/i.test(f.name))) {
+    return importBackup(files[0]);
+  } else return toast('열 수 있는 파일이 없어요 (ZIP·CBZ·RAR·CBR·7z·PDF·사진)');
   openRecord(rec, true);
 }
 
@@ -709,6 +802,7 @@ async function openRecord(rec, isNew) {
     const pages = await pagesFromRecord(rec);
     if (!pages.length) { loading(false); return toast('이미지가 들어 있지 않아요'); }
     if (isNew && !(await DB.get(rec.id).catch(() => null))) addToLibrary(rec, pages).catch(() => toast('아이폰 저장공간이 부족해 서재에 못 넣었어요 (이번에만 열려요)'));
+    adoptRestored(rec, pages.length);
     meta[rec.id] = Object.assign({ pos: 0 }, meta[rec.id], { opened: Date.now() });
     if (meta[rec.id].done && meta[rec.id].pos >= pages.length - 2) meta[rec.id].pos = 0;   // 다 읽은 책은 처음부터 다시
     saveMeta();
@@ -756,7 +850,7 @@ async function renderLib() {
     $('#heroLab').textContent = '내 서재';
     $('#heroName').textContent = books.length ? '오늘은 뭘 볼까요?' : '만화·사진을 가볍게 넘겨 보세요';
     $('#heroNum').textContent = books.length; $('#heroUnit').textContent = '권';
-    $('#heroSub').textContent = books.length ? `완독 ${done}권 · 새 책 ${books.filter(b => !(meta[b.id] || {}).opened).length}권` : 'ZIP · CBZ · 사진 여러 장';
+    $('#heroSub').textContent = books.length ? `완독 ${done}권 · 새 책 ${books.filter(b => !(meta[b.id] || {}).opened).length}권` : 'ZIP · RAR · PDF · 사진 여러 장';
     $('#heroBarWrap').classList.add('hidden');
     const first = books.length ? sortBooks([...books])[0] : null, u = first ? coverUrl(first) : '';
     $('#heroCover').classList.toggle('hidden', !u); if (u) $('#heroImg').src = u;
@@ -882,10 +976,11 @@ function startReader(rec, pages) {
   document.body.classList.remove('hide-bars');
   if (!history.state || !history.state.reader) history.pushState({ reader: 1 }, '');
   applySettings();
-  renderAll();
+  if (settings.view === 'scroll') vEnter(R.gOf.length ? firstPage() : 0); else renderAll();
 }
 
 function closeReader(silent) {
+  vExit();
   R.token++; finishAnim();
   R.urls.forEach(u => URL.revokeObjectURL(u)); R.urls.clear(); R.order = [];
   R.thumbs.forEach(u => URL.revokeObjectURL(u)); R.thumbs.clear(); thumbJobs.clear();
@@ -1014,7 +1109,7 @@ function navigate(dir) {
   requestAnimationFrame(() => { if (anim === me) strip.style.transform = `translateX(${-k * W}px)`; });
 }
 const goSide = side => navigate(side === (settings.rtl ? -1 : 1) ? 1 : -1);   // side: 화면 오른쪽(+1)/왼쪽(-1)
-function go(page) { R.g = R.gOf[clamp(page, 0, R.count - 1)]; renderAll(); }
+function go(page) { if (V.on) return vGo(clamp(page, 0, R.count - 1)); R.g = R.gOf[clamp(page, 0, R.count - 1)]; renderAll(); }
 
 function dragTo(dx) {
   const side = dx < 0 ? 1 : -1, dir = side === (settings.rtl ? -1 : 1) ? 1 : -1;
@@ -1056,6 +1151,110 @@ async function showEnd() {
 $('#endRestart').onclick = () => { $('#end').classList.add('hidden'); if (R.rec && meta[R.rec.id]) meta[R.rec.id].done = false; go(0); };
 $('#endLib').onclick = () => { $('#end').classList.add('hidden'); $('#btnBack').click(); };
 $('#endClose').onclick = () => $('#end').classList.add('hidden');
+
+/* ======================= 세로 스크롤 (웹툰식) ======================= */
+const V = { on: false, io: null, urls: new Map(), cur: 0, tok: 0, saveT: 0, lastY: 0, raf: 0 };
+const vs = $('#vscroll'), vlist = $('#vlist');
+function setView(v) {
+  if ((settings.view || 'page') === v && (v === 'scroll') === V.on) return;
+  const pg = V.on ? V.cur : firstPage();
+  settings.view = v; saveSettings(); applySettings(); closePops();
+  if (v === 'scroll') { finishAnim(); resetZoom(); vEnter(pg); toast('세로로 쭉 내려 보기'); }
+  else { vExit(); R.g = R.gOf[clamp(pg, 0, R.count - 1)]; renderAll(); toast('한 장씩 넘겨 보기'); }
+}
+function vEnter(start) {
+  vExit();
+  V.on = true; V.tok++; V.cur = clamp(start || 0, 0, R.count - 1);
+  stage.classList.add('hidden'); vs.classList.remove('hidden');
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < R.count; i++) { const d = document.createElement('div'); d.className = 'vp'; d.dataset.i = i; d.dataset.n = i + 1; frag.appendChild(d); }
+  vlist.replaceChildren(frag);
+  V.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) vLoad(e.target); }), { root: vs, rootMargin: '150% 0px 150% 0px' });
+  [...vlist.children].forEach(d => V.io.observe(d));
+  vGo(V.cur);
+  vUI();
+}
+function vExit() {
+  if (!V.on && !V.io) return;
+  V.on = false; V.tok++;
+  if (V.io) { V.io.disconnect(); V.io = null; }
+  V.urls.forEach(u => URL.revokeObjectURL(u)); V.urls.clear();
+  vlist.replaceChildren(); vs.classList.add('hidden'); stage.classList.remove('hidden');
+}
+async function vLoad(el) {
+  if (el._busy || el.classList.contains('ok')) return;
+  const i = +el.dataset.i, tok = V.tok;
+  el._busy = true;
+  try {
+    let blob = await R.pages[i].blob();
+    if (settings.trim) { try { blob = await trimBlob(blob); } catch {} }
+    if (tok !== V.tok) return;
+    const u = URL.createObjectURL(blob), im = new Image(); im.src = u; im.alt = ''; im.draggable = false;
+    try { await im.decode(); } catch {}
+    if (tok !== V.tok) { URL.revokeObjectURL(u); return; }
+    const h0 = el.offsetHeight, above = el.offsetTop + h0 <= vs.scrollTop + 2;
+    el.style.height = ''; el.replaceChildren(im); el.classList.add('ok'); V.urls.set(i, u);
+    if (!vlist.dataset.ar && im.naturalWidth) { vlist.dataset.ar = 1; vlist.style.setProperty('--ar', (im.naturalWidth / im.naturalHeight).toFixed(3)); }
+    const h1 = el.offsetHeight;
+    if (above && h1 !== h0) vs.scrollTop += h1 - h0;      // 위쪽 그림이 커져도 보던 자리가 밀리지 않게
+  } catch (e) { console.error(e); }
+  finally { el._busy = false; }
+}
+function vUnloadFar() {                    // 멀리 지나간 그림은 메모리에서 내림 (자리 높이는 그대로)
+  for (const [i, u] of V.urls) {
+    if (Math.abs(i - V.cur) <= 10) continue;
+    const el = vlist.children[i]; if (!el) continue;
+    el.style.height = el.offsetHeight + 'px'; el.classList.remove('ok'); el.replaceChildren();
+    URL.revokeObjectURL(u); V.urls.delete(i);
+  }
+}
+function vGo(i) {
+  const el = vlist.children[clamp(i, 0, R.count - 1)]; if (!el) return;
+  V.cur = +el.dataset.i;
+  vs.scrollTop = el.offsetTop; V.lastY = el.offsetTop;
+  requestAnimationFrame(() => { vs.scrollTop = el.offsetTop; V.lastY = el.offsetTop; });
+  vUI(); vSave();
+}
+function vCurrent() {                      // 화면 위쪽 1/3 지점에 걸친 쪽 = 지금 보는 쪽
+  const y = vs.scrollTop + vs.clientHeight / 3, kids = vlist.children;
+  let lo = 0, hi = kids.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (kids[mid].offsetTop <= y) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+function vUI() {
+  $('#pageNum').textContent = `${V.cur + 1} / ${R.count}`;
+  slider.max = Math.max(0, R.count - 1); slider.value = V.cur;
+  slider.style.setProperty('--p', (R.count > 1 ? V.cur / (R.count - 1) * 100 : 100) + '%');
+  $('#pLast').textContent = R.count;
+  R.g = R.gOf[V.cur] || 0;
+  if (R.gridFor === R.rec) markThumb();
+}
+function vSave() {
+  if (!R.rec) return;
+  const m = meta[R.rec.id] = Object.assign(meta[R.rec.id] || {}, { pos: V.cur, opened: Date.now() });
+  if (V.cur > 0) m.moved = true;
+  if (vs.scrollTop + vs.clientHeight >= vs.scrollHeight - 160 - 2) m.done = true;
+  saveMeta();
+}
+vs.addEventListener('scroll', () => {
+  if (!V.on || V.raf) return;
+  V.raf = requestAnimationFrame(() => {
+    V.raf = 0;
+    const y = vs.scrollTop, c = vCurrent();
+    if (y > V.lastY + 24 && !document.body.classList.contains('hide-bars')) hideBars();   // 내려 읽기 시작하면 메뉴 숨김
+    V.lastY = y;
+    if (c !== V.cur) { V.cur = c; vUI(); vUnloadFar(); }
+    clearTimeout(V.saveT); V.saveT = setTimeout(vSave, 300);
+  });
+}, { passive: true });
+let vDown = null;
+vs.addEventListener('pointerdown', e => { vDown = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+vs.addEventListener('click', e => {
+  if (e.target.closest('#vend')) return;
+  if (vDown && (Math.hypot(e.clientX - vDown.x, e.clientY - vDown.y) > 10 || Date.now() - vDown.t > 500)) return;
+  if (!closePops()) toggleBars();
+});
+$('#vendBtn').onclick = () => { vSave(); showEnd(); };
 
 /* ---------- 확대 (더블탭 · 두 손가락 · 드래그로 이동) ---------- */
 const Z = { s: 1, x: 0, y: 0, ox: 0, oy: 0, c: null };
@@ -1217,6 +1416,20 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (endOpen) return;
+  if (V.on) {
+    const vs = $('#vscroll'), stepBy = d => vs.scrollBy({ top: d * vs.clientHeight * 0.85, behavior: 'smooth' });
+    if (k === ' ' || k === 'Spacebar' || k === 'PageDown' || k === 'ArrowDown' || k === 'ArrowRight' || k === 'ArrowLeft') {
+      e.preventDefault(); stepBy((e.shiftKey && k === ' ') || k === 'ArrowLeft' ? -1 : 1);
+    } else if (k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); stepBy(-1); }
+    else if (k === 'Home') vGo(0);
+    else if (k === 'End') vs.scrollTop = vs.scrollHeight;
+    else if (k === 'Enter') toggleBars();
+    else if (k === 'f' || k === 'F') fullscreen();
+    else if (k === 't' || k === 'T') ($('#drawer').classList.contains('open') ? closeDrawer : openDrawer)();
+    else if (k === 'v' || k === 'V') setView('page');
+    return;
+  }
+  if (k === 'v' || k === 'V') return setView('scroll');
   if (k === 'ArrowRight') { e.preventDefault(); goSide(1); }
   else if (k === 'ArrowLeft') { e.preventDefault(); goSide(-1); }
   else if (k === ' ' || k === 'Spacebar') { e.preventDefault(); spaceStep(e.shiftKey ? -1 : 1); }
@@ -1255,6 +1468,8 @@ function applySettings() {
   $('#bright').value = settings.bright; $('#brightVal').textContent = settings.bright + '%';
   $('#bright').style.setProperty('--p', ((settings.bright - 20) / 80 * 100) + '%');
   $('#segDir').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.rtl ? 'rtl' : 'ltr')));
+  $('#segView').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.view || 'page')));
+  ['#tSpread', '#tFit'].forEach(t => $(t).classList.toggle('dim', settings.view === 'scroll'));
   $('#segAnim').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.anim));
   $('#swTrim .sw').classList.toggle('on', settings.trim);
   $('#swCover .sw').classList.toggle('on', settings.cover);
@@ -1268,14 +1483,15 @@ function cycleSpread() {
 function toggleFit() { settings.fit = settings.fit === 'width' ? 'height' : 'width'; saveSettings(); applySettings(); renderAll(); toast(settings.fit === 'width' ? '너비 맞춤 (위아래로 스크롤)' : '높이 맞춤'); }
 function clearPageCache() { R.urls.forEach(u => URL.revokeObjectURL(u)); R.urls.clear(); R.order = []; }
 
-$('#tSpread').onclick = cycleSpread;
-$('#tFit').onclick = toggleFit;
+$('#tSpread').onclick = () => V.on ? toast('세로 스크롤에서는 한 장씩 이어져 보여요') : cycleSpread();
+$('#tFit').onclick = () => V.on ? toast('세로 스크롤에서는 화면 너비에 맞춰 보여요') : toggleFit();
+$('#segView').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
 $('#tBright').onclick = () => togglePop('#pop');
 $('#tSet').onclick = () => togglePop('#sheet');
-$('#segDir').onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.rtl = b.dataset.v === 'rtl'; saveSettings(); applySettings(); renderAll(); };
+$('#segDir').onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.rtl = b.dataset.v === 'rtl'; saveSettings(); applySettings(); if (!V.on) renderAll(); };
 $('#segAnim').onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.anim = b.dataset.v; saveSettings(); applySettings(); };
-$('#swTrim').onclick = () => { settings.trim = !settings.trim; saveSettings(); applySettings(); clearPageCache(); renderAll(); };
-$('#swCover').onclick = () => { settings.cover = !settings.cover; saveSettings(); applySettings(); regroupKeep(); };
+$('#swTrim').onclick = () => { settings.trim = !settings.trim; saveSettings(); applySettings(); clearPageCache(); if (V.on) vEnter(V.cur); else renderAll(); };
+$('#swCover').onclick = () => { settings.cover = !settings.cover; saveSettings(); applySettings(); if (V.on) buildGroups(); else regroupKeep(); };
 $('#bright').oninput = e => { settings.bright = +e.target.value; applySettings(); };
 $('#bright').onchange = () => saveSettings();
 
@@ -1376,12 +1592,122 @@ let rzT, lastSpread = spreadOn();
 addEventListener('resize', () => {
   clearTimeout(rzT);
   rzT = setTimeout(() => {
-    if (!R.rec) return;
+    if (!R.rec || V.on) return;
     const now = spreadOn();
     if (now !== lastSpread) { lastSpread = now; regroupKeep(); }
     else if (Z.s > 1) resetZoom();
   }, 150);
 });
+
+/* ---------- 백업 · 복원 ---------- */
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}`; };
+const BOOK_MIME = { zip: 'application/zip', rar: 'application/octet-stream', pdf: 'application/pdf' };
+async function saveFile(blob, name) {
+  const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+  if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {   // 아이폰: 공유 창 → '파일에 저장'
+    try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return true;
+}
+async function backupInfo(books) {
+  return {
+    app: '추억의만화빵', ver: 1, made: new Date().toISOString(), settings, meta,
+    books: books.map(b => ({ id: b.id, name: b.name, orig: b.orig || b.name, count: b.count, kind: b.kind, ext: b.ext || (b.data && b.data.name ? extOf(b.data.name) : ''), added: b.added,
+      pages: b.kind === 'images' ? b.data.map(d => d.name) : undefined }))
+  };
+}
+$('#buMeta').onclick = async () => {
+  const books = await DB.all().catch(() => []);
+  const info = await backupInfo(books);
+  const ok = await saveFile(new Blob([JSON.stringify(info)], { type: 'application/json' }), `추억의만화빵-기록-${stamp()}.json`);
+  if (ok) toast(`기록 백업 파일을 만들었어요 (${books.length}권)`);
+};
+$('#buFull').onclick = async () => {
+  if (!(window.zip && zip.ZipWriter)) return toast(NET_MSG);
+  const books = await DB.all().catch(() => []);
+  if (!books.length) return toast('서재에 책이 없어요');
+  try {
+    zip.configure({ useWebWorkers: false });
+    const w = new zip.ZipWriter(new zip.BlobWriter('application/zip'), { level: 0, bufferedWrite: true });
+    for (let k = 0; k < books.length; k++) {
+      const b = books[k];
+      loading(true, `전체 백업 만드는 중… ${k + 1} / ${books.length}`);
+      if (b.kind === 'images') {
+        for (let j = 0; j < b.data.length; j++) await w.add(`books/${b.id}/${String(j).padStart(4, '0')}`, new zip.BlobReader(b.data[j].blob));
+      } else await w.add(`books/${b.id}.${b.kind}`, new zip.BlobReader(b.data));
+    }
+    await w.add('backup.json', new zip.TextReader(JSON.stringify(await backupInfo(books))));
+    loading(true, '파일로 저장하는 중…');
+    const blob = await w.close();
+    loading(false);
+    const ok = await saveFile(blob, `추억의만화빵-전체백업-${stamp()}.zip`);
+    if (ok) toast(`전체 백업을 만들었어요 (${books.length}권 · ${Math.round(blob.size / 1048576)}MB)`);
+  } catch (e) { console.error(e); loading(false); toast('백업을 만들지 못했어요. 저장공간을 확인해 주세요'); }
+};
+$('#buLoad').onclick = () => { picking = Date.now(); $('#fBak').click(); };
+$('#fBak').onchange = e => { picking = 0; const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
+
+function mergeMeta(info) {
+  const restored = ls.get('restored', {});
+  for (const b of info.books || []) {
+    const m = (info.meta || {})[b.id]; if (!m) continue;
+    restored[(b.orig || b.name) + '|' + b.count] = m; restored[b.name + '|' + b.count] = m;
+    const cur = meta[b.id];
+    if (!cur || (m.opened || 0) > (cur.opened || 0)) meta[b.id] = Object.assign({}, cur, m);
+  }
+  ls.set('restored', restored); saveMeta();
+}
+async function importBackup(f) {
+  try {
+    if (/\.json$/i.test(f.name) || f.type === 'application/json') {
+      const info = JSON.parse(await f.text());
+      if (info.app !== '추억의만화빵') return toast('추억의만화빵 백업 파일이 아니에요');
+      mergeMeta(info);
+      const have = new Set((await DB.all().catch(() => [])).map(b => b.id));
+      const miss = (info.books || []).filter(b => !have.has(b.id)).length;
+      toast(miss ? `기록을 불러왔어요 · 같은 책을 다시 넣으면 읽던 쪽부터 이어져요` : '기록을 불러왔어요');
+      return renderLib();
+    }
+    if (!(window.zip && zip.ZipReader)) return toast(NET_MSG);
+    zip.configure({ useWebWorkers: false });
+    const reader = new zip.ZipReader(new zip.BlobReader(f));
+    const entries = await reader.getEntries();
+    const manEntry = entries.find(e => e.filename === 'backup.json');
+    if (!manEntry) {                       // 백업 파일이 아니라 그냥 만화 ZIP이면 책으로 열기
+      return openFiles([f]);
+    }
+    const info = JSON.parse(await manEntry.getData(new zip.TextWriter()));
+    const byName = new Map(entries.map(e => [e.filename, e]));
+    const have = new Set((await DB.all().catch(() => [])).map(b => b.id));
+    let n = 0;
+    for (let k = 0; k < info.books.length; k++) {
+      const b = info.books[k];
+      loading(true, `백업 불러오는 중… ${k + 1} / ${info.books.length}`);
+      if (have.has(b.id)) continue;
+      const rec = { id: b.id, name: b.name, orig: b.orig, ext: b.ext, kind: b.kind, added: b.added };
+      if (b.kind === 'images') {
+        rec.data = [];
+        for (let j = 0; j < (b.pages || []).length; j++) {
+          const e = byName.get(`books/${b.id}/${String(j).padStart(4, '0')}`); if (!e) continue;
+          rec.data.push({ name: b.pages[j], blob: await e.getData(new zip.BlobWriter(mimeOf(b.pages[j]))) });
+        }
+        if (!rec.data.length) continue;
+      } else {
+        const e = byName.get(`books/${b.id}.${b.kind}`); if (!e) continue;
+        const blob = await e.getData(new zip.BlobWriter(BOOK_MIME[b.kind] || 'application/octet-stream'));
+        rec.data = new File([blob], `${b.orig || b.name}.${b.ext || (b.kind === 'rar' ? 'rar' : b.kind)}`, { type: blob.type });
+      }
+      try { const pages = await pagesFromRecord(rec); if (pages.length) { await addToLibrary(rec, pages); n++; } } catch (e) { console.error(e); }
+    }
+    mergeMeta(info);
+    loading(false);
+    toast(`백업에서 ${n}권을 되살렸어요`);
+    renderLib();
+  } catch (e) { console.error(e); loading(false); toast('백업 파일을 읽지 못했어요'); }
+}
 
 /* ---------- 시작 ---------- */
 const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
