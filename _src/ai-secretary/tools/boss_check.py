@@ -14,7 +14,8 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     E = []
     if kind == 'salim' and not keyword: E.append('황금 키워드(keyword) 없음 — 자동완성에서 실제 검색어를 확인해 keyword 칸에 넣기(12/11 "제목을 제대로")')
     if kind == 'salim' and not keyword2: E.append('두 번째 검색어(keyword2) 없음 — 쭌쭌맘 틀·CORE 2번 "검색창에 그대로 치는 말 2개" (A와 B)')
-    if keyword2 and keyword2 not in title: E.append(f'제목에 두 번째 검색어 "{keyword2}" 없음')
+    # 12/18 검수실: 앞 낱말 반복 금지와 맞춤 — 두 번째 검색어는 붙어 있지 않아도 낱말이 모두 제목에 있으면 통과("귤 보관온도" → "귤 보관법과 보관온도")
+    if keyword2 and keyword2 not in title and not all(w in title for w in keyword2.split()): E.append(f'제목에 두 번째 검색어 "{keyword2}" 없음')
     if keyword and not title.strip().startswith(keyword): E.append(f'제목이 황금 키워드 "{keyword}"로 시작하지 않음 — 12/10 핵심 검색어는 맨 앞')
     t = title.strip(); first = t.split(' ')[0]
     # 제목 (12/8 쉼표 금지, 12/10 황금 키워드 단순·앞, 25자)
@@ -63,7 +64,7 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
         _head = '\n'.join([l for l in L if l.strip() and not l.startswith('[')][:6])
         if _brand not in _head: E.append(f'첫 6줄 안에 "{_brand}" 없음 — 두 문장 안 답 + 업체 이름이 든 문단이 AI 브리핑에 인용될 때 이름도 함께 나옴(12/18)')
     _tw = [re.sub(r'(과|와|및|랑|이랑)$', '', w) for w in t.split()]
-    _dup = [w for w in set(_tw) if len(w) >= 3 and _tw.count(w) > 1]
+    _dup = [w for w in set(_tw) if w and w not in ('및', '와', '과', '더', '또', '왜', '꼭') and _tw.count(w) > 1]  # 12/18 검수실: '귤'·'패딩'처럼 1~2글자 겹침도 잡는다
     if _dup: E.append(f'제목에 같은 키워드 두 번("{_dup[0]}") — 12/18 어사이드 점검: 살림기록소 검색 누락 글의 공통점')
     if images is not None and images < 1: E.append('사진 0장 — 12/10 "없으면 만들어서라도"')
     return E
