@@ -623,7 +623,7 @@ small.zero,.seg small.mn.zero{color:#ff8a80!important}
 
 <script>
 'use strict';
-const VER='v86';
+const VER='v87';
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>Math.floor(Math.random()*n);
@@ -1003,12 +1003,12 @@ function speak(t,pitch=1,rate=1){trace('V');pitch=1+(pitch-1)*.35;rate=1+(rate-1
 function recoverAudio(){
   if(document.hidden)return;
   try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
-  if(SFX.ctx&&SFX.ctx.state!=='running')SFX.ctx.resume().catch(()=>{});
+  if(SFX.ctx&&SFX.ctx.state!=='running'&&(window._audFail||0)<5)SFX.ctx.resume().then(()=>{window._audFail=0}).catch(()=>{window._audFail=(window._audFail||0)+1});
   if(silentEl&&silentEl.paused)silentEl.play().catch(()=>{});
 }
 setInterval(recoverAudio,1500);
 let voiceUnlocked=false;
-function unlockAudio(){
+function unlockAudio(){window._audFail=0;
   if(!voiceUnlocked&&'speechSynthesis' in window){voiceUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
   // 아이폰: 무음(진동) 스위치가 켜져 있어도 게임 소리가 나도록 '재생' 모드로 전환
   try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
@@ -1249,7 +1249,7 @@ async function chooseCard(cards,title,cancel){
 /* =====================================================
    게임 진행
 ===================================================== */
-async function startGame(){mark('game');
+async function startGame(){if(window._pendingUpd&&!PV.on){try{sessionStorage.setItem('mg_auto','1')}catch(e){}location.replace(location.pathname+'?v='+window._pendingUpd+'&t='+Date.now());return}mark('game');
   if(!(await moneyCheck())){if(S&&S.over)goHome();return}
   SFX.init();
   if(!isBoss(DB.set.opp))addPlay(DB.set.opp);
@@ -1705,9 +1705,9 @@ async function endGame(w,sp={}){mark('end');
   if(!sp.chongtong&&!sp.ppuk3&&DB.cfg.event&&S.turnN[w]+S.turnN[L]<=8){score+=2;lines.push(['초스피드 승','+2'])}
   let total=score*mul.reduce((m,x)=>m*x[1],1);
   // ➡️ 밀기 정산
-  let pushLine='';{const pk=pushGet();if(pk){pushClear();if(pk.who===w){total=(total+pk.pts)*4;lines.push([`➡️ 밀기 성공! (+${pk.pts}점 후 ×4)`,'×4'])}else pushLine=`<p style="font-size:12px;color:#ffb3b3">➡️ ${pk.who===0?'내':esc(S.opp.nick)+'의'} 밀기 ${pk.pts}점은 날아갔어요</p>`}}
+  let pushLine='',cashed=false;{const pk=pushGet();if(pk){pushClear();if(pk.who===w){cashed=true;total=(total+pk.pts)*4;lines.push([`➡️ 밀기 성공! (+${pk.pts}점 후 ×4)`,'×4'])}else pushLine=`<p style="font-size:12px;color:#ffb3b3">➡️ ${pk.who===0?'내':esc(S.opp.nick)+'의'} 밀기 ${pk.pts}점은 날아갔어요</p>`}}
   let pushed=false;
-  if(!sp.chongtong)pushed=!!(await decide(w,'push',()=>askPush(total),()=>Math.random()<.3));
+  if(!sp.chongtong&&!cashed)pushed=!!(await decide(w,'push',()=>askPush(total),()=>Math.random()<.3));
   if(pushed){pushSet(w,total);SFX.go();await banner(`➡️ ${w===0?'':S.opp.nick+' '}밀기!\n다음 판 이기면 ×4`,'go',1000)}
   // 🔥 일런마스크 연승
   let smul=1,streak=0;if(S.opp.boss&&!PV.on){DB.bst=DB.bst||{};if(w===0){streak=DB.bst[S.opp.id]=(DB.bst[S.opp.id]||0)+1;smul=Math.min(3,1+.5*(streak-1))}else DB.bst[S.opp.id]=0;if(S.opp.id==='tutu')DB.bossStreak=DB.bst.tutu}
@@ -1962,7 +1962,7 @@ function mark(st){STAGE=st;try{localStorage.setItem('mg_alive',JSON.stringify({s
 (function(){try{const a=JSON.parse(localStorage.getItem('mg_alive')||'null');
   if(a&&a.vis==='visible'&&!/^(idle|home)$/.test(a.st)&&Date.now()-a.ts<12*3600e3)setTimeout(()=>LG.req('matgo/errs','POST',{v:VER,m:'CRASH? 이전 실행이 '+a.st+' 단계에서 끊김 (deck '+a.n+', '+a.v+')',tr:a.tr||'',snd:a.snd,bgm:a.bgm,voice:a.voice,u:DB.cur,ua:navigator.userAgent.slice(-60),ts:Date.now(),prev:a.ts}),3000)}catch(e){}})();
 document.addEventListener('visibilitychange',()=>mark(STAGE));window.addEventListener('pagehide',()=>mark('idle'));
-let ERRN=0;function pvErr(msg){try{if(ERRN++<6)LG.req('matgo/errs','POST',{v:VER,m:String(msg).slice(0,300),u:DB.cur,st:STAGE,ua:navigator.userAgent.slice(-60),ts:Date.now()});if(!PV.on&&!/pv|PV|room/i.test(msg))return;const d=document.createElement('div');d.className='pverr';d.textContent='⚠️ '+VER+' '+String(msg).slice(0,140);document.body.appendChild(d);setTimeout(()=>d.remove(),9000);}catch(e){}}
+let ERRN=0;function pvErr(msg){try{if(/audio device|NotAllowedError|play\(\) request/i.test(String(msg)))return;if(ERRN++<6)LG.req('matgo/errs','POST',{v:VER,m:String(msg).slice(0,300),u:DB.cur,st:STAGE,ua:navigator.userAgent.slice(-60),ts:Date.now()});if(!PV.on&&!/pv|PV|room/i.test(msg))return;const d=document.createElement('div');d.className='pverr';d.textContent='⚠️ '+VER+' '+String(msg).slice(0,140);document.body.appendChild(d);setTimeout(()=>d.remove(),9000);}catch(e){}}
 window.addEventListener('error',e=>pvErr(e.message+' @'+(e.lineno||'')));window.addEventListener('unhandledrejection',e=>pvErr((e.reason&&(e.reason.stack||e.reason.message))||e.reason));
 const PV_TIMEOUT=60000;
 const pvIdx=i=>PV.on&&PV.me==='B'?1-i:i;
@@ -2726,6 +2726,8 @@ async function checkUpdate(){
   }catch(e){}
   updBusy=false;
 }
+if(/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FB_IAB/i.test(navigator.userAgent)&&!sessionStorage.getItem('mg_iab')){try{sessionStorage.setItem('mg_iab','1')}catch(e){}setTimeout(()=>{if(!S&&!document.querySelector('.mbg'))modal(`<div style="font-size:40px">📱</div><h2>카톡 안에서 열렸어요</h2><p>여기서는 소리가 안 나거나 내 캐릭터 저장이 풀릴 수 있어요.<br><b>오른쪽 위 ⋯ → 다른 브라우저로 열기</b>(사파리)로 열고,<br>사파리에서 <b>공유 → 홈 화면에 추가</b>하면 앱처럼 써요.</p>`,[{t:'알겠어요',v:1}])},2500)}
+try{if(sessionStorage.getItem('mg_auto')){sessionStorage.removeItem('mg_auto');setTimeout(()=>{if(!S&&!PV.on&&$('#home').classList.contains('on')&&!document.querySelector('.mbg'))startGame()},1500)}}catch(e){}
 setInterval(()=>{if(window._pendingUpd&&!S&&!PV.on&&$('#home').classList.contains('on')&&!document.querySelector('.mbg'))location.replace(location.pathname+'?v='+window._pendingUpd+'&t='+Date.now())},5000);
 function setupPWA(){
   try{$('#ati').href=makeIcon(180)}catch(e){}
