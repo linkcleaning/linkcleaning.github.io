@@ -21,6 +21,7 @@
 - `python3 _src/ai-secretary/tools/one_sentence.py` 와 `python3 _src/ai-secretary/tools/boss_check.py --queue ai-secretary/data/draft-queue.json` ✓.
 - 처음 보는 검토자 1명(Agent)에게 글만 주고 점수·가장 약한 항목을 받아 고친다 → approval.chief {score, memo}.
 - 사실 확인 1번(가격·숫자·법·안전 문장 출처) → approval.check.
+- 🟩 **정사각형 대표이미지(12/18 대표님 "새 글 사진이 안 예쁘게 뜬다")**: 네이버 블로그 첫 화면·목록·검색은 대표이미지를 정사각형 가운데로 잘라 보여 준다 — 가로 표지는 제목이 잘린다. blog_images.cjs 가 표지와 함께 만드는 `-thumb.jpg`(1080×1080, 글자는 가운데)를 **photos 맨 앞(사진 1)**에 두고 본문 첫 줄 "[사진 1]", 어사이드가 그 사진을 **대표이미지**로 지정한다. 현장 사진이 있으면 cover.photo 에 그 사진(사진이 주인공). 이미 올라간 글은 고치지 않는다.
 - 🤝 AI 친구(제미나이·챗GPT) 점검은 PC 브라우저가 필요하다 → 여기서는 `aiCheck: {"skip": "클라우드 작성 — PC가 켜지면 낮 근무가 덧붙임(미리보기의 복사 버튼으로 대표님도 확인 가능)"}`.
 - 통과하면 `publish: true`(= 어사이드가 임시저장). **발행은 대표님 확인(approval.bossOk) 뒤** 어사이드가 블로그별 하루 1편.
 

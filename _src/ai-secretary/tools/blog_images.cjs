@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /* 🎨 디자인실 블로그 그림 2장 만들기 (대표님 11/26 "블로그 이미지 그럴싸하게 — 디자인팀도 있는데", 기준: 쭌쭌맘 블로그)
+   ⓪ 정사각형 썸네일(1080², -thumb.jpg) — 12/18 블로그 대표이미지·목록용, 글 맨 앞
    ① 표지(16:9): 캐릭터 + 큰 제목 + 알약 부제 + 키워드 라벨 — 목록·검색 썸네일이 되는 그림
    ② 비교 인포그래픽(4:3): [제목] 왼쪽 vs 오른쪽 두 칸, 칸마다 아이콘 3개 + 짧은 설명, 맨 아래 결론 한 줄
    사용: NODE_PATH=$(npm root -g) node _src/ai-secretary/tools/blog_images.cjs <설정.json> <출력폴더> <파일앞이름>
@@ -24,6 +25,7 @@ const T = {
   salim: { brand: '살림기록소', main: '#1F9D55', deep: '#167A41', soft: '#E6F5EC', bg1: '#F7FBF3', bg2: '#E3F1DF', l: '#2F7CF6', r: '#1F9D55', char: '' },
 }[cfg.kind || 'linkclean'];
 const SP = require('./style_presets.cjs');
+const BRAND_MAIN = T.deep; // 썸네일 알약은 스타일 팔레트와 상관없이 업체 진한 색(흰 글자가 잘 보이게)
 // 🎨 11/29: 스타일 돌려 쓰기 — cfg.cover.style 로 지정(diary·minimal·bold·editorial·collage·jeju·note·soft, 'classic'=옛 표지), 없으면 최근 5장과 겹치지 않게 자동.
 //   cfg.size: 'blog'(1200x675, 기본) | 'threads'(1080x1350). cfg.cover.photo: 실제 사진 경로(저장소 기준) — 있으면 사진이 주인공.
 const PICK = (cfg.cover && cfg.cover.style === 'classic') ? null : SP.pick(cfg.kind || 'linkclean', cfg.cover && cfg.cover.style, path.resolve(root, 'ai-secretary/data/design-trends.json'));
@@ -92,6 +94,25 @@ function pointsHtml(c) {
 </div>`;
 }
 
+
+// 🟩 12/18 대표님 "새 글 사진이 안 예쁘게 뜬다": 네이버 블로그 첫 화면·목록은 대표이미지를 정사각형 가운데로 잘라 보여 줌
+//   → 가로 표지(1200x675)는 왼쪽 제목이 잘림. 그래서 정사각형 썸네일(1080x1080)을 따로 만들어 글 맨 위 첫 그림 + 대표이미지로 쓴다.
+//   글자는 가운데 80% 안에만(어느 쪽으로 잘려도 안 보이는 글자 없음).
+function thumbHtml(c) {
+  const st = c.sticker && T.char ? T.char + c.sticker + '.png' : '';
+  const hasSt = st && fs.existsSync(path.resolve(root, st));
+  const ph = c.photo && fs.existsSync(path.resolve(root, c.photo)) ? img(c.photo) : '';
+  const t = String(c.title || ''); const tz = t.length > 14 ? 84 : t.length > 9 ? 100 : 118;
+  const bg = ph ? `<img src="${ph}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.72) 100%)"></div>`
+    : `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,${T.bg2},${T.bg1} 70%)"></div>` + (hasSt ? `<img src="${img(st)}" style="position:absolute;left:340px;top:90px;width:400px;height:400px;object-fit:contain;filter:drop-shadow(0 12px 10px rgba(0,0,0,.18))">` : '');
+  const ink = ph ? '#fff' : '#1d1d1d';
+  return `<div style="width:1080px;height:1080px;position:relative;overflow:hidden;${font}">${bg}
+  <div style="position:absolute;left:108px;right:108px;top:${ph ? 560 : 540}px;text-align:center">
+    <div style="font-size:${tz}px;font-weight:900;line-height:1.12;letter-spacing:-3px;color:${ink};word-break:keep-all;${ph ? 'text-shadow:0 4px 14px rgba(0,0,0,.5)' : 'text-shadow:4px 4px 0 #fff'}">${esc(t)}</div>
+    ${c.sub ? `<div style="display:inline-block;margin-top:30px;padding:14px 34px;border-radius:999px;background:${BRAND_MAIN};color:#fff;font-size:44px;font-weight:800;word-break:keep-all">${esc(c.sub)}</div>` : ''}
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:30px;font-weight:800;color:${ink};opacity:.8">${esc(T.brand)}</div></div>`;
+}
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const FONTCSS = PICK ? SP.fontCss() : '';
@@ -100,6 +121,7 @@ function pointsHtml(c) {
   const shots = [];
   const [CW, CH] = cfg.size === 'threads' ? [1080, 1350] : [1200, 675];
   if (cfg.cover) shots.push(['cover', PICK ? SP.cover(PICK.style, PICK.P, cfg.cover, CW, CH, T.brand, img) : coverHtml(cfg.cover), CW, CH]);
+  if (cfg.cover && cfg.size !== 'threads') shots.push(['thumb', thumbHtml(cfg.cover), 1080, 1080]);
   if (cfg.compare) shots.push(['compare', compareHtml(cfg.compare), 1200, 900]);
   if (cfg.points) shots.push(['points', pointsHtml(cfg.points), 1200, 900]);
   for (const [name, html, w, h] of shots) {
