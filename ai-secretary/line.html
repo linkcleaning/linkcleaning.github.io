@@ -74,22 +74,21 @@ h2{font-size:17px;font-weight:900;margin:18px 0 8px}
   <div class="loop">3~5F 본부 → 6F 키워드·제목 → 7F 디자인 → 8F 검수 → 9F 발행<br>📊 10F 비서실장실이 숫자를 보고 다시 본부로</div>
   <h2>지금 사옥에서 올라가는 글</h2>
   <div id="cards"><div class="empty">불러오는 중…</div></div>
-  <div class="ver">v4</div>
+  <div class="ver">v5</div>
 </div>
 <script>
 // 12/18 회사별 본부 개편(ORG.md) — 층 구성은 고정, 올라가는 글은 draft-queue.json(링크클린·이케이클린) + homepan.json(살림)
 const FL=[
- {f:10,ic:'🧭',n:'비서실장실 · 한정호',j:'본부 성적표 · 막힌 일 풀기 · 대표님 보고',exec:1},
+ {f:10,ic:'🧭',n:'비서실장실 · 한정호',j:'최종 보고 · 전략 · 막힌 일 풀기',exec:1},
  {f:9,ic:'🔍',n:'운영본부 · 전략수석 최영길',j:'발행 순서(어사이드) · 사진함 · 검색·AI노출',k:'pub'},
  {f:8,ic:'🔎',n:'검수실',j:'수호자 5가지 · 사실 확인 · 회사 섞임 — 다른 회사 눈',k:'qa'},
- {f:7,ic:'🎨',n:'디자인실 · 디자인수석 윤세라 ⬆',j:'회사별 담당 3 + 영상 담당 + 🔷 제미나이 · 대표이미지·표지·영상',k:'design'},
- {f:6,ic:'🏷',n:'키워드·제목실',j:'회사별 담당 3 + 🟢 챗GPT · 🔷 제미나이 · 황금키워드·제목 3',k:'kw'},
- {f:5,ic:'🏠',n:'살림기록소 본부 · 제휴수석 박시은',j:'블로그(홈판) · SNS · 유튜브⏸ · 부수입',k:'salim',c:'#FFEAF2'},
+ {f:7,ic:'🎨',n:'디자인실 · 디자인수석 윤세라 ⬆',j:'회사별 담당 3 + 영상 담당 · 대표이미지·표지·영상 · 🔷 제미나이 그림 시안',k:'design'},
+ {f:6,ic:'🏷',n:'키워드·제목실',j:'회사별 담당 3 · 황금키워드·제목 3 · 🟢 챗GPT 제목 검수 · 🔷 제미나이 키워드 교차 확인',k:'kw'},
+ {f:5,ic:'🏠',n:'살림기록소 본부 · 제휴수석 배수아',j:'블로그(홈판) · SNS · 유튜브⏸ · 부수입',k:'salim',c:'#FFEAF2'},
  {f:4,ic:'🌿',n:'이케이클린 본부 · 소통수석 김기훈',j:'블로그 · 플레이스 · SNS',k:'ek',c:'#E8F2FF'},
  {f:3,ic:'🧹',n:'링크클린 본부 · 홍보수석 한정민',j:'블로그 · 플레이스 · SNS · 유튜브⏸ · 매거진 · 저녁 홍보',k:'lc',c:'#FFF1E4'},
  {f:2,ic:'💼',n:'일감본부 · 영업수석 안규태',j:'입찰 · 지원사업 · 고객관리'}
 ];
-const ADV=[['🔷','제미나이','그림 시안 · 키워드 교차 확인'],['🟢','챗GPT','제목 검수 · 전략']];
 const STEP={lc:3,ek:3,salim:3,kw:4,design:5,qa:6,pub:7};
 const STNAME={kw:'6F 키워드·제목실',design:'7F 디자인실',qa:'8F 검수실',pub:'9F 발행 대기(대표님 확인)'};
 const ago=d=>(Date.now()-new Date(d+'T00:00:00+09:00'))/864e5;
@@ -112,10 +111,9 @@ Promise.all(['draft-queue','homepan'].map(n=>fetch('data/'+n+'.json?t='+Date.now
   FL.forEach(x=>{
     const n=x.k?cnt(x.k):0;
     h+=`<div class="fl${x.exec?' exec':''}"><div class="plate">${x.f}F</div><div class="win${n?' lit':''}"${x.c&&!n?` style="background:${x.c}"`:''}><span class="ic">${x.ic}</span><div class="tx"><b>${x.n}</b><span>${x.j}</span></div>${x.k?`<div class="cnt${n?' on':''}">${n}</div>`:''}</div></div>`;
-    if(x.exec) h+=`<div class="adv">${ADV.map(a=>`<div><b>${a[0]} ${a[1]}</b><i>${a[2]}</i></div>`).join('')}</div>`;
   });
   document.getElementById('floors').innerHTML=h;
-  document.getElementById('cards').innerHTML=cards.length?cards.map(c=>{const st=STEP[c.at];return `<div class="card"><div class="h"><span>${CO[c.co]} · 블로그 · ${c.d.slice(5).replace('-','/')}</span><span>${STNAME[c.at]||''}</span></div><div class="t">${c.t}</div><div class="bar">${[3,4,5,6,7].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div></div>`}).join(''):'<div class="empty">지금 올라가는 글이 없어요.</div>';
+  document.getElementById('cards').innerHTML=cards.length?cards.map(c=>{const st=STEP[c.at];return `<div class="card"><div class="h"><span>${CO[c.co]} · 블로그 · ${c.d.slice(5).replace('-','/')}${ago(c.d)<0?' (예약)':''}</span><span>${STNAME[c.at]||''}</span></div><div class="t">${c.t}</div><div class="bar">${[3,4,5,6,7].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div></div>`}).join(''):'<div class="empty">지금 올라가는 글이 없어요.</div>';
 }).catch(()=>{document.getElementById('cards').innerHTML='<div class="empty">사옥 현황을 못 불러왔어요.</div>'});
 </script>
 </body>
