@@ -37,7 +37,7 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
         _b = body.split('\n', 1)[1] if body.startswith('(광고)') else body  # 쇼핑커넥트 글은 첫 줄 대가성 문구 다음이 인사(HOMEPAN 12/13)
         if not _b.startswith('안녕하세요. 살림하는 아빠의 살림기록소입니다.'): E.append('고정 인사로 시작 안 함')
         last = [l for l in L if l.strip() and not l.startswith(('#', '(참고', '※'))]
-        if not any('?' in l for l in last[-12:]): E.append('마지막에 편 가르기 질문 없음')
+        # (12/18 삭제: '마지막 편 가르기 질문' 요구는 12/14 대표님 '글 끝 유도 질문 금지'와 부딪혀 뺌)
     if re.search(r'저도 (처음|예전|해 ?봤)|제가 해 ?보니|우리 집은 (해|써) ?보니', body): E.append('지어낸 경험담 의심 — 확인된 사실만(11/30)')
     if kind in ('linkclean', 'ek') and re.search(r'청소 ?12년', body) and body.count('현장') < 2: E.append('누구나 아는 팁에 "청소 12년" — 11/30 "오히려 창피"')
     if kind in ('linkclean', 'ek', 'salim'):
@@ -54,6 +54,17 @@ def check(title, body, kind='salim', images=None, keyword=None, keyword2=None):
     _q=[l for l in _last[-8:] if re.search(r'[?？]\s*[👇👆🙋😊🤔]*\s*$', l) and re.search(r'여러분|너네|너넨|파예요|파인가요|편이에요|어떻게 하세요|하시나요', l)]
     if _q or (_last and re.search(r'[?？]\s*[👇👆🙋😊🤔]*\s*$', _last[-1])): E.append('글 끝 유도 질문 — 12/14 대표님 개편 CHANNELS.md: 끝 질문 금지, 정리 한 줄로 끝내기')
     if re.search(r'(?m)^\s*#[^#\s]', body): E.append('본문에 #해시태그 줄 — 12/14 대표님 "바꿔라": 태그는 tags 칸(네이버 태그 입력란)에만')
+    # 🤖 12/18 대표님 "네이버 AI에 최대한 뜰 수 있게" — AI_SEARCH_PLAYBOOK 2-2 + 브랜드 문단(AI 브리핑은 글 전체가 아니라 문단을 인용, 업체 이름이 든 문단이 인용되면 이름도 같이 나옴)
+    _hs = [l for l in L if l.startswith(('## ', '### '))]
+    if kind in ('linkclean', 'ek', 'salim') and _hs and not any(re.search(r'[?？]\s*$', re.sub(r'[\U0001F300-\U0001FAFF\u2600-\u27BF]', '', l).strip()) for l in _hs):
+        E.append('물음표로 끝나는 소제목 0개 — AI 브리핑은 손님 질문에 답하는 문단을 인용(AI_SEARCH_PLAYBOOK 2-2: 소제목 하나는 손님 질문 그대로)')
+    if kind in ('linkclean', 'ek'):
+        _brand = '링크클린' if kind == 'linkclean' else '이케이클린'
+        _head = '\n'.join([l for l in L if l.strip() and not l.startswith('[')][:6])
+        if _brand not in _head: E.append(f'첫 6줄 안에 "{_brand}" 없음 — 두 문장 안 답 + 업체 이름이 든 문단이 AI 브리핑에 인용될 때 이름도 함께 나옴(12/18)')
+    _tw = [re.sub(r'(과|와|및|랑|이랑)$', '', w) for w in t.split()]
+    _dup = [w for w in set(_tw) if len(w) >= 3 and _tw.count(w) > 1]
+    if _dup: E.append(f'제목에 같은 키워드 두 번("{_dup[0]}") — 12/18 어사이드 점검: 살림기록소 검색 누락 글의 공통점')
     if images is not None and images < 1: E.append('사진 0장 — 12/10 "없으면 만들어서라도"')
     return E
 def kiwi_notes(title, body, kws):
