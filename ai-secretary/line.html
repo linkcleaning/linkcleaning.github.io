@@ -62,34 +62,60 @@ h2{font-size:17px;font-weight:900;margin:18px 0 8px}
 <body>
 <div class="wrap">
   <div class="nav"><a href="./office.html">‹ 비서실</a><span class="live">전 층 가동 중</span></div>
-  <div class="head"><small>EK GROUP HQ</small><h1>이케이그룹 사옥</h1><p>층마다 한 가지 일 · 만든 사람은 검사하지 않음<br>꼭대기 비서실장실이 숫자를 보고 다시 리서치실로 내려보냄</p></div>
-  <div class="trial" id="trial"></div>
+  <div class="head"><small>EK GROUP HQ</small><h1>이케이그룹 사옥</h1><p>12/18 개편 · 회사별 본부는 따로, 관문 3층은 공용<br>모든 글은 아래층 본부에서 위로 올라가며 관문을 거쳐 발행</p></div>
+  <div class="trial">📒 회사마다 <b>주문장</b> 한 권 — 각 본부와 관문의 그 회사 담당은 자기 회사 주문장만 보고 일합니다.<br>🍰 크림어스는 보류 · 계정을 받으면 층을 엽니다.</div>
   <div class="bld">
     <div class="spire"></div>
-    <div class="sign"><b>EK GROUP</b><span>링크클린 · 이케이클린 · 크림어스 · 살림기록소</span></div>
+    <div class="sign"><b>EK GROUP</b><span>링크클린 · 이케이클린 · 살림기록소</span></div>
     <div class="body" id="floors"></div>
-    <div class="lobby"><div class="door"></div><div class="lsign"><b>1F 로비</b><br>대표님 지시 접수 · 현장 사진함</div><div class="door"></div></div>
+    <div class="lobby"><div class="door"></div><div class="lsign"><b>1F 로비</b><br>대표님 지시 → 회사별 주문장 접수<br>총무부 · 대표실</div><div class="door"></div></div>
     <div class="ground"></div>
   </div>
-  <div class="loop">📊 분석실 결과 → 🔍 리서치실로 다시 내려보냄</div>
-  <h2>지금 사옥에서 진행 중인 일</h2>
+  <div class="loop">3~5F 본부 → 6F 키워드·제목 → 7F 디자인 → 8F 검수 → 9F 발행<br>📊 10F 비서실장실이 숫자를 보고 다시 본부로</div>
+  <h2>지금 사옥에서 올라가는 글</h2>
   <div id="cards"><div class="empty">불러오는 중…</div></div>
-  <div class="ver">v3</div>
+  <div class="ver">v4</div>
 </div>
 <script>
-// line.json floors 1~7(제작 라인 단계) → 사옥 2~8층, 9층 비서실장실, 1층 로비
-const ROOM={1:['리서치실','트렌드 사냥꾼 · 황금 키워드'],2:['카피실','훅 작가 · 제목·첫 줄'],3:['편집실','글 작가 · 본문·대본'],4:['디자인실','실장 윤세라 · 그림·카드·영상'],5:['검수실','만든 AI가 아닌 다른 AI가 검사'],6:['발행실','사람 많은 시간에 올리기'],7:['분석실','2일·7일 숫자 → 다음엔 이렇게']};
-fetch('data/line.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
-  const cards=(d.cards||[]).filter(c=>!c.done);
-  const t=d.trial; if(t) document.getElementById('trial').innerHTML=`🧪 이번 달 시범 사업: <b>${t.company}</b> ${t.from.slice(5).replace('-','/')} ~ ${t.to.slice(5).replace('-','/')}<br>목표 ${t.goal}`;
-  const cnt=n=>cards.filter(c=>c.floor===n).length;
-  const m=d.manager||{};
-  let h=`<div class="fl exec"><div class="plate">9F</div><div class="win"><span class="ic">🧭</span><div class="tx"><b>비서실장실 · 한정호</b><span>배분 · 막힌 일 풀기 · 대표님 보고</span></div></div></div>`;
-  h+=(m.advisors||[]).length?`<div class="adv">${m.advisors.map(a=>`<div><b>${a.icon} ${a.name}</b><i>${a.job}</i></div>`).join('')}</div>`:'';
-  [...d.floors].reverse().forEach(f=>{const n=cnt(f.n),r=ROOM[f.n]||[f.name,f.job];h+=`<div class="fl"><div class="plate">${f.n+1}F</div><div class="win${n?' lit':''}"><span class="ic">${f.icon}</span><div class="tx"><b>${r[0]}</b><span>${r[1]}</span></div><div class="cnt${n?' on':''}">${n}</div></div></div>`});
+// 12/18 회사별 본부 개편(ORG.md) — 층 구성은 고정, 올라가는 글은 draft-queue.json(링크클린·이케이클린) + homepan.json(살림)
+const FL=[
+ {f:10,ic:'🧭',n:'비서실장실 · 한정호',j:'본부 성적표 · 막힌 일 풀기 · 대표님 보고',exec:1},
+ {f:9,ic:'🔍',n:'운영본부 · 전략수석 최영길',j:'발행 순서(어사이드) · 사진함 · 검색·AI노출',k:'pub'},
+ {f:8,ic:'🔎',n:'검수실',j:'수호자 5가지 · 사실 확인 · 회사 섞임 — 다른 회사 눈',k:'qa'},
+ {f:7,ic:'🎨',n:'디자인실 · 실장 윤세라',j:'회사별 담당 3 + 🔷 제미나이 · 대표이미지·표지·영상',k:'design'},
+ {f:6,ic:'🏷',n:'키워드·제목실',j:'회사별 담당 3 + 🟢 챗GPT · 🔷 제미나이 · 황금키워드·제목 3',k:'kw'},
+ {f:5,ic:'🏠',n:'살림기록소 본부 · 제휴수석 박시은',j:'블로그(홈판) · SNS · 부수입',k:'salim',c:'#FFEAF2'},
+ {f:4,ic:'🌿',n:'이케이클린 본부 · 소통수석 김기훈',j:'블로그 · 플레이스 · SNS',k:'ek',c:'#E8F2FF'},
+ {f:3,ic:'🧹',n:'링크클린 본부 · 홍보수석 한정민',j:'블로그 · 플레이스 · SNS · 매거진 · 저녁 홍보',k:'lc',c:'#FFF1E4'},
+ {f:2,ic:'💼',n:'일감본부 · 영업수석 안규태',j:'입찰 · 지원사업 · 고객관리'}
+];
+const ADV=[['🔷','제미나이','그림 시안 · 키워드 교차 확인'],['🟢','챗GPT','제목 검수 · 전략']];
+const STEP={lc:3,ek:3,salim:3,kw:4,design:5,qa:6,pub:7};
+const STNAME={kw:'6F 키워드·제목실',design:'7F 디자인실',qa:'8F 검수실',pub:'9F 발행 대기(대표님 확인)'};
+const ago=d=>(Date.now()-new Date(d+'T00:00:00+09:00'))/864e5;
+function where(it){ // 기록을 보고 지금 있는 층
+  if(it.status==='saved') return 'pub';
+  if(!(it.golden3&&it.golden3.length)&&!(it.titles&&it.titles.length)) return 'kw';
+  const ck=String(((it.approval||{}).bossCheck)||it.check||'');
+  if(it.status==='saved'||/^✓/.test(ck)||(it.check&&it.check.ok)) return 'pub';
+  if(!(it.cover||it.imagesV2||it.images||it.design||it.photos)) return 'design';
+  return 'qa';
+}
+Promise.all(['draft-queue','homepan'].map(n=>fetch('data/'+n+'.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})))).then(([dq,hp])=>{
+  const cards=[];
+  (dq.items||[]).forEach(it=>{const d=(it.id||'').slice(0,10); if(!/^\d{4}-/.test(d)||ago(d)>10) return; if(/published|dropped|failed/.test(it.status||'')) return;
+    const co=/ekclean/.test(it.blog||'')?'ek':'lc'; cards.push({co,t:it.title||it.id,at:where(it),d});});
+  (hp.items||[]).forEach(it=>{const d=it.date||''; if(!d||ago(d)>1||it.url||it.dropped||/published|dropped/.test(it.status||'')) return; cards.push({co:'salim',t:it.title||it.id,at:where(it),d});});
+  const CO={lc:'🧹 링크클린',ek:'🌿 이케이클린',salim:'🏠 살림기록소'};
+  const cnt=k=>cards.filter(c=>c.at===k||(!STNAME[c.at]&&c.co===k)).length+(FL.find(x=>x.k===k&&x.c)?cards.filter(c=>c.co===k).length:0);
+  let h='';
+  FL.forEach(x=>{
+    const n=x.k?cnt(x.k):0;
+    h+=`<div class="fl${x.exec?' exec':''}"><div class="plate">${x.f}F</div><div class="win${n?' lit':''}"${x.c&&!n?` style="background:${x.c}"`:''}><span class="ic">${x.ic}</span><div class="tx"><b>${x.n}</b><span>${x.j}</span></div>${x.k?`<div class="cnt${n?' on':''}">${n}</div>`:''}</div></div>`;
+    if(x.exec) h+=`<div class="adv">${ADV.map(a=>`<div><b>${a[0]} ${a[1]}</b><i>${a[2]}</i></div>`).join('')}</div>`;
+  });
   document.getElementById('floors').innerHTML=h;
-  const nm=n=>(ROOM[n]||[''])[0];
-  document.getElementById('cards').innerHTML=cards.length?cards.map(c=>`<div class="card"><div class="h"><span>${c.company} · ${c.channel}</span><span>${c.floor+1}층 ${nm(c.floor)}</span></div><div class="t">${c.title||c.id}</div><div class="bar">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=c.floor?'on':''}"></i>`).join('')}</div>${c.blocked?`<div class="blk">⛔ ${c.blocked}</div>`:''}</div>`).join(''):'<div class="empty">지금 진행 중인 일이 없어요.</div>';
+  document.getElementById('cards').innerHTML=cards.length?cards.map(c=>{const st=STEP[c.at];return `<div class="card"><div class="h"><span>${CO[c.co]} · 블로그 · ${c.d.slice(5).replace('-','/')}</span><span>${STNAME[c.at]||''}</span></div><div class="t">${c.t}</div><div class="bar">${[3,4,5,6,7].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div></div>`}).join(''):'<div class="empty">지금 올라가는 글이 없어요.</div>';
 }).catch(()=>{document.getElementById('cards').innerHTML='<div class="empty">사옥 현황을 못 불러왔어요.</div>'});
 </script>
 </body>
