@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1초문구 · 답글·문구 복사기</title>
 <meta name="description" content="리뷰 답글, 안내 문자, 중고거래 문구를 1초 만에 골라 복사하는 소상공인용 문구 비서">
+<meta property="og:type" content="website">
+<meta property="og:title" content="1초문구 · 답글·문구 복사기">
+<meta property="og:description" content="리뷰 답글, 안내 문자, 중고거래 문구를 골라서 1초 만에 복사! 회원가입 없이 바로 써요.">
+<meta property="og:url" content="https://linkcleaning.github.io/mungu/">
+<meta property="og:image" content="https://linkcleaning.github.io/mungu/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F8F9FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +28,7 @@
   :root{
     --bg:#F8F9FA; --card:#FFFFFF; --ink:#16212B; --sub:#5B6670; --line:#E3E7EB;
     --main:#123F4A; --main-soft:#E6EEF0;
-    --point:#F28A2E; --point-dark:#D9721A; --point-soft:#FFF1E4;
+    --point:#D9661A; --point-dark:#BF5510; --point-soft:#FFF1E4;
     --star:#F5B400; --radius:16px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,8 +51,14 @@
   .me-btn{height:44px;padding:0 14px;border-radius:12px;background:var(--card);
     border:1.5px solid var(--line);font-size:14px;font-weight:700;color:var(--ink);
     display:flex;align-items:center;gap:6px;max-width:48%;overflow:hidden}
-  .me-btn em{font-style:normal;color:var(--main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .me-btn em{font-style:normal;max-width:9em;color:var(--main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+  .logo-text span{white-space:nowrap}
+  @media (max-width:360px){
+    .logo-text span{display:none}
+    .me-btn{padding:0 11px;font-size:13.5px}
+    .sit{font-size:15px;padding:10px}
+  }
   /* 탭 */
   .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;
     background:#EBEEF1;padding:5px;border-radius:14px}
@@ -80,7 +94,7 @@
     font-family:inherit;font-size:16px;line-height:1.65;color:var(--ink);padding:2px;min-height:60px;overflow:hidden}
   .card textarea:focus{background:#FAFBFC;border-radius:8px}
   .card-btns{display:grid;grid-template-columns:1fr 92px;gap:8px;margin-top:10px}
-  .copy{height:52px;border-radius:12px;background:var(--point);color:#fff;font-size:17px;font-weight:900;letter-spacing:-.3px}
+  .copy{height:52px;border-radius:12px;background:var(--point);color:#fff;font-size:18px;font-weight:900;letter-spacing:-.3px}
   .copy:active{background:var(--point-dark);transform:scale(.98)}
   .fav{height:52px;border-radius:12px;background:var(--point-soft);color:#A65A10;font-size:15px;font-weight:700}
   .fav.saved{background:#FFF6D6;color:#8A6500}
@@ -97,8 +111,12 @@
   .fav-tag{display:inline-block;font-size:11.5px;font-weight:700;color:var(--main);
     background:var(--main-soft);border-radius:6px;padding:3px 7px;margin-bottom:6px}
 
-  footer{text-align:center;font-size:12px;color:#8A949C;margin-top:30px;line-height:1.6}
+  footer{text-align:center;font-size:12.5px;color:#66717B;margin-top:30px;line-height:1.6}
 
+  .share{display:block;width:100%;height:52px;margin-top:26px;border-radius:14px;background:var(--card);
+    border:1.5px solid var(--line);font-size:15.5px;font-weight:700;color:var(--main)}
+  .share:active{background:var(--main-soft)}
+  footer{margin-top:16px !important}
   /* 토스트 */
   .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));
     transform:translate(-50%,20px);background:#16212B;color:#fff;padding:14px 20px;border-radius:14px;
@@ -140,7 +158,7 @@
 
 <main class="wrap" id="main"></main>
 
-<div class="wrap"><footer>모든 설정과 저장 문구는 이 기기에만 보관됩니다 · v1.2</footer></div>
+<div class="wrap"><button class="share" id="shareBtn">📤 다른 사장님께 이 앱 알려 주기</button><footer>모든 설정과 저장 문구는 이 기기에만 보관됩니다 · v1.3</footer></div>
 
 <div class="toast" id="toast"></div>
 <div class="dim" id="dim"></div>
@@ -963,6 +981,12 @@ $('#nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') saveName($(
 $('#nameSave').addEventListener('click', ()=>saveName($('#nameInput').value));
 $('#nameClear').addEventListener('click', ()=>{ $('#nameInput').value=''; updateEx(); $('#nameInput').focus(); });
 window.addEventListener('resize', autoGrow);
+$('#shareBtn').addEventListener('click', async ()=>{
+  const url='https://linkcleaning.github.io/mungu/';
+  const text='리뷰 답글·안내 문자·중고거래 문구를 1초 만에 복사하는 앱이에요. 회원가입 없이 바로 써요!';
+  if(navigator.share){ try{ await navigator.share({ title:'1초문구', text, url }); }catch(e){} }
+  else { copyText(text+'\n'+url); }
+});
 
 /* 오프라인 작동 */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
@@ -973,5 +997,5 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 if(state.cat!=='fav') pickThree();
 render();
 </script>
-<script src="/v.js" data-v="v3" defer></script>
+<script src="/v.js" data-v="v4" defer></script>
 </body>
