@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>월드뷰 라이브 · 세계의 창문</title>
+<meta name="description" content="전 세계 관광청·공식 채널이 공개한 24시간 라이브 캠을 현지 시각과 함께 한눈에 보는 앱">
+<meta name="theme-color" content="#0E1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="월드뷰">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ── 색·글씨 (앱 전체 톤은 여기서만 바꾸면 됨) ── */
+:root{
+  --ink:#0E1116; --ink2:#161B22; --ink3:#1F2630; --line:#2A323D;
+  --text:#EEF1F5; --sub:#9AA6B4; --dim:#6B7684;
+  --sun:#FF8A3D;       /* 주 포인트: 따뜻한 주황 */
+  --sun-soft:#FF8A3D22;
+  --sea:#2FB5A8;       /* 보조: 청록(아주 조금만) */
+  --moon:#A9B8FF;
+  --live:#FF4D4D;
+  --r:18px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:"IBM Plex Sans KR",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding-bottom:calc(76px + var(--safe-b))}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:var(--text)}
+.num{font-family:"Space Grotesk",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* 머리 */
+header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75%,#0E111600);padding:calc(14px + var(--safe-t)) 18px 10px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ink3);border:1.5px solid var(--line);position:relative;overflow:hidden}
+.logo i::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--sun);left:8px;top:9px;box-shadow:0 0 14px var(--sun)}
+.logo b{font-size:19px;letter-spacing:-.02em}
+.logo small{display:block;font-size:11px;color:var(--sub);font-weight:400;margin-top:1px}
+.seoul{font-size:12px;color:var(--sub);text-align:right;line-height:1.3}
+.seoul .num{font-size:17px;color:var(--text);font-weight:700}
+.search{margin-top:12px;display:flex;align-items:center;gap:8px;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.search input{flex:1;background:none;border:0;outline:0;height:44px;font-size:15px}
+.search svg{flex:none;opacity:.6}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px -18px 0;padding:0 18px 2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--ink2);border:1px solid var(--line);font-size:13.5px;color:var(--sub)}
+.tab[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#1A0E05;font-weight:700}
+
+/* 오늘의 창문 */
+.hero{margin:6px 18px 4px;border-radius:var(--r);padding:18px;background:radial-gradient(120% 140% at 100% 0%,#FF8A3D33,transparent 55%),var(--ink2);border:1px solid var(--line);display:flex;align-items:center;gap:14px}
+.hero h2{margin:0;font-size:17px;letter-spacing:-.02em}
+.hero p{margin:4px 0 0;color:var(--sub);font-size:13px;line-height:1.45}
+.dice{flex:none;margin-left:auto;height:46px;padding:0 16px;border-radius:14px;background:var(--sun);color:#1A0E05;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px}
+.dice:active{transform:scale(.96)}
+
+/* 카드 */
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 18px 10px;color:var(--sub);font-size:13px}
+.sec b{color:var(--text);font-size:15px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px;padding:0 18px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr);max-width:1180px;margin:0 auto}.sec,.hero{max-width:1144px;margin-left:auto;margin-right:auto}}
+.card{position:relative;border-radius:var(--r);overflow:hidden;background:var(--ink2);border:1px solid var(--line);text-align:left;width:100%;padding:0}
+.card:active{transform:scale(.985)}
+.thumb{position:relative;aspect-ratio:16/9;background:var(--ink3);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.05)}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px;font-size:44px;font-weight:700;letter-spacing:-.04em;color:#ffffff14;font-family:"Space Grotesk",sans-serif}
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#0E1116cc)}
+.badge{position:absolute;z-index:2;top:10px;left:10px;display:flex;align-items:center;gap:5px;background:#0E1116b3;backdrop-filter:blur(6px);padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live);animation:blink 1.6s infinite}
+.badge.find i{background:var(--dim);box-shadow:none;animation:none}
+@keyframes blink{50%{opacity:.35}}
+.clock{position:absolute;z-index:2;right:12px;bottom:10px;text-align:right}
+.clock .num{font-size:24px;font-weight:700;line-height:1}
+.clock small{display:block;font-size:11px;color:var(--sub);margin-top:3px}
+.meta{padding:12px 14px 14px;display:flex;align-items:center;gap:10px}
+.meta .t{flex:1;min-width:0}
+.meta h3{margin:0;font-size:15.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta p{margin:3px 0 0;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--ink3)}
+.fav svg{width:20px;height:20px}
+.fav[aria-pressed=true]{background:var(--sun-soft)}
+.fav[aria-pressed=true] path{fill:var(--sun);stroke:var(--sun)}
+.empty{margin:30px 18px;padding:28px 18px;border-radius:var(--r);border:1px dashed var(--line);color:var(--sub);text-align:center;line-height:1.6;font-size:14px}
+
+/* 아래 메뉴 */
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0E1116f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + var(--safe-b))}
+nav.bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;color:var(--dim)}
+nav.bar button svg{width:23px;height:23px}
+nav.bar button[aria-current=true]{color:var(--sun)}
+
+/* 플레이어 (전체 화면 시트) */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--ink);display:none;flex-direction:column;overflow-y:auto}
+.sheet.on{display:flex;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.ptop{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 12px 10px}
+.ptop .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ink2)}
+.ptop h2{flex:1;margin:0;font-size:16px;text-align:center;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage{position:relative;aspect-ratio:16/9;background:#000;width:100%;max-width:1100px;margin:0 auto}
+.stage iframe,.stage #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:radial-gradient(circle at 50% 30%,#1F2630,#0E1116)}
+.fallback.on{display:flex}
+.fallback p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.55;max-width:360px}
+.fallback b{font-size:16px}
+.btn{height:46px;padding:0 18px;border-radius:14px;background:var(--ink3);border:1px solid var(--line);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.pri{background:var(--sun);border-color:var(--sun);color:#1A0E05}
+.pinfo{padding:18px;max-width:1100px;width:100%;margin:0 auto}
+.big{display:flex;align-items:center;gap:14px}
+.big .num{font-size:46px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.big .dn{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--ink2)}
+.big small{display:block;color:var(--sub);font-size:13px;margin-top:4px}
+.diff{margin-top:12px;font-size:13.5px;color:var(--sub)}
+.diff b{color:var(--text)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.acts .btn{width:100%}
+.note{margin-top:16px;font-size:12px;color:var(--dim);line-height:1.6}
+.note a{color:var(--sub)}
+
+/* 내 캠 추가 폼 */
+.form{padding:6px 18px 30px;max-width:640px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.form label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:6px}
+.form input,.form select{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--ink2);padding:0 12px;font-size:15px;outline:0}
+.form input:focus,.form select:focus{border-color:var(--sun)}
+.form .hint{font-size:12px;color:var(--dim);line-height:1.55}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%) translateY(20px);opacity:0;z-index:90;background:var(--text);color:var(--ink);padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:700;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.ver{position:fixed;left:5px;bottom:2px;font:500 9px/1 system-ui;color:#888;opacity:.4;pointer-events:none;z-index:99}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo"><i></i><div><b>월드뷰 라이브</b><small>세계의 창문을 여는 시간</small></div></div>
+    <div class="seoul">지금 서울<br><span class="num" id="seoulNow">--:--</span></div>
+  </div>
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="도시·장소 검색 (예: 도쿄, 알프스)" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div class="tabs" id="tabs" role="toolbar" aria-label="지역 필터"></div>
+</header>
+
+<main id="main"></main>
+
+<nav class="bar" aria-label="메뉴">
+  <button data-nav="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>둘러보기</button>
+  <button data-nav="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>즐겨찾기</button>
+  <button data-nav="random"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>오늘의 창문</button>
+  <button data-nav="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>내 캠</button>
+</nav>
+
+<!-- 플레이어 화면 -->
+<section class="sheet" id="player" role="dialog" aria-modal="true" aria-label="라이브 보기">
+  <div class="ptop">
+    <button class="ic" id="pClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+    <h2 id="pTitle"></h2>
+    <button class="ic fav" id="pFav" aria-label="즐겨찾기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+  </div>
+  <div class="stage">
+    <div id="yt"></div>
+    <div class="fallback" id="fb">
+      <b id="fbTitle">지금은 이 화면에서 재생이 안 돼요</b>
+      <p id="fbText">방송이 잠시 쉬고 있거나, 채널이 앱 안 재생을 막아 두었어요. 유튜브에서 바로 보거나 지금 방송 중인 라이브를 찾아보세요.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <a class="btn pri" id="fbOpen" target="_blank" rel="noopener">유튜브에서 열기</a>
+        <button class="btn" id="fbFix">영상 주소 바꾸기</button>
+      </div>
+    </div>
+  </div>
+  <div class="pinfo">
+    <div class="big"><div class="dn" id="pDn">☀️</div><div><span class="num" id="pTime">--:--</span><small id="pDate"></small></div></div>
+    <div class="diff" id="pDiff"></div>
+    <div class="acts">
+      <button class="btn pri" id="pNext">🎲 다른 창문 열기</button>
+      <button class="btn" id="pShare">공유하기</button>
+      <a class="btn" id="pYT" target="_blank" rel="noopener">유튜브에서 보기</a>
+      <button class="btn" id="pFix">영상 주소 바꾸기</button>
+    </div>
+    <p class="note" id="pNote"></p>
+  </div>
+</section>
+
+<!-- 내 캠 추가·수정 화면 -->
+<section class="sheet" id="editor" role="dialog" aria-modal="true" aria-label="캠 추가">
+  <div class="ptop">
+    <button class="ic" id="eClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+    <h2 id="eTitle">내 캠 추가</h2><span style="width:42px"></span>
+  </div>
+  <form class="form" id="eForm">
+    <label>이름<input name="name" required maxlength="30" placeholder="예: 우리 동네 바다"></label>
+    <label>유튜브 라이브 주소<input name="url" required inputmode="url" placeholder="https://youtube.com/watch?v=… 또는 youtu.be/…"></label>
+    <label>도시 시간대<select name="tz" id="tzSel"></select></label>
+    <label>분류<select name="region"><option value="kr">국내</option><option value="asia">아시아</option><option value="europe">유럽</option><option value="america">아메리카</option><option value="oceania">오세아니아</option></select></label>
+    <p class="hint">유튜브 앱에서 라이브 영상 → 공유 → 링크 복사 후 붙여 넣으면 돼요. 저장한 캠은 이 기기에만 보관돼요.</p>
+    <button class="btn pri" type="submit">저장하기</button>
+    <button class="btn" type="button" id="eDel" hidden>이 캠 지우기</button>
+  </form>
+</section>
+
+<div class="toast" id="toast"></div>
+<div class="ver">v1</div>
+
+<script>
+/* ==========================================================================
+   📺 라이브 캠 데이터 영역 — 여기만 고치면 됩니다
+   --------------------------------------------------------------------------
+   id      : 영문 고유값(겹치지 않게)
+   name    : 화면에 보이는 이름 / place: 작은 설명
+   city    : 검색용 도시 이름 / tz: 시간대(IANA, 예 Asia/Tokyo)
+   region  : kr(국내) · asia · europe · america · oceania
+   nature  : true면 '자연·풍경' 탭에도 나옴
+   videoId : 유튜브 영상 ID (watch?v= 뒤 11자리). 모르면 "" 로 두기
+   query   : videoId가 없거나 막혔을 때 유튜브에서 찾을 검색어
+   source  : 출처(방송사·관광청 등) — 심사 대비 꼭 적어 두기
+   ※ 라이브 영상 ID는 방송사가 방송을 새로 켜면 바뀝니다.
+     바뀌면 앱 안 '영상 주소 바꾸기'로 고치거나 아래 videoId만 바꾸세요.
+   ========================================================================== */
+const CAMS = [
+  { id:"tokyo-shibuya", name:"도쿄 시부야 스크램블", place:"하치코 출구 앞 교차로", city:"도쿄 tokyo 시부야", tz:"Asia/Tokyo", region:"asia", nature:false,
+    videoId:"DYufbu9KfMI", query:"渋谷スクランブル交差点 ライブカメラ", source:"ANN 테레비아사히 뉴스" },
+  { id:"tokyo-shinjuku", name:"도쿄 신주쿠 가부키초", place:"신주쿠 번화가 거리", city:"도쿄 tokyo 신주쿠", tz:"Asia/Tokyo", region:"asia", nature:false,
+    videoId:"", query:"新宿 歌舞伎町 ライブカメラ 24時間", source:"유튜브 공개 라이브" },
+  { id:"jeju-seongsan", name:"제주 성산일출봉", place:"동쪽 바다와 일출봉", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
+    videoId:"", query:"성산일출봉 실시간 라이브", source:"제주 지자체·공식 채널" },
+  { id:"jeju-hallasan", name:"제주 한라산", place:"백록담·윗세오름 방향", city:"제주 jeju 한라산", tz:"Asia/Seoul", region:"kr", nature:true,
+    videoId:"", query:"한라산 실시간 CCTV 라이브", source:"한라산국립공원·공식 채널" },
+  { id:"nyc-times", name:"뉴욕 타임스스퀘어", place:"브로드웨이 한복판", city:"뉴욕 new york 타임스스퀘어", tz:"America/New_York", region:"america", nature:false,
+    videoId:"1-iS7LArMPA", query:"EarthCam Times Square live 4K", source:"EarthCam 공식" },
+  { id:"london", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
+    videoId:"", query:"Abbey Road crossing live cam EarthCam", source:"EarthCam 공식" },
+  { id:"paris", name:"파리 에펠탑", place:"센강 너머 에펠탑", city:"파리 paris 에펠탑", tz:"Europe/Paris", region:"europe", nature:false,
+    videoId:"", query:"Eiffel Tower live cam Paris 24/7", source:"유튜브 공개 라이브" },
+  { id:"venice", name:"베네치아 리알토 다리", place:"대운하와 곤돌라", city:"베네치아 venice 리알토", tz:"Europe/Rome", region:"europe", nature:false,
+    videoId:"vPbQcM4k1Ys", query:"Venice Rialto Bridge live Palazzo Bembo", source:"I Love You Venice (Palazzo Bembo)" },
+  { id:"zermatt", name:"스위스 체르마트 마터호른", place:"알프스 마터호른 봉우리", city:"스위스 swiss 알프스 체르마트 마터호른", tz:"Europe/Zurich", region:"europe", nature:true,
+    videoId:"", query:"Zermatt Matterhorn live webcam", source:"체르마트 관광청·공식 채널" },
+  { id:"sydney", name:"시드니 하버", place:"오페라하우스·하버브리지", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
+    videoId:"", query:"Sydney Harbour live cam Opera House", source:"유튜브 공개 라이브" }
+];
+/* ===================== 데이터 영역 끝 ===================== */
+
+const TABS = [
+  ["all","전체"],["fav","즐겨찾기"],["asia","아시아"],["europe","유럽"],["america","아메리카"],["oceania","오세아니아"],["kr","국내·제주"],["nature","자연·풍경"],["mine","내 캠"]
+];
+const TZ_LIST = [["Asia/Seoul","서울"],["Asia/Tokyo","도쿄"],["Asia/Shanghai","상하이"],["Asia/Bangkok","방콕"],["Asia/Singapore","싱가포르"],["Asia/Dubai","두바이"],["Europe/London","런던"],["Europe/Paris","파리"],["Europe/Rome","로마"],["Europe/Zurich","취리히"],["America/New_York","뉴욕"],["America/Chicago","시카고"],["America/Los_Angeles","LA"],["Pacific/Honolulu","하와이"],["Australia/Sydney","시드니"]];
+
+/* ── 저장소 (localStorage, 실패해도 앱은 동작) ── */
+const Store = {
+  get(k,d){ try{ const v=localStorage.getItem("wv_"+k); return v?JSON.parse(v):d }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem("wv_"+k,JSON.stringify(v)) }catch(e){} }
+};
+let favs = new Set(Store.get("favs",[]));
+let mine = Store.get("mine",[]);          // 내 캠 [{id,name,videoId,tz,region,custom:true}]
+let overrides = Store.get("over",{});    // 기본 캠 영상 ID 교체 {camId: videoId}
+let state = { tab: Store.get("tab","all"), q:"" };
+
+/* ── 시간 계산 ── */
+function localParts(tz){
+  const d=new Date();
+  const f=new Intl.DateTimeFormat("ko-KR",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:false,month:"long",day:"numeric",weekday:"short"});
+  const p=Object.fromEntries(f.formatToParts(d).map(x=>[x.type,x.value]));
+  const h=+p.hour%24;
+  return { hm:`${String(h).padStart(2,"0")}:${p.minute}`, h, date:`${p.month} ${p.day}일 (${p.weekday})` };
+}
+function offsetMin(tz){
+  const d=new Date(); const s=d.toLocaleString("en-US",{timeZone:tz}); return Math.round((new Date(s)-new Date(d.toLocaleString("en-US",{timeZone:"UTC"})))/60000);
+}
+function dayNight(h){ if(h>=6&&h<18) return {ic:"☀️",t:"낮"}; if(h>=18&&h<20) return {ic:"🌇",t:"해질녘"}; if(h>=5&&h<6) return {ic:"🌅",t:"새벽"}; return {ic:"🌙",t:"밤"}; }
+function diffText(tz){
+  const m=offsetMin(tz)-offsetMin("Asia/Seoul");
+  if(m===0) return "서울과 같은 시간";
+  const a=Math.abs(m), h=Math.floor(a/60), r=a%60;
+  return `서울보다 <b>${h}시간${r?` ${r}분`:""} ${m>0?"빠름":"느림"}</b>`;
+}
+
+/* ── 캠 목록 모듈 ── */
+const Cams = {
+  all(){ return [...CAMS.map(c=>({...c,videoId:overrides[c.id]??c.videoId})), ...mine]; },
+  byId(id){ return this.all().find(c=>c.id===id); },
+  filtered(){
+    const q=state.q.trim().toLowerCase();
+    return this.all().filter(c=>{
+      const t=state.tab;
+      if(t==="fav"&&!favs.has(c.id)) return false;
+      if(t==="nature"&&!c.nature) return false;
+      if(t==="mine"&&!c.custom) return false;
+      if(["asia","europe","america","oceania","kr"].includes(t)&&c.region!==t) return false;
+      if(q&&!(c.name+" "+(c.city||"")+" "+(c.place||"")).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  },
+  ytUrl(c){ return c.videoId?`https://www.youtube.com/watch?v=${c.videoId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(c.query||c.name+" live")}&sp=EgJAAQ%253D%253D`; }
+};
+
+function parseYT(u){
+  u=(u||"").trim(); if(/^[\w-]{11}$/.test(u)) return u;
+  const m=u.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/); return m?m[1]:"";
+}
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const $=s=>document.querySelector(s);
+function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("on"),1800); }
+
+/* ── 그리기 ── */
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+function hueOf(s){ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))%360; return h; }
+function renderTabs(){
+  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${state.tab===k}">${l}</button>`).join("");
+}
+function card(c){
+  const t=localParts(c.tz), dn=dayNight(t.h), h=hueOf(c.id);
+  const bg=`background:linear-gradient(135deg,hsl(${h} 35% 22%),hsl(${(h+40)%360} 30% 12%))`;
+  const img=c.videoId?`<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${c.videoId}/hqdefault.jpg" onerror="this.remove()">`:"";
+  return `<button class="card" data-open="${c.id}" aria-label="${esc(c.name)} 라이브 보기">
+    <div class="thumb" style="${bg}"><div class="ph">${esc((c.city||c.name).split(" ").find(w=>/^[a-z]/i.test(w))||"")}</div>${img}
+      <span class="badge ${c.videoId?"":"find"}"><i></i>${c.videoId?"LIVE":"라이브 찾기"}</span>
+      <div class="clock"><span class="num" data-tz="${c.tz}">${t.hm}</span><small>${dn.ic} 현지 ${dn.t}</small></div>
+    </div>
+    <div class="meta"><div class="t"><h3>${esc(c.name)}</h3><p>${esc(c.place||"내가 추가한 캠")}</p></div>
+      <span class="fav" role="button" data-fav="${c.id}" aria-label="즐겨찾기" aria-pressed="${favs.has(c.id)}">${HEART}</span></div>
+  </button>`;
+}
+function render(){
+  renderTabs();
+  const list=Cams.filtered();
+  const hero=state.tab==="all"&&!state.q?`<div class="hero"><div><h2>오늘의 창문</h2><p>지구 반대편은 지금 몇 시일까요?<br>버튼 하나로 아무 도시나 열어 봐요.</p></div><button class="dice" data-nav="random">🎲 열기</button></div>`:"";
+  let empty="";
+  if(!list.length){
+    empty = state.tab==="fav"?"아직 즐겨찾기가 없어요.<br>카드의 ♡를 누르면 여기에 모여요."
+          : state.tab==="mine"?"직접 찾은 라이브 캠을 추가해 보세요.<br><br><button class='btn pri' data-add>+ 내 캠 추가</button>"
+          : "찾는 도시가 없어요. 다른 이름으로 검색해 보세요.";
+  }
+  const label=TABS.find(x=>x[0]===state.tab)[1];
+  $("#main").innerHTML = hero + `<div class="sec"><b>${label}</b><span>${list.length}곳${state.tab==="mine"&&list.length?` · <button data-add style="color:var(--sun);font-weight:700">+ 추가</button>`:""}</span></div>`
+    + (empty?`<div class="empty">${empty}</div>`:`<div class="grid">${list.map(card).join("")}</div>`);
+}
+function tick(){
+  document.querySelectorAll("[data-tz]").forEach(e=>{ e.textContent=localParts(e.dataset.tz).hm; });
+  $("#seoulNow").textContent=localParts("Asia/Seoul").hm;
+  if(Player.cur) Player.info();
+}
+
+/* ── 플레이어 모듈 (클릭할 때만 유튜브를 불러옴) ── */
+const Player = {
+  cur:null, yt:null, apiReady:null,
+  loadAPI(){
+    if(this.apiReady) return this.apiReady;
+    this.apiReady=new Promise(res=>{
+      window.onYouTubeIframeAPIReady=res;
+      const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; s.onerror=()=>res(null); document.head.appendChild(s);
+      setTimeout(res,6000);
+    });
+    return this.apiReady;
+  },
+  async open(id, push=true){
+    const c=Cams.byId(id); if(!c) return;
+    this.cur=c; $("#player").classList.add("on"); document.body.style.overflow="hidden";
+    if(push) history.pushState({p:id},"",`#cam=${id}`);
+    $("#pTitle").textContent=c.name;
+    $("#pFav").setAttribute("aria-pressed",favs.has(c.id));
+    $("#pYT").href=$("#fbOpen").href=Cams.ytUrl(c);
+    $("#pYT").textContent=c.videoId?"유튜브에서 보기":"유튜브에서 라이브 찾기";
+    $("#pNote").innerHTML=`출처: ${esc(c.source||"직접 추가한 유튜브 라이브")} · 영상은 유튜브 공식 임베드로 재생되며 저작권은 각 채널에 있습니다.`;
+    this.info(); this.stop();
+    const fb=$("#fb");
+    if(!c.videoId){
+      $("#fbTitle").textContent="이 캠은 지금 방송 중인 영상을 찾아야 해요";
+      $("#fbText").textContent="라이브 주소는 방송사가 새로 켤 때마다 바뀌어요. 유튜브에서 찾아 '영상 주소 바꾸기'에 붙여 넣으면 다음부터 앱 안에서 바로 재생돼요.";
+      $("#fbOpen").textContent="유튜브에서 찾기"; fb.classList.add("on"); return;
+    }
+    fb.classList.remove("on"); $("#fbOpen").textContent="유튜브에서 열기";
+    $("#fbTitle").textContent="지금은 이 화면에서 재생이 안 돼요";
+    $("#fbText").textContent="방송이 잠시 쉬고 있거나, 채널이 앱 안 재생을 막아 두었어요. 유튜브에서 바로 보거나 새 라이브 주소로 바꿔 보세요.";
+    const YT=await this.loadAPI();
+    if(this.cur!==c) return;
+    if(!window.YT||!YT){ // API를 못 불러오면 기본 iframe으로
+      $("#yt").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${c.videoId}?autoplay=1&mute=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return;
+    }
+    $("#yt").innerHTML='<div id="ytInner"></div>';
+    this.yt=new window.YT.Player("ytInner",{
+      videoId:c.videoId, host:"https://www.youtube-nocookie.com",
+      playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1,origin:location.origin},
+      events:{ onError:()=>fb.classList.add("on"),
+               onReady:e=>{ try{e.target.playVideo()}catch(_){} } }
+    });
+  },
+  info(){
+    const c=this.cur, t=localParts(c.tz), dn=dayNight(t.h);
+    $("#pTime").textContent=t.hm; $("#pDn").textContent=dn.ic;
+    $("#pDate").textContent=`${t.date} · 현지 ${dn.t}`;
+    $("#pDiff").innerHTML=diffText(c.tz);
+  },
+  stop(){ try{ this.yt&&this.yt.destroy() }catch(e){} this.yt=null; $("#yt").innerHTML=""; },
+  close(fromPop){
+    this.stop(); this.cur=null; $("#player").classList.remove("on"); document.body.style.overflow="";
+    if(!fromPop&&history.state&&history.state.p) history.back();
+  }
+};
+function randomCam(){
+  const list=Cams.all(); const cur=Player.cur&&Player.cur.id;
+  const pool=list.filter(c=>c.id!==cur); const c=pool[Math.floor(Math.random()*pool.length)];
+  if(Player.cur){ Player.open(c.id,false); history.replaceState({p:c.id},"",`#cam=${c.id}`); } else Player.open(c.id);
+  toast(`🎲 ${c.name}의 창문을 열었어요`);
+}
+
+/* ── 즐겨찾기 ── */
+function toggleFav(id){
+  favs.has(id)?favs.delete(id):favs.add(id); Store.set("favs",[...favs]);
+  toast(favs.has(id)?"즐겨찾기에 담았어요":"즐겨찾기에서 뺐어요");
+}
+
+/* ── 내 캠 추가·영상 주소 바꾸기 모듈 ── */
+const Editor = {
+  mode:null, target:null,
+  open(mode,c){
+    this.mode=mode; this.target=c||null; const f=$("#eForm");
+    $("#tzSel").innerHTML=TZ_LIST.map(([v,l])=>`<option value="${v}">${l} (${v})</option>`).join("");
+    f.reset(); $("#eDel").hidden=!(c&&c.custom);
+    const custom=mode==="add"||(c&&c.custom);
+    ["tz","region"].forEach(n=>f[n].closest("label").hidden=!custom);
+    f.name.closest("label").hidden=!custom; f.name.required=custom;
+    if(mode==="fix"){ $("#eTitle").textContent="영상 주소 바꾸기"; f.url.value=c.videoId?`https://youtu.be/${c.videoId}`:""; if(c.custom){f.name.value=c.name;f.tz.value=c.tz;f.region.value=c.region;} }
+    else { $("#eTitle").textContent="내 캠 추가"; f.tz.value="Asia/Seoul"; }
+    $("#editor").classList.add("on");
+  },
+  close(){ $("#editor").classList.remove("on"); },
+  save(e){
+    e.preventDefault(); const f=e.target; const vid=parseYT(f.url.value);
+    if(!vid){ toast("유튜브 주소를 확인해 주세요"); return; }
+    if(this.mode==="add"){
+      const c={id:"my-"+Date.now().toString(36),name:f.name.value.trim(),place:"내가 추가한 캠",videoId:vid,tz:f.tz.value,region:f.region.value,custom:true,city:f.name.value};
+      mine.push(c); Store.set("mine",mine); state.tab="mine"; Store.set("tab","mine"); toast("내 캠에 추가했어요");
+    } else {
+      const c=this.target;
+      if(c.custom){ Object.assign(mine.find(m=>m.id===c.id),{name:f.name.value.trim(),videoId:vid,tz:f.tz.value,region:f.region.value}); Store.set("mine",mine); }
+      else { overrides[c.id]=vid; Store.set("over",overrides); }
+      toast("새 영상 주소로 바꿨어요");
+      if(Player.cur&&Player.cur.id===c.id){ this.close(); render(); Player.open(c.id,false); return; }
+    }
+    this.close(); render();
+  },
+  del(){
+    const c=this.target; if(!c||!c.custom) return;
+    if(!confirm(`'${c.name}'을(를) 지울까요?`)) return;
+    mine=mine.filter(m=>m.id!==c.id); Store.set("mine",mine); favs.delete(c.id); Store.set("favs",[...favs]);
+    this.close(); if(Player.cur) Player.close(); render(); toast("지웠어요");
+  }
+};
+
+/* ── 이벤트 ── */
+document.addEventListener("click",e=>{
+  const fav=e.target.closest("[data-fav]");
+  if(fav){ e.stopPropagation(); toggleFav(fav.dataset.fav); fav.setAttribute("aria-pressed",favs.has(fav.dataset.fav)); if(state.tab==="fav") render(); return; }
+  const op=e.target.closest("[data-open]"); if(op){ Player.open(op.dataset.open); return; }
+  const tb=e.target.closest("[data-tab]"); if(tb){ state.tab=tb.dataset.tab; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); return; }
+  if(e.target.closest("[data-add]")){ Editor.open("add"); return; }
+  const nv=e.target.closest("[data-nav]");
+  if(nv){ const n=nv.dataset.nav;
+    if(n==="random"){ randomCam(); return; }
+    state.tab=n==="home"?"all":n; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); }
+});
+function syncNav(){ const m={all:"home",fav:"fav",mine:"mine"}; document.querySelectorAll("nav.bar [data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===(m[state.tab]||"home"))); }
+$("#q").addEventListener("input",e=>{ state.q=e.target.value; render(); });
+$("#pClose").onclick=()=>Player.close();
+$("#pFav").onclick=()=>{ toggleFav(Player.cur.id); $("#pFav").setAttribute("aria-pressed",favs.has(Player.cur.id)); render(); };
+$("#pNext").onclick=randomCam;
+$("#pFix").onclick=$("#fbFix").onclick=()=>Editor.open("fix",Player.cur);
+$("#pShare").onclick=async()=>{
+  const c=Player.cur, url=location.origin+location.pathname+"#cam="+c.id, text=`지금 ${c.name}은(는) ${localParts(c.tz).hm} — 월드뷰 라이브로 같이 봐요`;
+  try{ if(navigator.share) await navigator.share({title:"월드뷰 라이브",text,url}); else { await navigator.clipboard.writeText(text+" "+url); toast("링크를 복사했어요"); } }catch(_){}
+};
+$("#eClose").onclick=()=>Editor.close();
+$("#eForm").onsubmit=e=>Editor.save(e);
+$("#eDel").onclick=()=>Editor.del();
+addEventListener("popstate",()=>{ if(Player.cur&&!(history.state&&history.state.p)) Player.close(true); });
+addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("#editor").classList.contains("on")) Editor.close(); else if(Player.cur) Player.close(); } });
+
+/* ── 시작 ── */
+render(); syncNav(); tick(); setInterval(tick,15000);
+const deep=location.hash.match(/cam=([\w-]+)/); if(deep&&Cams.byId(deep[1])){ history.replaceState(null,"",location.pathname); Player.open(deep[1]); }
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
