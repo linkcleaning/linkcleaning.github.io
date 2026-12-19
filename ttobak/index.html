@@ -156,6 +156,16 @@
   .cRow .n{font-weight:900;color:var(--teal)}
   .cRow label{margin:10px 0 6px}
 
+  /* 복약 문자 */
+  .smsBtn{
+    width:100%;min-height:calc(var(--tap) + 8px);margin-top:16px;border-radius:20px;
+    background:var(--orange-soft);color:var(--orange);border:3px solid var(--orange-bg);
+    font-size:1.05rem;font-weight:900;padding:8px 12px;line-height:1.3;
+  }
+  .person.sms{background:var(--orange-soft);border-color:var(--orange-bg)}
+  .person.sms .ph{background:var(--orange-bg);color:#1a1a1a}
+  .smsPreview{background:#FBF6EC;border-radius:16px;padding:14px;margin:0 0 16px;font-weight:700}
+
   /* 창(모달) */
   .modal{
     position:fixed;inset:0;z-index:50;background:rgba(20,20,20,.55);
@@ -228,6 +238,7 @@
     <h2 id="medTitle"><span class="tag"></span>오늘 약 드셨나요?</h2>
     <div class="meds" id="meds"></div>
     <p class="medNote">드신 뒤 한 번 누르세요. 잘못 눌렀으면 한 번 더 누르면 돌아갑니다.</p>
+    <div id="smsWrap"></div>
   </section>
 
   <!-- 오늘 할 일 -->
@@ -296,6 +307,18 @@
     <div class="people" id="people"></div>
     <div class="btns">
       <button class="btn btn-sub" id="editContactsBtn">✏️ 번호 넣기·고치기</button>
+      <button class="btn btn-sub" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 복약 문자 보낼 사람 고르기 창 -->
+<div class="modal" id="smsModal" role="dialog" aria-modal="true" aria-labelledby="smsTitle">
+  <div class="sheet">
+    <h3 id="smsTitle">누구에게 보낼까요?</h3>
+    <div class="smsPreview" id="smsPreview"></div>
+    <div class="people" id="smsPeople"></div>
+    <div class="btns">
       <button class="btn btn-sub" data-close>닫기</button>
     </div>
   </div>
@@ -444,6 +467,7 @@
       };
       box.appendChild(b);
     });
+    renderSmsBtn();
   }
 
   /* ---------- 지우기 확인 ---------- */
@@ -668,8 +692,59 @@
     }
     db.contacts=out; save(); closeModal('contactsModal');
     toast(out.length? '번호를 저장했어요':'번호를 모두 비웠어요');
-    if(out.length){ renderPeople(); openModal('callModal'); }
+    if(out.length){
+      if(pendingSms){ pendingSms=false; sendMedSms(); }
+      else { renderPeople(); openModal('callModal'); }
+    } else pendingSms=false;
   };
+
+  /* ---------- 복약 문자 보내기 ---------- */
+  var pendingSms=false;
+  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function shortTime(k){ // "오전 8시 15분" → "오전 8:15"
+    var m=String(k||'').match(/(오전|오후) (\d+)시(?: (\d+)분)?/);
+    return m? m[1]+' '+m[2]+':'+pad(+(m[3]||0)) : String(k||'');
+  }
+  function medSmsText(){
+    var st=db.meds[todayKey()]||{};
+    var done=MEDS.filter(function(m){return st[m.k];}).map(function(m){return m.lbl+'('+shortTime(st[m.k])+')';});
+    return '[약챙김] 오늘 '+done.join(', ')+' 먹었어요.';
+  }
+  function smsLink(tel,body){
+    // 아이폰은 &body=, 안드로이드는 ?body=
+    return 'sms:'+telDigits(tel)+(isIOS?'&':'?')+'body='+encodeURIComponent(body);
+  }
+  function renderSmsBtn(){
+    var wrap=document.getElementById('smsWrap'); if(!wrap) return;
+    var st=db.meds[todayKey()]||{};
+    var any=MEDS.some(function(m){return st[m.k];});
+    wrap.innerHTML='';
+    if(!any) return;
+    var b=document.createElement('button'); b.className='smsBtn';
+    b.innerHTML='<span style="white-space:nowrap">📩 “약 먹었어요”</span><br><span style="white-space:nowrap">가족에게 문자 보내기</span>';
+    b.onclick=sendMedSms;
+    wrap.appendChild(b);
+  }
+  function sendMedSms(){
+    var list=(db.contacts||[]).filter(function(c){return c.name&&telDigits(c.tel);});
+    if(!list.length){
+      pendingSms=true; toast('먼저 가족 번호를 넣어 주세요');
+      renderContactRows(); openModal('contactsModal'); return;
+    }
+    var body=medSmsText();
+    if(list.length===1){ location.href=smsLink(list[0].tel,body); return; }
+    document.getElementById('smsPreview').textContent='보낼 글: '+body;
+    var box=document.getElementById('smsPeople'); box.innerHTML='';
+    list.forEach(function(c){
+      var a=document.createElement('a'); a.className='person sms';
+      a.href=smsLink(c.tel,body);
+      a.setAttribute('aria-label',c.name+'에게 문자 보내기');
+      a.innerHTML='<span class="ph" aria-hidden="true">📩</span><span><span class="nm">'+esc(c.name)+'</span><span class="no">'+esc(prettyTel(c.tel))+'</span></span>';
+      a.onclick=function(){ setTimeout(function(){ closeModal('smsModal'); },300); };
+      box.appendChild(a);
+    });
+    openModal('smsModal');
+  }
 
   /* ---------- 창 열고 닫기 ---------- */
   function openModal(id){ document.getElementById(id).classList.add('open'); }
@@ -694,6 +769,6 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && todayKey()!==shownDay) renderAll(); });
 })();
 </script>
-<script src="/v.js" data-v="v3" defer></script>
+<script src="/v.js" data-v="v4" defer></script>
 </body>
 </html>
