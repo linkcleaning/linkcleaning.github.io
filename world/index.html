@@ -292,7 +292,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v9</div>
+<div class="ver">v10</div>
 
 <script>
 /* ==========================================================================
@@ -325,9 +325,18 @@ const CAMS = [
   { id:"london", themes:["city"], country:"영국 · 런던", desc:"비틀즈 앨범 표지 그대로, 세상에서 가장 유명한 횡단보도", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
     videoId:"zMCea32gpmg", query:"EarthCam Abbey Road live", source:"EarthCam 공식" },
   { id:"sydney", themes:["city","sea"], country:"호주 · 시드니", desc:"오페라하우스와 하버브리지가 한눈에 들어오는 항구", name:"시드니 하버", place:"하버브리지·오페라하우스", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
-    videoId:"5uZa3-RMFos", query:"Sydney Harbour live cam", source:"WebcamSydney" }
-];
-/* 🌍 더 많은 세계 창문 (앱 밖 공식 사이트·유튜브 실시간 검색으로 연결) */
+    videoId:"5uZa3-RMFos", query:"Sydney Harbour live cam", source:"WebcamSydney" },
+  { id:"taoyuan-airport", themes:["rail"], country:"대만 · 타오위안", desc:"대만 관문 공항, 활주로를 오가는 비행기를 4K로", name:"대만 타오위안 공항", place:"TPE 활주로 전경", city:"대만 타이베이 taoyuan 공항 airport", tz:"Asia/Taipei", region:"asia", nature:false,
+    videoId:"91PfFoqvuUk", query:"Taoyuan Airport live camera", source:"遊桃園 Taoyuan Travel (타오위안 관광 채널)" },
+  { id:"chitose-airport", themes:["rail"], country:"일본 · 홋카이도", desc:"눈 덮인 홋카이도 하늘길, 신치토세 공항 파노라마", name:"홋카이도 신치토세 공항", place:"삿포로 관문 공항", city:"홋카이도 삿포로 chitose 공항 airport", tz:"Asia/Tokyo", region:"asia", nature:false,
+    videoId:"Azbdr5jbN6o", query:"新千歳空港 ライブカメラ", source:"HTB 홋카이도TV" },
+  { id:"istanbul-airport", themes:["rail"], country:"튀르키예 · 이스탄불", desc:"유럽과 아시아를 잇는 세계 최대급 허브 공항", name:"이스탄불 공항", place:"iGA 공식 카메라", city:"이스탄불 istanbul 공항 airport", tz:"Europe/Istanbul", region:"europe", nature:false,
+    videoId:"fKgK_p9ruYM", query:"Istanbul Airport live", source:"Istanbul Airport TV (공항 공식)" },
+  { id:"maho-beach", themes:["rail","sea"], country:"신트마르턴 · 카리브해", desc:"해변 바로 위로 비행기가 스치듯 내려앉는 마호 비치", name:"카리브해 마호 비치 공항", place:"SXM 프린세스 줄리아나 공항", city:"카리브해 마호비치 maho sxm 공항 airport", tz:"America/Lower_Princes", region:"america", nature:false,
+    videoId:"2IQmpCXbOmM", query:"SXM Maho Beach live", source:"Flightradar24 공식" },
+  { id:"lanzarote-airport", themes:["rail","sea"], country:"스페인 · 카나리아 제도", desc:"화산섬 란사로테, 대서양 위로 오가는 비행기", name:"카나리아 란사로테 공항", place:"ACE 공항 활주로", city:"스페인 카나리아 란사로테 lanzarote 공항 airport", tz:"Atlantic/Canary", region:"europe", nature:false,
+    videoId:"NwRernS6p-M", query:"Lanzarote Airport live", source:"Flightradar24 공식" }
+];/* 🌍 더 많은 세계 창문 (앱 밖 공식 사이트·유튜브 실시간 검색으로 연결) */
 const YTLIVE = q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgJAAQ%253D%253D`;
 const EXPLORE = [
   { ico:"🌐", title:"EarthCam", sub:"전 세계 공식 라이브 웹캠", url:"https://www.earthcam.com/", tag:"공식 사이트", hue:215 },
@@ -351,7 +360,7 @@ const THEME_FINDS = {
   city:   [ ["🦀","오사카 도톤보리","글리코 간판 앞 거리","道頓堀 ライブカメラ"], ["🎰","라스베이거스","스트립의 밤","Las Vegas strip live cam"], ["🌃","홍콩 빅토리아 하버","야경 라이브","Hong Kong Victoria Harbour live"], ["🗼","파리 에펠탑","센강과 에펠탑","Paris Eiffel Tower live cam"] ],
   nature: [ ["🦒","아프리카 사파리","물웅덩이에 모이는 동물들","Africam safari live"], ["🐼","판다","중국 판다 기지 24시간","iPanda live"], ["🐻","알래스카 곰","연어 잡는 불곰","Katmai bear cam live"], ["🪼","수족관","해파리·상어 수조","aquarium live cam"], ["🦅","독수리 둥지","새끼를 키우는 독수리","eagle nest cam live"] ],
   sky:    [ ["🛰️","NASA 우주정거장","지구를 내려다보는 ISS","NASA ISS live earth"], ["🌌","오로라","북유럽·캐나다 밤하늘","aurora live cam"], ["🚀","로켓 발사","발사장 실시간 중계","rocket launch live"], ["✨","별이 쏟아지는 밤하늘","천문대 하늘 카메라","night sky live cam"] ],
-  rail:   [ ["🚅","일본 철도","신칸센·도심 전철","鉄道 ライブカメラ"], ["🏔️","스위스 기차","알프스를 달리는 열차","Swiss train live cam"], ["🛬","공항 비행기 착륙","세계 공항 실시간","airport live plane spotting"], ["✈️","하네다 공항","도쿄 하네다 활주로","羽田空港 ライブカメラ"], ["🚂","미국 철도","화물열차 레일캠","railcam live"] ],
+  rail:   [ ["🚅","일본 철도","신칸센·도심 전철","鉄道 ライブカメラ"], ["🏔️","스위스 기차","알프스를 달리는 열차","Swiss train live cam"], ["🛬","공항 비행기 착륙","세계 공항 실시간","airport live plane spotting"], ["✈️","하네다 공항","도쿄 하네다 활주로","羽田空港 ライブカメラ"], ["🛫","인천공항","인천국제공항 실시간","인천공항 실시간"], ["🚂","미국 철도","화물열차 레일캠","railcam live"] ],
   sea:    [ ["🌋","하와이 화산","킬라우에아 화산","Kilauea volcano live"], ["🔥","아이슬란드 화산","레이캬네스 분화 현장","Iceland volcano live"], ["🗻","사쿠라지마","일본 가고시마 활화산","桜島 ライブカメラ"], ["🏄","서핑 해변","파도치는 바다","surf cam live beach"], ["🌊","제주 바다","제주 해변 실시간","제주 바다 실시간"] ]
 };
 /* 🕐 세계시계 — 누구나 ＋로 추가할 수 있는 도시 목록 (이름|국가|시간대|영문) */
