@@ -32,7 +32,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--ink);color:var(--text);font-family:"IBM Plex Sans KR",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100dvh;padding-bottom:calc(76px + var(--safe-b))}
+body{word-break:keep-all;min-height:100dvh;padding-bottom:calc(76px + var(--safe-b))}
 a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -57,40 +57,73 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .tab{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--ink2);border:1px solid var(--line);font-size:13.5px;color:var(--sub)}
 .tab[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#1A0E05;font-weight:700}
 
-/* 오늘의 창문 */
-.hero{margin:6px 18px 4px;border-radius:var(--r);padding:18px;background:radial-gradient(120% 140% at 100% 0%,#FF8A3D33,transparent 55%),var(--ink2);border:1px solid var(--line);display:flex;align-items:center;gap:14px}
-.hero h2{margin:0;font-size:17px;letter-spacing:-.02em}
-.hero p{margin:4px 0 0;color:var(--sub);font-size:13px;line-height:1.45}
-.dice{flex:none;margin-left:auto;height:46px;padding:0 16px;border-radius:14px;background:var(--sun);color:#1A0E05;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px}
-.dice:active{transform:scale(.96)}
+/* 히어로 창문 */
+.hero{position:relative;margin:6px 18px 4px;border-radius:24px;overflow:hidden;min-height:430px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #ffffff14;isolation:isolate}
+.hero .bg{position:absolute;inset:0;z-index:-2}
+.hero .bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);filter:saturate(1.1)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0E111633 0%,#0E111600 30%,#0E1116d9 72%,#0E1116 100%)}
+.htop{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.hlabel{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:#0E111680;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1f;font-size:12px;font-weight:700}
+.hlabel i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live);animation:blink 1.6s infinite}
+.hbody{padding:20px}
+.hcountry{font-size:12.5px;color:var(--sub);letter-spacing:.04em}
+.hname{margin:4px 0 0;font-size:27px;letter-spacing:-.03em;line-height:1.15}
+.hdesc{margin:6px 0 0;font-size:13.5px;color:#C9D1DB;line-height:1.5}
+.htime{display:flex;align-items:flex-end;gap:12px;margin-top:16px}
+.htime .num{font-size:64px;font-weight:700;line-height:.9;letter-spacing:-.03em}
+.htime small{font-size:13px;color:var(--sub);padding-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:#ffffff14;border:1px solid #ffffff1f;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.chip.sun{background:#FF8A3D26;border-color:#FF8A3D55;color:#FFC79E}
+.chip.moon{background:#A9B8FF1f;border-color:#A9B8FF44;color:#CBD5FF}
+.hacts{display:flex;gap:8px;margin-top:16px}
+.hacts .play{flex:1;height:52px;border-radius:16px;background:var(--sun);color:#1A0E05;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.hacts .shuf{flex:none;width:52px;height:52px;border-radius:16px;background:#ffffff14;border:1px solid #ffffff26;display:grid;place-items:center;font-size:20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hacts button:active{transform:scale(.97)}
 
-/* 카드 */
-.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 18px 10px;color:var(--sub);font-size:13px}
-.sec b{color:var(--text);font-size:15px}
+/* 카드 (글래스) */
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 18px 12px;color:var(--sub);font-size:13px}
+.sec b{color:var(--text);font-size:17px;letter-spacing:-.02em}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;padding:0 18px}
-@media(min-width:620px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr);max-width:1180px;margin:0 auto}.sec,.hero{max-width:1144px;margin-left:auto;margin-right:auto}}
-.card{position:relative;border-radius:var(--r);overflow:hidden;background:var(--ink2);border:1px solid var(--line);text-align:left;width:100%;padding:0}
+@media(min-width:620px){.grid{grid-template-columns:repeat(2,1fr)}.hero{min-height:400px}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr);max-width:1180px;margin:0 auto}.sec,.hero,.explore{max-width:1144px;margin-left:auto!important;margin-right:auto!important}}
+.card{position:relative;display:block;border-radius:22px;overflow:hidden;background:var(--ink2);border:1px solid #ffffff12;text-align:left;width:100%;padding:0;aspect-ratio:4/3.1;isolation:isolate}
 .card:active{transform:scale(.985)}
-.thumb{position:relative;aspect-ratio:16/9;background:var(--ink3);overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.05)}
-.thumb .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px;font-size:44px;font-weight:700;letter-spacing:-.04em;color:#ffffff14;font-family:"Space Grotesk",sans-serif}
-.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#0E1116cc)}
-.badge{position:absolute;z-index:2;top:10px;left:10px;display:flex;align-items:center;gap:5px;background:#0E1116b3;backdrop-filter:blur(6px);padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.card .bg{position:absolute;inset:0;z-index:-2}
+.card .bg img{width:100%;height:100%;object-fit:cover;display:block}
+.card .bg .ph{position:absolute;left:16px;top:44px;font-size:52px;font-weight:700;letter-spacing:-.05em;color:#ffffff12;font-family:"Space Grotesk",sans-serif}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0E111600 35%,#0E111699 100%)}
+.badge{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:5px;background:#0E111680;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1f;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700}
 .badge i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live);animation:blink 1.6s infinite}
 .badge.find i{background:var(--dim);box-shadow:none;animation:none}
 @keyframes blink{50%{opacity:.35}}
-.clock{position:absolute;z-index:2;right:12px;bottom:10px;text-align:right}
-.clock .num{font-size:24px;font-weight:700;line-height:1}
-.clock small{display:block;font-size:11px;color:var(--sub);margin-top:3px}
-.meta{padding:12px 14px 14px;display:flex;align-items:center;gap:10px}
-.meta .t{flex:1;min-width:0}
-.meta h3{margin:0;font-size:15.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta p{margin:3px 0 0;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .fav{position:absolute;top:10px;right:10px;background:#0E111680;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1f}
+.glass{position:absolute;left:10px;right:10px;bottom:10px;padding:13px 14px;border-radius:16px;background:linear-gradient(135deg,#1A2029b8,#0E1116b8);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid #ffffff1f;box-shadow:0 8px 30px #0006}
+.g1{display:flex;align-items:flex-start;gap:10px}
+.g1 .t{flex:1;min-width:0}
+.g1 h3{margin:0;font-size:16.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g1 .ct{font-size:11.5px;color:var(--sub);margin-top:2px}
+.g1 .num{font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.gdesc{margin:8px 0 0;font-size:12.5px;color:#B9C3CF;line-height:1.45;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.g2{display:flex;gap:6px;margin-top:9px}
+.g2 .chip{height:24px;font-size:11.5px;padding:0 9px}
 .fav{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--ink3)}
 .fav svg{width:20px;height:20px}
-.fav[aria-pressed=true]{background:var(--sun-soft)}
+.fav[aria-pressed=true]{background:#FF8A3D33!important}
 .fav[aria-pressed=true] path{fill:var(--sun);stroke:var(--sun)}
+
+/* 더 많은 세계 창문 */
+.explore{margin:8px 18px 0}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:620px){.exgrid{grid-template-columns:repeat(4,1fr)}}
+.ex{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:118px;padding:14px;border-radius:18px;border:1px solid #ffffff12;overflow:hidden;isolation:isolate}
+.ex::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--g)}
+.ex:active{transform:scale(.97)}
+.ex .ico{font-size:24px;line-height:1}
+.ex b{display:block;font-size:14.5px;letter-spacing:-.02em}
+.ex small{display:block;margin-top:3px;font-size:11.5px;color:#C2CAD4;line-height:1.35}
+.ex .go{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:700;color:#D9E0E8;padding:3px 7px;border-radius:999px;background:#0E111666;border:1px solid #ffffff1a}
+.exnote{margin:12px 2px 0;font-size:11.5px;color:var(--dim);line-height:1.6}
 .empty{margin:30px 18px;padding:28px 18px;border-radius:var(--r);border:1px dashed var(--line);color:var(--sub);text-align:center;line-height:1.6;font-size:14px}
 
 /* 아래 메뉴 */
@@ -211,7 +244,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v4</div>
+<div class="ver">v5</div>
 
 <script>
 /* ==========================================================================
@@ -224,25 +257,38 @@ nav.bar button[aria-current=true]{color:var(--sun)}
    nature  : true면 '자연·풍경' 탭에도 나옴
    videoId : 유튜브 영상 ID (watch?v= 뒤 11자리). 모르면 "" 로 두기
    query   : videoId가 없거나 막혔을 때 유튜브에서 찾을 검색어
+   country : 국가 · 도시 (카드 작은 글씨) / desc: 카드 한 줄 설명
    source  : 출처(방송사·관광청 등) — 심사 대비 꼭 적어 두기
    ※ 라이브 영상 ID는 방송사가 방송을 새로 켜면 바뀝니다.
      바뀌면 앱 안 '영상 주소 바꾸기'로 고치거나 아래 videoId만 바꾸세요.
    ========================================================================== */
 const CAMS = [
-  { id:"jeju-seongsan", name:"제주 성산일출봉", place:"일출봉과 성산 앞바다", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
+  { id:"jeju-seongsan", country:"대한민국 · 제주", desc:"유네스코 세계자연유산, 바다 위로 솟은 거대한 분화구", name:"제주 성산일출봉", place:"일출봉과 성산 앞바다", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
     videoId:"JQQHqgUcjrY", query:"성산일출봉 실시간 라이브", source:"GiGAeyes Live TV (KT)" },
-  { id:"seoul-hangang", name:"서울 한강", place:"마포·월드컵대교·여의도 방향", city:"서울 seoul 한강 여의도 마포", tz:"Asia/Seoul", region:"kr", nature:false,
+  { id:"seoul-hangang", country:"대한민국 · 서울", desc:"서울을 가로지르는 한강과 강변북로의 불빛", name:"서울 한강", place:"마포·월드컵대교·여의도 방향", city:"서울 seoul 한강 여의도 마포", tz:"Asia/Seoul", region:"kr", nature:false,
     videoId:"vk5BHoDxXf0", query:"서울 한강 실시간 라이브", source:"RIVERWORKER" },
-  { id:"tokyo-shibuya", name:"도쿄 시부야 스크램블", place:"하치코 출구 앞 교차로", city:"도쿄 tokyo 시부야", tz:"Asia/Tokyo", region:"asia", nature:false,
+  { id:"tokyo-shibuya", country:"일본 · 도쿄", desc:"신호 한 번에 수천 명이 건너는 세계에서 가장 붐비는 교차로", name:"도쿄 시부야 스크램블", place:"하치코 출구 앞 교차로", city:"도쿄 tokyo 시부야", tz:"Asia/Tokyo", region:"asia", nature:false,
     videoId:"dfVK7ld38Ys", query:"渋谷スクランブル交差点 ライブカメラ", source:"FNN 프라임 온라인 (후지TV 뉴스)" },
-  { id:"tokyo-shinjuku", name:"도쿄 신주쿠 가부키초", place:"가부키초 이치방가이 거리", city:"도쿄 tokyo 신주쿠 가부키초", tz:"Asia/Tokyo", region:"asia", nature:false,
+  { id:"tokyo-shinjuku", country:"일본 · 도쿄", desc:"네온이 꺼지지 않는 도쿄의 밤거리, 가부키초 일번가", name:"도쿄 신주쿠 가부키초", place:"가부키초 이치방가이 거리", city:"도쿄 tokyo 신주쿠 가부키초", tz:"Asia/Tokyo", region:"asia", nature:false,
     videoId:"DjdUEyjx8GM", query:"新宿 歌舞伎町 ライブカメラ 24時間", source:"Kabukicho Live Channel" },
-  { id:"nyc-times", name:"뉴욕 타임스스퀘어", place:"원 타임스스퀘어에서 북쪽 방향", city:"뉴욕 new york 타임스스퀘어", tz:"America/New_York", region:"america", nature:false,
+  { id:"nyc-times", country:"미국 · 뉴욕", desc:"전광판이 밤낮없이 빛나는 세계의 교차로", name:"뉴욕 타임스스퀘어", place:"원 타임스스퀘어에서 북쪽 방향", city:"뉴욕 new york 타임스스퀘어", tz:"America/New_York", region:"america", nature:false,
     videoId:"ZxCeWQ3Lcig", query:"EarthCam Times Square live", source:"EarthCam 공식" },
-  { id:"london", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
+  { id:"london", country:"영국 · 런던", desc:"비틀즈 앨범 표지 그대로, 세상에서 가장 유명한 횡단보도", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
     videoId:"zMCea32gpmg", query:"EarthCam Abbey Road live", source:"EarthCam 공식" },
-  { id:"sydney", name:"시드니 하버", place:"하버브리지·오페라하우스", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
+  { id:"sydney", country:"호주 · 시드니", desc:"오페라하우스와 하버브리지가 한눈에 들어오는 항구", name:"시드니 하버", place:"하버브리지·오페라하우스", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
     videoId:"5uZa3-RMFos", query:"Sydney Harbour live cam", source:"WebcamSydney" }
+];
+/* 🌍 더 많은 세계 창문 (앱 밖 공식 사이트·유튜브 실시간 검색으로 연결) */
+const YTLIVE = q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgJAAQ%253D%253D`;
+const EXPLORE = [
+  { ico:"🌐", title:"EarthCam", sub:"전 세계 공식 라이브 웹캠", url:"https://www.earthcam.com/", tag:"공식 사이트", hue:215 },
+  { ico:"🛰️", title:"SkylineWebcams", sub:"유럽·지중해 명소 HD 웹캠", url:"https://www.skylinewebcams.com/", tag:"공식 사이트", hue:195 },
+  { ico:"🗼", title:"파리 에펠탑", sub:"센강과 에펠탑 실시간", url:YTLIVE("Paris Eiffel Tower live cam"), tag:"유튜브 실시간", hue:330 },
+  { ico:"🛶", title:"베네치아", sub:"대운하·리알토 다리", url:YTLIVE("Venice live cam Grand Canal"), tag:"유튜브 실시간", hue:28 },
+  { ico:"🏔️", title:"스위스 알프스", sub:"체르마트·마터호른", url:YTLIVE("Zermatt Matterhorn live webcam"), tag:"유튜브 실시간", hue:200 },
+  { ico:"⛰️", title:"제주 한라산", sub:"백록담·윗세오름", url:YTLIVE("한라산 실시간"), tag:"유튜브 실시간", hue:150 },
+  { ico:"🦀", title:"오사카 도톤보리", sub:"글리코 간판 앞 거리", url:YTLIVE("道頓堀 ライブカメラ"), tag:"유튜브 실시간", hue:350 },
+  { ico:"🌺", title:"하와이 와이키키", sub:"다이아몬드헤드 해변", url:YTLIVE("Waikiki live cam"), tag:"유튜브 실시간", hue:180 }
 ];
 /* ===================== 데이터 영역 끝 ===================== */
 
@@ -259,7 +305,7 @@ const Store = {
 let favs = new Set(Store.get("favs",[]));
 let mine = Store.get("mine",[]);          // 내 캠 [{id,name,videoId,tz,region,custom:true}]
 let overrides = Store.get("over",{});    // 기본 캠 영상 ID 교체 {camId: videoId}
-let state = { tab: Store.get("tab","all"), q:"" };
+let state = { tab: Store.get("tab","all"), q:"", hero:null };
 
 /* ── 시간 계산 ── */
 function localParts(tz){
@@ -272,7 +318,14 @@ function localParts(tz){
 function offsetMin(tz){
   const d=new Date(); const s=d.toLocaleString("en-US",{timeZone:tz}); return Math.round((new Date(s)-new Date(d.toLocaleString("en-US",{timeZone:"UTC"})))/60000);
 }
-function dayNight(h){ if(h>=6&&h<18) return {ic:"☀️",t:"낮"}; if(h>=18&&h<20) return {ic:"🌇",t:"해질녘"}; if(h>=5&&h<6) return {ic:"🌅",t:"새벽"}; return {ic:"🌙",t:"밤"}; }
+function dayNight(h){
+  if(h>=5&&h<7) return {ic:"🌅",t:"새벽",k:"moon"};
+  if(h>=7&&h<11) return {ic:"🌤️",t:"아침",k:"sun"};
+  if(h>=11&&h<17) return {ic:"☀️",t:"낮",k:"sun"};
+  if(h>=17&&h<20) return {ic:"🌇",t:"저녁",k:"sun"};
+  return {ic:"🌙",t:"밤",k:"moon"};
+}
+function diffShort(tz){ const m=offsetMin(tz)-offsetMin("Asia/Seoul"); if(!m) return "서울과 같은 시간"; const a=Math.abs(m),h=Math.floor(a/60),r=a%60; return `서울 ${m>0?"+":"−"}${h}${r?":"+String(r).padStart(2,"0"):""}시간`; }
 function diffText(tz){
   const m=offsetMin(tz)-offsetMin("Asia/Seoul");
   if(m===0) return "서울과 같은 시간";
@@ -315,32 +368,67 @@ function hueOf(s){ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))%360; re
 function renderTabs(){
   $("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${state.tab===k}">${l}</button>`).join("");
 }
+function thumbImg(c,big){ return c.videoId?`<img ${big?"":'loading="lazy"'} alt="" src="https://i.ytimg.com/vi/${c.videoId}/${big?"maxresdefault":"hqdefault"}.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${c.videoId}/hqdefault.jpg'}else this.remove()">`:""; }
+function bgGrad(c){ const h=hueOf(c.id); return `background:linear-gradient(135deg,hsl(${h} 35% 22%),hsl(${(h+40)%360} 30% 10%))`; }
 function card(c){
-  const t=localParts(c.tz), dn=dayNight(t.h), h=hueOf(c.id);
-  const bg=`background:linear-gradient(135deg,hsl(${h} 35% 22%),hsl(${(h+40)%360} 30% 12%))`;
-  const img=c.videoId?`<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${c.videoId}/hqdefault.jpg" onerror="this.remove()">`:"";
+  const t=localParts(c.tz), dn=dayNight(t.h);
   return `<button class="card" data-open="${c.id}" aria-label="${esc(c.name)} 라이브 보기">
-    <div class="thumb" style="${bg}"><div class="ph">${esc((c.city||c.name).split(" ").find(w=>/^[a-z]/i.test(w))||"")}</div>${img}
-      <span class="badge ${c.videoId?"":"find"}"><i></i>${c.videoId?"LIVE":"라이브 찾기"}</span>
-      <div class="clock"><span class="num" data-tz="${c.tz}">${t.hm}</span><small>${dn.ic} 현지 ${dn.t}</small></div>
+    <div class="bg" style="${bgGrad(c)}"><div class="ph">${esc((c.city||c.name).split(" ").find(w=>/^[a-z]/i.test(w))||"")}</div>${thumbImg(c)}</div>
+    <span class="badge ${c.videoId?"":"find"}"><i></i>${c.videoId?"LIVE":"라이브 찾기"}</span>
+    <span class="fav" role="button" data-fav="${c.id}" aria-label="즐겨찾기" aria-pressed="${favs.has(c.id)}">${HEART}</span>
+    <div class="glass">
+      <div class="g1"><div class="t"><h3>${esc(c.name)}</h3><div class="ct">${esc(c.country||"내가 추가한 캠")}</div></div>
+        <span class="num" data-tz="${c.tz}">${t.hm}</span></div>
+      <p class="gdesc">${esc(c.desc||c.place||"")}</p>
+      <div class="g2"><span class="chip ${dn.k}">${dn.ic} 현지 ${dn.t}</span><span class="chip">${diffShort(c.tz)}</span></div>
     </div>
-    <div class="meta"><div class="t"><h3>${esc(c.name)}</h3><p>${esc(c.place||"내가 추가한 캠")}</p></div>
-      <span class="fav" role="button" data-fav="${c.id}" aria-label="즐겨찾기" aria-pressed="${favs.has(c.id)}">${HEART}</span></div>
   </button>`;
+}
+function heroCam(){
+  const all=Cams.all().filter(c=>c.videoId);
+  let c=all.find(x=>x.id===state.hero);
+  if(!c){ c=all[Math.floor(Math.random()*all.length)]; state.hero=c&&c.id; }
+  return c;
+}
+function heroHTML(c){
+  if(!c) return "";
+  const t=localParts(c.tz), dn=dayNight(t.h);
+  return `<section class="hero" aria-label="오늘의 창문">
+    <div class="bg" style="${bgGrad(c)}">${thumbImg(c,true)}</div>
+    <div class="htop"><span class="hlabel"><i></i>오늘의 창문 · LIVE</span>
+      <span class="fav" role="button" data-fav="${c.id}" aria-label="즐겨찾기" aria-pressed="${favs.has(c.id)}" style="background:#0E111680;border:1px solid #ffffff1f">${HEART}</span></div>
+    <div class="hbody">
+      <div class="hcountry">${esc(c.country||"")}</div>
+      <h2 class="hname">${esc(c.name)}</h2>
+      <p class="hdesc">${esc(c.desc||c.place||"")}</p>
+      <div class="htime"><span class="num" data-tz="${c.tz}">${t.hm}</span><small>${t.date}</small></div>
+      <div class="chips"><span class="chip ${dn.k}">${dn.ic} 지금 현지는 ${dn.t}</span><span class="chip">🕐 ${diffText(c.tz).replace(/<\/?b>/g,"")}</span></div>
+      <div class="hacts"><button class="play" data-open="${c.id}">▶ 지금 이 창문 열기</button><button class="shuf" data-shuffle aria-label="다른 도시로 바꾸기">🎲</button></div>
+    </div>
+  </section>`;
+}
+function exploreHTML(){
+  return `<div class="sec"><b>더 많은 세계 창문 보기</b><span>앱 밖에서 열려요</span></div>
+  <section class="explore"><div class="exgrid">${EXPLORE.map(x=>`<a class="ex" href="${x.url}" target="_blank" rel="noopener" style="--g:linear-gradient(140deg,hsl(${x.hue} 45% 24%),hsl(${(x.hue+30)%360} 35% 12%))">
+      <span class="go">${x.tag} ↗</span><span class="ico">${x.ico}</span><span><b>${x.title}</b><small>${x.sub}</small></span></a>`).join("")}</div>
+    <p class="exnote">유튜브가 앱 안 재생을 막아 둔 명소는 공식 웹캠 사이트나 유튜브 실시간 검색으로 연결해 드려요. 마음에 드는 라이브를 찾으면 '내 캠'에 추가해 앱 안에서 볼 수 있어요.</p></section>`;
 }
 function render(){
   renderTabs();
-  const list=Cams.filtered();
-  const hero=state.tab==="all"&&!state.q?`<div class="hero"><div><h2>오늘의 창문</h2><p>지구 반대편은 지금 몇 시일까요?<br>버튼 하나로 아무 도시나 열어 봐요.</p></div><button class="dice" data-nav="random">🎲 열기</button></div>`:"";
+  const home=state.tab==="all"&&!state.q;
+  const hc=home?heroCam():null;
+  let list=Cams.filtered(); if(hc) list=list.filter(c=>c.id!==hc.id);
   let empty="";
   if(!list.length){
     empty = state.tab==="fav"?"아직 즐겨찾기가 없어요.<br>카드의 ♡를 누르면 여기에 모여요."
           : state.tab==="mine"?"직접 찾은 라이브 캠을 추가해 보세요.<br><br><button class='btn pri' data-add>+ 내 캠 추가</button>"
-          : "찾는 도시가 없어요. 다른 이름으로 검색해 보세요.";
+          : home?"" : "찾는 도시가 없어요. 다른 이름으로 검색해 보세요.";
   }
-  const label=TABS.find(x=>x[0]===state.tab)[1];
-  $("#main").innerHTML = hero + `<div class="sec"><b>${label}</b><span>${list.length}곳${state.tab==="mine"&&list.length?` · <button data-add style="color:var(--sun);font-weight:700">+ 추가</button>`:""}</span></div>`
-    + (empty?`<div class="empty">${empty}</div>`:`<div class="grid">${list.map(card).join("")}</div>`);
+  const label=home?"지금 열려 있는 창문":TABS.find(x=>x[0]===state.tab)[1];
+  $("#main").innerHTML = (home?heroHTML(hc):"")
+    + (list.length||empty?`<div class="sec"><b>${label}</b><span>${home?`라이브 ${Cams.all().filter(c=>c.videoId).length}곳`:list.length+"곳"}${state.tab==="mine"&&list.length?` · <button data-add style="color:var(--sun);font-weight:700">+ 추가</button>`:""}</span></div>`:"")
+    + (empty?`<div class="empty">${empty}</div>`:`<div class="grid">${list.map(card).join("")}</div>`)
+    + (home?exploreHTML():"");
 }
 function tick(){
   document.querySelectorAll("[data-tz]").forEach(e=>{ e.textContent=localParts(e.dataset.tz).hm; });
@@ -465,6 +553,7 @@ document.addEventListener("click",e=>{
   const op=e.target.closest("[data-open]"); if(op){ Player.open(op.dataset.open); return; }
   const tb=e.target.closest("[data-tab]"); if(tb){ state.tab=tb.dataset.tab; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); return; }
   if(e.target.closest("[data-add]")){ Editor.open("add"); return; }
+  if(e.target.closest("[data-shuffle]")){ const all=Cams.all().filter(c=>c.videoId&&c.id!==state.hero); state.hero=all[Math.floor(Math.random()*all.length)].id; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   const nv=e.target.closest("[data-nav]");
   if(nv){ const n=nv.dataset.nav;
     if(n==="random"){ randomCam(); return; }
