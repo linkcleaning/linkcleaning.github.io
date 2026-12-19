@@ -190,8 +190,9 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .totop.on{opacity:1;transform:none;pointer-events:auto}
 .stats{display:flex;gap:8px;margin:12px 18px 0;overflow-x:auto;scrollbar-width:none}
 .stats::-webkit-scrollbar{display:none}
-.st{flex:1;min-width:76px;padding:11px 10px;border-radius:16px;background:var(--ink2);border:1px solid #ffffff12;text-align:center}
+.st{cursor:pointer;flex:1;min-width:76px;padding:11px 10px;border-radius:16px;background:var(--ink2);border:1px solid #ffffff12;text-align:center}
 .st b{display:block;font-family:"Space Grotesk",sans-serif;font-size:21px;line-height:1.1}
+.st:active{transform:scale(.96)}
 .st small{display:block;font-size:11px;color:var(--sub);margin-top:4px;white-space:nowrap}
 @media(min-width:980px){.stats{max-width:1144px;margin-left:auto;margin-right:auto}}
 
@@ -411,7 +412,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 
 <button class="totop" id="toTop" aria-label="맨 위로">↑</button>
 <div class="toast" id="toast"></div>
-<div class="ver">v18</div>
+<div class="ver">v19</div>
 
 <script>
 /* ==========================================================================
@@ -598,7 +599,7 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const TABS = [["all","전체"],...THEMES.map(t=>[t.id,t.label]),["fav","즐겨찾기"],["mine","내 캠"]];
+const TABS = [["all","전체"],...THEMES.map(t=>[t.id,t.label]),["fav","즐겨찾기"],["mine","내 캠"],["t-youtube","▶️ 유튜브 라이브"],["t-snapshot","📸 스냅샷 캠"],["windy","🌐 Windy 전 세계 웹캠"]];
 const TAB_ROW = ["all",...THEMES.map(t=>t.id)];
 const TZ_LIST = [["Asia/Seoul","서울"],["Asia/Tokyo","도쿄"],["Asia/Shanghai","상하이"],["Asia/Bangkok","방콕"],["Asia/Singapore","싱가포르"],["Asia/Dubai","두바이"],["Europe/London","런던"],["Europe/Paris","파리"],["Europe/Rome","로마"],["Europe/Zurich","취리히"],["America/New_York","뉴욕"],["America/Chicago","시카고"],["America/Los_Angeles","LA"],["Pacific/Honolulu","하와이"],["Australia/Sydney","시드니"]];
 
@@ -611,7 +612,7 @@ let favs = new Set(Store.get("favs",[]));
 let mine = Store.get("mine",[]);          // 내 캠 [{id,name,videoId,tz,region,custom:true}]
 let overrides = Store.get("over",{});    // 기본 캠 영상 ID 교체 {camId: videoId}
 let clocks = Store.get("clocks",CLOCK_DEFAULT);
-let state = { tab: (t=>["all","fav","mine","clock","map","city","nature","sky","rail","sea"].includes(t)?t:"all")(Store.get("tab","all")), q:"", hero:null };
+let state = { tab: (t=>["all","fav","mine","clock","map","t-youtube","t-snapshot","windy","city","nature","sky","rail","sea"].includes(t)?t:"all")(Store.get("tab","all")), q:"", hero:null };
 
 /* ── 시간 계산 ── */
 function localParts(tz){
@@ -649,6 +650,9 @@ const Cams = {
       const t=state.tab;
       if(t==="fav"&&!favs.has(c.id)) return false;
       if(t==="mine"&&!c.custom) return false;
+      if(t==="t-youtube"&&!(c.type==="youtube"&&!c.custom)) return false;
+      if(t==="t-snapshot"&&!(c.type==="snapshot"&&!c.custom)) return false;
+      if(t==="windy") return false;
       if(THEMES.some(x=>x.id===t)&&!(c.themes||["city"]).includes(t)) return false;
       if(q&&!(c.name+" "+(c.city||"")+" "+(c.place||"")).toLowerCase().includes(q)) return false;
       return true;
@@ -696,7 +700,7 @@ const Windy = {
     try{
       const r=await fetch("https://api.windy.com/webcams/api/v3/webcams?"+q,{headers:{"x-windy-api-key":key}});
       if(!r.ok){ this.status=r.status===400&&off?"더 불러올 수 없어요 (최대 1,000개)":r.status===429?"오늘 호출 한도를 다 썼어요":r.status===401||r.status===403?"API 키를 확인해 주세요":"연결 실패 ("+r.status+")"; return []; }
-      const j=await r.json(); this.totals[q]=j.total||0; const list=(j.webcams||[]).filter(w=>w.status!=="inactive").map(w=>this.conv(w,theme)).filter(c=>c.img);
+      const j=await r.json(); this.totals[q]=j.total||0; if(!p.categories&&!p.bbox&&j.total) this.allTotal=j.total; const list=(j.webcams||[]).filter(w=>w.status!=="inactive").map(w=>this.conv(w,theme)).filter(c=>c.img);
       await this.enrich(list);
       this.cache[q]={at:Date.now(),list}; this.status="연동됨 · 전 세계 웹캠 사용 중"; return list;
     }catch(e){ this.status="연결 실패 (인터넷 확인)"; return []; }
@@ -728,12 +732,13 @@ async function fillWindyTheme(theme,more){
   if(!Windy.key()){ box.innerHTML=""; return; }
   if(!more||WindyPage.theme!==theme){ WindyPage.theme=theme; WindyPage.offset=0; WindyPage.items=[]; }
   if(!WindyPage.items.length) box.innerHTML=`<div class="sec"><b>🌐 Windy 전 세계 웹캠</b><span>불러오는 중…</span></div>`;
-  const step=30, list=await Windy.list({categories:Windy.CAT[theme]||"city",limit:String(step),offset:String(WindyPage.offset)},theme);
+  const step=30, prm={limit:String(step),offset:String(WindyPage.offset)}; if(Windy.CAT[theme]) prm.categories=Windy.CAT[theme];
+  const list=await Windy.list(prm,theme==="windy"?"city":theme);
   if(state.tab!==theme||!$("#windyBox")) return;
   const seen=new Set(WindyPage.items.map(c=>c.id)); WindyPage.items.push(...list.filter(c=>!seen.has(c.id)));
   const canMore=list.length===step&&WindyPage.offset+step*2<=Windy.MAX_OFFSET;
   const items=WindyPage.items;
-  const tot=Object.entries(Windy.totals).find(([k])=>k.includes("categories="+(Windy.CAT[theme]||"city")));
+  const tot=theme==="windy"?[0,Windy.allTotal]:Object.entries(Windy.totals).find(([k])=>k.includes("categories="+(Windy.CAT[theme]||"city")));
   box.innerHTML=items.length?`<div class="sec"><b>🌐 Windy 전 세계 웹캠</b><span>${tot&&tot[1]?`전체 ${tot[1].toLocaleString("ko-KR")}곳 중 `:""}${items.length}곳</span></div><div class="grid">${items.map(card).join("")}</div>
     ${canMore?`<div style="text-align:center;margin:14px 18px 0"><button class="btn" data-wmore>＋ Windy 웹캠 더 보기</button></div>`:""}
     <p class="exnote" style="margin:10px 18px 0">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener" style="color:var(--sub)">windy.com</a> · 사진은 10분마다 새 주소로 바뀌어요</p>`
@@ -743,7 +748,7 @@ async function fillWindyTheme(theme,more){
 function windyImgFail(img,id){ if(img.dataset.r) { img.remove(); return; } img.dataset.r=1; const c=Windy.pool[id]; if(!c) { img.remove(); return; } Windy.freshImg(c).then(u=>{ if(u) img.src=u; else img.remove(); }); }
 /* 10분마다 Windy 캐시 비우고 보고 있는 화면을 새 주소로 다시 그림 (localStorage 에는 저장 안 함) */
 setInterval(()=>{ if(!Windy.key()) return; Windy.cache={};
-  if(THEMES.some(t=>t.id===state.tab)&&!Player.cur){ const n=WindyPage.items.length; WindyPage.items=[]; WindyPage.offset=0; fillWindyTheme(state.tab); }
+  if((THEMES.some(t=>t.id===state.tab)||state.tab==="windy")&&!Player.cur){ const n=WindyPage.items.length; WindyPage.items=[]; WindyPage.offset=0; fillWindyTheme(state.tab); }
   if(state.tab==="map"&&WorldMap.map) WorldMap.map.fire("moveend");
 },Windy.REFRESH);
 
@@ -884,9 +889,9 @@ function heroHTML(c){
 }
 function statsHTML(){
   const all=Cams.all(), yt=all.filter(c=>c.type==="youtube"&&!c.custom).length, sn=all.filter(c=>c.type==="snapshot"&&!c.custom).length, my=all.filter(c=>c.custom).length;
-  const w=Windy.key()?`<div class="st"><b id="wTotal">${Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"…"}</b><small>🌐 Windy</small></div>`:"";
+  const w=Windy.key()?`<div class="st" role="button" data-tab="windy"><b id="wTotal">${Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"…"}</b><small>🌐 Windy ›</small></div>`:"";
   if(Windy.key()&&!Windy.allTotal) Windy.countAll().then(n=>{ const e=$("#wTotal"); if(e) e.textContent=n?n.toLocaleString("ko-KR"):"-"; });
-  return `<div class="stats"><div class="st"><b>${yt}</b><small>▶️ 유튜브</small></div><div class="st"><b>${sn}</b><small>📸 스냅샷</small></div><div class="st"><b>${my}</b><small>⭐ 내 캠</small></div>${w}</div>`;
+  return `<div class="stats"><div class="st" role="button" data-tab="t-youtube"><b>${yt}</b><small>▶️ 유튜브 ›</small></div><div class="st" role="button" data-tab="t-snapshot"><b>${sn}</b><small>📸 스냅샷 ›</small></div><div class="st" role="button" data-tab="mine"><b>${my}</b><small>⭐ 내 캠 ›</small></div>${w}</div>`;
 }
 function exploreHTML(){
   return `<div class="sec"><b>더 많은 세계 창문 보기</b><span>앱 밖에서 열려요</span></div>
@@ -936,6 +941,10 @@ function render(){
   const isClock=state.tab==="clock", isMap=state.tab==="map";
   $("#tabs").hidden=isClock||isMap; $(".search").hidden=isClock||isMap;
   if(isMap){ $("#main").innerHTML=WorldMap.html(); WorldMap.mount(); return; }
+  if(state.tab==="windy"){
+    $("#main").innerHTML=Windy.key()?`<div id="windyBox"></div>`:`<div class="empty">Windy API 키가 없어서 전 세계 웹캠을 불러올 수 없어요.<br><br><button class="btn pri" data-settings>⚙️ 키 넣으러 가기</button></div>`;
+    if(Windy.key()) fillWindyTheme("windy"); return;
+  }
   if(WorldMap.map){ WorldMap.map.remove(); WorldMap.map=null; }
   if(isClock){ $("#main").innerHTML=clockHTML(); return; }
   const home=state.tab==="all"&&!state.q;
