@@ -473,7 +473,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 <div class="toast" id="toast"></div>
 <div class="ver">WorldView v1.0</div>
 
-<script src="i18n.js?v=1"></script>
+<script src="i18n.js?v=2"></script>
 <script>
 /* ==========================================================================
    ⚙️ 설정 영역
@@ -675,7 +675,8 @@ let wfav = Store.get("wfav",{});      // Windy 즐겨찾기 {id:{이름·위치�
 let mine = Store.get("mine",[]);          // 내 캠 [{id,name,videoId,tz,region,custom:true}]
 let overrides = Store.get("over",{});    // 기본 캠 영상 ID 교체 {camId: videoId}
 let clocks = Store.get("clocks",CLOCK_DEFAULT);
-let state = { tab: (t=>["all","fav","mine","clock","map","t-youtube","t-snapshot","windy","city","nature","sky","rail","sea"].includes(t)?t:"all")(Store.get("tab","all")), q:"", hero:null };
+const URL_TAB=new URLSearchParams(location.search).get("tab");
+let state = { tab: (t=>["all","fav","mine","clock","map","t-youtube","t-snapshot","windy","city","nature","sky","rail","sea"].includes(t)?t:"all")(URL_TAB||Store.get("tab","all")), q:"", hero:new URLSearchParams(location.search).get("hero") };
 
 /* ── 시간 계산 ── */
 function localParts(tz){

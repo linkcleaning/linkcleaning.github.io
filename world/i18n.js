@@ -4,7 +4,8 @@
    - 새 문구를 추가하면 아래 D 목록에  한국어|English|日本語|中文  한 줄만 넣으면 돼요.
    ===================================================================== */
 const LANGS=[["ko","🇰🇷","한국어","ko-KR"],["en","🇺🇸","English","en-US"],["ja","🇯🇵","日本語","ja-JP"],["zh","🇨🇳","中文","zh-CN"]];
-let LANG=(()=>{ try{ const s=JSON.parse(localStorage.getItem("wv_lang")||"null"); if(s&&LANGS.some(l=>l[0]===s)) return s; }catch(e){}
+let LANG=(()=>{ try{ const u=new URLSearchParams(location.search).get("lang"); if(u&&["ko","en","ja","zh"].includes(u)){ localStorage.setItem("wv_lang",JSON.stringify(u)); return u; } }catch(e){}
+  try{ const s=JSON.parse(localStorage.getItem("wv_lang")||"null"); if(s&&LANGS.some(l=>l[0]===s)) return s; }catch(e){}
   const n=(navigator.language||"ko").toLowerCase(); return n.startsWith("ko")?"ko":n.startsWith("ja")?"ja":n.startsWith("zh")?"zh":"en"; })();
 const LOC=()=>LANGS.find(l=>l[0]===LANG)[3];
 const LI=()=>({en:0,ja:1,zh:2})[LANG];
