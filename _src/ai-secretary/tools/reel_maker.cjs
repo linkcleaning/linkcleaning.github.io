@@ -19,7 +19,8 @@ if (spec.only !== 'outro' && !spec.allowPlain && !(spec.bgImage || (spec.steps |
 // 팔레트: 진한 바탕 + 형광 강조(베이지 금지 — 피드에서 묻힘)
 const PAL = {
   salim: { bg: ['#1E2A4A', '#E8505B', '#2F6B4F', '#5B3FA0'], hi: '#FFE14D', ink: '#FFFFFF', tag: '살림기록소' },
-  link: { bg: ['#0E3B43', '#D9480F', '#0B5560', '#1F2937'], hi: '#FFD233', ink: '#FFFFFF', tag: '링크클린' }
+  link: { bg: ['#0E3B43', '#D9480F', '#0B5560', '#1F2937'], hi: '#FFD233', ink: '#FFFFFF', tag: '링크클린' },
+  ek: { bg: ['#4A3B33', '#A9543F', '#5E6B4E', '#3D4A5C'], hi: '#FFD9A8', ink: '#FFFFFF', tag: '이케이클린' } // 12/20 이케이클린 고정 색 계열(코랄·세이지) — 링크클린 색·로고와 섞지 않음
 }[spec.brand || 'salim'];
 
 // 배경 그림: spec.bgImage(훅·마무리), steps[i].img(단계) — 파일 경로/URL. 없으면 단색(옛 방식, 가급적 쓰지 말 것)
