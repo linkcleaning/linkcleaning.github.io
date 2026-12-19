@@ -140,6 +140,15 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .pkrow b{display:block;font-size:16px}
 .pkrow small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
 
+.thempty{margin:10px 18px 4px;padding:26px 20px;border-radius:22px;text-align:center;background:radial-gradient(120% 120% at 50% 0%,#FF8A3D1f,transparent 60%),#161B22;border:1px solid #ffffff12}
+.thempty .ico{font-size:46px;line-height:1}
+.thempty b{display:block;margin-top:12px;font-size:18px;letter-spacing:-.02em}
+.thempty p{margin:8px 0 16px;font-size:13px;color:var(--sub);line-height:1.6}
+.themepick{display:flex;flex-wrap:wrap;gap:8px}
+.themepick label{flex-direction:row!important;align-items:center;gap:6px!important;height:40px;padding:0 14px;border-radius:999px;background:var(--ink2);border:1px solid var(--line);color:var(--text)!important;font-size:14px!important;cursor:pointer}
+.themepick input{display:none}
+.themepick label:has(input:checked){background:var(--sun);border-color:var(--sun);color:#1A0E05!important;font-weight:700}
+
 /* 더 많은 세계 창문 */
 .explore{margin:8px 18px 0}
 .exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -275,7 +284,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
     <label>이름<input name="name" required maxlength="30" placeholder="예: 우리 동네 바다"></label>
     <label>유튜브 라이브 주소<input name="url" required inputmode="url" placeholder="https://youtube.com/watch?v=… 또는 youtu.be/…"></label>
     <label>도시 시간대<select name="tz" id="tzSel"></select></label>
-    <label>분류<select name="region"><option value="kr">국내</option><option value="asia">아시아</option><option value="europe">유럽</option><option value="america">아메리카</option><option value="oceania">오세아니아</option></select></label>
+    <div class="lbl" id="themeBox" style="font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:8px">테마<div class="themepick"><label><input type="radio" name="theme" value="city" checked>🏙️ 도시</label><label><input type="radio" name="theme" value="nature">🦁 동물·자연</label><label><input type="radio" name="theme" value="sky">🚀 우주·하늘</label><label><input type="radio" name="theme" value="rail">🚄 기차·공항</label><label><input type="radio" name="theme" value="sea">🌋 화산·바다</label></div></div>
     <p class="hint">유튜브 앱에서 라이브 영상 → 공유 → 링크 복사 후 붙여 넣으면 돼요. 저장한 캠은 이 기기에만 보관돼요.</p>
     <button class="btn pri" type="submit">저장하기</button>
     <button class="btn" type="button" id="eDel" hidden>이 캠 지우기</button>
@@ -283,7 +292,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v8</div>
+<div class="ver">v9</div>
 
 <script>
 /* ==========================================================================
@@ -296,25 +305,26 @@ nav.bar button[aria-current=true]{color:var(--sun)}
    nature  : true면 '자연·풍경' 탭에도 나옴
    videoId : 유튜브 영상 ID (watch?v= 뒤 11자리). 모르면 "" 로 두기
    query   : videoId가 없거나 막혔을 때 유튜브에서 찾을 검색어
+   themes  : 테마 — city(도시) · nature(동물·자연) · sky(우주·하늘) · rail(기차·공항) · sea(화산·바다), 여러 개 가능
    country : 국가 · 도시 (카드 작은 글씨) / desc: 카드 한 줄 설명
    source  : 출처(방송사·관광청 등) — 심사 대비 꼭 적어 두기
    ※ 라이브 영상 ID는 방송사가 방송을 새로 켜면 바뀝니다.
      바뀌면 앱 안 '영상 주소 바꾸기'로 고치거나 아래 videoId만 바꾸세요.
    ========================================================================== */
 const CAMS = [
-  { id:"jeju-seongsan", country:"대한민국 · 제주", desc:"유네스코 세계자연유산, 바다 위로 솟은 거대한 분화구", name:"제주 성산일출봉", place:"일출봉과 성산 앞바다", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
+  { id:"jeju-seongsan", themes:["sea","nature"], country:"대한민국 · 제주", desc:"유네스코 세계자연유산, 바다 위로 솟은 거대한 분화구", name:"제주 성산일출봉", place:"일출봉과 성산 앞바다", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
     videoId:"JQQHqgUcjrY", query:"성산일출봉 실시간 라이브", source:"GiGAeyes Live TV (KT)" },
-  { id:"seoul-hangang", country:"대한민국 · 서울", desc:"서울을 가로지르는 한강과 강변북로의 불빛", name:"서울 한강", place:"마포·월드컵대교·여의도 방향", city:"서울 seoul 한강 여의도 마포", tz:"Asia/Seoul", region:"kr", nature:false,
+  { id:"seoul-hangang", themes:["city"], country:"대한민국 · 서울", desc:"서울을 가로지르는 한강과 강변북로의 불빛", name:"서울 한강", place:"마포·월드컵대교·여의도 방향", city:"서울 seoul 한강 여의도 마포", tz:"Asia/Seoul", region:"kr", nature:false,
     videoId:"vk5BHoDxXf0", query:"서울 한강 실시간 라이브", source:"RIVERWORKER" },
-  { id:"tokyo-shibuya", country:"일본 · 도쿄", desc:"신호 한 번에 수천 명이 건너는 세계에서 가장 붐비는 교차로", name:"도쿄 시부야 스크램블", place:"하치코 출구 앞 교차로", city:"도쿄 tokyo 시부야", tz:"Asia/Tokyo", region:"asia", nature:false,
+  { id:"tokyo-shibuya", themes:["city"], country:"일본 · 도쿄", desc:"신호 한 번에 수천 명이 건너는 세계에서 가장 붐비는 교차로", name:"도쿄 시부야 스크램블", place:"하치코 출구 앞 교차로", city:"도쿄 tokyo 시부야", tz:"Asia/Tokyo", region:"asia", nature:false,
     videoId:"dfVK7ld38Ys", query:"渋谷スクランブル交差点 ライブカメラ", source:"FNN 프라임 온라인 (후지TV 뉴스)" },
-  { id:"tokyo-shinjuku", country:"일본 · 도쿄", desc:"네온이 꺼지지 않는 도쿄의 밤거리, 가부키초 일번가", name:"도쿄 신주쿠 가부키초", place:"가부키초 이치방가이 거리", city:"도쿄 tokyo 신주쿠 가부키초", tz:"Asia/Tokyo", region:"asia", nature:false,
+  { id:"tokyo-shinjuku", themes:["city"], country:"일본 · 도쿄", desc:"네온이 꺼지지 않는 도쿄의 밤거리, 가부키초 일번가", name:"도쿄 신주쿠 가부키초", place:"가부키초 이치방가이 거리", city:"도쿄 tokyo 신주쿠 가부키초", tz:"Asia/Tokyo", region:"asia", nature:false,
     videoId:"DjdUEyjx8GM", query:"新宿 歌舞伎町 ライブカメラ 24時間", source:"Kabukicho Live Channel" },
-  { id:"nyc-times", country:"미국 · 뉴욕", desc:"전광판이 밤낮없이 빛나는 세계의 교차로", name:"뉴욕 타임스스퀘어", place:"원 타임스스퀘어에서 북쪽 방향", city:"뉴욕 new york 타임스스퀘어", tz:"America/New_York", region:"america", nature:false,
+  { id:"nyc-times", themes:["city"], country:"미국 · 뉴욕", desc:"전광판이 밤낮없이 빛나는 세계의 교차로", name:"뉴욕 타임스스퀘어", place:"원 타임스스퀘어에서 북쪽 방향", city:"뉴욕 new york 타임스스퀘어", tz:"America/New_York", region:"america", nature:false,
     videoId:"ZxCeWQ3Lcig", query:"EarthCam Times Square live", source:"EarthCam 공식" },
-  { id:"london", country:"영국 · 런던", desc:"비틀즈 앨범 표지 그대로, 세상에서 가장 유명한 횡단보도", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
+  { id:"london", themes:["city"], country:"영국 · 런던", desc:"비틀즈 앨범 표지 그대로, 세상에서 가장 유명한 횡단보도", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
     videoId:"zMCea32gpmg", query:"EarthCam Abbey Road live", source:"EarthCam 공식" },
-  { id:"sydney", country:"호주 · 시드니", desc:"오페라하우스와 하버브리지가 한눈에 들어오는 항구", name:"시드니 하버", place:"하버브리지·오페라하우스", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
+  { id:"sydney", themes:["city","sea"], country:"호주 · 시드니", desc:"오페라하우스와 하버브리지가 한눈에 들어오는 항구", name:"시드니 하버", place:"하버브리지·오페라하우스", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
     videoId:"5uZa3-RMFos", query:"Sydney Harbour live cam", source:"WebcamSydney" }
 ];
 /* 🌍 더 많은 세계 창문 (앱 밖 공식 사이트·유튜브 실시간 검색으로 연결) */
@@ -329,6 +339,21 @@ const EXPLORE = [
   { ico:"🦀", title:"오사카 도톤보리", sub:"글리코 간판 앞 거리", url:YTLIVE("道頓堀 ライブカメラ"), tag:"유튜브 실시간", hue:350 },
   { ico:"🌺", title:"하와이 와이키키", sub:"다이아몬드헤드 해변", url:YTLIVE("Waikiki live cam"), tag:"유튜브 실시간", hue:180 }
 ];
+/* 🎨 테마 탭과, 테마마다 보여 줄 '유튜브 실시간 검색' 카드 */
+const THEMES = [
+  { id:"city",   label:"도시",      ico:"🏙️", hue:220 },
+  { id:"nature", label:"동물·자연", ico:"🦁", hue:120 },
+  { id:"sky",    label:"우주·하늘", ico:"🚀", hue:255 },
+  { id:"rail",   label:"기차·공항", ico:"🚄", hue:200 },
+  { id:"sea",    label:"화산·바다", ico:"🌋", hue:15 }
+];
+const THEME_FINDS = {
+  city:   [ ["🦀","오사카 도톤보리","글리코 간판 앞 거리","道頓堀 ライブカメラ"], ["🎰","라스베이거스","스트립의 밤","Las Vegas strip live cam"], ["🌃","홍콩 빅토리아 하버","야경 라이브","Hong Kong Victoria Harbour live"], ["🗼","파리 에펠탑","센강과 에펠탑","Paris Eiffel Tower live cam"] ],
+  nature: [ ["🦒","아프리카 사파리","물웅덩이에 모이는 동물들","Africam safari live"], ["🐼","판다","중국 판다 기지 24시간","iPanda live"], ["🐻","알래스카 곰","연어 잡는 불곰","Katmai bear cam live"], ["🪼","수족관","해파리·상어 수조","aquarium live cam"], ["🦅","독수리 둥지","새끼를 키우는 독수리","eagle nest cam live"] ],
+  sky:    [ ["🛰️","NASA 우주정거장","지구를 내려다보는 ISS","NASA ISS live earth"], ["🌌","오로라","북유럽·캐나다 밤하늘","aurora live cam"], ["🚀","로켓 발사","발사장 실시간 중계","rocket launch live"], ["✨","별이 쏟아지는 밤하늘","천문대 하늘 카메라","night sky live cam"] ],
+  rail:   [ ["🚅","일본 철도","신칸센·도심 전철","鉄道 ライブカメラ"], ["🏔️","스위스 기차","알프스를 달리는 열차","Swiss train live cam"], ["🛬","공항 비행기 착륙","세계 공항 실시간","airport live plane spotting"], ["✈️","하네다 공항","도쿄 하네다 활주로","羽田空港 ライブカメラ"], ["🚂","미국 철도","화물열차 레일캠","railcam live"] ],
+  sea:    [ ["🌋","하와이 화산","킬라우에아 화산","Kilauea volcano live"], ["🔥","아이슬란드 화산","레이캬네스 분화 현장","Iceland volcano live"], ["🗻","사쿠라지마","일본 가고시마 활화산","桜島 ライブカメラ"], ["🏄","서핑 해변","파도치는 바다","surf cam live beach"], ["🌊","제주 바다","제주 해변 실시간","제주 바다 실시간"] ]
+};
 /* 🕐 세계시계 — 누구나 ＋로 추가할 수 있는 도시 목록 (이름|국가|시간대|영문) */
 const CITY_DB = `서울|대한민국|Asia/Seoul|Seoul
 부산|대한민국|Asia/Seoul|Busan
@@ -430,9 +455,8 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const TABS = [
-  ["all","전체"],["fav","즐겨찾기"],["asia","아시아"],["europe","유럽"],["america","아메리카"],["oceania","오세아니아"],["kr","국내·제주"],["nature","자연·풍경"],["mine","내 캠"]
-];
+const TABS = [["all","전체"],...THEMES.map(t=>[t.id,t.label]),["fav","즐겨찾기"],["mine","내 캠"]];
+const TAB_ROW = ["all",...THEMES.map(t=>t.id)];
 const TZ_LIST = [["Asia/Seoul","서울"],["Asia/Tokyo","도쿄"],["Asia/Shanghai","상하이"],["Asia/Bangkok","방콕"],["Asia/Singapore","싱가포르"],["Asia/Dubai","두바이"],["Europe/London","런던"],["Europe/Paris","파리"],["Europe/Rome","로마"],["Europe/Zurich","취리히"],["America/New_York","뉴욕"],["America/Chicago","시카고"],["America/Los_Angeles","LA"],["Pacific/Honolulu","하와이"],["Australia/Sydney","시드니"]];
 
 /* ── 저장소 (localStorage, 실패해도 앱은 동작) ── */
@@ -444,7 +468,7 @@ let favs = new Set(Store.get("favs",[]));
 let mine = Store.get("mine",[]);          // 내 캠 [{id,name,videoId,tz,region,custom:true}]
 let overrides = Store.get("over",{});    // 기본 캠 영상 ID 교체 {camId: videoId}
 let clocks = Store.get("clocks",CLOCK_DEFAULT);
-let state = { tab: Store.get("tab","all"), q:"", hero:null };
+let state = { tab: (t=>["all","fav","mine","clock","city","nature","sky","rail","sea"].includes(t)?t:"all")(Store.get("tab","all")), q:"", hero:null };
 
 /* ── 시간 계산 ── */
 function localParts(tz){
@@ -481,9 +505,8 @@ const Cams = {
     return this.all().filter(c=>{
       const t=state.tab;
       if(t==="fav"&&!favs.has(c.id)) return false;
-      if(t==="nature"&&!c.nature) return false;
       if(t==="mine"&&!c.custom) return false;
-      if(["asia","europe","america","oceania","kr"].includes(t)&&c.region!==t) return false;
+      if(THEMES.some(x=>x.id===t)&&!(c.themes||["city"]).includes(t)) return false;
       if(q&&!(c.name+" "+(c.city||"")+" "+(c.place||"")).toLowerCase().includes(q)) return false;
       return true;
     });
@@ -505,7 +528,7 @@ function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); 
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 function hueOf(s){ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))%360; return h; }
 function renderTabs(){
-  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${state.tab===k}">${l}</button>`).join("");
+  $("#tabs").innerHTML=TABS.filter(([k])=>TAB_ROW.includes(k)).map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${state.tab===k}">${l}</button>`).join("");
 }
 function thumbImg(c,big){ return c.videoId?`<img ${big?"":'loading="lazy"'} alt="" src="https://i.ytimg.com/vi/${c.videoId}/${big?"maxresdefault":"hqdefault"}.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${c.videoId}/hqdefault.jpg'}else this.remove()">`:""; }
 function bgGrad(c){ const h=hueOf(c.id); return `background:linear-gradient(135deg,hsl(${h} 35% 22%),hsl(${(h+40)%360} 30% 10%))`; }
@@ -592,17 +615,26 @@ function render(){
   const home=state.tab==="all"&&!state.q;
   const hc=home?heroCam():null;
   let list=Cams.filtered(); if(hc) list=list.filter(c=>c.id!==hc.id);
+  const isTheme=THEMES.some(x=>x.id===state.tab);
   let empty="";
   if(!list.length){
     empty = state.tab==="fav"?"아직 즐겨찾기가 없어요.<br>카드의 ♡를 누르면 여기에 모여요."
           : state.tab==="mine"?"직접 찾은 라이브 캠을 추가해 보세요.<br><br><button class='btn pri' data-add>+ 내 캠 추가</button>"
-          : home?"" : "찾는 도시가 없어요. 다른 이름으로 검색해 보세요.";
+          : home||isTheme?"" : "찾는 도시가 없어요. 다른 이름으로 검색해 보세요.";
   }
   const label=home?"지금 열려 있는 창문":TABS.find(x=>x[0]===state.tab)[1];
   $("#main").innerHTML = (home?heroHTML(hc):"")
     + (list.length||empty?`<div class="sec"><b>${label}</b><span>${home?`라이브 ${Cams.all().filter(c=>c.videoId).length}곳`:list.length+"곳"}${state.tab==="mine"&&list.length?` · <button data-add style="color:var(--sun);font-weight:700">+ 추가</button>`:""}</span></div>`:"")
     + (empty?`<div class="empty">${empty}</div>`:`<div class="grid">${list.map(card).join("")}</div>`)
+    + (isTheme?themeFindHTML(state.tab,list.length):"")
     + (home?exploreHTML():"");
+}
+function themeFindHTML(id,n){
+  const th=THEMES.find(x=>x.id===id), finds=THEME_FINDS[id]||[];
+  const head=n?`<div class="sec"><b>${th.ico} ${th.label} 라이브 더 찾기</b><span>앱 밖에서 열려요</span></div>`
+    :`<div class="thempty"><div class="ico">${th.ico}</div><b>${th.label} 라이브를 모으는 중이에요</b><p>아래 카드를 누르면 지금 방송 중인 유튜브 실시간 라이브로 바로 이어져요.<br>마음에 드는 방송은 '내 캠'에 ${th.label} 테마로 추가해 두세요.</p><button class="btn pri" data-add data-theme="${id}">+ ${th.label} 캠 추가</button></div>`;
+  return head+`<section class="explore"><div class="exgrid">${finds.map(([ico,t,sub,q],i)=>`<a class="ex" href="${YTLIVE(q)}" target="_blank" rel="noopener" style="--g:linear-gradient(140deg,hsl(${(th.hue+i*22)%360} 45% 24%),hsl(${(th.hue+i*22+30)%360} 35% 11%))">
+      <span class="go">유튜브 실시간 ↗</span><span class="ico">${ico}</span><span><b>${t} 라이브 찾기</b><small>${sub}</small></span></a>`).join("")}</div></section>`;
 }
 function tick(){
   document.querySelectorAll("[data-tz]").forEach(e=>{ e.textContent=localParts(e.dataset.tz).hm; });
@@ -686,15 +718,15 @@ function toggleFav(id){
 /* ── 내 캠 추가·영상 주소 바꾸기 모듈 ── */
 const Editor = {
   mode:null, target:null,
-  open(mode,c){
+  open(mode,c,preTheme){
     this.mode=mode; this.target=c||null; const f=$("#eForm");
     $("#tzSel").innerHTML=TZ_LIST.map(([v,l])=>`<option value="${v}">${l} (${v})</option>`).join("");
     f.reset(); $("#eDel").hidden=!(c&&c.custom);
     const custom=mode==="add"||(c&&c.custom);
-    ["tz","region"].forEach(n=>f[n].closest("label").hidden=!custom);
+    f.tz.closest("label").hidden=!custom; $("#themeBox").hidden=!custom;
     f.name.closest("label").hidden=!custom; f.name.required=custom;
-    if(mode==="fix"){ $("#eTitle").textContent="영상 주소 바꾸기"; f.url.value=c.videoId?`https://youtu.be/${c.videoId}`:""; if(c.custom){f.name.value=c.name;f.tz.value=c.tz;f.region.value=c.region;} }
-    else { $("#eTitle").textContent="내 캠 추가"; f.tz.value="Asia/Seoul"; }
+    if(mode==="fix"){ $("#eTitle").textContent="영상 주소 바꾸기"; f.url.value=c.videoId?`https://youtu.be/${c.videoId}`:""; if(c.custom){f.name.value=c.name;f.tz.value=c.tz;f.theme.value=(c.themes||["city"])[0];} }
+    else { $("#eTitle").textContent="내 캠 추가"; f.tz.value="Asia/Seoul"; f.theme.value=preTheme||"city"; }
     $("#editor").classList.add("on");
   },
   close(){ $("#editor").classList.remove("on"); },
@@ -702,11 +734,11 @@ const Editor = {
     e.preventDefault(); const f=e.target; const vid=parseYT(f.url.value);
     if(!vid){ toast("유튜브 주소를 확인해 주세요"); return; }
     if(this.mode==="add"){
-      const c={id:"my-"+Date.now().toString(36),name:f.name.value.trim(),place:"내가 추가한 캠",videoId:vid,tz:f.tz.value,region:f.region.value,custom:true,city:f.name.value};
-      mine.push(c); Store.set("mine",mine); state.tab="mine"; Store.set("tab","mine"); toast("내 캠에 추가했어요");
+      const c={id:"my-"+Date.now().toString(36),name:f.name.value.trim(),place:"내가 추가한 캠",videoId:vid,tz:f.tz.value,region:"custom",themes:[f.theme.value],custom:true,city:f.name.value};
+      mine.push(c); Store.set("mine",mine); state.tab=f.theme.value; Store.set("tab",state.tab); toast(`${THEMES.find(x=>x.id===f.theme.value).label} 테마에 추가했어요`);
     } else {
       const c=this.target;
-      if(c.custom){ Object.assign(mine.find(m=>m.id===c.id),{name:f.name.value.trim(),videoId:vid,tz:f.tz.value,region:f.region.value}); Store.set("mine",mine); }
+      if(c.custom){ Object.assign(mine.find(m=>m.id===c.id),{name:f.name.value.trim(),videoId:vid,tz:f.tz.value,themes:[f.theme.value]}); Store.set("mine",mine); }
       else { overrides[c.id]=vid; Store.set("over",overrides); }
       toast("새 영상 주소로 바꿨어요");
       if(Player.cur&&Player.cur.id===c.id){ this.close(); render(); Player.open(c.id,false); return; }
@@ -731,7 +763,7 @@ document.addEventListener("click",e=>{
   const ac=e.target.closest("[data-addclock]"); if(ac){ clocks.push(ac.dataset.addclock); Store.set("clocks",clocks); Picker.close(); state.clockEdit=false; render(); toast(`${ac.dataset.addclock} 시계를 추가했어요`); setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}),50); return; }
   if(e.target.closest("[data-clockedit]")){ state.clockEdit=!state.clockEdit; render(); return; }
   if(e.target.closest("[data-clockadd]")){ Picker.open(); return; }
-  if(e.target.closest("[data-add]")){ Editor.open("add"); return; }
+  const ad=e.target.closest("[data-add]"); if(ad){ Editor.open("add",null,ad.dataset.theme); return; }
   if(e.target.closest("[data-shuffle]")){ const all=Cams.all().filter(c=>c.videoId&&c.id!==state.hero); state.hero=all[Math.floor(Math.random()*all.length)].id; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   const nv=e.target.closest("[data-nav]");
   if(nv){ const n=nv.dataset.nav;
