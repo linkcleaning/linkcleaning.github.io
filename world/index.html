@@ -173,7 +173,8 @@ nav.bar button[aria-current=true]{color:var(--sun)}
       <b id="fbTitle">지금은 이 화면에서 재생이 안 돼요</b>
       <p id="fbText">방송이 잠시 쉬고 있거나, 채널이 앱 안 재생을 막아 두었어요. 유튜브에서 바로 보거나 지금 방송 중인 라이브를 찾아보세요.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-        <a class="btn pri" id="fbOpen" target="_blank" rel="noopener">유튜브에서 열기</a>
+        <a class="btn pri" id="fbSearch" target="_blank" rel="noopener">🔴 지금 방송 중인 라이브 찾기</a>
+        <a class="btn" id="fbOpen" target="_blank" rel="noopener">유튜브에서 열기</a>
         <button class="btn" id="fbFix">영상 주소 바꾸기</button>
       </div>
     </div>
@@ -185,6 +186,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
       <button class="btn pri" id="pNext">🎲 다른 창문 열기</button>
       <button class="btn" id="pShare">공유하기</button>
       <a class="btn" id="pYT" target="_blank" rel="noopener">유튜브에서 보기</a>
+      <a class="btn" id="pSearch" target="_blank" rel="noopener" style="grid-column:1/-1">🔴 이 도시 실시간 라이브 검색</a>
       <button class="btn" id="pFix">영상 주소 바꾸기</button>
     </div>
     <p class="note" id="pNote"></p>
@@ -209,7 +211,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v1</div>
+<div class="ver">v2</div>
 
 <script>
 /* ==========================================================================
@@ -300,7 +302,9 @@ const Cams = {
       return true;
     });
   },
-  ytUrl(c){ return c.videoId?`https://www.youtube.com/watch?v=${c.videoId}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(c.query||c.name+" live")}&sp=EgJAAQ%253D%253D`; }
+  // 유튜브 '실시간' 필터가 걸린 검색 결과 주소
+  searchUrl(c){ return `https://www.youtube.com/results?search_query=${encodeURIComponent(c.query||c.name+" live cam")}&sp=EgJAAQ%253D%253D`; },
+  ytUrl(c){ return c.videoId?`https://www.youtube.com/watch?v=${c.videoId}`:this.searchUrl(c); }
 };
 
 function parseYT(u){
@@ -368,7 +372,7 @@ const Player = {
     if(push) history.pushState({p:id},"",`#cam=${id}`);
     $("#pTitle").textContent=c.name;
     $("#pFav").setAttribute("aria-pressed",favs.has(c.id));
-    $("#pYT").href=$("#fbOpen").href=Cams.ytUrl(c);
+    $("#pYT").href=$("#fbOpen").href=Cams.ytUrl(c); $("#pSearch").href=$("#fbSearch").href=Cams.searchUrl(c); $("#fbOpen").hidden=!c.videoId; $("#pYT").hidden=!c.videoId;
     $("#pYT").textContent=c.videoId?"유튜브에서 보기":"유튜브에서 라이브 찾기";
     $("#pNote").innerHTML=`출처: ${esc(c.source||"직접 추가한 유튜브 라이브")} · 영상은 유튜브 공식 임베드로 재생되며 저작권은 각 채널에 있습니다.`;
     this.info(); this.stop();
@@ -376,22 +380,25 @@ const Player = {
     if(!c.videoId){
       $("#fbTitle").textContent="이 캠은 지금 방송 중인 영상을 찾아야 해요";
       $("#fbText").textContent="라이브 주소는 방송사가 새로 켤 때마다 바뀌어요. 유튜브에서 찾아 '영상 주소 바꾸기'에 붙여 넣으면 다음부터 앱 안에서 바로 재생돼요.";
-      $("#fbOpen").textContent="유튜브에서 찾기"; fb.classList.add("on"); return;
+      fb.classList.add("on"); return;
     }
-    fb.classList.remove("on"); $("#fbOpen").textContent="유튜브에서 열기";
+    fb.classList.remove("on");
     $("#fbTitle").textContent="지금은 이 화면에서 재생이 안 돼요";
-    $("#fbText").textContent="방송이 잠시 쉬고 있거나, 채널이 앱 안 재생을 막아 두었어요. 유튜브에서 바로 보거나 새 라이브 주소로 바꿔 보세요.";
+    $("#fbText").textContent="방송이 끝났거나 채널이 앱 안 재생을 막아 두었어요. 지금 방송 중인 라이브를 찾아 '영상 주소 바꾸기'에 붙여 넣으면 다음부터 바로 나와요.";
     const YT=await this.loadAPI();
     if(this.cur!==c) return;
     if(!window.YT||!YT){ // API를 못 불러오면 기본 iframe으로
       $("#yt").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${c.videoId}?autoplay=1&mute=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return;
     }
     $("#yt").innerHTML='<div id="ytInner"></div>';
+    clearTimeout(this.wd); // 12초 안에 재생이 시작되지 않으면 방송 종료·차단으로 보고 안내
+    this.wd=setTimeout(()=>{ if(this.cur===c){ try{ if(this.yt&&this.yt.getPlayerState&&this.yt.getPlayerState()===1) return; }catch(_){} fb.classList.add("on"); } },12000);
     this.yt=new window.YT.Player("ytInner",{
       videoId:c.videoId, host:"https://www.youtube-nocookie.com",
       playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1,origin:location.origin},
       events:{ onError:()=>fb.classList.add("on"),
-               onReady:e=>{ try{e.target.playVideo()}catch(_){} } }
+               onReady:e=>{ try{e.target.mute();e.target.playVideo()}catch(_){} },
+               onStateChange:e=>{ if(e.data===1){ clearTimeout(this.wd); fb.classList.remove("on"); } else if(e.data===0) fb.classList.add("on"); } }
     });
   },
   info(){
@@ -400,7 +407,7 @@ const Player = {
     $("#pDate").textContent=`${t.date} · 현지 ${dn.t}`;
     $("#pDiff").innerHTML=diffText(c.tz);
   },
-  stop(){ try{ this.yt&&this.yt.destroy() }catch(e){} this.yt=null; $("#yt").innerHTML=""; },
+  stop(){ clearTimeout(this.wd); try{ this.yt&&this.yt.destroy() }catch(e){} this.yt=null; $("#yt").innerHTML=""; },
   close(fromPop){
     this.stop(); this.cur=null; $("#player").classList.remove("on"); document.body.style.overflow="";
     if(!fromPop&&history.state&&history.state.p) history.back();
