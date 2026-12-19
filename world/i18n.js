@@ -157,6 +157,13 @@ Windy API 키가 없어서 전 세계 웹캠을 불러올 수 없어요.|No Wind
 ✏️ 내 캠 수정·삭제|✏️ Edit or delete my cam|✏️ マイカメラの編集・削除|✏️ 编辑或删除
 🎲 다른 창문 열기|🎲 Open another window|🎲 別の窓をひらく|🎲 打开另一扇窗
 공유하기|Share|共有|分享
+다른 창문|Another|別の窓|换一个
+공유|Share|共有|分享
+수정|Edit|編集|编辑
+실시간 라이브 찾기|Find live now|ライブを探す|查找直播
+🔴 실시간 라이브 찾기|🔴 Find live now|🔴 ライブを探す|🔴 查找直播
+라이브 주소는 방송사가 새로 켤 때마다 바뀌어요. 유튜브에서 찾아 아래 '✏️ 수정'에 붙여 넣으면 다음부터 앱 안에서 바로 재생돼요.|Live links change when a stream restarts. Find it on YouTube and paste it via "✏️ Edit" below to play it here.|ライブのURLは配信のたびに変わります。YouTubeで探して下の「✏️ 編集」に貼り付けるとアプリで再生できます。|直播链接会随重新开播而变化。在YouTube找到后通过下方“✏️ 编辑”粘贴即可在应用内播放。
+방송이 끝났거나 채널이 앱 안 재생을 막아 두었어요. 지금 방송 중인 라이브를 찾아 아래 '✏️ 수정'에 붙여 넣으면 다음부터 바로 나와요.|The stream ended or blocks in-app playback. Find a current live stream and paste it via "✏️ Edit" below.|配信が終了したか、アプリ内再生が制限されています。配信中のライブを探して下の「✏️ 編集」に貼り付けてください。|直播已结束或禁止应用内播放。请找到正在直播的链接并通过下方“✏️ 编辑”粘贴。
 🔴 이 도시 실시간 라이브 검색|🔴 Search live streams for this place|🔴 この場所のライブを検索|🔴 搜索此地直播
 최신 사진|Latest photo|最新写真|最新照片
 🔄 불러오는 중|🔄 Loading|🔄 読み込み中|🔄 加载中

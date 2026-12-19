@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* ── 색·글씨 (앱 전체 톤은 여기서만 바꾸면 됨) ── */
 :root{
@@ -309,8 +309,18 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 .big small{display:block;color:var(--sub);font-size:13px;margin-top:4px}
 .diff{margin-top:12px;font-size:13.5px;color:var(--sub)}
 .diff b{color:var(--text)}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.acts .btn{width:100%}
+.acts{display:flex;gap:8px;margin-top:16px}
+.act{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px;border-radius:14px;background:var(--ink3);border:1px solid var(--line);color:var(--text);font-size:12px;font-weight:500;text-decoration:none;line-height:1.2;text-align:center}
+.act[hidden]{display:none}
+.act .ai{font-size:19px;line-height:1;height:20px;display:flex;align-items:center}
+.act .ai svg{width:20px;height:20px}
+.act span:last-child{word-break:keep-all;max-width:100%}
+.act.pri{background:var(--sun);border-color:var(--sun);color:#1A0E05;font-weight:700}
+.act:active{transform:scale(.97)}
+.fbacts{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px}
+.fbacts .btn{width:100%;padding:14px 16px;font-size:15px}
+.fbacts .btn[hidden]{display:none}
+#player.fbon #pYT{display:none}
 .note{margin-top:16px;font-size:12px;color:var(--dim);line-height:1.6}
 .note a{color:var(--sub)}
 
@@ -362,10 +372,9 @@ nav.bar button[aria-current=true]{color:var(--sun)}
     <div class="fallback" id="fb">
       <b id="fbTitle">지금은 이 화면에서 재생이 안 돼요</b>
       <p id="fbText">방송이 잠시 쉬고 있거나, 채널이 앱 안 재생을 막아 두었어요. 유튜브에서 바로 보거나 지금 방송 중인 라이브를 찾아보세요.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-        <a class="btn pri" id="fbSearch" target="_blank" rel="noopener">🔴 지금 방송 중인 라이브 찾기</a>
+      <div class="fbacts">
+        <a class="btn pri" id="fbSearch" target="_blank" rel="noopener">🔴 실시간 라이브 찾기</a>
         <a class="btn" id="fbOpen" target="_blank" rel="noopener">유튜브에서 열기</a>
-        <button class="btn" id="fbFix">✏️ 내 캠 주소 바꾸기</button>
       </div>
     </div>
   </div>
@@ -374,11 +383,10 @@ nav.bar button[aria-current=true]{color:var(--sun)}
     <div class="diff" id="pDiff"></div>
     <div class="pwx" id="pWx"></div>
     <div class="acts">
-      <button class="btn pri" id="pNext">🎲 다른 창문 열기</button>
-      <button class="btn" id="pShare">공유하기</button>
-      <a class="btn" id="pSearch" target="_blank" rel="noopener" style="grid-column:1/-1">🔴 이 도시 실시간 라이브 검색</a>
-      <a class="btn" id="pYT" target="_blank" rel="noopener">유튜브에서 보기</a>
-      <button class="btn" id="pFix">✏️ 내 캠 수정·삭제</button>
+      <button class="act pri" id="pNext"><span class="ai">🎲</span><span>다른 창문</span></button>
+      <button class="act" id="pShare"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span><span>공유</span></button>
+      <a class="act" id="pYT" target="_blank" rel="noopener"><span class="ai"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 5 3-5 3z" fill="#0E1116"/></svg></span><span>유튜브에서 보기</span></a>
+      <button class="act" id="pFix"><span class="ai">✏️</span><span>수정</span></button>
     </div>
     <p class="note" id="pNote"></p>
   </div>
@@ -403,7 +411,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
     <div class="sec" style="margin:14px 2px 0"><b>앱 정보</b></div>
     <!-- 앱 정보 및 출처 (스토어 심사용) -->
     <div class="stcard">
-      <div class="aboutTop"><img src="icon-192.png?v=2" alt="" width="52" height="52"><div><b>월드뷰 <span class="enm">WorldView</span></b><small>버전 <span id="appVer"></span></small></div></div>
+      <div class="aboutTop"><img src="icon-192.png?v=2" alt="" width="52" height="52" loading="lazy" decoding="async"><div><b>월드뷰 <span class="enm">WorldView</span></b><small>버전 <span id="appVer"></span></small></div></div>
       <p>전 세계 공식 라이브 캠과 공개 웹캠을 현지 시각·날씨와 함께 보여 주는 앱이에요.</p>
     </div>
     <div class="stcard">
@@ -473,7 +481,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 <div class="toast" id="toast"></div>
 <div class="ver">WorldView v1.0</div>
 
-<script src="i18n.js?v=2"></script>
+<script src="i18n.js?v=3"></script>
 <script>
 /* ==========================================================================
    ⚙️ 설정 영역
@@ -659,7 +667,7 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const APP_VER="1.0", APP_BUILD=26;   // 스토어 버전 / 내부 빌드 번호
+const APP_VER="1.0", APP_BUILD=27;   // 스토어 버전 / 내부 빌드 번호
 const TABS = [["all","전체"],["t-youtube","▶️ 유튜브"],["t-snapshot","📸 스냅샷"],["fav","♥ 즐겨찾기"],...THEMES.map(t=>[t.id,t.label]),["mine","내 캠"],["windy","🌐 전 세계 탐색"]];
 const TAB_ROW = ["all","t-youtube","t-snapshot","fav",...THEMES.map(t=>t.id)];   // 추천 안의 작은 칩 줄
 const isRec = t => TAB_ROW.includes(t);
@@ -888,7 +896,7 @@ async function windyRandom(scoped,btn){
   if(Player.cur){ Player.open(c.id,false); history.replaceState({p:c.id},"",`#cam=${c.id}`); } else Player.open(c.id);
 }
 /* 즐겨찾기한 Windy 캠은 사진 주소를 저장하지 않으므로 화면에 나올 때 새로 받아 붙임 */
-function fillWindyFavImgs(){ Cams.wfavs().filter(c=>!c.img).forEach(c=>Windy.freshImg(c).then(u=>{ if(!u) return; document.querySelectorAll(`.card[data-open="${c.id}"] .bg`).forEach(bg=>{ if(!bg.querySelector("img")) bg.insertAdjacentHTML("beforeend",`<img alt="" referrerpolicy="no-referrer" src="${esc(c.thumb||u)}" onerror="windyImgFail(this,'${c.id}')">`); }); })); }
+function fillWindyFavImgs(){ Cams.wfavs().filter(c=>!c.img).forEach(c=>Windy.freshImg(c).then(u=>{ if(!u) return; document.querySelectorAll(`.card[data-open="${c.id}"] .bg`).forEach(bg=>{ if(!bg.querySelector("img")) bg.insertAdjacentHTML("beforeend",`<img loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(c.thumb||u)}" onerror="windyImgFail(this,'${c.id}')">`); }); })); }
 /* Windy 사진 주소가 만료돼 안 보이면(401) 새 주소를 받아 다시 붙임 */
 function windyImgFail(img,id){ if(img.dataset.r) { img.remove(); return; } img.dataset.r=1; const c=Windy.pool[id]; if(!c) { img.remove(); return; } Windy.freshImg(c).then(u=>{ if(u) img.src=u; else img.remove(); }); }
 /* 10분마다 Windy 캐시 비우고 보고 있는 화면을 새 주소로 다시 그림 (localStorage 에는 저장 안 함) */
@@ -897,6 +905,8 @@ setInterval(()=>{ if(!Windy.key()) return; Windy.cache={};
   if(state.tab==="map"&&WorldMap.map) WorldMap.map.fire("moveend");
 },Windy.REFRESH);
 
+/* 첫 화면을 다 그린 뒤 한가할 때 실행 (휴대폰이 멈칫하지 않게) */
+function idle(fn){ return new Promise(res=>{ const go=()=>Promise.resolve().then(fn).then(res,()=>res(0)); if("requestIdleCallback" in window) requestIdleCallback(go,{timeout:2500}); else setTimeout(go,600); }); }
 /* ── 날씨 모듈 (Open-Meteo, 키 필요 없음 · 20분 캐시) ── */
 const WMO = c => c===0?["맑음","☀️","🌙"]:c===1?["대체로 맑음","🌤️","🌙"]:c===2?["구름 조금","⛅","☁️"]:c===3?["흐림","☁️","☁️"]
   :c===45||c===48?["안개","🌫️","🌫️"]:c>=51&&c<=57?["이슬비","🌦️","🌧️"]:c>=61&&c<=67?["비","🌧️","🌧️"]:c>=71&&c<=77?["눈","🌨️","🌨️"]
@@ -906,10 +916,14 @@ const Weather = {
   key(c){ return (typeof c.lat==="number"&&typeof c.lng==="number")?c.lat.toFixed(2)+","+c.lng.toFixed(2):null; },
   cache: Store.get("wx",{}),            // { "lat,lng": {t, code, day, at} }
   get(c){ const k=this.key(c), v=k&&this.cache[k]; if(!v) return null; const [desc,dI,nI]=WMO(v.code); return {t:Math.round(v.t),desc,ic:v.day?dI:nI}; },
-  async refresh(force){
+  busy:new Set(),                       // 지금 요청 중인 좌표 (같은 날씨를 두 번 부르지 않게)
+  seen:new Set(),                       // 화면에 한 번이라도 보인 캠 (20분마다 이것만 새로 고침)
+  /* cams를 주면 그 캠들만, 안 주면 전체 — 이미 20분 안에 받은 값은 다시 부르지 않음 */
+  async refresh(force,cams){
     const now=Date.now();
-    const need=[...new Set(Cams.all().map(c=>this.key(c)).filter(k=>k&&(force||!this.cache[k]||now-this.cache[k].at>this.TTL)))];
+    const need=[...new Set((cams||Cams.all()).map(c=>this.key(c)).filter(k=>k&&!this.busy.has(k)&&(force||!this.cache[k]||now-this.cache[k].at>this.TTL)))];
     if(!need.length) return;
+    need.forEach(k=>this.busy.add(k));
     try{
       const lat=need.map(k=>k.split(",")[0]).join(","), lng=need.map(k=>k.split(",")[1]).join(",");
       const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,is_day&timezone=auto`);
@@ -918,7 +932,21 @@ const Weather = {
       j.forEach((d,i)=>{ if(d&&d.current) this.cache[need[i]]={t:d.current.temperature_2m,code:d.current.weather_code,day:d.current.is_day,at:now}; });
       Store.set("wx",this.cache); fillWx();
     }catch(e){ /* 실패해도 조용히 — 날씨 칸만 비어 있음 */ }
-  }
+    finally{ need.forEach(k=>this.busy.delete(k)); }
+  },
+  /* 화면에 실제로 보이는 카드의 날씨만 모아서 한 번에 요청 (스크롤하면 그때 추가) */
+  io:null, q:new Set(), qt:0, map:new WeakMap(),
+  watch(){
+    if(!("IntersectionObserver" in window)){ this.refresh(); return; }
+    if(!this.io) this.io=new IntersectionObserver(es=>{
+      es.forEach(e=>{ if(!e.isIntersecting) return; this.io.unobserve(e.target); (this.map.get(e.target)||[]).forEach(id=>{ const c=Cams.byId(id); if(c){ this.q.add(c); this.seen.add(c.id); } }); });
+      clearTimeout(this.qt); this.qt=setTimeout(()=>{ const l=[...this.q]; this.q.clear(); if(l.length) this.refresh(false,l); },250);
+    },{rootMargin:"200px 0px"});
+    // 날씨 칸은 비어 있으면 크기가 0이라, 그 칸이 들어 있는 카드를 지켜봄
+    document.querySelectorAll("#main [data-wx]:not([data-wxw])").forEach(e=>{ e.dataset.wxw=1; const box=e.closest(".card,.hero,[data-open]")||e;
+      const l=this.map.get(box)||[]; l.push(e.dataset.wx); this.map.set(box,l); this.io.observe(box); });
+  },
+  tickRefresh(){ const l=[...this.seen].map(id=>Cams.byId(id)).filter(Boolean); if(Player.cur) l.push(Player.cur); if(l.length) this.refresh(false,l); }
 };
 function wxText(c,long){ const w=Weather.get(c); if(!w) return ""; return long?`${w.ic} ${w.desc} ${w.t}°C`:`${w.ic} ${w.t}°C`; }
 function fillWx(){
@@ -956,6 +984,7 @@ const WorldMap = {
     let L; try{ L=await this.load(); }catch(e){ el.innerHTML='<div class="empty" style="margin:60px 18px">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>'; return; }
     if(!$("#map")||state.tab!=="map") return;
     if(this.map){ this.map.remove(); this.map=null; }
+    Weather.refresh();   // 지도에서는 모든 핀의 날씨가 필요 — 지도를 열 때만 한 번에
     const m=this.map=L.map("map",{zoomControl:false,worldCopyJump:true,minZoom:1,attributionControl:true});
     const ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
     L.tileLayer(ESRI+"World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:'Tiles &copy; <a href="https://www.esri.com">Esri</a> — Esri, HERE, Garmin, &copy; OpenStreetMap contributors'}).addTo(m);
@@ -995,8 +1024,8 @@ function renderTabs(){
   $("#subtabs").innerHTML=TABS.filter(([k])=>TAB_ROW.includes(k)).map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${state.tab===k}">${l}</button>`).join("");
   if(state.tab==="all") $("#subtabs").scrollLeft=0;
 }
-function thumbImg(c,big){ if(c.type!=="youtube"){ const u=c.type==="snapshot"?bust(big?c.img:(c.thumb||c.img),600):(big?c.img:(c.thumb||c.img)); return u?`<img ${big?"":'loading="lazy"'} alt="" referrerpolicy="no-referrer" src="${esc(u)}" onerror="${c.type==="windy"?`windyImgFail(this,'${c.id}')`:"this.remove()"}">`:""; }
-  return c.videoId?`<img ${big?"":'loading="lazy"'} alt="" src="https://i.ytimg.com/vi/${c.videoId}/${big?"maxresdefault":"hqdefault"}.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${c.videoId}/hqdefault.jpg'}else this.remove()">`:""; }
+function thumbImg(c,big){ if(c.type!=="youtube"){ const u=c.type==="snapshot"?bust(big?c.img:(c.thumb||c.img),600):(big?c.img:(c.thumb||c.img)); return u?`<img ${big?'fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(u)}" onerror="${c.type==="windy"?`windyImgFail(this,'${c.id}')`:"this.remove()"}">`:""; }
+  return c.videoId?`<img ${big?'fetchpriority="high"':'loading="lazy"'} decoding="async" alt="" src="https://i.ytimg.com/vi/${c.videoId}/${big?"maxresdefault":"hqdefault"}.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${c.videoId}/hqdefault.jpg'}else this.remove()">`:""; }
 function bgGrad(c){ const h=hueOf(c.id); return `background:linear-gradient(135deg,hsl(${h} 35% 22%),hsl(${(h+40)%360} 30% 10%))`; }
 function card(c){
   const t=localParts(c.tz), dn=dayNight(t.h);
@@ -1038,7 +1067,7 @@ function heroHTML(c){
 function statsHTML(){
   const all=Cams.all(), yt=all.filter(c=>c.type==="youtube"&&!c.custom).length, sn=all.filter(c=>c.type==="snapshot"&&!c.custom).length, my=all.filter(c=>c.custom).length;
   const w=Windy.key()?`<div class="st" role="button" data-tab="windy"><b id="wTotal">${Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"…"}</b><small>🌐 전 세계 ›</small></div>`:"";
-  if(Windy.key()&&!Windy.allTotal) Windy.countAll().then(n=>{ const e=$("#wTotal"); if(e) e.textContent=n?n.toLocaleString("ko-KR"):"-"; const r=$("[data-wrand-all] small"); if(r&&n) r.textContent=`전 세계 ${n.toLocaleString("ko-KR")}곳 웹캠 중 한 곳으로 바로 떠나요`; });
+  if(Windy.key()&&!Windy.allTotal&&!Windy.countQ) Windy.countQ=idle(()=>Windy.countAll()).then(n=>{ Windy.countQ=null; const e=$("#wTotal"); if(e) e.textContent=n?n.toLocaleString("ko-KR"):"-"; const r=$("[data-wrand-all] small"); if(r&&n) r.textContent=`전 세계 ${n.toLocaleString("ko-KR")}곳 웹캠 중 한 곳으로 바로 떠나요`; });
   return `<div class="stats"><div class="st" role="button" data-tab="t-youtube"><b>${yt}</b><small>▶️ 유튜브 ›</small></div><div class="st" role="button" data-tab="t-snapshot"><b>${sn}</b><small>📸 스냅샷 ›</small></div><div class="st" role="button" data-tab="mine"><b>${my}</b><small>⭐ 내 캠 ›</small></div>${w}</div>`;
 }
 function exploreHTML(){
@@ -1155,23 +1184,22 @@ const Player = {
     if(push) history.pushState({p:id},"",`#cam=${id}`);
     $("#pTitle").textContent=c.name;
     $("#pFav").setAttribute("aria-pressed",favs.has(c.id));
-    $("#pYT").href=$("#fbOpen").href=Cams.ytUrl(c); $("#pSearch").href=$("#fbSearch").href=Cams.searchUrl(c); $("#fbOpen").hidden=!c.videoId; $("#pYT").hidden=!c.videoId;
-    $("#pYT").textContent=c.videoId?"유튜브에서 보기":"유튜브에서 라이브 찾기";
+    $("#pYT").href=$("#fbOpen").href=Cams.ytUrl(c); $("#fbSearch").href=Cams.searchUrl(c); $("#fbOpen").hidden=!c.videoId; $("#pYT").hidden=!c.videoId;   // 유튜브에서 보기: 유튜브 캠일 때만
     $("#pNote").innerHTML=c.type==="youtube"?`출처: ${esc(c.source||"직접 추가한 유튜브 라이브")} · 영상은 유튜브 공식 임베드로 재생되며 저작권은 각 채널에 있습니다.`
       :c.type==="windy"?`출처: <a href="${esc(c.detail)}" target="_blank" rel="noopener">Windy.com 웹캠</a> · Webcams provided by windy.com`
       :`출처: ${esc(c.source||"직접 추가한 스냅샷 캠")} · 광고 없는 최신 사진을 ${c.refresh||15}초마다 새로 불러와요.`;
-    $("#pFix").hidden=$("#fbFix").hidden=!c.custom;   // 기본 캠은 수정 버튼 숨김, 내 캠만 수정·삭제
-    this.info(); this.stop();
+    $("#pFix").hidden=!c.custom;   // 기본 캠은 수정 버튼 숨김, 내 캠만 수정·삭제
+    this.info(); this.stop(); Weather.refresh(false,[c]);
     const fb=$("#fb");
     if(c.type!=="youtube"){ fb.classList.remove("on"); this.snap(c); return; }
     if(!c.videoId){
       $("#fbTitle").textContent="이 캠은 지금 방송 중인 영상을 찾아야 해요";
-      $("#fbText").textContent=c.custom?"라이브 주소는 방송사가 새로 켤 때마다 바뀌어요. 유튜브에서 찾아 '내 캠 주소 바꾸기'에 붙여 넣으면 다음부터 앱 안에서 바로 재생돼요.":"지금 방송 중인 라이브를 유튜브에서 찾아보세요.";
+      $("#fbText").textContent=c.custom?"라이브 주소는 방송사가 새로 켤 때마다 바뀌어요. 유튜브에서 찾아 아래 '✏️ 수정'에 붙여 넣으면 다음부터 앱 안에서 바로 재생돼요.":"지금 방송 중인 라이브를 유튜브에서 찾아보세요.";
       fb.classList.add("on"); return;
     }
     fb.classList.remove("on");
     $("#fbTitle").textContent="지금은 이 화면에서 재생이 안 돼요";
-    $("#fbText").textContent=c.custom?"방송이 끝났거나 채널이 앱 안 재생을 막아 두었어요. 지금 방송 중인 라이브를 찾아 '내 캠 주소 바꾸기'에 붙여 넣으면 다음부터 바로 나와요.":"방송이 잠시 쉬고 있거나 채널이 앱 안 재생을 막아 두었어요. 유튜브에서 바로 보거나 지금 방송 중인 라이브를 찾아보세요.";
+    $("#fbText").textContent=c.custom?"방송이 끝났거나 채널이 앱 안 재생을 막아 두었어요. 지금 방송 중인 라이브를 찾아 아래 '✏️ 수정'에 붙여 넣으면 다음부터 바로 나와요.":"방송이 잠시 쉬고 있거나 채널이 앱 안 재생을 막아 두었어요. 유튜브에서 바로 보거나 지금 방송 중인 라이브를 찾아보세요.";
     const YT=await this.loadAPI();
     if(this.cur!==c) return;
     if(!YT||!YT.Player){ // API를 못 불러오면 기본 iframe으로
@@ -1191,7 +1219,7 @@ const Player = {
   /* 📸 스냅샷·Windy 사진 플레이어: 주기마다 부드럽게 새 사진으로 교체 */
   snap(c){
     const every=Math.max(10,c.refresh||15); let left=every;
-    $("#yt").innerHTML=`<div class="snapbox"><img id="snapA" referrerpolicy="no-referrer" alt="${esc(c.name)} 최신 사진"><img id="snapB" referrerpolicy="no-referrer" alt=""><div class="snapbar"><span class="cdown" id="cdown">🔄 불러오는 중</span><button class="nowbtn" id="snapNow">지금 새로고침</button></div><span class="snaptime" id="snapTime"></span></div>`;
+    $("#yt").innerHTML=`<div class="snapbox"><img id="snapA" decoding="async" referrerpolicy="no-referrer" alt="${esc(c.name)} 최신 사진"><img id="snapB" decoding="async" referrerpolicy="no-referrer" alt=""><div class="snapbar"><span class="cdown" id="cdown">🔄 불러오는 중</span><button class="nowbtn" id="snapNow">지금 새로고침</button></div><span class="snaptime" id="snapTime"></span></div>`;
     const fb=$("#fb"); let front=$("#snapA"), back=$("#snapB");
     const load=async()=>{
       left=every; const src=c.type==="windy"?await Windy.freshImg(c):bust(c.img,1);
@@ -1284,7 +1312,7 @@ const Editor = {
       toast("새 영상 주소로 바꿨어요");
       if(Player.cur&&Player.cur.id===c.id){ this.close(); render(); Player.open(c.id,false); return; }
     }
-    this.close(); render(); Weather.refresh();
+    this.close(); render();
   },
   del(){
     const c=this.target; if(!c||!c.custom) return;
@@ -1329,7 +1357,9 @@ $("#q").addEventListener("keydown",e=>{ if(e.key==="Enter"&&state.tab==="windy")
 $("#pClose").onclick=()=>Player.close();
 $("#pFav").onclick=()=>{ toggleFav(Player.cur.id); $("#pFav").setAttribute("aria-pressed",favs.has(Player.cur.id)); render(); };
 $("#pNext").onclick=()=>{ if(Player.cur&&Player.cur.type==="windy") windyRandom(state.tab==="windy"); else randomCam(); };
-$("#pFix").onclick=$("#fbFix").onclick=()=>Editor.open("fix",Player.cur);
+$("#pFix").onclick=()=>Editor.open("fix",Player.cur);
+/* 재생 실패 안내가 뜨면 하단 바의 '유튜브에서 보기'는 숨김(안내 화면 버튼과 중복) */
+new MutationObserver(()=>$("#player").classList.toggle("fbon",$("#fb").classList.contains("on"))).observe($("#fb"),{attributes:true,attributeFilter:["class"]});
 $("#pShare").onclick=async()=>{
   const c=Player.cur, url=location.origin+location.pathname+"#cam="+c.id, text=`지금 ${c.name}은(는) ${localParts(c.tz).hm} — 월드뷰로 같이 봐요`;
   try{ if(navigator.share) await navigator.share({title:"WorldView",text:tr(text),url}); else { await navigator.clipboard.writeText(tr(text)+" "+url); toast("링크를 복사했어요"); } }catch(_){}
@@ -1364,7 +1394,10 @@ $("#lgClose").onclick=()=>Lang.close();
 Lang.label(); I18N.start(); I18N.apply();
 render(); syncNav(); tick(); setInterval(tick,15000);
 const deep=location.hash.match(/cam=([\w-]+)/); if(deep&&Cams.byId(deep[1])){ history.replaceState(null,"",location.pathname); Player.open(deep[1]); }
-Weather.refresh(); setInterval(()=>Weather.refresh(),Weather.TTL);
+/* 날씨: 첫 화면에 보이는 카드만 먼저 (그다음은 스크롤할 때) · 20분마다 본 적 있는 캠만 새로 고침 */
+new MutationObserver(()=>{ cancelAnimationFrame(Weather.raf); Weather.raf=requestAnimationFrame(()=>Weather.watch()); }).observe($("#main"),{childList:true,subtree:true});
+idle(()=>Weather.watch());
+setInterval(()=>Weather.tickRefresh(),Weather.TTL);
 let hiddenAt=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){ hiddenAt=Date.now(); return; }
   if(hiddenAt&&Date.now()-hiddenAt>Windy.REFRESH){ Windy.cache={}; if(!Player.cur){ if(state.tab==="windy") WExp.reload(); else render(); } } });
 if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
