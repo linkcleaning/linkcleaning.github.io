@@ -128,7 +128,12 @@ def check_queue(path, ids=None):
         if not ph: E.append('그림 없음')
         if x['id'][:10] >= '2026-12-19':  # 📐 STANDARD 2·3번(2027-06까지 고정)
             _real = [p for p in ph if not _re_mod.search(r'thumb|card|brand_style|endcard|cover', str(p))]
-            if len(_real) < 3: E.append(f'현장 실사진 {len(_real)}장 — STANDARD: 링크클린·이케이클린은 실사진 3~5장(없으면 발행 대기)')
+            _ek = 'ekclean' in (x.get('blog') or '')
+            _site = [p for p in _real if 'photobox/' in str(p)]
+            _minp, _minc, _maxc = (10, 1500, 2000) if _ek else (15, 1800, 2500)
+            _chars = len(_re_mod.sub(r'\s', '', _re_mod.sub(r'\[[^\]]*\]|[#|!=✔📞💬📋😮🤔🧽✨-]', '', x.get('body', ''))))
+            if (x.get('kind') or 'site') == 'site' and len(_site) < _minp: E.append(f'현장 실사진 {len(_site)}장 — 네이버 상위 70편 기준 {"이케이클린 10~20장" if _ek else "링크클린 15~25장"}(naver-patterns.json, 대표님 12/19)')
+            if _chars < _minc: E.append(f'본문 {_chars}자 — 네이버 상위 70편 기준 {_minc:,}~{_maxc:,}자(공백·사진 자리 빼고, 대표님 12/19)')
             if not _re_mod.search(r'\d+\s*(시간|분|평|명)', x.get('body', '')): E.append('현장 수치(소요 시간·평수·인원) 없음 — STANDARD 3~5F 본문 구조')
             _top = [l for l in (x.get('body') or '').split('\n') if l.strip() and not l.startswith('[')][:2]
             if not _top: E.append('첫 2줄 결론 없음')
