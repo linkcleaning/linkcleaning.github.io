@@ -379,7 +379,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v14</div>
+<div class="ver">v15</div>
 
 <script>
 /* ==========================================================================
@@ -640,12 +640,14 @@ const Windy = {
   pool:{}, cache:{}, status:"", MAX_OFFSET:1000, REFRESH:10*60*1000,   // 이미지 주소는 메모리에만 두고 10분마다 새로 받음 (localStorage 저장 안 함)
   key(){ return (WINDY_API_KEY||Store.get("windyKey","")||"").trim(); },
   CAT:{ city:"city", nature:"landscape", sky:"meteo", rail:"airport", sea:"beach" },   // 테마 → Windy 카테고리 (2026-12 실제 목록 확인)
+  // Windy 는 시간대를 안 줄 때가 많아 경도로 대략 계산 (15도 = 1시간, 서머타임은 반영 안 됨)
+  tzFromLng(lng){ if(typeof lng!=="number") return "UTC"; const o=Math.max(-12,Math.min(14,Math.round(lng/15))); return o===0?"UTC":`Etc/GMT${o>0?"-":"+"}${Math.abs(o)}`; },
   safeTz(tz){ try{ new Intl.DateTimeFormat("en",{timeZone:tz}); return tz; }catch(e){ return "UTC"; } },
   conv(w,theme){
     const loc=w.location||{}, im=(w.images&&w.images.current)||{};
     const c={ id:"w-"+w.webcamId, type:"windy", windyId:w.webcamId, name:w.title||"Windy 웹캠",
       lat:typeof loc.latitude==="number"?loc.latitude:undefined, lng:typeof loc.longitude==="number"?loc.longitude:undefined,
-      tz:this.safeTz(loc.timezone||"UTC"), country:[loc.country,loc.city].filter(Boolean).join(" · ")||"Windy 공개 웹캠",
+      tz:loc.timezone?this.safeTz(loc.timezone):this.tzFromLng(loc.longitude), country:[loc.country,loc.city].filter(Boolean).join(" · ")||"Windy 공개 웹캠",
       desc:"Windy.com 공개 웹캠"+(loc.region?" · "+loc.region:""), img:im.preview||im.thumbnail, thumb:im.thumbnail||im.preview,
       themes:[theme||"city"], source:"Windy.com 공개 웹캠", detail:(w.urls&&w.urls.detail)||`https://www.windy.com/webcams/${w.webcamId}`,
       query:(w.title||"")+" live", refresh:120 };
