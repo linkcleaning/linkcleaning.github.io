@@ -1,7 +1,7 @@
 /* 1초문구 오프라인 작동용 — 고칠 때마다 CACHE 숫자를 올리세요 */
-const CACHE = 'mungu-v4';
+const CACHE = 'mungu-v5';
 const CORE = ['./', 'index.html', 'manifest.json?v=3', 'icon-192.png?v=3', 'icon-512.png?v=3',
-  'icon-maskable-512.png?v=3', 'apple-touch-icon.png?v=3', '/v.js'];
+  'icon-maskable-512.png?v=3', 'apple-touch-icon.png?v=5', 'logo.png?v=5', '/v.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
