@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><pre id=o>...</pre><script>
+const K='SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5',B='https://api.windy.com/webcams/api/v3/webcams?';
+const T=['limit=2&sortKey=popularity&sortDirection=desc','limit=2&sortKey=createdOn&sortDirection=desc','limit=2&sortKey=lastUpdatedOn&sortDirection=desc','limit=2&countries=KR','limit=2&countries=JP','limit=2&continents=EU','limit=2&countries=US','limit=2&nearby=37.56,126.97,50','limit=2&categories=mountain','limit=1&offset=999','limit=1&offset=1000','limit=2&include=images,location,player','limit=2&regions=KR.11'];
+(async()=>{let s='';for(const t of T){try{const r=await fetch(B+t,{headers:{'x-windy-api-key':K}});const j=await r.json();s+=t+' → '+r.status+' total='+j.total+' first='+(j.webcams&&j.webcams.map(w=>w.title+'/'+(w.viewCount??'')+'/'+(w.lastUpdatedOn||'')).join(' | '))+(j.message?' msg='+j.message:'')+'\n'+(t.includes('player')&&j.webcams?JSON.stringify(j.webcams[0].player||{}).slice(0,300)+'\n':'');}catch(e){s+=t+' ERR '+e+'\n'}}o.textContent=s})()
+</script>
