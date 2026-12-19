@@ -133,6 +133,29 @@
   }
   .micBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #B9470A}
 
+  /* 가족 전화 */
+  .callBig{
+    width:100%;min-height:calc(var(--tap) + 16px);border-radius:22px;margin:0 0 22px;
+    background:var(--teal);color:#fff;font-size:1.25rem;font-weight:900;
+    display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 #063A38;
+  }
+  .callBig:active{transform:translateY(3px);box-shadow:0 2px 0 #063A38}
+  .people{display:flex;flex-direction:column;gap:16px}
+  .person{
+    display:flex;align-items:center;gap:14px;min-height:calc(var(--tap) + 20px);
+    padding:12px 16px;border-radius:20px;background:var(--ok-soft);border:3px solid var(--ok);
+    color:var(--ink);text-decoration:none;
+  }
+  .person .ph{
+    flex-shrink:0;width:2.4em;height:2.4em;border-radius:50%;background:var(--ok);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  }
+  .person .nm{display:block;font-size:1.3rem;font-weight:900;line-height:1.2}
+  .person .no{display:block;font-size:.9rem;font-weight:700;color:var(--sub);letter-spacing:.02em}
+  .cRow{border:2px solid var(--line);border-radius:18px;padding:12px 14px 16px;margin-bottom:16px}
+  .cRow .n{font-weight:900;color:var(--teal)}
+  .cRow label{margin:10px 0 6px}
+
   /* 창(모달) */
   .modal{
     position:fixed;inset:0;z-index:50;background:rgba(20,20,20,.55);
@@ -197,6 +220,8 @@
 </header>
 
 <main class="wrap">
+
+  <button class="callBig" id="callBtn">📞 가족에게 전화하기</button>
 
   <!-- 약 체크 -->
   <section class="card" aria-labelledby="medTitle">
@@ -264,6 +289,31 @@
   </div>
 </div>
 
+<!-- 가족 전화 창 -->
+<div class="modal" id="callModal" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+  <div class="sheet">
+    <h3 id="callTitle">누구에게 걸까요?</h3>
+    <div class="people" id="people"></div>
+    <div class="btns">
+      <button class="btn btn-sub" id="editContactsBtn">✏️ 번호 넣기·고치기</button>
+      <button class="btn btn-sub" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 번호 등록 창 -->
+<div class="modal" id="contactsModal" role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+  <div class="sheet">
+    <h3 id="ctTitle">가족 번호 넣기</h3>
+    <p style="margin:0 0 14px;color:var(--sub);font-weight:600">이름과 번호를 적고 [저장하기]를 누르세요. 비워 둔 칸은 나오지 않아요. 번호는 이 휴대폰에만 저장돼요.</p>
+    <div id="contactRows"></div>
+    <div class="btns">
+      <button class="btn btn-main" id="contactsSave">저장하기</button>
+      <button class="btn btn-sub" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 듣는 중 창 -->
 <div class="modal listen" id="listenModal" role="dialog" aria-modal="true" aria-labelledby="lsTitle">
   <div class="sheet">
@@ -298,7 +348,7 @@
 
   /* ---------- 저장소 ---------- */
   var KEY = 'ttobak-alimi-v1';
-  var db = { meds:{}, events:[], memos:[], big:true };
+  var db = { meds:{}, events:[], memos:[], big:true, contacts:[] };
   try { var raw = localStorage.getItem(KEY); if (raw) db = Object.assign(db, JSON.parse(raw)); } catch(e){}
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast('저장 공간이 부족해요'); } }
 
@@ -561,6 +611,66 @@
     cancelled=true; if(rec) try{rec.abort();}catch(e){} closeModal('listenModal');
   };
 
+  /* ---------- 가족 전화 ---------- */
+  var MAXC=4;
+  function telDigits(t){ return String(t||'').replace(/[^0-9+]/g,''); }
+  function prettyTel(t){
+    var d=telDigits(t);
+    if(/^01\d{8,9}$/.test(d)) return d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+    if(/^02\d{7,8}$/.test(d)) return d.replace(/^(02)(\d{3,4})(\d{4})$/,'$1-$2-$3');
+    if(/^0\d{9,10}$/.test(d)) return d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+    return d;
+  }
+  function renderPeople(){
+    var box=document.getElementById('people'); box.innerHTML='';
+    var list=(db.contacts||[]).filter(function(c){return c.name&&telDigits(c.tel);});
+    if(!list.length){
+      box.innerHTML='<div class="empty">아직 넣은 번호가 없어요.<br>아래 [번호 넣기·고치기]를 눌러 주세요.</div>';
+      return;
+    }
+    list.forEach(function(c){
+      var a=document.createElement('a'); a.className='person';
+      a.href='tel:'+telDigits(c.tel);
+      a.setAttribute('aria-label',c.name+'에게 전화 걸기');
+      a.innerHTML='<span class="ph" aria-hidden="true">📞</span><span><span class="nm">'+esc(c.name)+'</span><span class="no">'+esc(prettyTel(c.tel))+'</span></span>';
+      box.appendChild(a);
+    });
+  }
+  function renderContactRows(){
+    var box=document.getElementById('contactRows'); box.innerHTML='';
+    var hints=['아들','딸','남편·아내','손주'];
+    for(var i=0;i<MAXC;i++){
+      var c=(db.contacts||[])[i]||{name:'',tel:''};
+      var d=document.createElement('div'); d.className='cRow';
+      d.innerHTML='<div class="n">'+(i+1)+'번째 가족</div>'+
+        '<label for="cn'+i+'">이름</label><input type="text" id="cn'+i+'" maxlength="12" placeholder="예) '+hints[i]+'" value="'+esc(c.name)+'">'+
+        '<label for="ct'+i+'">전화번호</label><input type="tel" id="ct'+i+'" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" value="'+esc(c.tel)+'">';
+      box.appendChild(d);
+    }
+  }
+  document.getElementById('callBtn').onclick=function(){
+    renderPeople(); openModal('callModal');
+    var has=(db.contacts||[]).some(function(c){return c.name&&telDigits(c.tel);});
+    if(!has){ closeModal('callModal'); renderContactRows(); openModal('contactsModal'); }
+  };
+  document.getElementById('editContactsBtn').onclick=function(){
+    closeModal('callModal'); renderContactRows(); openModal('contactsModal');
+  };
+  document.getElementById('contactsSave').onclick=function(){
+    var out=[];
+    for(var i=0;i<MAXC;i++){
+      var n=document.getElementById('cn'+i).value.trim(), t=document.getElementById('ct'+i).value.trim();
+      if(!n && !t) continue;
+      if(!n){ toast((i+1)+'번째 가족의 이름을 적어 주세요'); document.getElementById('cn'+i).focus(); return; }
+      var d=telDigits(t);
+      if(d.replace('+','').length<8){ toast(n+' 님의 번호를 다시 확인해 주세요'); document.getElementById('ct'+i).focus(); return; }
+      out.push({name:n,tel:prettyTel(t)});
+    }
+    db.contacts=out; save(); closeModal('contactsModal');
+    toast(out.length? '번호를 저장했어요':'번호를 모두 비웠어요');
+    if(out.length){ renderPeople(); openModal('callModal'); }
+  };
+
   /* ---------- 창 열고 닫기 ---------- */
   function openModal(id){ document.getElementById(id).classList.add('open'); }
   function closeModal(id){ document.getElementById(id).classList.remove('open'); }
@@ -627,6 +737,6 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && todayKey()!==shownDay) renderAll(); });
 })();
 </script>
-<script src="/v.js" data-v="v1" defer></script>
+<script src="/v.js" data-v="v2" defer></script>
 </body>
 </html>
