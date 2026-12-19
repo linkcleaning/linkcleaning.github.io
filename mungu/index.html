@@ -60,7 +60,13 @@
   .sit i{font-style:normal;font-size:20px}
   .sit.on{border-color:var(--main);background:var(--main-soft);color:var(--main)}
 
-  .tones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tone-d{border-style:dashed;border-color:#E9B27C}
+  .tone.tone-d.on{background:var(--point);border-color:var(--point);border-style:solid;color:#fff}
+  .regions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:10px;background:var(--point-soft);border-radius:14px;animation:pop .2s ease}
+  .region{height:44px;padding:0 13px;border-radius:22px;background:#fff;border:1.5px solid #F3D3B3;font-size:14.5px;font-weight:700;color:#7A4510;white-space:nowrap}
+  .region.on{background:#7A4510;border-color:#7A4510;color:#fff}
+  .warn{margin-top:10px;padding:12px 14px;border-radius:12px;background:#FFF8E1;border:1.5px solid #F5D77A;color:#6B5200;font-size:14px;font-weight:500;line-height:1.55}
   .tone{height:52px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);
     font-size:15px;font-weight:700;color:var(--ink)}
   .tone.on{background:var(--main);border-color:var(--main);color:#fff}
@@ -134,7 +140,7 @@
 
 <main class="wrap" id="main"></main>
 
-<div class="wrap"><footer>모든 설정과 저장 문구는 이 기기에만 보관됩니다 · v1.0</footer></div>
+<div class="wrap"><footer>모든 설정과 저장 문구는 이 기기에만 보관됩니다 · v1.1</footer></div>
 
 <div class="toast" id="toast"></div>
 <div class="dim" id="dim"></div>
@@ -188,7 +194,8 @@ const SITS = {
 const TONES = [
   { id:'polite', label:'정중하게' },
   { id:'friend', label:'친근하게' },
-  { id:'short',  label:'짧고 간단하게' }
+  { id:'short',  label:'짧고 간단하게' },
+  { id:'dialect', label:'🗣️ 사투리' }
 ];
 
 /* ---------- 문구 데이터 (앞 · 가운데 · 끝 조합) ---------- */
@@ -468,6 +475,137 @@ done:{
 }
 };
 
+/* ---------- 사투리 문구 (앞 · 뒤 조합) ---------- */
+const REGIONS = [
+  { id:'jeju', label:'제주도', icon:'🍊' },
+  { id:'gangwon', label:'강원도', icon:'⛰️' },
+  { id:'gyeong', label:'경상도(부산)', icon:'🌊' },
+  { id:'jeolla', label:'전라도', icon:'🌾' },
+  { id:'chung', label:'충청도', icon:'🌳' }
+];
+const D = {
+jeju:{
+  praise:[['⟦{N}에 ⟧혼저 옵서예! 별 다섯 개 주셔서 진심으로 고맙수다.','아이고 만점 리뷰라니, 하영 고맙수다!','좋은 별점 남겨 주션 정말 고맙수다 😊'],
+          ['다음에도 또 들러줍서!','또 오시믄 더 잘해 드리쿠다.','언제든 편하게 혼저 옵서예~']],
+  photo:[['사진까지 정성스레 올려 주션 하영 고맙수다! 📸','이렇게 정성 가득한 리뷰, 감동이우다 🥹','⟦{N} 식구들 ⟧사진 보멍 다 웃었수다 ㅎㅎ'],
+         ['다른 분들한테도 큰 도움 될 거우다.','다음에도 좋은 추억 만들러 옵서예~','또 들러줍서, 더 잘하쿠다!']],
+  revisit:[['또 와 주션 반갑수다! 🙌','잊지 않앙 다시 찾아 주션 고맙수다.','단골 손님 리뷰는 볼 때마다 좋수다 ㅎㅎ'],
+           ['다시 와 주는 게 젤 큰 칭찬이우다.','앞으로도 변함없이 잘 모시쿠다.','자주자주 혼저 옵서예~']],
+  resv:[['⟦[{N}] ⟧예약 잘 받았수다! 😊','혼저 옵서예~ 예약 확인 문자우다.','고객님, 예약 딱 잡아 놨수다!'],
+        ['○월 ○일 ○시에 기다리쿠다.\n일정 바뀌믄 편하게 말씀해 줍서~','날짜는 ○월 ○일 ○시우다.\n궁금한 거 이시믄 문자 줍서!','○월 ○일 ○시로 예약됐수다.\n조심히 오십서예~']],
+  thanks:[['⟦{N}에 ⟧와 주션 진심으로 고맙수다 😊','오늘 찾아 주션 하영 고맙수다!','오늘 함께해서 저희도 좋았수다~'],
+          ['맘에 드셨으믄 좋쿠다.\n또 혼저 옵서예!','불편한 거 이시믄 편하게 말해 줍서.\n다음에도 기다리쿠다~','오늘도 좋은 하루 보냅서 💛\n또 들러줍서!']],
+  holiday:[['⟦{N} ⟧쉬는 날 알려 드리쿠다~','고객님, 잠깐 쉬엉 가쿠다 🙏','연휴라 휴무 안내 드렴수다!'],
+           ['○월 ○일부터 ○월 ○일까지 쉬고,\n○월 ○일부터 다시 문 열쿠다!','휴무는 ○월 ○일 ~ ○월 ○일이우다.\n급한 일은 문자 남겨 줍서~','○월 ○일 하루만 쉬쿠다.\n즐거운 연휴 보냅서예~']],
+  change:[['고객님~ 일정이 바뀌언 연락드렴수다!','⟦{N}에서 ⟧일정 변경 소식 전하쿠다.','예약 시간 조정 안내우다 🙏'],
+          ['○월 ○일 ○시 → ○월 ○일 ○시로 옮겼수다.\n갑자기 바꿔서 미안하우다!','바뀐 일정은 ○월 ○일 ○시우다.\n괜찮으시믄 답장 한 번 줍서~','○월 ○일 ○시로 해도 괜찮수과?\n편하게 말씀해 줍서.']],
+  sell:[['○○○ 싸게 내놓수다!','잘 쓰던 ○○○ 새 주인 찾암수다 🍊','이사 정리하멍 ○○○ 팝니다예~'],
+        ['거의 안 써서 상태 하영 좋수다.\n○○ 근처믄 직거래 편하게 해 줍서!','쓰는 데 아무 문제 어수다.\n궁금한 건 채팅 줍서~','박스까지 다 이수다!\n필요한 분께 잘 보내 드리쿠다.']],
+  nego:[['관심 가져 주션 고맙수다~','채팅 주션 고맙수다 😊','좋게 봐 주션 고맙수다!'],
+        ['근디 이미 하영 내린 가격이라 더는 어렵수다 😅','미안하우다만 이 가격 그대로 가쿠다!','네고는 힘들쿠다, 이해해 줍서~']],
+  appoint:[['약속 잡혔수다! 🙌','거래 시간 정리해 드리쿠다~','그럼 이렇게 만납주게!'],
+           ['○월 ○일 ○시에 ○○ 앞에서 봅주.\n도착하믄 채팅 줍서~','○시까지 ○○ 앞으로 가쿠다.\n늦으믄 미리 말해 줍서!','장소는 ○○, 시간은 ○시우다.\n그때 봅서예 😊']],
+  done:[['거래 고마웠수다~ 😊','시간 맞춰 와 주션 고맙수다!','덕분에 깔끔하게 거래했수다!'],
+        ['잘 쓰십서예!','오래오래 잘 써 줍서~','좋은 하루 보냅서 🍊']]
+},
+gangwon:{
+  praise:[['⟦{N을} ⟧찾아 주셔서 참말로 고마워요~','별 다섯 개라니, 기분이 막 좋드래요! 😊','만점 리뷰 남겨 주셔서 증말 고맙드래요.'],
+          ['다음에도 꼭 또 놀러 오셔요~','또 오시면 더 잘해 드릴게요, 참말로요!','언제든 편하게 들르시래요~']],
+  photo:[['사진까지 정성껏 올려 주셔서 참말로 고맙드래요! 📸','이래 정성 가득한 리뷰는 처음 보드래요 🥹','⟦{N} 식구들이 ⟧사진 보고 한참 웃었드래요 ㅎㅎ'],
+         ['다른 분들한테도 큰 도움 되겠드래요.','다음에도 좋은 추억 만들러 오셔요~','또 들러 주시래요, 더 잘할게요!']],
+  revisit:[['또 와 주셨네요! 반갑드래요 🙌','잊지 않고 또 찾아 주셔서 참말로 고마워요.','단골 손님 리뷰는 볼 때마다 좋드래요 ㅎㅎ'],
+           ['다시 와 주시는 게 젤로 큰 칭찬이지요.','앞으로도 변함없이 잘 모실게요~','자주자주 놀러 오시래요~']],
+  resv:[['⟦[{N}] ⟧예약 잘 받았드래요! 😊','안녕하셔요~ 예약 확인 문자 드려요.','고객님, 예약 딱 잡아 놨드래요!'],
+        ['○월 ○일 ○시에 기다릴게요.\n일정 바뀌면 편하게 말씀해 주셔요~','날짜는 ○월 ○일 ○시래요.\n궁금한 거 있으면 문자 주셔요!','○월 ○일 ○시로 예약됐드래요.\n조심히 오셔요~']],
+  thanks:[['⟦{N}에 ⟧와 주셔서 참말로 고마워요 😊','오늘 찾아 주셔서 증말 고맙드래요!','오늘 함께해서 저희도 좋았드래요~'],
+          ['맘에 드셨으면 좋겠드래요.\n또 놀러 오셔요!','불편한 거 있었으면 편하게 말해 주셔요.\n다음에도 기다릴게요~','오늘도 좋은 하루 보내셔요 💛\n또 들러 주시래요!']],
+  holiday:[['⟦{N} ⟧쉬는 날 알려 드려요~','고객님, 잠깐 쉬어 가려고 하드래요 🙏','연휴라 휴무 안내 드려요!'],
+           ['○월 ○일부터 ○월 ○일까지 쉬고요,\n○월 ○일부터 다시 문 연드래요!','휴무는 ○월 ○일 ~ ○월 ○일이래요.\n급한 일은 문자 남겨 주셔요~','○월 ○일 하루만 쉬어 갈게요.\n즐거운 연휴 보내셔요~']],
+  change:[['고객님~ 일정이 바뀌어서 연락드려요!','⟦{N}에서 ⟧일정 변경 소식 전하드래요.','예약 시간 조정 안내래요 🙏'],
+          ['○월 ○일 ○시 → ○월 ○일 ○시로 옮겼드래요.\n갑자기 바꿔서 미안해요!','바뀐 일정은 ○월 ○일 ○시래요.\n괜찮으시면 답장 한 번 주셔요~','○월 ○일 ○시로 해도 괜찮겠어요?\n편하게 말씀해 주셔요.']],
+  sell:[['○○○ 싸게 내놓드래요!','잘 쓰던 ○○○ 새 주인 찾아요 ⛰️','이사 정리하면서 ○○○ 팔아요~'],
+        ['거의 안 써서 상태가 참말로 좋드래요.\n○○ 근처면 직거래 편하게 해요!','쓰는 데 아무 문제 없드래요.\n궁금한 건 채팅 주셔요~','박스까지 다 있드래요!\n필요한 분께 잘 보내 드릴게요.']],
+  nego:[['관심 가져 주셔서 고마워요~','채팅 주셔서 고맙드래요 😊','좋게 봐 주셔서 고마워요!'],
+        ['근데 이미 마이 내린 가격이라 더는 어렵드래요 😅','미안하지만 이 가격 그대로 갈게요!','네고는 힘들겠드래요, 이해해 주셔요~']],
+  appoint:[['약속 잡혔드래요! 🙌','거래 시간 정리해 드릴게요~','그럼 이렇게 만나요!'],
+           ['○월 ○일 ○시에 ○○ 앞에서 봬요.\n도착하면 채팅 주셔요~','○시까지 ○○ 앞으로 갈게요.\n늦으면 미리 말해 주셔요!','장소는 ○○, 시간은 ○시래요.\n그때 봬요 😊']],
+  done:[['거래 고마웠드래요~ 😊','시간 맞춰 와 주셔서 고마워요!','덕분에 깔끔하게 거래했드래요!'],
+        ['잘 쓰셔요!','오래오래 잘 써 주시래요~','좋은 하루 보내셔요 ⛰️']]
+},
+gyeong:{
+  praise:[['아이고, 별 다섯 개라니 억수로 고맙습니더!','⟦{N을} ⟧찾아 주셔서 진짜 고맙심더 😊','만점 리뷰 남겨 주셔가 기분 억수로 좋네예!'],
+          ['다음에도 꼭 또 오이소!','또 오시면 더 단디 해 드릴게예.','언제든 편하게 놀러 오이소~']],
+  photo:[['사진까지 정성껏 올려 주시고, 억수로 고맙심더! 📸','이래 정성 가득한 리뷰는 감동이라예 🥹','⟦{N} 식구들 ⟧사진 보고 마 한참 웃었습니더 ㅎㅎ'],
+         ['다른 분들한테도 큰 도움 될 낍니더.','다음에도 좋은 추억 만들러 오이소~','또 들러 주이소, 더 잘할게예!']],
+  revisit:[['또 와 주셨네예! 억수로 반갑습니더 🙌','잊지 않고 또 찾아 주셔가 고맙심더.','단골 손님 리뷰는 볼 때마다 좋네예 ㅎㅎ'],
+           ['다시 와 주시는 기 제일 큰 칭찬이라예.','앞으로도 변함없이 단디 모실게예.','자주자주 놀러 오이소~']],
+  resv:[['⟦[{N}] ⟧예약 잘 받았습니더! 😊','안녕하십니꺼~ 예약 확인 문자 드립니더.','고객님, 예약 딱 잡아 놨심더!'],
+        ['○월 ○일 ○시에 기다리고 있을게예.\n일정 바뀌면 편하게 말씀해 주이소~','날짜는 ○월 ○일 ○시라예.\n궁금한 거 있으면 문자 주이소!','○월 ○일 ○시로 예약됐습니더.\n조심히 오이소~']],
+  thanks:[['⟦{N}에 ⟧와 주셔서 억수로 고맙습니더 😊','오늘 찾아 주셔서 참말로 고맙심더!','오늘 함께해서 저희도 좋았습니더~'],
+          ['맘에 드셨으면 좋겠네예.\n또 오이소!','불편한 거 있었으면 편하게 말해 주이소.\n다음에도 기다릴게예~','오늘도 좋은 하루 보내이소 💛\n또 들러 주이소!']],
+  holiday:[['⟦{N} ⟧쉬는 날 알려 드립니더~','고객님, 잠깐 쉬어 갈라꼬예 🙏','연휴라 휴무 안내 드립니더!'],
+           ['○월 ○일부터 ○월 ○일까지 쉬고예,\n○월 ○일부터 다시 문 엽니더!','휴무는 ○월 ○일 ~ ○월 ○일이라예.\n급한 일은 문자 남겨 주이소~','○월 ○일 하루만 쉬어 갈게예.\n즐거운 연휴 보내이소~']],
+  change:[['고객님~ 일정이 바뀌가꼬 연락드립니더!','⟦{N}에서 ⟧일정 변경 소식 전합니더.','예약 시간 조정 안내라예 🙏'],
+          ['○월 ○일 ○시 → ○월 ○일 ○시로 옮겼심더.\n갑자기 바꿔가 미안합니더!','바뀐 일정은 ○월 ○일 ○시라예.\n괜찮으시면 답장 한 번 주이소~','○월 ○일 ○시로 해도 괜찮겠습니꺼?\n편하게 말씀해 주이소.']],
+  sell:[['○○○ 싸게 내놓습니더!','잘 쓰던 ○○○ 새 주인 찾습니더 🌊','이사 정리하면서 ○○○ 팝니더~'],
+        ['거의 안 써가 상태 억수로 좋습니더.\n○○ 근처면 직거래 편하게 해예!','쓰는 데 아무 문제 없심더.\n궁금한 거는 채팅 주이소~','박스까지 다 있습니더!\n필요한 분께 잘 보내 드릴게예.']],
+  nego:[['관심 가져 주셔서 고맙심더~','채팅 주셔서 고맙습니더 😊','좋게 봐 주셔서 고맙심더!'],
+        ['근데 이미 마이 내린 가격이라 더는 어렵겠심더 😅','미안하지만 이 가격 그대로 갈게예!','네고는 좀 힘들겠네예, 이해해 주이소~']],
+  appoint:[['약속 잡혔심더! 🙌','거래 시간 정리해 드릴게예~','그라믄 이래 만나입시더!'],
+           ['○월 ○일 ○시에 ○○ 앞에서 봬예.\n도착하면 채팅 주이소~','○시까지 ○○ 앞으로 갈게예.\n늦으면 미리 말해 주이소!','장소는 ○○, 시간은 ○시라예.\n그때 봬예 😊']],
+  done:[['거래 고마웠심더~ 😊','시간 맞춰 와 주셔서 고맙습니더!','덕분에 깔끔하게 거래했심더!'],
+        ['잘 쓰이소!','오래오래 잘 써 주이소~','좋은 하루 보내이소 🌊']]
+},
+jeolla:{
+  praise:[['아따, 별 다섯 개라니 참말로 감사하당께요!','⟦{N을} ⟧찾아 주셔서 겁나 고맙구만요 😊','만점 리뷰 남겨 주셔서 기분이 징하게 좋아부러요!'],
+          ['다음에도 꼭 들러 주쇼잉~','또 오시믄 더 잘해 드릴랑께요.','언제든 편하게 놀러 오쇼잉~']],
+  photo:[['사진까지 정성껏 올려 주셔서 겁나 고맙당께요! 📸','워메, 이렇게 정성 가득한 리뷰라니 감동이구만요 🥹','⟦{N} 식구들이 ⟧사진 보고 한참 웃었당께요 ㅎㅎ'],
+         ['다른 분들헌티도 큰 도움 되겄어요.','다음에도 좋은 추억 만들러 오쇼잉~','또 들러 주쇼, 더 잘할랑께요!']],
+  revisit:[['또 와 주셨네잉! 겁나 반갑구만요 🙌','잊지 않고 또 찾아 주셔서 참말로 고맙당께요.','단골 손님 리뷰는 볼 때마다 좋아부러요 ㅎㅎ'],
+           ['다시 와 주시는 게 젤로 큰 칭찬이지라.','앞으로도 변함없이 잘 모실랑께요.','자주자주 놀러 오쇼잉~']],
+  resv:[['⟦[{N}] ⟧예약 잘 받았당께요! 😊','안녕하신가요~ 예약 확인 문자 드려요잉.','고객님, 예약 딱 잡아 놨구만요!'],
+        ['○월 ○일 ○시에 기다릴랑께요.\n일정 바뀌믄 편하게 말씀해 주쇼~','날짜는 ○월 ○일 ○시여라.\n궁금한 거 있으믄 문자 주쇼잉!','○월 ○일 ○시로 예약됐어라.\n조심히 오쇼잉~']],
+  thanks:[['⟦{N}에 ⟧와 주셔서 참말로 감사하당께요 😊','오늘 찾아 주셔서 겁나 고마워요잉!','오늘 함께해서 저희도 좋았구만요~'],
+          ['맘에 드셨으믄 좋겄어요.\n또 들러 주쇼잉!','불편한 거 있었으믄 편하게 말해 주쇼.\n다음에도 기다릴랑께요~','오늘도 좋은 하루 보내쇼잉 💛\n또 오쇼!']],
+  holiday:[['⟦{N} ⟧쉬는 날 알려 드릴랑께요~','고객님, 잠깐 쉬어 갈라고 해라 🙏','연휴라 휴무 안내 드려요잉!'],
+           ['○월 ○일부터 ○월 ○일까지 쉬고라,\n○월 ○일부터 다시 문 열어라!','휴무는 ○월 ○일 ~ ○월 ○일이여라.\n급한 일은 문자 남겨 주쇼~','○월 ○일 하루만 쉬어 갈랑께요.\n즐거운 연휴 보내쇼잉~']],
+  change:[['고객님~ 일정이 바뀌어서 연락드려라!','⟦{N}에서 ⟧일정 변경 소식 전해 드려요잉.','예약 시간 조정 안내여라 🙏'],
+          ['○월 ○일 ○시 → ○월 ○일 ○시로 옮겼당께요.\n갑자기 바꿔서 미안해라!','바뀐 일정은 ○월 ○일 ○시여라.\n괜찮으시믄 답장 한 번 주쇼~','○월 ○일 ○시로 해도 괜찮겄어요?\n편하게 말씀해 주쇼잉.']],
+  sell:[['○○○ 싸게 내놔부러요!','잘 쓰던 ○○○ 새 주인 찾아라 🌾','이사 정리허면서 ○○○ 팔아라~'],
+        ['거의 안 써서 상태가 겁나 좋아라.\n○○ 근처믄 직거래 편하게 해요잉!','쓰는 디 아무 문제 없당께요.\n궁금한 건 채팅 주쇼~','박스까지 다 있구만요!\n필요한 분께 잘 보내 드릴랑께요.']],
+  nego:[['관심 가져 주셔서 고마워요잉~','채팅 주셔서 고맙당께요 😊','좋게 봐 주셔서 고마워라!'],
+        ['근디 이미 많이 내린 가격이라 더는 어렵겄어요 😅','미안허지만 이 가격 그대로 갈랑께요!','네고는 쪼까 힘들겄어요, 이해해 주쇼잉~']],
+  appoint:[['약속 잡혔당께요! 🙌','거래 시간 정리해 드릴랑께요~','그라믄 이렇게 만나게라!'],
+           ['○월 ○일 ○시에 ○○ 앞에서 봬요잉.\n도착허믄 채팅 주쇼~','○시까지 ○○ 앞으로 갈랑께요.\n늦으믄 미리 말해 주쇼!','장소는 ○○, 시간은 ○시여라.\n그때 봬요잉 😊']],
+  done:[['거래 고마웠당께요~ 😊','시간 맞춰 와 주셔서 고마워라!','덕분에 깔끔하게 거래했구만요!'],
+        ['잘 쓰쇼잉!','오래오래 잘 써 주쇼~','좋은 하루 보내쇼잉 🌾']]
+},
+chung:{
+  praise:[['별 다섯 개나 주시구, 참말로 고마워유~','⟦{N을} ⟧찾아 주셔서 고마워유 😊','만점 리뷰 남겨 주셔서 기분이 그냥 좋네유!'],
+          ['편하게 또 들러 주셔유.','또 오시면 더 잘해 드릴게유~','언제든 천천히 놀러 오셔유~']],
+  photo:[['사진까지 정성껏 올려 주셔서 고마워유! 📸','이렇게 정성 가득한 리뷰는 감동이네유 🥹','⟦{N} 식구들이 ⟧사진 보고 한참 웃었슈 ㅎㅎ'],
+         ['다른 분들헌티도 큰 도움 되겄네유.','다음에도 좋은 추억 만들러 오셔유~','또 들러 주셔유, 더 잘할게유!']],
+  revisit:[['또 와 주셨네유! 반가워유 🙌','잊지 않구 또 찾아 주셔서 고마워유.','단골 손님 리뷰는 볼 때마다 좋네유 ㅎㅎ'],
+           ['다시 와 주시는 게 젤 큰 칭찬이지유.','앞으로도 변함없이 잘 모실게유~','자주자주 놀러 오셔유~']],
+  resv:[['⟦[{N}] ⟧예약 잘 받았어유! 😊','안녕하셔유~ 예약 확인 문자여유.','고객님, 예약 딱 잡아 놨어유!'],
+        ['○월 ○일 ○시에 기다릴게유.\n일정 바뀌면 편하게 말씀해 주셔유~','날짜는 ○월 ○일 ○시여유.\n궁금한 거 있으면 문자 주셔유!','○월 ○일 ○시로 예약됐슈.\n천천히 조심히 오셔유~']],
+  thanks:[['⟦{N}에 ⟧와 주셔서 고마워유 😊','오늘 찾아 주셔서 참말로 고마워유!','오늘 함께해서 저희도 좋았슈~'],
+          ['맘에 드셨으면 좋겄네유.\n또 들러 주셔유!','불편한 거 있었으면 편하게 말해 주셔유.\n다음에도 기다릴게유~','오늘도 좋은 하루 보내셔유 💛\n또 오셔유!']],
+  holiday:[['⟦{N} ⟧쉬는 날 알려 드려유~','고객님, 잠깐 쉬어 갈라구 해유 🙏','연휴라 휴무 안내 드려유!'],
+           ['○월 ○일부터 ○월 ○일까지 쉬구유,\n○월 ○일부터 다시 문 열어유!','휴무는 ○월 ○일 ~ ○월 ○일이여유.\n급한 일은 문자 남겨 주셔유~','○월 ○일 하루만 쉬어 갈게유.\n즐거운 연휴 보내셔유~']],
+  change:[['고객님~ 일정이 바뀌어서 연락드려유!','⟦{N}에서 ⟧일정 변경 소식 전해유.','예약 시간 조정 안내여유 🙏'],
+          ['○월 ○일 ○시 → ○월 ○일 ○시로 옮겼슈.\n갑자기 바꿔서 죄송해유!','바뀐 일정은 ○월 ○일 ○시여유.\n괜찮으시면 답장 한 번 주셔유~','○월 ○일 ○시로 해도 괜찮겄슈?\n편하게 말씀해 주셔유.']],
+  sell:[['○○○ 싸게 내놔유!','잘 쓰던 ○○○ 새 주인 찾어유 🌳','이사 정리허면서 ○○○ 팔아유~'],
+        ['거의 안 써서 상태가 참 좋아유.\n○○ 근처면 직거래 편하게 해유!','쓰는 데 아무 문제 없어유.\n궁금한 건 채팅 주셔유~','박스까지 다 있어유!\n필요한 분께 잘 보내 드릴게유.']],
+  nego:[['관심 가져 주셔서 고마워유~','채팅 주셔서 고마워유 😊','좋게 봐 주셔서 고마워유!'],
+        ['근디 이미 많이 내린 가격이라 더는 어렵겄슈 😅','죄송허지만 이 가격 그대로 갈게유!','네고는 좀 힘들겄어유, 이해해 주셔유~']],
+  appoint:[['약속 잡혔어유! 🙌','거래 시간 정리해 드릴게유~','그럼 이렇게 만나유!'],
+           ['○월 ○일 ○시에 ○○ 앞에서 봬유.\n도착하면 채팅 주셔유~','○시까지 ○○ 앞으로 갈게유.\n늦으면 미리 말해 주셔유!','장소는 ○○, 시간은 ○시여유.\n그때 봬유 😊']],
+  done:[['거래 고마웠어유~ 😊','시간 맞춰 와 주셔서 고마워유!','덕분에 깔끔하게 거래했슈!'],
+        ['잘 쓰셔유!','오래오래 잘 써 주셔유~','좋은 하루 보내셔유 🌳']]
+}
+};
+
 /* ---------- 저장소 ---------- */
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -479,13 +617,14 @@ const state = {
   cat: CATS.some(c=>c.id===last.cat) ? last.cat : 'review',
   sit: last.sit || {},          // 탭별 마지막 상황
   tone: last.tone || 'polite',
+  region: REGIONS.some(r=>r.id===last.region) ? last.region : 'jeju',
   name: store.get(LS.name, ''),
   fav: store.get(LS.fav, []),
   shown: [],                    // 지금 보이는 3개
   seen: new Set()               // 이번 상황·말투에서 이미 보여 준 조합
 };
 CATS.forEach(c=>{ if(SITS[c.id] && !SITS[c.id].some(s=>s.id===state.sit[c.id])) state.sit[c.id] = SITS[c.id][0].id; });
-function saveLast(){ store.set(LS.last, { cat:state.cat, sit:state.sit, tone:state.tone }); }
+function saveLast(){ store.set(LS.last, { cat:state.cat, sit:state.sit, tone:state.tone, region:state.region }); }
 
 /* ---------- 이름·조사 처리 ---------- */
 function hasBatchim(word){
@@ -515,10 +654,25 @@ function allCombos(parts){
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
+/* 지금 고른 상황·말투에 맞는 문구 재료 */
+function isSorryDialect(){ return state.tone==='dialect' && state.sit[state.cat]==='sorry'; }
+function getParts(){
+  const sitId = state.sit[state.cat];
+  if(state.tone==='dialect'){
+    if(sitId==='sorry') return T.sorry.polite;   // 사과는 정중한 표준어로
+    return D[state.region][sitId];
+  }
+  return T[sitId][state.tone];
+}
+function toneLabel(){
+  if(state.tone!=='dialect') return TONES.find(t=>t.id===state.tone).label;
+  if(isSorryDialect()) return '정중하게(표준어)';
+  return '사투리·' + REGIONS.find(r=>r.id===state.region).label;
+}
 function pickThree(){
   const sitId = state.sit[state.cat];
   const sit = SITS[state.cat].find(s=>s.id===sitId);
-  const parts = T[sitId][state.tone];
+  const parts = getParts();
   const combos = allCombos(parts).map(c=>c.join('-'));
   let fresh = combos.filter(k=>!state.seen.has(k));
   if(fresh.length < 3){ state.seen.clear(); fresh = combos.filter(k=>!state.shown.some(s=>s.key===k)); }
@@ -586,7 +740,9 @@ function render(){
     </section>
     <section class="block">
       <div class="label"><span>말투</span></div>
-      <div class="tones">${TONES.map(t=>`<button class="tone ${t.id===state.tone?'on':''}" data-tone="${t.id}">${t.label}</button>`).join('')}</div>
+      <div class="tones">${TONES.map(t=>`<button class="tone ${t.id===state.tone?'on':''} ${t.id==='dialect'?'tone-d':''}" data-tone="${t.id}">${t.label}</button>`).join('')}</div>
+      ${state.tone==='dialect' ? `<div class="regions">${REGIONS.map(r=>`<button class="region ${r.id===state.region?'on':''}" data-region="${r.id}">${r.icon} ${r.label}</button>`).join('')}</div>` : ''}
+      ${isSorryDialect() ? `<div class="warn">⚠️ 불만·사과 답글은 정중한 표준어 사용을 권장해요.<br>그래서 이 상황은 정중한 표준어 문구로 보여 드려요.</div>` : ''}
     </section>
     <section class="block">
       <div class="label"><span>추천 문구 3개</span><span>${state.name?'✔ '+esc(state.name)+' 적용 중':'이름 없이 만드는 중'}</span></div>
@@ -633,6 +789,8 @@ $('#tabs').addEventListener('click', e=>{
 $('#main').addEventListener('click', e=>{
   const sit=e.target.closest('[data-sit]');
   if(sit){ state.sit[state.cat]=sit.dataset.sit; state.seen.clear(); pickThree(); saveLast(); render(); return; }
+  const rg=e.target.closest('[data-region]');
+  if(rg){ state.region=rg.dataset.region; state.seen.clear(); pickThree(); saveLast(); render(); return; }
   const tone=e.target.closest('[data-tone]');
   if(tone){ state.tone=tone.dataset.tone; state.seen.clear(); pickThree(); saveLast(); render(); return; }
   if(e.target.closest('#moreBtn')){ pickThree(); render(); return; }
@@ -652,7 +810,7 @@ $('#main').addEventListener('click', e=>{
     else{
       const cat=CATS.find(c=>c.id===state.cat).label;
       const s=SITS[state.cat].find(s=>s.id===state.sit[state.cat]).label;
-      const t=TONES.find(t=>t.id===state.tone).label;
+      const t=toneLabel();
       state.fav.unshift({ text, tag:`${cat} · ${s} · ${t}`, at:Date.now() });
       toast('⭐ 즐겨찾기에 저장했어요');
     }
@@ -687,7 +845,7 @@ function updateEx(){
 function saveName(v){
   state.name=v.trim(); store.set(LS.name, state.name);
   if(state.cat!=='fav'){ state.shown.forEach(o=>{
-    const sitId=state.sit[state.cat], sit=SITS[state.cat].find(s=>s.id===sitId), parts=T[sitId][state.tone];
+    const sitId=state.sit[state.cat], sit=SITS[state.cat].find(s=>s.id===sitId), parts=getParts();
     o.text=fillName(o.key.split('-').map(Number).map((i,p)=>parts[p][i]).join(sit.join));
   }); }
   closeSheet(); render();
@@ -710,5 +868,5 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 if(state.cat!=='fav') pickThree();
 render();
 </script>
-<script src="/v.js" data-v="v1" defer></script>
+<script src="/v.js" data-v="v2" defer></script>
 </body>
