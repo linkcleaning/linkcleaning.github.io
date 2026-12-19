@@ -129,6 +129,17 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .wlive{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:11.5px;font-weight:700;color:#FFC79E}
 .wlive i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live)}
 
+.wrow{position:relative}
+.wrow.ed{padding-left:58px}
+.wdel{position:absolute;left:14px;top:50%;margin-top:-15px;width:30px;height:30px;border-radius:50%;background:#FF4D4D;color:#fff;font-size:22px;font-weight:700;line-height:28px;display:grid;place-items:center}
+.wbtns{display:flex;gap:8px;align-items:center}
+.wbtns button{height:34px;padding:0 14px;border-radius:999px;background:var(--ink2);border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--text)}
+.wbtns .plus{width:34px;padding:0;background:var(--sun);border-color:var(--sun);color:#1A0E05;font-size:19px}
+.pk{padding:0 18px 30px;max-width:640px;width:100%;margin:0 auto}
+.pkrow{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:14px 4px;border-bottom:1px solid var(--line);text-align:left}
+.pkrow b{display:block;font-size:16px}
+.pkrow small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+
 /* 더 많은 세계 창문 */
 .explore{margin:8px 18px 0}
 .exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -244,6 +255,17 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <!-- 내 캠 추가·수정 화면 -->
+<section class="sheet" id="picker" role="dialog" aria-modal="true" aria-label="도시 추가">
+  <div class="ptop">
+    <button class="ic" id="pkClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+    <h2>도시 선택</h2><span style="width:42px"></span>
+  </div>
+  <div class="pk">
+    <div class="search" style="margin:4px 0 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pkQ" type="search" placeholder="도시·나라 이름 (예: 다낭, Paris)" autocomplete="off"></div>
+    <div id="pkList"></div>
+  </div>
+</section>
+
 <section class="sheet" id="editor" role="dialog" aria-modal="true" aria-label="캠 추가">
   <div class="ptop">
     <button class="ic" id="eClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
@@ -261,7 +283,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v7</div>
+<div class="ver">v8</div>
 
 <script>
 /* ==========================================================================
@@ -307,20 +329,105 @@ const EXPLORE = [
   { ico:"🦀", title:"오사카 도톤보리", sub:"글리코 간판 앞 거리", url:YTLIVE("道頓堀 ライブカメラ"), tag:"유튜브 실시간", hue:350 },
   { ico:"🌺", title:"하와이 와이키키", sub:"다이아몬드헤드 해변", url:YTLIVE("Waikiki live cam"), tag:"유튜브 실시간", hue:180 }
 ];
-/* 🕐 세계시계 도시 (cam: 라이브가 있으면 눌러서 바로 재생) */
-const CLOCKS = [
-  { name:"서울", country:"대한민국", tz:"Asia/Seoul", cam:"seoul-hangang" },
-  { name:"도쿄", country:"일본", tz:"Asia/Tokyo", cam:"tokyo-shibuya" },
-  { name:"시드니", country:"호주", tz:"Australia/Sydney", cam:"sydney" },
-  { name:"베이징", country:"중국", tz:"Asia/Shanghai" },
-  { name:"방콕", country:"태국", tz:"Asia/Bangkok" },
-  { name:"두바이", country:"아랍에미리트", tz:"Asia/Dubai" },
-  { name:"파리", country:"프랑스", tz:"Europe/Paris" },
-  { name:"런던", country:"영국", tz:"Europe/London", cam:"london" },
-  { name:"뉴욕", country:"미국", tz:"America/New_York", cam:"nyc-times" },
-  { name:"로스앤젤레스", country:"미국", tz:"America/Los_Angeles" },
-  { name:"호놀룰루", country:"미국 하와이", tz:"Pacific/Honolulu" }
-];
+/* 🕐 세계시계 — 누구나 ＋로 추가할 수 있는 도시 목록 (이름|국가|시간대|영문) */
+const CITY_DB = `서울|대한민국|Asia/Seoul|Seoul
+부산|대한민국|Asia/Seoul|Busan
+제주|대한민국|Asia/Seoul|Jeju
+도쿄|일본|Asia/Tokyo|Tokyo
+오사카|일본|Asia/Tokyo|Osaka
+후쿠오카|일본|Asia/Tokyo|Fukuoka
+삿포로|일본|Asia/Tokyo|Sapporo
+오키나와|일본|Asia/Tokyo|Okinawa
+베이징|중국|Asia/Shanghai|Beijing
+상하이|중국|Asia/Shanghai|Shanghai
+홍콩|홍콩|Asia/Hong_Kong|Hong Kong
+마카오|마카오|Asia/Macau|Macau
+타이베이|대만|Asia/Taipei|Taipei
+울란바토르|몽골|Asia/Ulaanbaatar|Ulaanbaatar
+블라디보스토크|러시아|Asia/Vladivostok|Vladivostok
+마닐라|필리핀|Asia/Manila|Manila
+세부|필리핀|Asia/Manila|Cebu
+방콕|태국|Asia/Bangkok|Bangkok
+치앙마이|태국|Asia/Bangkok|Chiang Mai
+푸껫|태국|Asia/Bangkok|Phuket
+하노이|베트남|Asia/Ho_Chi_Minh|Hanoi
+호찌민|베트남|Asia/Ho_Chi_Minh|Ho Chi Minh
+다낭|베트남|Asia/Ho_Chi_Minh|Da Nang
+나트랑|베트남|Asia/Ho_Chi_Minh|Nha Trang
+프놈펜|캄보디아|Asia/Phnom_Penh|Phnom Penh
+비엔티안|라오스|Asia/Vientiane|Vientiane
+양곤|미얀마|Asia/Yangon|Yangon
+싱가포르|싱가포르|Asia/Singapore|Singapore
+쿠알라룸푸르|말레이시아|Asia/Kuala_Lumpur|Kuala Lumpur
+코타키나발루|말레이시아|Asia/Kuching|Kota Kinabalu
+자카르타|인도네시아|Asia/Jakarta|Jakarta
+발리|인도네시아|Asia/Makassar|Bali
+델리|인도|Asia/Kolkata|Delhi
+뭄바이|인도|Asia/Kolkata|Mumbai
+카트만두|네팔|Asia/Kathmandu|Kathmandu
+두바이|아랍에미리트|Asia/Dubai|Dubai
+도하|카타르|Asia/Qatar|Doha
+이스탄불|튀르키예|Europe/Istanbul|Istanbul
+모스크바|러시아|Europe/Moscow|Moscow
+카이로|이집트|Africa/Cairo|Cairo
+나이로비|케냐|Africa/Nairobi|Nairobi
+요하네스버그|남아프리카공화국|Africa/Johannesburg|Johannesburg
+런던|영국|Europe/London|London
+더블린|아일랜드|Europe/Dublin|Dublin
+파리|프랑스|Europe/Paris|Paris
+로마|이탈리아|Europe/Rome|Rome
+밀라노|이탈리아|Europe/Rome|Milan
+베네치아|이탈리아|Europe/Rome|Venice
+바르셀로나|스페인|Europe/Madrid|Barcelona
+마드리드|스페인|Europe/Madrid|Madrid
+리스본|포르투갈|Europe/Lisbon|Lisbon
+베를린|독일|Europe/Berlin|Berlin
+프랑크푸르트|독일|Europe/Berlin|Frankfurt
+뮌헨|독일|Europe/Berlin|Munich
+암스테르담|네덜란드|Europe/Amsterdam|Amsterdam
+브뤼셀|벨기에|Europe/Brussels|Brussels
+취리히|스위스|Europe/Zurich|Zurich
+빈|오스트리아|Europe/Vienna|Vienna
+프라하|체코|Europe/Prague|Prague
+부다페스트|헝가리|Europe/Budapest|Budapest
+아테네|그리스|Europe/Athens|Athens
+헬싱키|핀란드|Europe/Helsinki|Helsinki
+스톡홀름|스웨덴|Europe/Stockholm|Stockholm
+코펜하겐|덴마크|Europe/Copenhagen|Copenhagen
+오슬로|노르웨이|Europe/Oslo|Oslo
+레이캬비크|아이슬란드|Atlantic/Reykjavik|Reykjavik
+뉴욕|미국|America/New_York|New York
+워싱턴 D.C.|미국|America/New_York|Washington
+보스턴|미국|America/New_York|Boston
+마이애미|미국|America/New_York|Miami
+애틀랜타|미국|America/New_York|Atlanta
+토론토|캐나다|America/Toronto|Toronto
+시카고|미국|America/Chicago|Chicago
+댈러스|미국|America/Chicago|Dallas
+휴스턴|미국|America/Chicago|Houston
+덴버|미국|America/Denver|Denver
+라스베이거스|미국|America/Los_Angeles|Las Vegas
+로스앤젤레스|미국|America/Los_Angeles|Los Angeles
+샌프란시스코|미국|America/Los_Angeles|San Francisco
+시애틀|미국|America/Los_Angeles|Seattle
+밴쿠버|캐나다|America/Vancouver|Vancouver
+앵커리지|미국 알래스카|America/Anchorage|Anchorage
+호놀룰루|미국 하와이|Pacific/Honolulu|Honolulu
+멕시코시티|멕시코|America/Mexico_City|Mexico City
+칸쿤|멕시코|America/Cancun|Cancun
+리마|페루|America/Lima|Lima
+상파울루|브라질|America/Sao_Paulo|Sao Paulo
+부에노스아이레스|아르헨티나|America/Argentina/Buenos_Aires|Buenos Aires
+시드니|호주|Australia/Sydney|Sydney
+멜버른|호주|Australia/Melbourne|Melbourne
+브리즈번|호주|Australia/Brisbane|Brisbane
+골드코스트|호주|Australia/Brisbane|Gold Coast
+퍼스|호주|Australia/Perth|Perth
+오클랜드|뉴질랜드|Pacific/Auckland|Auckland
+괌|미국령|Pacific/Guam|Guam
+사이판|미국령|Pacific/Saipan|Saipan`.split("\n").map(l=>{ const [name,country,tz,en]=l.split("|"); return {name,country,tz,en}; });
+const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드니":"sydney", "런던":"london", "뉴욕":"nyc-times", "제주":"jeju-seongsan" };
+const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
 const TABS = [
@@ -336,6 +443,7 @@ const Store = {
 let favs = new Set(Store.get("favs",[]));
 let mine = Store.get("mine",[]);          // 내 캠 [{id,name,videoId,tz,region,custom:true}]
 let overrides = Store.get("over",{});    // 기본 캠 영상 ID 교체 {camId: videoId}
+let clocks = Store.get("clocks",CLOCK_DEFAULT);
 let state = { tab: Store.get("tab","all"), q:"", hero:null };
 
 /* ── 시간 계산 ── */
@@ -446,22 +554,36 @@ function exploreHTML(){
 }
 function dayKey(tz){ return new Date().toLocaleDateString("en-CA",{timeZone:tz}); }
 function clockHTML(){
-  const seoulKey=dayKey("Asia/Seoul");
-  const rows=[...CLOCKS].sort((a,b)=>(b.tz==="Asia/Seoul")-(a.tz==="Asia/Seoul")||offsetMin(b.tz)-offsetMin(a.tz)).map(c=>{
+  const seoulKey=dayKey("Asia/Seoul"), edit=state.clockEdit;
+  const list=["서울",...clocks.filter(n=>n!=="서울")].map(n=>CITY_DB.find(c=>c.name===n)).filter(Boolean);
+  const rows=list.map(c=>{
     const t=localParts(c.tz), dn=dayNight(t.h), k=dayKey(c.tz);
     const mins=+t.hm.slice(0,2)*60+ +t.hm.slice(3);
     const dl=k===seoulKey?"오늘":(k>seoulKey?"내일":"어제");
-    const cam=c.cam&&Cams.byId(c.cam);
-    const me=c.tz==="Asia/Seoul";
-    return `<button class="wrow${me?" me":""}" ${cam?`data-open="${cam.id}"`:"disabled"}>
+    const cam=CITY_CAM[c.name]&&Cams.byId(CITY_CAM[c.name]);
+    const me=c.name==="서울";
+    return `<div class="wrow${me?" me":""}${edit&&!me?" ed":""}" ${cam&&!edit?`data-open="${cam.id}" role="button" tabindex="0"`:""}>
+      ${edit&&!me?`<button class="wdel" data-delclock="${esc(c.name)}" aria-label="${esc(c.name)} 지우기">−</button>`:""}
       <div class="wtop"><div class="t"><b>${esc(c.name)}${me?" · 여기":""}</b><small>${esc(c.country)} · ${dn.ic} ${dn.t}${me?"":" · "+diffShort(c.tz).replace("서울 ","")}</small></div>
         <div><span class="num" data-tz="${c.tz}">${t.hm}</span><span class="wday">${dl} · ${t.date.replace(/^.*?(\d+일)/,"$1")}</span></div></div>
       <div class="wbar"><i style="left:${(mins/1440*100).toFixed(1)}%"></i></div>
-      ${cam?`<span class="wlive"><i></i>라이브 보기</span>`:""}
-    </button>`;
+      ${cam&&!edit?`<span class="wlive"><i></i>라이브 보기</span>`:""}
+    </div>`;
   }).join("");
-  return `<div class="sec"><b>세계시계</b><span>막대 = 하루 24시간</span></div><div class="wc">${rows}</div>`;
+  return `<div class="sec"><b>세계시계</b><span class="wbtns"><button data-clockedit>${edit?"완료":"편집"}</button><button class="plus" data-clockadd aria-label="도시 추가">＋</button></span></div>
+    <div class="wc">${rows}</div>
+    <p class="exnote" style="margin:14px 18px 0">＋를 눌러 전 세계 ${CITY_DB.length}개 도시 중에서 골라 추가하세요. 막대는 하루 24시간이고, 흰 점이 지금 시각이에요.</p>`;
 }
+const Picker = {
+  open(){ $("#pkQ").value=""; this.draw(); $("#picker").classList.add("on"); setTimeout(()=>$("#pkQ").focus(),250); },
+  close(){ $("#picker").classList.remove("on"); },
+  draw(){
+    const q=$("#pkQ").value.trim().toLowerCase();
+    const list=CITY_DB.filter(c=>c.name!=="서울"&&!clocks.includes(c.name)&&(!q||(c.name+" "+c.country+" "+c.en).toLowerCase().includes(q)));
+    $("#pkList").innerHTML=list.length?list.map(c=>`<button class="pkrow" data-addclock="${esc(c.name)}"><span><b>${esc(c.name)}</b><small>${esc(c.country)} · ${esc(c.en)}</small></span><span class="num" style="font-size:17px">${localParts(c.tz).hm}</span></button>`).join("")
+      :`<div class="empty" style="margin:20px 0">${q?"찾는 도시가 없어요. 영어 이름으로도 검색해 보세요.":"모든 도시를 이미 추가했어요."}</div>`;
+  }
+};
 function render(){
   renderTabs();
   const isClock=state.tab==="clock";
@@ -486,7 +608,7 @@ function tick(){
   document.querySelectorAll("[data-tz]").forEach(e=>{ e.textContent=localParts(e.dataset.tz).hm; });
   $("#seoulNow").textContent=localParts("Asia/Seoul").hm;
   if(Player.cur) Player.info();
-  if(state.tab==="clock"&&!Player.cur) $("#main").innerHTML=clockHTML();
+  if(state.tab==="clock"&&!Player.cur&&!$("#picker").classList.contains("on")) $("#main").innerHTML=clockHTML();
 }
 
 /* ── 플레이어 모듈 (클릭할 때만 유튜브를 불러옴) ── */
@@ -605,6 +727,10 @@ document.addEventListener("click",e=>{
   if(fav){ e.stopPropagation(); toggleFav(fav.dataset.fav); fav.setAttribute("aria-pressed",favs.has(fav.dataset.fav)); if(state.tab==="fav") render(); return; }
   const op=e.target.closest("[data-open]"); if(op){ Player.open(op.dataset.open); return; }
   const tb=e.target.closest("[data-tab]"); if(tb){ state.tab=tb.dataset.tab; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); return; }
+  const dc=e.target.closest("[data-delclock]"); if(dc){ e.stopPropagation(); clocks=clocks.filter(n=>n!==dc.dataset.delclock); Store.set("clocks",clocks); render(); return; }
+  const ac=e.target.closest("[data-addclock]"); if(ac){ clocks.push(ac.dataset.addclock); Store.set("clocks",clocks); Picker.close(); state.clockEdit=false; render(); toast(`${ac.dataset.addclock} 시계를 추가했어요`); setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}),50); return; }
+  if(e.target.closest("[data-clockedit]")){ state.clockEdit=!state.clockEdit; render(); return; }
+  if(e.target.closest("[data-clockadd]")){ Picker.open(); return; }
   if(e.target.closest("[data-add]")){ Editor.open("add"); return; }
   if(e.target.closest("[data-shuffle]")){ const all=Cams.all().filter(c=>c.videoId&&c.id!==state.hero); state.hero=all[Math.floor(Math.random()*all.length)].id; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   const nv=e.target.closest("[data-nav]");
@@ -622,6 +748,8 @@ $("#pShare").onclick=async()=>{
   try{ if(navigator.share) await navigator.share({title:"월드뷰 라이브",text,url}); else { await navigator.clipboard.writeText(text+" "+url); toast("링크를 복사했어요"); } }catch(_){}
 };
 $("#eClose").onclick=()=>Editor.close();
+$("#pkClose").onclick=()=>Picker.close();
+$("#pkQ").addEventListener("input",()=>Picker.draw());
 $("#eForm").onsubmit=e=>Editor.save(e);
 $("#eDel").onclick=()=>Editor.del();
 addEventListener("popstate",()=>{ if(Player.cur&&!(history.state&&history.state.p)) Player.close(true); });
