@@ -164,6 +164,37 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .pin.windy i{animation:none;opacity:0}
 .pin.windy{width:12px;height:12px}
 
+/* 휴대폰: 카드 2칸으로 작게 (스크롤 길이 절반) */
+@media(max-width:619px){
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card{aspect-ratio:3/4.1;border-radius:18px}
+  .card .bg .ph{font-size:30px;top:40px;left:10px}
+  .badge{top:8px;left:8px;padding:4px 8px;font-size:10.5px}
+  .card .fav{top:6px;right:6px;width:34px;height:34px}
+  .card .fav svg{width:17px;height:17px}
+  .glass{left:6px;right:6px;bottom:6px;padding:9px 10px;border-radius:13px}
+  .g1{flex-direction:column;gap:4px}
+  .g1 h3{font-size:13.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+  .g1 .ct{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .g1 .tm{display:flex;align-items:baseline;gap:6px;text-align:left}
+  .g1 .num{font-size:19px}
+  .wx{margin:0;font-size:11px}
+  .gdesc{display:none}
+  .g2{margin-top:6px}
+  .g2 .chip+.chip{display:none}
+  .g2 .chip{height:22px;font-size:10.5px;padding:0 8px}
+}
+
+/* 맨 위로 · 숫자 띠 */
+.totop{position:fixed;right:16px;bottom:calc(86px + var(--safe-b));z-index:40;width:48px;height:48px;border-radius:50%;background:var(--sun);color:#1A0E05;font-size:22px;font-weight:700;box-shadow:0 6px 20px #0008;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.stats{display:flex;gap:8px;margin:12px 18px 0;overflow-x:auto;scrollbar-width:none}
+.stats::-webkit-scrollbar{display:none}
+.st{flex:1;min-width:76px;padding:11px 10px;border-radius:16px;background:var(--ink2);border:1px solid #ffffff12;text-align:center}
+.st b{display:block;font-family:"Space Grotesk",sans-serif;font-size:21px;line-height:1.1}
+.st small{display:block;font-size:11px;color:var(--sub);margin-top:4px;white-space:nowrap}
+@media(min-width:980px){.stats{max-width:1144px;margin-left:auto;margin-right:auto}}
+
 /* 날씨 */
 .wx{display:block;text-align:right;font-size:12px;font-weight:700;color:#DDE4EC;margin-top:5px;white-space:nowrap;font-family:"Space Grotesk","IBM Plex Sans KR",sans-serif}
 .wx:empty{display:none}
@@ -378,8 +409,9 @@ nav.bar button[aria-current=true]{color:var(--sun)}
   </form>
 </section>
 
+<button class="totop" id="toTop" aria-label="맨 위로">↑</button>
 <div class="toast" id="toast"></div>
-<div class="ver">v16</div>
+<div class="ver">v18</div>
 
 <script>
 /* ==========================================================================
@@ -637,7 +669,7 @@ function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); 
 
 /* ── Windy Webcams API v3 모듈 (키 없으면 조용히 쉼) ── */
 const Windy = {
-  pool:{}, cache:{}, status:"", MAX_OFFSET:1000, REFRESH:10*60*1000,   // 이미지 주소는 메모리에만 두고 10분마다 새로 받음 (localStorage 저장 안 함)
+  pool:{}, cache:{}, totals:{}, allTotal:0, status:"", MAX_OFFSET:1000, REFRESH:10*60*1000,   // 이미지 주소는 메모리에만 두고 10분마다 새로 받음 (localStorage 저장 안 함)
   key(){ return (WINDY_API_KEY||Store.get("windyKey","")||"").trim(); },
   CAT:{ city:"city", nature:"landscape", sky:"meteo", rail:"airport", sea:"beach" },   // 테마 → Windy 카테고리 (2026-12 실제 목록 확인)
   // Windy 는 시간대를 안 줄 때가 많아 경도로 대략 계산 (15도 = 1시간, 서머타임은 반영 안 됨)
@@ -664,7 +696,7 @@ const Windy = {
     try{
       const r=await fetch("https://api.windy.com/webcams/api/v3/webcams?"+q,{headers:{"x-windy-api-key":key}});
       if(!r.ok){ this.status=r.status===400&&off?"더 불러올 수 없어요 (최대 1,000개)":r.status===429?"오늘 호출 한도를 다 썼어요":r.status===401||r.status===403?"API 키를 확인해 주세요":"연결 실패 ("+r.status+")"; return []; }
-      const j=await r.json(); const list=(j.webcams||[]).filter(w=>w.status!=="inactive").map(w=>this.conv(w,theme)).filter(c=>c.img);
+      const j=await r.json(); this.totals[q]=j.total||0; const list=(j.webcams||[]).filter(w=>w.status!=="inactive").map(w=>this.conv(w,theme)).filter(c=>c.img);
       await this.enrich(list);
       this.cache[q]={at:Date.now(),list}; this.status="연동됨 · 전 세계 웹캠 사용 중"; return list;
     }catch(e){ this.status="연결 실패 (인터넷 확인)"; return []; }
@@ -678,6 +710,11 @@ const Windy = {
       j.forEach((d,i)=>{ const c=pts[i]; if(!c||!d) return; if(d.timezone){ c.tz=this.safeTz(d.timezone); c.tzOk=1; }
         if(d.current){ const k=Weather.key(c); if(k) Weather.cache[k]={t:d.current.temperature_2m,code:d.current.weather_code,day:d.current.is_day,at:now}; } });
     }catch(e){}
+  },
+  async countAll(){   // 전 세계 Windy 웹캠 전체 수 (1개만 요청해서 total 만 읽음)
+    if(this.allTotal||!this.key()) return this.allTotal;
+    try{ const r=await fetch("https://api.windy.com/webcams/api/v3/webcams?limit=1",{headers:{"x-windy-api-key":this.key()}}); if(r.ok){ const j=await r.json(); this.allTotal=j.total||0; } }catch(e){}
+    return this.allTotal;
   },
   async freshImg(c){   // Windy 이미지 주소는 10분 뒤 만료 → 새 주소 받기
     const key=this.key(); if(!key||!c.windyId) return c.img;
@@ -696,7 +733,8 @@ async function fillWindyTheme(theme,more){
   const seen=new Set(WindyPage.items.map(c=>c.id)); WindyPage.items.push(...list.filter(c=>!seen.has(c.id)));
   const canMore=list.length===step&&WindyPage.offset+step*2<=Windy.MAX_OFFSET;
   const items=WindyPage.items;
-  box.innerHTML=items.length?`<div class="sec"><b>🌐 Windy 전 세계 웹캠</b><span>${items.length}곳</span></div><div class="grid">${items.map(card).join("")}</div>
+  const tot=Object.entries(Windy.totals).find(([k])=>k.includes("categories="+(Windy.CAT[theme]||"city")));
+  box.innerHTML=items.length?`<div class="sec"><b>🌐 Windy 전 세계 웹캠</b><span>${tot&&tot[1]?`전체 ${tot[1].toLocaleString("ko-KR")}곳 중 `:""}${items.length}곳</span></div><div class="grid">${items.map(card).join("")}</div>
     ${canMore?`<div style="text-align:center;margin:14px 18px 0"><button class="btn" data-wmore>＋ Windy 웹캠 더 보기</button></div>`:""}
     <p class="exnote" style="margin:10px 18px 0">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener" style="color:var(--sub)">windy.com</a> · 사진은 10분마다 새 주소로 바뀌어요</p>`
     :`<p class="exnote" style="margin:14px 18px 0">🌐 Windy 웹캠: ${esc(Windy.status||"이 테마에는 아직 결과가 없어요")}</p>`;
@@ -844,6 +882,12 @@ function heroHTML(c){
     </div>
   </section>`;
 }
+function statsHTML(){
+  const all=Cams.all(), yt=all.filter(c=>c.type==="youtube"&&!c.custom).length, sn=all.filter(c=>c.type==="snapshot"&&!c.custom).length, my=all.filter(c=>c.custom).length;
+  const w=Windy.key()?`<div class="st"><b id="wTotal">${Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"…"}</b><small>🌐 Windy</small></div>`:"";
+  if(Windy.key()&&!Windy.allTotal) Windy.countAll().then(n=>{ const e=$("#wTotal"); if(e) e.textContent=n?n.toLocaleString("ko-KR"):"-"; });
+  return `<div class="stats"><div class="st"><b>${yt}</b><small>▶️ 유튜브</small></div><div class="st"><b>${sn}</b><small>📸 스냅샷</small></div><div class="st"><b>${my}</b><small>⭐ 내 캠</small></div>${w}</div>`;
+}
 function exploreHTML(){
   return `<div class="sec"><b>더 많은 세계 창문 보기</b><span>앱 밖에서 열려요</span></div>
   <section class="explore"><div class="exgrid">${EXPLORE.map(x=>`<a class="ex" href="${x.url}" target="_blank" rel="noopener" style="--g:linear-gradient(140deg,hsl(${x.hue} 45% 24%),hsl(${(x.hue+30)%360} 35% 12%))">
@@ -905,7 +949,7 @@ function render(){
           : home||isTheme?"" : "찾는 도시가 없어요. 다른 이름으로 검색해 보세요.";
   }
   const label=home?"지금 열려 있는 창문":TABS.find(x=>x[0]===state.tab)[1];
-  $("#main").innerHTML = (home?heroHTML(hc):"")
+  $("#main").innerHTML = (home?heroHTML(hc)+statsHTML():"")
     + (list.length||empty?`<div class="sec"><b>${label}</b><span>${home?`캠 ${Cams.all().length}곳`:list.length+"곳"}${state.tab==="mine"&&list.length?` · <button data-add style="color:var(--sun);font-weight:700">+ 추가</button>`:""}</span></div>`:"")
     + (empty?`<div class="empty">${empty}</div>`:`<div class="grid">${list.map(card).join("")}</div>`)
     + (isTheme?`<div id="windyBox"></div>`+themeFindHTML(state.tab,list.length):"")
@@ -1099,9 +1143,12 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-shuffle]")){ const all=Cams.all().filter(c=>c.videoId&&c.id!==state.hero); state.hero=all[Math.floor(Math.random()*all.length)].id; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   const nv=e.target.closest("[data-nav]");
   if(nv){ const n=nv.dataset.nav;
-    state.tab=n==="home"?"all":n; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); }
+    const nt=n==="home"?"all":n; if(nt===state.tab&&scrollY>0){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+    state.tab=nt; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); }
 });
 function syncNav(){ const m={all:"home",fav:"fav",mine:"mine",clock:"clock",map:"map"}; document.querySelectorAll("nav.bar [data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===(m[state.tab]||"home"))); }
+addEventListener("scroll",()=>$("#toTop").classList.toggle("on",scrollY>700),{passive:true});
+$("#toTop").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 $("#q").addEventListener("input",e=>{ state.q=e.target.value; render(); });
 $("#pClose").onclick=()=>Player.close();
 $("#pFav").onclick=()=>{ toggleFav(Player.cur.id); $("#pFav").setAttribute("aria-pressed",favs.has(Player.cur.id)); render(); };
