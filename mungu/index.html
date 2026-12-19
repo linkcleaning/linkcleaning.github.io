@@ -79,6 +79,11 @@
   .tones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .tone-d{border-style:dashed;border-color:#E9B27C}
   .tone.tone-d.on{background:var(--point);border-color:var(--point);border-style:solid;color:#fff}
+  .emo{width:100%;height:52px;margin-top:8px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:15px;font-weight:700;color:var(--ink)}
+  .emo b{font-size:13px;padding:5px 11px;border-radius:20px;background:#EEF0F2;color:var(--sub)}
+  .emo.on{border-color:#F3C9A3;background:var(--point-soft)}
+  .emo.on b{background:var(--point);color:#fff}
   .regions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:10px;background:var(--point-soft);border-radius:14px;animation:pop .2s ease}
   .region{height:44px;padding:0 13px;border-radius:22px;background:#fff;border:1.5px solid #F3D3B3;font-size:14.5px;font-weight:700;color:#7A4510;white-space:nowrap}
   .region.on{background:#7A4510;border-color:#7A4510;color:#fff}
@@ -160,7 +165,7 @@
 
 <main class="wrap" id="main"></main>
 
-<div class="wrap"><button class="share" id="shareBtn">📤 다른 사장님께 이 앱 알려 주기</button><footer>모든 설정과 저장 문구는 이 기기에만 보관됩니다 · v1.4<br><a href="privacy.html" style="color:inherit">개인정보처리방침</a></footer></div>
+<div class="wrap"><button class="share" id="shareBtn">📤 다른 사장님께 이 앱 알려 주기</button><footer>모든 설정과 저장 문구는 이 기기에만 보관됩니다 · v1.5<br><a href="privacy.html" style="color:inherit">개인정보처리방침</a></footer></div>
 
 <div class="toast" id="toast"></div>
 <div class="dim" id="dim"></div>
@@ -228,7 +233,7 @@ praise:{
      '⟦{N을} ⟧찾아 주시고 좋은 평가까지 남겨 주셔서 감사합니다.'],
     ['만족스러우셨다니 저희에게 큰 힘이 됩니다.',
      '남겨 주신 말씀 덕분에 더 열심히 해야겠다는 다짐을 하게 됩니다.',
-     '앞으로도 실망시켜 드리지 않도록 늘 같은 마음으로 준비하겠습니다.'],
+     '실망시켜 드리지 않도록 늘 같은 마음으로 준비하겠습니다.'],
     ['다음에도 편하게 찾아 주세요. 감사합니다.',
      '늘 건강하시고 좋은 일만 가득하시길 바랍니다.',
      '또 뵙기를 기다리겠습니다. 감사합니다.']
@@ -742,6 +747,7 @@ const state = {
   cat: CATS.some(c=>c.id===last.cat) ? last.cat : 'review',
   sit: last.sit || {},          // 탭별 마지막 상황
   tone: last.tone || 'polite',
+  emoji: last.emoji !== false,
   region: REGIONS.some(r=>r.id===last.region) ? last.region : 'jeju',
   name: store.get(LS.name, ''),
   fav: store.get(LS.fav, []),
@@ -749,7 +755,7 @@ const state = {
   seen: new Set()               // 이번 상황·말투에서 이미 보여 준 조합
 };
 CATS.forEach(c=>{ if(SITS[c.id] && !SITS[c.id].some(s=>s.id===state.sit[c.id])) state.sit[c.id] = SITS[c.id][0].id; });
-function saveLast(){ store.set(LS.last, { cat:state.cat, sit:state.sit, tone:state.tone, region:state.region }); }
+function saveLast(){ store.set(LS.last, { cat:state.cat, sit:state.sit, tone:state.tone, region:state.region, emoji:state.emoji }); }
 
 /* ---------- 이름·조사 처리 ---------- */
 function hasBatchim(word){
@@ -778,6 +784,28 @@ function allCombos(parts){
   }, [[]]);
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* 이모티콘 켜기·끄기 */
+const EMO = {
+  praise:['⭐','💛','😊','🙏','✨'], photo:['📸','💛','✨','🥰'], revisit:['🙌','💛','😊','🥰'],
+  resv:['📅','😊','🙌','⏰'], thanks:['💐','😊','🙏','💛'], holiday:['🏖️','🙇','😊','🎉'],
+  change:['🙏','📅','😊'], sell:['📦','✨','😊'], nego:['🙏','😊'], appoint:['🤝','😊','📍'], done:['🙌','😊','👋','💛']
+};
+const EMO_RE = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]\uFE0F?(\u200D[\p{Extended_Pictographic}]\uFE0F?)*/gu;
+function stripEmoji(t){ return t.replace(EMO_RE,'').replace(/[ \t]+([.,!?~])/g,'$1').replace(/[ \t]{2,}/g,' ').replace(/[ \t]+\n/g,'\n').replace(/[ \t]+$/gm,'').trim(); }
+function decorate(text, key){
+  const sitId = state.sit[state.cat];
+  if(!state.emoji) return stripEmoji(text);
+  if(sitId==='sorry') return text;                 // 사과에는 따로 붙이지 않음
+  EMO_RE.lastIndex = 0;
+  if(EMO_RE.test(text)){ EMO_RE.lastIndex = 0; return text; }   // 이미 들어 있으면 그대로
+  const pool = EMO[sitId] || ['😊'];
+  let h=0; for(const c of key+state.tone+state.region) h=(h*31+c.charCodeAt(0))>>>0;
+  const lines = text.split('\n');
+  const i = lines.length>1 ? 0 : 0;                 // 첫 줄 끝에 붙이기
+  lines[i] = lines[i] + ' ' + pool[h % pool.length];
+  return lines.join('\n');
+}
 
 /* 지금 고른 상황·말투에 맞는 문구 재료 */
 function isSorryDialect(){ return state.tone==='dialect' && state.sit[state.cat]==='sorry'; }
@@ -814,7 +842,7 @@ function pickThree(){
     state.seen.add(k);
     const idx = k.split('-').map(Number);
     const raw = idx.map((i,p)=>parts[p][i]).join(sit.join);
-    return { key:k, text: fillName(raw) };
+    return { key:k, text: decorate(fillName(raw), k) };
   }).filter(o=>{ if(usedText.has(o.text)) return false; usedText.add(o.text); return true; });
 }
 
@@ -867,6 +895,8 @@ function render(){
       <div class="label"><span>말투</span></div>
       <div class="tones">${TONES.map(t=>`<button class="tone ${t.id===state.tone?'on':''} ${t.id==='dialect'?'tone-d':''}" data-tone="${t.id}">${t.label}</button>`).join('')}</div>
       ${state.tone==='dialect' ? `<div class="regions">${REGIONS.map(r=>`<button class="region ${r.id===state.region?'on':''}" data-region="${r.id}">${r.icon} ${r.label}</button>`).join('')}</div>` : ''}
+      <button class="emo ${state.emoji?'on':''}" id="emoBtn" aria-pressed="${state.emoji}"><span>😊 이모티콘 넣기</span><b>${state.emoji?'켜짐':'꺼짐'}</b></button>
+      ${state.emoji && state.sit[state.cat]==='sorry' ? `<div class="hint" style="margin-top:8px">🙏 사과 답글에는 이모티콘을 따로 붙이지 않아요.</div>` : ''}
       ${isSorryDialect() ? `<div class="warn">⚠️ 불만·사과 답글은 정중한 표준어 사용을 권장해요.<br>그래서 이 상황은 정중한 표준어 문구로 보여 드려요.</div>` : ''}
     </section>
     <section class="block">
@@ -918,6 +948,7 @@ $('#main').addEventListener('click', e=>{
   if(rg){ state.region=rg.dataset.region; state.seen.clear(); pickThree(); saveLast(); render(); return; }
   const tone=e.target.closest('[data-tone]');
   if(tone){ state.tone=tone.dataset.tone; state.seen.clear(); pickThree(); saveLast(); render(); return; }
+  if(e.target.closest('#emoBtn')){ state.emoji=!state.emoji; saveLast(); pickThree(); render(); toast(state.emoji?'😊 이모티콘을 넣을게요':'이모티콘 없이 깔끔하게 만들게요'); return; }
   if(e.target.closest('#moreBtn')){ pickThree(); render(); return; }
 
   const cp=e.target.closest('[data-copy]');
@@ -971,7 +1002,7 @@ function saveName(v){
   state.name=v.trim(); store.set(LS.name, state.name);
   if(state.cat!=='fav'){ state.shown.forEach(o=>{
     const sitId=state.sit[state.cat], sit=SITS[state.cat].find(s=>s.id===sitId), parts=getParts();
-    o.text=fillName(o.key.split('-').map(Number).map((i,p)=>parts[p][i]).join(sit.join));
+    o.text=decorate(fillName(o.key.split('-').map(Number).map((i,p)=>parts[p][i]).join(sit.join)), o.key);
   }); }
   closeSheet(); render();
   toast(state.name ? `'${state.name}' 저장했어요` : '이름 없이 만들게요');
@@ -999,5 +1030,5 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 if(state.cat!=='fav') pickThree();
 render();
 </script>
-<script src="/v.js" data-v="v5" defer></script>
+<script src="/v.js" data-v="v6" defer></script>
 </body>
