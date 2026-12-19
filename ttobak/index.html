@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="약챙김">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
-<link rel="manifest" href="manifest.json?v=2">
+<link rel="manifest" href="manifest.json?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700&display=swap">
@@ -216,6 +216,8 @@
   .toast.show{transform:none}
   @media (prefers-reduced-motion:reduce){.pulse{animation:none}.toast{transition:none}}
 
+  .foot{text-align:center;font-size:.7rem;color:var(--sub);margin:6px 0 20px}
+  .foot a{color:var(--sub)}
   /* ===== 디자인 v5: 따뜻하고 또렷한 시니어 화면 (기능과 무관, 색·글씨만) ===== */
   :root{
     --bg:#F7F5F0; --card:#FFFFFF; --ink:#1E1E1E; --sub:#4A4A4A; --line:#E3DED4;
@@ -329,6 +331,17 @@
     <div class="gap"></div>
     <button class="btn btn-sub" id="typeMemoBtn">⌨️ 글자로 메모 쓰기</button>
   </section>
+
+  <!-- 기록 지키기(백업·복원) -->
+  <section class="card" aria-labelledby="bkTitle">
+    <h2 id="bkTitle"><span class="tag"></span>기록 지키기</h2>
+    <p class="medNote" style="margin:0 0 14px">휴대폰을 바꾸기 전에 기록을 파일로 저장해 두세요. 새 휴대폰에서 불러오면 그대로 돌아와요.</p>
+    <button class="btn btn-sub" id="backupBtn">💾 기록 파일로 저장하기</button>
+    <div class="gap"></div>
+    <button class="btn btn-sub" id="restoreBtn">📂 저장한 기록 불러오기</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+  </section>
+  <p class="foot"><a href="privacy.html">개인정보처리방침</a><br>모든 기록은 이 휴대폰에만 저장됩니다 · v1.0</p>
 
 </main>
 
@@ -541,14 +554,22 @@
   }
 
   /* ---------- 지우기 확인 ---------- */
-  var pendingDel=null;
+  var pendingDel=null, cfDoneMsg=null;
+  function setConfirmText(title,note,no,yes){
+    document.getElementById('cfTitle').textContent=title;
+    document.querySelector('#confirmModal .sheet > p').textContent=note;
+    document.getElementById('cfNo').textContent=no;
+    document.getElementById('cfYes').textContent=yes;
+  }
   function askDelete(desc, fn){
+    setConfirmText('정말 지울까요?','지우면 다시 살릴 수 없어요.','아니요, 그대로 둘게요','네, 지울게요');
     pendingDel=fn; document.getElementById('cfWhat').textContent=desc; openModal('confirmModal');
     setTimeout(function(){ document.getElementById('cfNo').focus(); },50);
   }
   document.getElementById('cfNo').onclick=function(){ pendingDel=null; closeModal('confirmModal'); };
   document.getElementById('cfYes').onclick=function(){
-    if(pendingDel) pendingDel(); pendingDel=null; closeModal('confirmModal'); toast('지웠어요');
+    var msg=cfDoneMsg||'지웠어요'; cfDoneMsg=null;
+    if(pendingDel) pendingDel(); pendingDel=null; closeModal('confirmModal'); toast(msg);
   };
 
   /* ---------- 항목 그리기 ---------- */
@@ -828,6 +849,42 @@
     openModal('smsModal');
   }
 
+  /* ---------- 기록 지키기 (백업·복원) ---------- */
+  document.getElementById('backupBtn').onclick=function(){
+    var data=JSON.stringify({app:'yakchaenggim',savedAt:new Date().toISOString(),db:db},null,1);
+    var name='약챙김-기록-'+todayKey()+'.json';
+    var blob=new Blob([data],{type:'application/json'});
+    try{
+      var f=new File([blob],name,{type:'application/json'});
+      if(navigator.canShare && navigator.canShare({files:[f]})){
+        navigator.share({files:[f],title:'약챙김 기록'}).then(function(){toast('기록을 저장했어요');}).catch(function(){});
+        return;
+      }
+    }catch(e){}
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('기록 파일을 저장했어요');
+  };
+  document.getElementById('restoreBtn').onclick=function(){ document.getElementById('restoreFile').click(); };
+  document.getElementById('restoreFile').onchange=function(){
+    var file=this.files&&this.files[0]; this.value='';
+    if(!file) return;
+    var r=new FileReader();
+    r.onload=function(){
+      var d; try{ d=JSON.parse(r.result); }catch(e){ d=null; }
+      if(!d||d.app!=='yakchaenggim'||!d.db){ toast('약챙김 기록 파일이 아니에요'); return; }
+      var n=(d.db.memos||[]).length, m=(d.db.events||[]).length;
+      setConfirmText('기록을 불러올까요?','지금 휴대폰에 있는 기록은 불러온 기록으로 바뀌어요.','아니요','네, 불러올게요');
+      document.getElementById('cfWhat').textContent='메모 '+n+'개 · 일정 '+m+'개 · 가족 번호 '+((d.db.contacts||[]).length)+'개';
+      cfDoneMsg='기록을 불러왔어요';
+      pendingDel=function(){
+        db=Object.assign({meds:{},events:[],memos:[],big:true,contacts:[]},d.db); save(); applySize(); renderAll();
+      };
+      openModal('confirmModal');
+    };
+    r.readAsText(file);
+  };
+
   /* ---------- 창 열고 닫기 ---------- */
   function openModal(id){ document.getElementById(id).classList.add('open'); }
   function closeModal(id){ document.getElementById(id).classList.remove('open'); }
@@ -846,11 +903,14 @@
   /* ---------- 시작 ---------- */
   function renderAll(){ shownDay=todayKey(); renderDate(); renderMeds(); renderEvents(); renderMemos(); }
   applySize(); renderAll();
+  if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
   // 자정이 지나면 자동으로 새 날로 바뀜
   setInterval(function(){ if(todayKey()!==shownDay) renderAll(); },30000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && todayKey()!==shownDay) renderAll(); });
 })();
 </script>
-<script src="/v.js" data-v="v5" defer></script>
+<script src="/v.js" data-v="v6" defer></script>
 </body>
 </html>
