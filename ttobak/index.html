@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>약챙김 - 큰글씨 복약·메모·가족전화</title>
 <meta name="description" content="큰 글씨로 보는 약 체크·일정·말로 메모 앱">
-<meta name="theme-color" content="#0B5E5B">
+<meta name="theme-color" content="#F7F5F0">
 <!-- 홈 화면 추가(아이폰) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,6 +14,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.json?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
@@ -212,6 +215,73 @@
   }
   .toast.show{transform:none}
   @media (prefers-reduced-motion:reduce){.pulse{animation:none}.toast{transition:none}}
+
+  /* ===== 디자인 v5: 따뜻하고 또렷한 시니어 화면 (기능과 무관, 색·글씨만) ===== */
+  :root{
+    --bg:#F7F5F0; --card:#FFFFFF; --ink:#1E1E1E; --sub:#4A4A4A; --line:#E3DED4;
+    --family:#C8501E;      /* 가족(전화·문자) – 따뜻한 코랄 오렌지 */
+    --family-dk:#9C3B13; --family-soft:#FDEEE6; --family-line:#EBA27F;
+    --ok:#1B7F4B; --ok-soft:#E6F3EC;       /* 약 완료 초록 */
+    --voice:#1565C0; --voice-dk:#0D4A94; --voice-soft:#E8F0FB;   /* 말·소리 파랑 */
+    --gray:#4A4A4A; --calm-red:#A63A32;
+    --shadow:0 1px 2px rgba(30,30,30,.06),0 6px 18px rgba(30,30,30,.07);
+  }
+  body{
+    font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+    font-weight:500;line-height:1.55;letter-spacing:.01em;color:var(--ink);background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  h2,h3,button,.btn,label,.date .md,.date .wd,.med,.med .st,.item .when,.subhead,
+  .person .nm,.person .no,.cRow .n,.sheet h3,.sheet label,.toast,.heard,.smsPreview,.confirm .what{font-weight:700}
+  .item .txt{font-weight:500}
+  .empty,.medNote{font-weight:500;color:var(--sub)}
+  .date .md{letter-spacing:-.01em}
+
+  header{background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(30,30,30,.04)}
+  .date .wd{color:var(--family)}
+  .sizeToggle{border:2px solid var(--ink)}
+  .sizeToggle button{color:var(--ink)}
+  .sizeToggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+  .card{border:1px solid var(--line);box-shadow:var(--shadow);border-radius:24px}
+  .card h2 .tag{background:var(--family)}
+  .item{border:1px solid var(--line);box-shadow:0 1px 3px rgba(30,30,30,.05)}
+  .item .when{color:var(--voice-dk)}
+  .empty,.smsPreview,.confirm .what,.heard{background:#F3F0E9}
+
+  /* 가족 – 코랄 */
+  .callBig{background:var(--family);box-shadow:0 5px 0 var(--family-dk)}
+  .callBig:active{box-shadow:0 2px 0 var(--family-dk)}
+  .person{background:var(--family-soft);border:2px solid var(--family-line)}
+  .person .ph{background:var(--family);color:#fff}
+  .person.sms{background:var(--family-soft);border-color:var(--family-line)}
+  .person.sms .ph{background:var(--family);color:#fff}
+  .smsBtn{background:var(--family-soft);color:var(--family-dk);border:2px solid var(--family-line)}
+  .cRow{border:1px solid var(--line)} .cRow .n{color:var(--family-dk)}
+
+  /* 약 – 초록 완료 */
+  .med{border:2px solid var(--line);box-shadow:0 1px 3px rgba(30,30,30,.05)}
+  .med.done{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 4px 12px rgba(27,127,75,.28)}
+  .med.done .ico{width:2em;height:2em;font-size:1.5rem;color:var(--ok);font-weight:700}
+
+  /* 말·소리 – 파랑 */
+  .micBtn{background:var(--voice);color:#fff;box-shadow:0 5px 0 var(--voice-dk)}
+  .micBtn:active{box-shadow:0 2px 0 var(--voice-dk)}
+  .micBar{background:linear-gradient(to top,var(--bg) 75%,rgba(247,245,240,0))}
+  .btn-say{background:var(--voice-soft);color:var(--voice-dk);border:2px solid var(--voice)}
+  .btn-say.on{background:var(--voice);color:#fff}
+  .btn-orange{background:var(--voice);color:#fff}
+  .pulse{background:var(--voice);color:#fff;animation-name:pBlue}
+  @keyframes pBlue{0%,100%{box-shadow:0 0 0 0 rgba(21,101,192,.45)}50%{box-shadow:0 0 0 26px rgba(21,101,192,0)}}
+
+  /* 저장·확인 / 닫기·취소 / 지우기 */
+  .btn-main{background:var(--ink);color:#fff}
+  .btn-sub{background:#fff;color:var(--gray);border:2px solid #8A8A8A}
+  .btn-del{background:#fff;color:var(--calm-red);border:2px solid #D7A39E}
+  .btn-danger{background:var(--calm-red);color:#fff}
+  .sheet input,.sheet textarea{border:2px solid #8A8A8A;font-weight:500}
+  .sheet input:focus,.sheet textarea:focus{outline:3px solid var(--voice);outline-offset:1px;border-color:var(--voice)}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--voice);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -619,6 +689,10 @@
         toast('마이크를 쓸 수 없어요. 글자로 적어 주세요'); onFail();
       } else if(ev.error==='no-speech'){
         cancelled=true; closeModal('listenModal'); toast('말소리가 안 들렸어요. 다시 눌러 주세요');
+      } else if(ev.error!=='aborted'){
+        // 인터넷 끊김·언어 미지원 등 → 글자로 적기로 넘어감
+        cancelled=true; closeModal('listenModal');
+        toast('지금은 말로 적기가 안 돼요. 글자로 적어 주세요'); onFail();
       }
     };
     rec.onend=function(){
@@ -629,6 +703,14 @@
       else if(!gotResult) toast('말소리가 안 들렸어요. 다시 눌러 주세요');
     };
     try{ rec.start(); }catch(e){ closeModal('listenModal'); onFail(); }
+    // 12초 동안 아무 소리도 못 받으면 저절로 닫힘(멈춤 방지)
+    var myRec=rec;
+    setTimeout(function(){
+      if(rec===myRec && !gotResult && document.getElementById('listenModal').classList.contains('open')){
+        cancelled=true; try{rec.abort();}catch(e){} closeModal('listenModal');
+        toast('말소리가 안 들렸어요. 다시 눌러 주세요');
+      }
+    },12000);
   }
   document.getElementById('listenStop').onclick=function(){ if(rec) try{rec.stop();}catch(e){} };
   document.getElementById('listenCancel').onclick=function(){
@@ -769,6 +851,6 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && todayKey()!==shownDay) renderAll(); });
 })();
 </script>
-<script src="/v.js" data-v="v4" defer></script>
+<script src="/v.js" data-v="v5" defer></script>
 </body>
 </html>
