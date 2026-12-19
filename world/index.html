@@ -112,6 +112,23 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .fav[aria-pressed=true]{background:#FF8A3D33!important}
 .fav[aria-pressed=true] path{fill:var(--sun);stroke:var(--sun)}
 
+/* 세계시계 */
+.wc{padding:0 18px;display:grid;gap:10px}
+@media(min-width:620px){.wc{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.wc{max-width:1180px;margin:0 auto;grid-template-columns:repeat(3,1fr)}}
+.wrow{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#1A2029,#12161D);border:1px solid #ffffff12}
+.wrow.me{background:radial-gradient(120% 160% at 100% 0%,#FF8A3D30,transparent 60%),linear-gradient(135deg,#1F2630,#14181F);border-color:#FF8A3D44}
+.wtop{display:flex;align-items:flex-end;gap:10px}
+.wtop .t{flex:1;min-width:0}
+.wtop b{display:block;font-size:17px;letter-spacing:-.02em}
+.wtop small{display:block;font-size:12px;color:var(--sub);margin-top:3px}
+.wtop .num{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.wday{display:block;text-align:right;font-size:11.5px;color:var(--sub);margin-top:4px}
+.wbar{position:relative;height:6px;border-radius:99px;margin:12px 0 2px;background:linear-gradient(90deg,#1E2546 0%,#2A3260 18%,#FF9B5C 26%,#7FB3E6 40%,#9CC8F0 52%,#7FB3E6 64%,#FF8A3D 75%,#2A3260 84%,#1E2546 100%)}
+.wbar i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #0E1116,0 0 12px #fff8}
+.wlive{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:11.5px;font-weight:700;color:#FFC79E}
+.wlive i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live)}
+
 /* 더 많은 세계 창문 */
 .explore{margin:8px 18px 0}
 .exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -189,7 +206,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 <nav class="bar" aria-label="메뉴">
   <button data-nav="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>둘러보기</button>
   <button data-nav="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>즐겨찾기</button>
-  <button data-nav="random"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>오늘의 창문</button>
+  <button data-nav="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>세계시계</button>
   <button data-nav="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>내 캠</button>
 </nav>
 
@@ -244,7 +261,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v6</div>
+<div class="ver">v7</div>
 
 <script>
 /* ==========================================================================
@@ -289,6 +306,20 @@ const EXPLORE = [
   { ico:"⛰️", title:"제주 한라산", sub:"백록담·윗세오름", url:YTLIVE("한라산 실시간"), tag:"유튜브 실시간", hue:150 },
   { ico:"🦀", title:"오사카 도톤보리", sub:"글리코 간판 앞 거리", url:YTLIVE("道頓堀 ライブカメラ"), tag:"유튜브 실시간", hue:350 },
   { ico:"🌺", title:"하와이 와이키키", sub:"다이아몬드헤드 해변", url:YTLIVE("Waikiki live cam"), tag:"유튜브 실시간", hue:180 }
+];
+/* 🕐 세계시계 도시 (cam: 라이브가 있으면 눌러서 바로 재생) */
+const CLOCKS = [
+  { name:"서울", country:"대한민국", tz:"Asia/Seoul", cam:"seoul-hangang" },
+  { name:"도쿄", country:"일본", tz:"Asia/Tokyo", cam:"tokyo-shibuya" },
+  { name:"시드니", country:"호주", tz:"Australia/Sydney", cam:"sydney" },
+  { name:"베이징", country:"중국", tz:"Asia/Shanghai" },
+  { name:"방콕", country:"태국", tz:"Asia/Bangkok" },
+  { name:"두바이", country:"아랍에미리트", tz:"Asia/Dubai" },
+  { name:"파리", country:"프랑스", tz:"Europe/Paris" },
+  { name:"런던", country:"영국", tz:"Europe/London", cam:"london" },
+  { name:"뉴욕", country:"미국", tz:"America/New_York", cam:"nyc-times" },
+  { name:"로스앤젤레스", country:"미국", tz:"America/Los_Angeles" },
+  { name:"호놀룰루", country:"미국 하와이", tz:"Pacific/Honolulu" }
 ];
 /* ===================== 데이터 영역 끝 ===================== */
 
@@ -413,8 +444,29 @@ function exploreHTML(){
       <span class="go">${x.tag} ↗</span><span class="ico">${x.ico}</span><span><b>${x.title}</b><small>${x.sub}</small></span></a>`).join("")}</div>
     <p class="exnote">유튜브가 앱 안 재생을 막아 둔 명소는 공식 웹캠 사이트나 유튜브 실시간 검색으로 연결해 드려요. 마음에 드는 라이브를 찾으면 '내 캠'에 추가해 앱 안에서 볼 수 있어요.</p></section>`;
 }
+function dayKey(tz){ return new Date().toLocaleDateString("en-CA",{timeZone:tz}); }
+function clockHTML(){
+  const seoulKey=dayKey("Asia/Seoul");
+  const rows=[...CLOCKS].sort((a,b)=>(b.tz==="Asia/Seoul")-(a.tz==="Asia/Seoul")||offsetMin(b.tz)-offsetMin(a.tz)).map(c=>{
+    const t=localParts(c.tz), dn=dayNight(t.h), k=dayKey(c.tz);
+    const mins=+t.hm.slice(0,2)*60+ +t.hm.slice(3);
+    const dl=k===seoulKey?"오늘":(k>seoulKey?"내일":"어제");
+    const cam=c.cam&&Cams.byId(c.cam);
+    const me=c.tz==="Asia/Seoul";
+    return `<button class="wrow${me?" me":""}" ${cam?`data-open="${cam.id}"`:"disabled"}>
+      <div class="wtop"><div class="t"><b>${esc(c.name)}${me?" · 여기":""}</b><small>${esc(c.country)} · ${dn.ic} ${dn.t}${me?"":" · "+diffShort(c.tz).replace("서울 ","")}</small></div>
+        <div><span class="num" data-tz="${c.tz}">${t.hm}</span><span class="wday">${dl} · ${t.date.replace(/^.*?(\d+일)/,"$1")}</span></div></div>
+      <div class="wbar"><i style="left:${(mins/1440*100).toFixed(1)}%"></i></div>
+      ${cam?`<span class="wlive"><i></i>라이브 보기</span>`:""}
+    </button>`;
+  }).join("");
+  return `<div class="sec"><b>세계시계</b><span>막대 = 하루 24시간</span></div><div class="wc">${rows}</div>`;
+}
 function render(){
   renderTabs();
+  const isClock=state.tab==="clock";
+  $("#tabs").hidden=isClock; $(".search").hidden=isClock;
+  if(isClock){ $("#main").innerHTML=clockHTML(); return; }
   const home=state.tab==="all"&&!state.q;
   const hc=home?heroCam():null;
   let list=Cams.filtered(); if(hc) list=list.filter(c=>c.id!==hc.id);
@@ -434,6 +486,7 @@ function tick(){
   document.querySelectorAll("[data-tz]").forEach(e=>{ e.textContent=localParts(e.dataset.tz).hm; });
   $("#seoulNow").textContent=localParts("Asia/Seoul").hm;
   if(Player.cur) Player.info();
+  if(state.tab==="clock"&&!Player.cur) $("#main").innerHTML=clockHTML();
 }
 
 /* ── 플레이어 모듈 (클릭할 때만 유튜브를 불러옴) ── */
@@ -556,10 +609,9 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-shuffle]")){ const all=Cams.all().filter(c=>c.videoId&&c.id!==state.hero); state.hero=all[Math.floor(Math.random()*all.length)].id; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   const nv=e.target.closest("[data-nav]");
   if(nv){ const n=nv.dataset.nav;
-    if(n==="random"){ randomCam(); return; }
     state.tab=n==="home"?"all":n; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); }
 });
-function syncNav(){ const m={all:"home",fav:"fav",mine:"mine"}; document.querySelectorAll("nav.bar [data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===(m[state.tab]||"home"))); }
+function syncNav(){ const m={all:"home",fav:"fav",mine:"mine",clock:"clock"}; document.querySelectorAll("nav.bar [data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===(m[state.tab]||"home"))); }
 $("#q").addEventListener("input",e=>{ state.q=e.target.value; render(); });
 $("#pClose").onclick=()=>Player.close();
 $("#pFav").onclick=()=>{ toggleFav(Player.cur.id); $("#pFav").setAttribute("aria-pressed",favs.has(Player.cur.id)); render(); };

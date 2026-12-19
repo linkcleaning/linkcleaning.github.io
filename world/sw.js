@@ -1,5 +1,5 @@
 /* 월드뷰 라이브 서비스워커 — 앱 화면은 오프라인에서도 열리고, 유튜브 영상은 캐시하지 않음 */
-const VER = "worldview-v6";
+const VER = "worldview-v7";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
