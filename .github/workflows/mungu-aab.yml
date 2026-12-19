@@ -1,0 +1,46 @@
+name: Build 1초문구 Android AAB (unsigned)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/mungu/twa-manifest.json'
+      - '.github/workflows/mungu-aab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Generate TWA project with Bubblewrap
+        run: |
+          npm i -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          mkdir -p /tmp/twa && cp android/mungu/twa-manifest.json /tmp/twa/
+          cd /tmp/twa
+          yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json 2>&1 | tee update.log || true
+          ls -la
+      - name: Build unsigned AAB
+        working-directory: /tmp/twa
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease 2>&1 | tail -40
+          ls -la app/build/outputs/bundle/release/
+      - name: Commit unsigned AAB (서명은 따로)
+        run: |
+          mkdir -p android/mungu/out
+          cp /tmp/twa/app/build/outputs/bundle/release/*.aab android/mungu/out/mungu-unsigned.aab
+          echo "run ${{ github.run_number }} $(date -u)" > android/mungu/out/BUILD.txt
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add android/mungu/out
+          git commit -m "1초문구 AAB 빌드 (unsigned) #${{ github.run_number }} [skip ci]"
+          git pull --rebase origin main && git push
