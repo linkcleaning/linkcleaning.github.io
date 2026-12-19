@@ -379,7 +379,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v15</div>
+<div class="ver">v16</div>
 
 <script>
 /* ==========================================================================
@@ -665,8 +665,19 @@ const Windy = {
       const r=await fetch("https://api.windy.com/webcams/api/v3/webcams?"+q,{headers:{"x-windy-api-key":key}});
       if(!r.ok){ this.status=r.status===400&&off?"더 불러올 수 없어요 (최대 1,000개)":r.status===429?"오늘 호출 한도를 다 썼어요":r.status===401||r.status===403?"API 키를 확인해 주세요":"연결 실패 ("+r.status+")"; return []; }
       const j=await r.json(); const list=(j.webcams||[]).filter(w=>w.status!=="inactive").map(w=>this.conv(w,theme)).filter(c=>c.img);
+      await this.enrich(list);
       this.cache[q]={at:Date.now(),list}; this.status="연동됨 · 전 세계 웹캠 사용 중"; return list;
     }catch(e){ this.status="연결 실패 (인터넷 확인)"; return []; }
+  },
+  // Open-Meteo 한 번 호출로 웹캠들의 정확한 시간대 + 현재 날씨를 함께 받음 (실패하면 경도 추정 시간 유지)
+  async enrich(list){
+    const pts=list.filter(c=>typeof c.lat==="number"&&!c.tzOk); if(!pts.length) return;
+    try{
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(c=>c.lat.toFixed(3)).join(",")}&longitude=${pts.map(c=>c.lng.toFixed(3)).join(",")}&current=temperature_2m,weather_code,is_day&timezone=auto`);
+      if(!r.ok) return; let j=await r.json(); if(!Array.isArray(j)) j=[j]; const now=Date.now();
+      j.forEach((d,i)=>{ const c=pts[i]; if(!c||!d) return; if(d.timezone){ c.tz=this.safeTz(d.timezone); c.tzOk=1; }
+        if(d.current){ const k=Weather.key(c); if(k) Weather.cache[k]={t:d.current.temperature_2m,code:d.current.weather_code,day:d.current.is_day,at:now}; } });
+    }catch(e){}
   },
   async freshImg(c){   // Windy 이미지 주소는 10분 뒤 만료 → 새 주소 받기
     const key=this.key(); if(!key||!c.windyId) return c.img;
