@@ -427,7 +427,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 
 <button class="totop" id="toTop" aria-label="맨 위로">↑</button>
 <div class="toast" id="toast"></div>
-<div class="ver">v20</div>
+<div class="ver">v21</div>
 
 <script>
 /* ==========================================================================
@@ -721,7 +721,8 @@ const Windy = {
       const r=await fetch("https://api.windy.com/webcams/api/v3/webcams?"+q,{headers:{"x-windy-api-key":key}});
       if(!r.ok){ this.status=r.status===400&&off?"더 불러올 수 없어요 (최대 1,000개)":r.status===429?"오늘 호출 한도를 다 썼어요":r.status===401||r.status===403?"API 키를 확인해 주세요":"연결 실패 ("+r.status+")"; return []; }
       const j=await r.json(); this.totals[q]=j.total||0; if(!p.categories&&!p.bbox&&j.total) this.allTotal=j.total; const list=(j.webcams||[]).filter(w=>w.status!=="inactive").map(w=>this.conv(w,theme)).filter(c=>c.img); list.total=j.total||0;
-      await this.enrich(list);
+      // 시간대·날씨는 화면을 먼저 보여 준 뒤 뒤에서 받아 다시 그림 (기다리지 않음)
+      this.enrich(list).then(()=>{ if(state.tab==="windy"&&!Player.cur) WExp.draw(); });
       this.cache[q]={at:Date.now(),list}; this.status="연동됨 · 전 세계 웹캠 사용 중"; return list;
     }catch(e){ this.status="연결 실패 (인터넷 확인)"; return []; }
   },
@@ -982,7 +983,7 @@ function heroHTML(c){
 function statsHTML(){
   const all=Cams.all(), yt=all.filter(c=>c.type==="youtube"&&!c.custom).length, sn=all.filter(c=>c.type==="snapshot"&&!c.custom).length, my=all.filter(c=>c.custom).length;
   const w=Windy.key()?`<div class="st" role="button" data-tab="windy"><b id="wTotal">${Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"…"}</b><small>🌐 전 세계 ›</small></div>`:"";
-  if(Windy.key()&&!Windy.allTotal) Windy.countAll().then(n=>{ const e=$("#wTotal"); if(e) e.textContent=n?n.toLocaleString("ko-KR"):"-"; });
+  if(Windy.key()&&!Windy.allTotal) Windy.countAll().then(n=>{ const e=$("#wTotal"); if(e) e.textContent=n?n.toLocaleString("ko-KR"):"-"; const r=$("[data-wrand-all] small"); if(r&&n) r.textContent=`전 세계 ${n.toLocaleString("ko-KR")}곳 웹캠 중 한 곳으로 바로 떠나요`; });
   return `<div class="stats"><div class="st" role="button" data-tab="t-youtube"><b>${yt}</b><small>▶️ 유튜브 ›</small></div><div class="st" role="button" data-tab="t-snapshot"><b>${sn}</b><small>📸 스냅샷 ›</small></div><div class="st" role="button" data-tab="mine"><b>${my}</b><small>⭐ 내 캠 ›</small></div>${w}</div>`;
 }
 function exploreHTML(){
