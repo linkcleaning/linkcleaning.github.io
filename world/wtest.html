@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><title>wtest</title><pre id="o">loading</pre><script>
+const K='SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5',H={headers:{"x-windy-api-key":K}},B="https://api.windy.com/webcams/api/v3/";
+(async()=>{let out="";
+for(const u of ["categories?lang=en","webcams?limit=2&include=location,images,urls&categories=city","webcams?limit=2&include=location&bbox=38,128,33,125"]){
+ try{const r=await fetch(B+u,H);const t=await r.text();out+="## "+u+" -> "+r.status+"\n"+t.slice(0,1400)+"\n\n";}catch(e){out+="## "+u+" ERR "+e+"\n";}}
+document.getElementById("o").textContent=out;})();</script>
