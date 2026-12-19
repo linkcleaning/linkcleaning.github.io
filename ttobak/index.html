@@ -218,6 +218,12 @@
 
   .foot{text-align:center;font-size:.7rem;color:var(--sub);margin:6px 0 20px}
   .foot a{color:var(--sub)}
+  .alRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .alRow:first-child{border-top:none}
+  .alRow .nm{flex:1;font-weight:700;font-size:1rem}
+  .alRow input[type=time]{min-height:var(--tap);font-size:1rem;border:2px solid #8A8A8A;border-radius:14px;padding:0 8px;background:#fff;max-width:9.5em}
+  .alSw{min-height:var(--tap);min-width:4.6em;border-radius:14px;font-weight:700;border:2px solid #8A8A8A;background:#fff;color:#4A4A4A}
+  .alSw.on{background:#1B7F4B;border-color:#1B7F4B;color:#fff}
   /* ===== 디자인 v5: 따뜻하고 또렷한 시니어 화면 (기능과 무관, 색·글씨만) ===== */
   :root{
     --bg:#F7F5F0; --card:#FFFFFF; --ink:#1E1E1E; --sub:#4A4A4A; --line:#E3DED4;
@@ -322,6 +328,13 @@
     <button class="btn btn-sub" id="addEventBtn">＋ 일정 넣기 (병원·모임)</button>
     <div class="gap"></div>
     <button class="btn btn-say" id="readTodayBtn" style="width:100%">🔊 오늘 하루 소리로 듣기</button>
+  </section>
+
+  <!-- 약 먹을 시간 알림 -->
+  <section class="card" aria-labelledby="alTitle">
+    <h2 id="alTitle"><span class="tag"></span>약 먹을 시간 알림</h2>
+    <div id="alarmRows"></div>
+    <p class="medNote" id="alarmNote" style="margin:12px 0 0"></p>
   </section>
 
   <!-- 메모 -->
@@ -454,7 +467,7 @@
 
   /* ---------- 저장소 ---------- */
   var KEY = 'ttobak-alimi-v1';
-  var db = { meds:{}, events:[], memos:[], big:true, contacts:[] };
+  var db = { meds:{}, events:[], memos:[], big:true, contacts:[], alarms:{m:{on:false,t:'08:00'},l:{on:false,t:'12:30'},e:{on:false,t:'18:30'}} };
   try { var raw = localStorage.getItem(KEY); if (raw) db = Object.assign(db, JSON.parse(raw)); } catch(e){}
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast('저장 공간이 부족해요'); } }
 
@@ -683,7 +696,34 @@
   var rec=null, finalText='', cancelled=false, gotResult=false, onDoneCb=null;
   var $heard=document.getElementById('heard');
 
+  function nativeListen(P,onDone,onFail){
+    if(synth) synth.cancel();
+    var text='', done=false, timer=null, subs=[];
+    cancelled=false;
+    function finish(){
+      if(done) return; done=true; clearTimeout(timer);
+      subs.forEach(function(h){ try{ h.remove(); }catch(e){} });
+      closeModal('listenModal');
+      if(cancelled) return;
+      if(text.trim()) onDone(text.trim()); else toast('말소리가 안 들렸어요. 다시 눌러 주세요');
+    }
+    window.__nativeStop=function(cancel){ if(cancel) cancelled=true; P.stop().catch(function(){}); setTimeout(finish,700); };
+    P.requestPermissions().then(function(r){
+      if(r&&r.speechRecognition&&r.speechRecognition!=='granted'){ toast('설정에서 마이크·음성 인식을 허용해 주세요'); onFail(); return; }
+      $heard.textContent='…'; openModal('listenModal');
+      Promise.all([
+        P.addListener('partialResults',function(d){ if(d&&d.matches&&d.matches[0]){ text=d.matches[0]; $heard.textContent=text; } }),
+        P.addListener('listeningState',function(d){ if(d&&d.status==='stopped') setTimeout(finish,400); })
+      ]).then(function(h){ subs=h; });
+      P.start({language:'ko-KR',maxResults:1,partialResults:true,popup:false}).catch(function(){ closeModal('listenModal'); onFail(); });
+      timer=setTimeout(function(){ if(!text) window.__nativeStop(false); },12000);
+    }).catch(function(){ onFail(); });
+  }
+
   function listen(onDone, onFail){
+    var NSR=plug('SpeechRecognition');
+    if(NSR){ window.__nativeStop=null; nativeListen(NSR,onDone,onFail); return; }
+    window.__nativeStop=null;
     if(!SR){ onFail(); return; }
     if(synth) synth.cancel();
     try{
@@ -733,9 +773,9 @@
       }
     },12000);
   }
-  document.getElementById('listenStop').onclick=function(){ if(rec) try{rec.stop();}catch(e){} };
+  document.getElementById('listenStop').onclick=function(){ if(window.__nativeStop){ window.__nativeStop(false); return; } if(rec) try{rec.stop();}catch(e){} };
   document.getElementById('listenCancel').onclick=function(){
-    cancelled=true; if(rec) try{rec.abort();}catch(e){} closeModal('listenModal');
+    cancelled=true; if(window.__nativeStop){ window.__nativeStop(true); closeModal('listenModal'); return; } if(rec) try{rec.abort();}catch(e){} closeModal('listenModal');
   };
 
   /* ---------- 가족 전화 ---------- */
@@ -853,6 +893,13 @@
   document.getElementById('backupBtn').onclick=function(){
     var data=JSON.stringify({app:'yakchaenggim',savedAt:new Date().toISOString(),db:db},null,1);
     var name='약챙김-기록-'+todayKey()+'.json';
+    var FS=plug('Filesystem'), SH=plug('Share');
+    if(FS&&SH){
+      FS.writeFile({path:name,data:data,directory:'CACHE',encoding:'utf8'}).then(function(r){
+        return SH.share({title:'약챙김 기록',files:[r.uri]});
+      }).then(function(){ toast('기록을 저장했어요'); }).catch(function(e){ if(!/cancel/i.test(String(e&&e.message))) toast('저장하지 못했어요'); });
+      return;
+    }
     var blob=new Blob([data],{type:'application/json'});
     try{
       var f=new File([blob],name,{type:'application/json'});
@@ -878,12 +925,57 @@
       document.getElementById('cfWhat').textContent='메모 '+n+'개 · 일정 '+m+'개 · 가족 번호 '+((d.db.contacts||[]).length)+'개';
       cfDoneMsg='기록을 불러왔어요';
       pendingDel=function(){
-        db=Object.assign({meds:{},events:[],memos:[],big:true,contacts:[]},d.db); save(); applySize(); renderAll();
+        db=Object.assign({meds:{},events:[],memos:[],big:true,contacts:[]},d.db); save(); applySize(); renderAll(); scheduleAlarms(false);
       };
       openModal('confirmModal');
     };
     r.readAsText(file);
   };
+
+  /* ---------- 앱(아이폰·안드로이드) 기능 ---------- */
+  var CAP=window.Capacitor, NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+  function plug(n){ return NATIVE&&CAP.Plugins&&CAP.Plugins[n]?CAP.Plugins[n]:null; }
+
+  /* ---------- 약 먹을 시간 알림 ---------- */
+  var AL_ID={m:101,l:102,e:103};
+  function ensureAlarms(){
+    if(!db.alarms) db.alarms={};
+    [['m','08:00'],['l','12:30'],['e','18:30']].forEach(function(x){ if(!db.alarms[x[0]]) db.alarms[x[0]]={on:false,t:x[1]}; });
+  }
+  function renderAlarms(){
+    ensureAlarms();
+    var box=document.getElementById('alarmRows'); box.innerHTML='';
+    MEDS.forEach(function(m){
+      var a=db.alarms[m.k];
+      var row=document.createElement('div'); row.className='alRow';
+      row.innerHTML='<span class="nm">'+m.ico+' '+m.lbl+'</span>'+
+        '<input type="time" value="'+a.t+'" aria-label="'+m.lbl+' 알림 시간">'+
+        '<button class="alSw'+(a.on?' on':'')+'" aria-pressed="'+(a.on?'true':'false')+'">'+(a.on?'켜짐':'꺼짐')+'</button>';
+      var tm=row.querySelector('input'), sw=row.querySelector('button');
+      tm.onchange=function(){ if(!tm.value) return; a.t=tm.value; save(); scheduleAlarms(true); };
+      sw.onclick=function(){ a.on=!a.on; save(); renderAlarms(); scheduleAlarms(true); };
+      box.appendChild(row);
+    });
+    document.getElementById('alarmNote').textContent = NATIVE
+      ? '켜 둔 시간마다 휴대폰 알림으로 알려 드려요. 앱을 닫아 두어도 울려요.'
+      : '알림은 스토어에서 받은 약챙김 앱에서 울려요. 여기서는 시간만 저장돼요.';
+  }
+  function scheduleAlarms(showToast){
+    var LN=plug('LocalNotifications'); if(!LN) return;
+    ensureAlarms();
+    var want=MEDS.filter(function(m){return db.alarms[m.k].on;});
+    Promise.resolve(want.length?LN.requestPermissions():{display:'granted'}).then(function(p){
+      return LN.cancel({notifications:[{id:101},{id:102},{id:103}]}).catch(function(){}).then(function(){ return p; });
+    }).then(function(p){
+      if(!want.length){ if(showToast) toast('알림을 껐어요'); return; }
+      if(p&&p.display&&p.display!=='granted'){ toast('설정에서 약챙김 알림을 허용해 주세요'); return; }
+      return LN.schedule({notifications:want.map(function(m){
+        var t=db.alarms[m.k].t.split(':');
+        return {id:AL_ID[m.k], title:'약챙김 💊', body:m.lbl+' 드실 시간이에요. 드시고 앱에서 눌러 주세요.',
+          schedule:{on:{hour:+t[0],minute:+t[1]},allowWhileIdle:true}};
+      })}).then(function(){ if(showToast) toast('알림을 맞췄어요 ⏰'); });
+    }).catch(function(){ if(showToast) toast('알림을 맞추지 못했어요'); });
+  }
 
   /* ---------- 창 열고 닫기 ---------- */
   function openModal(id){ document.getElementById(id).classList.add('open'); }
@@ -901,8 +993,8 @@
   }
 
   /* ---------- 시작 ---------- */
-  function renderAll(){ shownDay=todayKey(); renderDate(); renderMeds(); renderEvents(); renderMemos(); }
-  applySize(); renderAll();
+  function renderAll(){ shownDay=todayKey(); renderDate(); renderMeds(); renderEvents(); renderMemos(); renderAlarms(); }
+  applySize(); renderAll(); scheduleAlarms(false);
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
     window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   }
@@ -911,6 +1003,6 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && todayKey()!==shownDay) renderAll(); });
 })();
 </script>
-<script src="/v.js" data-v="v6" defer></script>
+<script src="/v.js" data-v="v7" defer></script>
 </body>
 </html>
