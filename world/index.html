@@ -52,6 +52,20 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .search{margin-top:12px;display:flex;align-items:center;gap:8px;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:0 12px}
 .search input{flex:1;background:none;border:0;outline:0;height:44px;font-size:15px}
 .search svg{flex:none;opacity:.6}
+.seg{display:flex;gap:4px;margin:12px 0 0;padding:4px;border-radius:16px;background:var(--ink2);border:1px solid var(--line)}
+.seg button{flex:1;height:38px;border-radius:12px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--sun);color:#1A1206;box-shadow:0 4px 14px #ff8a3d40}
+.seg button small{font-weight:600;font-size:11px;opacity:.75;margin-left:3px}
+.wtop2{margin:16px 18px 0}
+.wrand{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;text-align:left;background:linear-gradient(120deg,#5B3DF5,#B14CE0 55%,#FF8A3D);color:#fff;box-shadow:0 10px 30px #7a4cf04d}
+.wrand .dice{font-size:30px;line-height:1}.wrand b{display:block;font-size:16.5px}.wrand small{display:block;font-size:12.5px;opacity:.88;margin-top:2px}
+.wrand:active{transform:scale(.98)}.wrand[disabled]{opacity:.7}
+.wrow2{display:flex;gap:6px;overflow-x:auto;margin:12px -18px 0;padding:0 18px 2px;scrollbar-width:none}.wrow2::-webkit-scrollbar{display:none}
+.wrow2 .lbl{flex:none;align-self:center;font-size:11.5px;color:var(--sub);margin-right:2px}
+.wrow2 .sep{flex:none;width:1px;background:var(--line);margin:4px 4px}
+.wplace{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 12px;border-radius:999px;background:#5B3DF526;border:1px solid #8b74ff66;font-size:13px}
+.wplace button{color:var(--sub);font-size:15px;line-height:1}
+.wmore{display:block;margin:16px auto 0;min-width:200px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:12px -18px 0;padding:0 18px 2px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--ink2);border:1px solid var(--line);font-size:13.5px;color:var(--sub)}
@@ -311,7 +325,8 @@ nav.bar button[aria-current=true]{color:var(--sun)}
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="도시·장소 검색 (예: 도쿄, 알프스)" autocomplete="off" enterkeyhint="search">
   </div>
-  <div class="tabs" id="tabs" role="toolbar" aria-label="지역 필터"></div>
+  <div class="seg" id="tabs" role="tablist" aria-label="보기 선택"></div>
+  <div class="tabs" id="subtabs" role="toolbar" aria-label="추천 필터"></div>
 </header>
 
 <main id="main"></main>
@@ -412,7 +427,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 
 <button class="totop" id="toTop" aria-label="맨 위로">↑</button>
 <div class="toast" id="toast"></div>
-<div class="ver">v19</div>
+<div class="ver">v20</div>
 
 <script>
 /* ==========================================================================
@@ -599,8 +614,9 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const TABS = [["all","전체"],...THEMES.map(t=>[t.id,t.label]),["fav","즐겨찾기"],["mine","내 캠"],["t-youtube","▶️ 유튜브 라이브"],["t-snapshot","📸 스냅샷 캠"],["windy","🌐 Windy 전 세계 웹캠"]];
-const TAB_ROW = ["all",...THEMES.map(t=>t.id)];
+const TABS = [["all","전체"],["t-youtube","▶️ 유튜브"],["t-snapshot","📸 스냅샷"],["fav","♥ 즐겨찾기"],...THEMES.map(t=>[t.id,t.label]),["mine","내 캠"],["windy","🌐 전 세계 탐색"]];
+const TAB_ROW = ["all","t-youtube","t-snapshot","fav",...THEMES.map(t=>t.id)];   // 추천 안의 작은 칩 줄
+const isRec = t => TAB_ROW.includes(t);
 const TZ_LIST = [["Asia/Seoul","서울"],["Asia/Tokyo","도쿄"],["Asia/Shanghai","상하이"],["Asia/Bangkok","방콕"],["Asia/Singapore","싱가포르"],["Asia/Dubai","두바이"],["Europe/London","런던"],["Europe/Paris","파리"],["Europe/Rome","로마"],["Europe/Zurich","취리히"],["America/New_York","뉴욕"],["America/Chicago","시카고"],["America/Los_Angeles","LA"],["Pacific/Honolulu","하와이"],["Australia/Sydney","시드니"]];
 
 /* ── 저장소 (localStorage, 실패해도 앱은 동작) ── */
@@ -609,6 +625,7 @@ const Store = {
   set(k,v){ try{ localStorage.setItem("wv_"+k,JSON.stringify(v)) }catch(e){} }
 };
 let favs = new Set(Store.get("favs",[]));
+let wfav = Store.get("wfav",{});      // Windy 즐겨찾기 {id:{이름·위치만}} — 사진 주소는 만료되므로 저장 안 함
 let mine = Store.get("mine",[]);          // 내 캠 [{id,name,videoId,tz,region,custom:true}]
 let overrides = Store.get("over",{});    // 기본 캠 영상 ID 교체 {camId: videoId}
 let clocks = Store.get("clocks",CLOCK_DEFAULT);
@@ -642,14 +659,17 @@ function diffText(tz){
 
 /* ── 캠 목록 모듈 ── */
 const Cams = {
+  wfavs(){ return Object.keys(wfav).filter(id=>favs.has(id)).map(id=>Windy.pool[id]||(Windy.pool[id]={...wfav[id]})); },
   all(){ return [...CAMS.map(c=>({type:"youtube",...c,videoId:overrides[c.id]??c.videoId})), ...mine.map(c=>({type:"youtube",...c}))]; },
-  byId(id){ return this.all().find(c=>c.id===id)||Windy.pool[id]; },
+  byId(id){ return this.all().find(c=>c.id===id)||Windy.pool[id]||(wfav[id]&&(Windy.pool[id]={...wfav[id]})); },
   filtered(){
     const q=state.q.trim().toLowerCase();
-    return this.all().filter(c=>{
+    return (state.tab==="fav"?[...this.all(),...this.wfavs()]:this.all()).filter(c=>{
       const t=state.tab;
       if(t==="fav"&&!favs.has(c.id)) return false;
+      if(c.type==="windy"&&t!=="fav") return false;
       if(t==="mine"&&!c.custom) return false;
+      if(t==="all"&&c.custom&&!favs.has(c.id)) return false;
       if(t==="t-youtube"&&!(c.type==="youtube"&&!c.custom)) return false;
       if(t==="t-snapshot"&&!(c.type==="snapshot"&&!c.custom)) return false;
       if(t==="windy") return false;
@@ -692,15 +712,15 @@ const Windy = {
   async list(params,theme){
     const key=this.key(); if(!key) return [];
     // 무료 플랜 안전장치: 한 번에 최대 50개, offset+limit 이 1,000 을 넘지 않게
-    const p={limit:"30",lang:"ko",include:"images,location,urls",...params};
-    const lim=Math.min(50,Math.max(1,parseInt(p.limit)||30)); p.limit=String(lim);
+    const p={limit:"12",lang:"ko",include:"images,location,urls",...params};
+    const lim=Math.min(50,Math.max(1,parseInt(p.limit)||12)); p.limit=String(lim);
     const off=Math.max(0,parseInt(p.offset)||0); if(off+lim>this.MAX_OFFSET) return []; if(off) p.offset=String(off); else delete p.offset;
     const q=new URLSearchParams(p).toString();
     const hit=this.cache[q]; if(hit&&Date.now()-hit.at<this.REFRESH) return hit.list;   // 메모리 캐시 10분 (만료 전 새 주소)
     try{
       const r=await fetch("https://api.windy.com/webcams/api/v3/webcams?"+q,{headers:{"x-windy-api-key":key}});
       if(!r.ok){ this.status=r.status===400&&off?"더 불러올 수 없어요 (최대 1,000개)":r.status===429?"오늘 호출 한도를 다 썼어요":r.status===401||r.status===403?"API 키를 확인해 주세요":"연결 실패 ("+r.status+")"; return []; }
-      const j=await r.json(); this.totals[q]=j.total||0; if(!p.categories&&!p.bbox&&j.total) this.allTotal=j.total; const list=(j.webcams||[]).filter(w=>w.status!=="inactive").map(w=>this.conv(w,theme)).filter(c=>c.img);
+      const j=await r.json(); this.totals[q]=j.total||0; if(!p.categories&&!p.bbox&&j.total) this.allTotal=j.total; const list=(j.webcams||[]).filter(w=>w.status!=="inactive").map(w=>this.conv(w,theme)).filter(c=>c.img); list.total=j.total||0;
       await this.enrich(list);
       this.cache[q]={at:Date.now(),list}; this.status="연동됨 · 전 세계 웹캠 사용 중"; return list;
     }catch(e){ this.status="연결 실패 (인터넷 확인)"; return []; }
@@ -726,29 +746,98 @@ const Windy = {
       if(!r.ok) return c.img; const w=await r.json(); const im=(w.images&&w.images.current)||{}; c.img=im.preview||c.img; c.thumb=im.thumbnail||c.thumb; return c.img; }catch(e){ return c.img; }
   }
 };
-const WindyPage = { theme:null, offset:0, items:[] };
-async function fillWindyTheme(theme,more){
-  const box=$("#windyBox"); if(!box) return;
-  if(!Windy.key()){ box.innerHTML=""; return; }
-  if(!more||WindyPage.theme!==theme){ WindyPage.theme=theme; WindyPage.offset=0; WindyPage.items=[]; }
-  if(!WindyPage.items.length) box.innerHTML=`<div class="sec"><b>🌐 Windy 전 세계 웹캠</b><span>불러오는 중…</span></div>`;
-  const step=30, prm={limit:String(step),offset:String(WindyPage.offset)}; if(Windy.CAT[theme]) prm.categories=Windy.CAT[theme];
-  const list=await Windy.list(prm,theme==="windy"?"city":theme);
-  if(state.tab!==theme||!$("#windyBox")) return;
-  const seen=new Set(WindyPage.items.map(c=>c.id)); WindyPage.items.push(...list.filter(c=>!seen.has(c.id)));
-  const canMore=list.length===step&&WindyPage.offset+step*2<=Windy.MAX_OFFSET;
-  const items=WindyPage.items;
-  const tot=theme==="windy"?[0,Windy.allTotal]:Object.entries(Windy.totals).find(([k])=>k.includes("categories="+(Windy.CAT[theme]||"city")));
-  box.innerHTML=items.length?`<div class="sec"><b>🌐 Windy 전 세계 웹캠</b><span>${tot&&tot[1]?`전체 ${tot[1].toLocaleString("ko-KR")}곳 중 `:""}${items.length}곳</span></div><div class="grid">${items.map(card).join("")}</div>
-    ${canMore?`<div style="text-align:center;margin:14px 18px 0"><button class="btn" data-wmore>＋ Windy 웹캠 더 보기</button></div>`:""}
-    <p class="exnote" style="margin:10px 18px 0">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener" style="color:var(--sub)">windy.com</a> · 사진은 10분마다 새 주소로 바뀌어요</p>`
-    :`<p class="exnote" style="margin:14px 18px 0">🌐 Windy 웹캠: ${esc(Windy.status||"이 테마에는 아직 결과가 없어요")}</p>`;
+/* ── 전 세계 탐색 (Windy) : 빠른 필터 칩 · 12개씩 · 랜덤 ── */
+const W_SORT=[["popularity","🔥 인기순"],["createdOn","🆕 최신 등록순"]];
+const W_REGION=[["KR","🇰🇷 한국",{countries:"KR"}],["JP","🇯🇵 일본",{countries:"JP"}],["EU","🇪🇺 유럽",{continents:"EU"}],["US","🇺🇸 미국",{countries:"US"}]];
+const W_THEME=[["beach","🏖️ 해변","sea"],["mountain","⛰️ 산","nature"],["city","🏙️ 도시","city"],["airport","✈️ 공항","rail"]];
+const WExp = {
+  STEP:12, sort:Store.get("wsort","popularity"), region:Store.get("wreg",null), theme:Store.get("wthe",null), place:null,
+  items:[], total:0, offset:0, done:false, busy:false, seq:0,
+  params(){ const p={sortKey:this.sort,sortDirection:"desc"};
+    if(this.place) p.nearby=`${this.place.lat.toFixed(3)},${this.place.lng.toFixed(3)},${this.place.r}`;
+    else if(this.region) Object.assign(p,(W_REGION.find(x=>x[0]===this.region)||[])[2]||{});
+    if(this.theme) p.categories=this.theme; return p; },
+  appTheme(){ return (W_THEME.find(x=>x[0]===this.theme)||[])[2]||"city"; },
+  html(){
+    const tot=Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"수만";
+    const chip=(on,attr,label)=>`<button class="tab" ${attr} aria-pressed="${on}">${label}</button>`;
+    return `<div class="wtop2">
+      <button class="wrand" data-wrand><span class="dice">🎲</span><span><b>아무 곳이나 열어보기</b><small id="wrandSub">${this.filtered()?"지금 고른 조건 안에서 한 곳을 골라요":`전 세계 ${tot}곳 중 한 곳으로 바로 떠나요`}</small></span></button>
+      ${this.place?`<div class="wplace">📍 ${esc(this.place.name)} 주변 ${this.place.r}km <button data-wclear aria-label="위치 지우기">✕</button></div>`:""}
+    </div>
+    <div class="wrow2" style="margin-left:0;margin-right:0;padding:0 18px">${W_SORT.map(([k,l])=>chip(this.sort===k,`data-wsort="${k}"`,l)).join("")}</div>
+    <div class="wrow2" style="margin-left:0;margin-right:0;padding:0 18px">${chip(!this.region&&!this.theme&&!this.place,"data-wall","전체")}<span class="sep"></span>${W_REGION.map(([k,l])=>chip(!this.place&&this.region===k,`data-wreg="${k}"`,l)).join("")}<span class="sep"></span>${W_THEME.map(([k,l])=>chip(this.theme===k,`data-wthe="${k}"`,l)).join("")}</div>
+    <div id="wlist"></div>`;
+  },
+  filtered(){ return !!(this.region||this.theme||this.place); },
+  async load(reset){
+    if(reset){ this.items=[]; this.offset=0; this.total=0; this.done=false; }
+    const my=++this.seq; this.busy=true; this.draw();
+    const list=await Windy.list({...this.params(),limit:String(this.STEP),offset:String(this.offset)},this.appTheme());
+    if(my!==this.seq) return;
+    this.busy=false; if(list.total!==undefined) this.total=list.total;
+    const seen=new Set(this.items.map(c=>c.id)); this.items.push(...list.filter(c=>!seen.has(c.id)));
+    this.offset+=this.STEP;
+    // 무료 플랜: offset+limit 이 1,000 을 넘으면 더 못 불러옴
+    this.done = !list.total || this.offset>=Math.min(this.total,Windy.MAX_OFFSET) || this.offset+this.STEP>Windy.MAX_OFFSET;
+    this.draw();
+  },
+  async reload(){ const n=this.items.length; this.items=[]; this.offset=0; this.seq++; this.done=false;
+    while(this.items.length<n&&!this.done&&state.tab==="windy"){ await this.load(false); if(this.busy) break; } if(!n) this.load(true); },
+  draw(){
+    const box=$("#wlist"); if(!box) return;
+    const head=this.place?`📍 ${esc(this.place.name)} 주변`:[this.region&&(W_REGION.find(x=>x[0]===this.region)||[])[1],this.theme&&(W_THEME.find(x=>x[0]===this.theme)||[])[1]].filter(Boolean).join(" · ")||"🌐 전 세계 웹캠";
+    const cnt=this.total?`전체 ${this.total.toLocaleString("ko-KR")}곳 중 ${this.items.length}곳`:this.busy?"불러오는 중…":"";
+    if(!this.items.length){ box.innerHTML=`<div class="sec"><b>${head}</b><span>${cnt}</span></div>`+(this.busy?`<div class="empty">불러오는 중…</div>`:`<div class="empty">${esc(Windy.status&&!/연동됨/.test(Windy.status)?Windy.status:"이 조건에 맞는 웹캠이 없어요. 다른 칩을 눌러 보세요.")}</div>`); return; }
+    const capped=this.done&&this.total>Windy.MAX_OFFSET&&this.offset>=Windy.MAX_OFFSET-this.STEP;
+    box.innerHTML=`<div class="sec"><b>${head}</b><span>${cnt}</span></div><div class="grid">${this.items.map(card).join("")}</div>
+      ${!this.done?`<button class="btn wmore" data-wmore ${this.busy?"disabled":""}>${this.busy?"불러오는 중…":`더 보기 (+${this.STEP}개)`}</button>`:""}
+      ${capped?`<p class="exnote" style="margin:14px 18px 0">무료 플랜은 한 목록에서 앞쪽 1,000곳까지만 넘겨볼 수 있어요. 지역·테마 칩이나 검색으로 좁혀 보세요.</p>`:""}
+      <p class="exnote" style="margin:10px 18px 0">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener" style="color:var(--sub)">windy.com</a> · 사진은 10분마다 새 주소로 바뀌어요</p>`;
+  },
+  async search(q){
+    q=q.trim(); if(!q){ if(this.place){ this.place=null; render(); } return; }
+    const my=++this.seq; const local=CITY_DB.find(c=>c.name===q);
+    try{ const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(local?local.en:q)}&count=1&language=ko&format=json`);
+      const j=r.ok?await r.json():{}; if(my!==this.seq) return; const g=j.results&&j.results[0];
+      if(!g){ toast("그 지역을 못 찾았어요. 다른 이름으로 검색해 보세요"); return; }
+      this.place={name:q,lat:g.latitude,lng:g.longitude,r:50}; render();
+      // 주변 50km 에 없으면 200km 로 한 번 넓힘
+      setTimeout(async()=>{ if(this.place&&!this.items.length&&!this.busy&&this.place.r===50){ this.place.r=200; render(); } },2500);
+    }catch(e){ toast("검색이 잠시 안 돼요. 잠시 뒤 다시 해 보세요"); }
+  },
+  // 랜덤: 무료 플랜은 offset 1,000 까지라 '무작위 조각(정렬·대륙·카테고리)'을 고른 뒤 그 안에서 무작위 위치를 뽑음
+  async random(scoped){
+    const CONT=["EU","NA","AS","OC","SA","AF"], CATS=["beach","mountain","city","airport","lake","coast","village","port","landscape","square","river","forest"];
+    for(let i=0;i<5;i++){
+      let p;
+      if(scoped&&this.filtered()) p={...this.params()};
+      else { p={sortKey:Math.random()<.5?"popularity":"createdOn",sortDirection:Math.random()<.5?"desc":"asc"}; const r=Math.random();
+        if(r<.35) p.continents=CONT[Math.floor(Math.random()*CONT.length)]; else if(r<.7) p.categories=CATS[Math.floor(Math.random()*CATS.length)]; }
+      let total=(!p.continents&&!p.categories&&!p.countries&&!p.nearby&&Windy.allTotal)||0;
+      if(!total){ const h=await Windy.list({...p,limit:"1"}); total=h.total||0; }
+      if(!total) continue;
+      const off=Math.floor(Math.random()*Math.min(total,Windy.MAX_OFFSET));
+      const l=await Windy.list({...p,limit:"1",offset:String(off)},"city"); if(l.length) return l[0];
+    }
+    return null;
+  }
+};
+async function windyRandom(scoped,btn){
+  if(!Windy.key()){ Settings.open(); return; }
+  if(btn){ btn.disabled=true; const s=btn.querySelector("small"); if(s) s.textContent="세계 어딘가를 고르는 중…"; }
+  const c=await WExp.random(scoped);
+  if(btn){ btn.disabled=false; const s=btn.querySelector("small"); if(s) s.textContent="한 번 더 누르면 또 다른 곳으로"; }
+  if(!c){ toast(Windy.status&&!/연동됨/.test(Windy.status)?Windy.status:"잠시 뒤 다시 눌러 주세요"); return; }
+  if(Player.cur){ Player.open(c.id,false); history.replaceState({p:c.id},"",`#cam=${c.id}`); } else Player.open(c.id);
 }
+/* 즐겨찾기한 Windy 캠은 사진 주소를 저장하지 않으므로 화면에 나올 때 새로 받아 붙임 */
+function fillWindyFavImgs(){ Cams.wfavs().filter(c=>!c.img).forEach(c=>Windy.freshImg(c).then(u=>{ if(!u) return; document.querySelectorAll(`.card[data-open="${c.id}"] .bg`).forEach(bg=>{ if(!bg.querySelector("img")) bg.insertAdjacentHTML("beforeend",`<img alt="" referrerpolicy="no-referrer" src="${esc(c.thumb||u)}" onerror="windyImgFail(this,'${c.id}')">`); }); })); }
 /* Windy 사진 주소가 만료돼 안 보이면(401) 새 주소를 받아 다시 붙임 */
 function windyImgFail(img,id){ if(img.dataset.r) { img.remove(); return; } img.dataset.r=1; const c=Windy.pool[id]; if(!c) { img.remove(); return; } Windy.freshImg(c).then(u=>{ if(u) img.src=u; else img.remove(); }); }
 /* 10분마다 Windy 캐시 비우고 보고 있는 화면을 새 주소로 다시 그림 (localStorage 에는 저장 안 함) */
 setInterval(()=>{ if(!Windy.key()) return; Windy.cache={};
-  if((THEMES.some(t=>t.id===state.tab)||state.tab==="windy")&&!Player.cur){ const n=WindyPage.items.length; WindyPage.items=[]; WindyPage.offset=0; fillWindyTheme(state.tab); }
+  if(state.tab==="windy"&&!Player.cur) WExp.reload();
   if(state.tab==="map"&&WorldMap.map) WorldMap.map.fire("moveend");
 },Windy.REFRESH);
 
@@ -845,7 +934,10 @@ const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function bust(u,sec){ if(!u) return u; const t=Math.floor(Date.now()/1000/(sec||15)); return u+(u.includes("?")?"&":"?")+"t="+t; }
 function hueOf(s){ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))%360; return h; }
 function renderTabs(){
-  $("#tabs").innerHTML=TABS.filter(([k])=>TAB_ROW.includes(k)).map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${state.tab===k}">${l}</button>`).join("");
+  const top=isRec(state.tab)?"all":state.tab, myN=mine.length;
+  $("#tabs").innerHTML=[["all","⭐ 추천"],["windy","🌐 전 세계 탐색"],["mine",`🎬 내 캠${myN?`<small>${myN}</small>`:""}`]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${top===k}">${l}</button>`).join("");
+  $("#subtabs").innerHTML=TABS.filter(([k])=>TAB_ROW.includes(k)).map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${state.tab===k}">${l}</button>`).join("");
+  if(state.tab==="all") $("#subtabs").scrollLeft=0;
 }
 function thumbImg(c,big){ if(c.type!=="youtube"){ const u=c.type==="snapshot"?bust(big?c.img:(c.thumb||c.img),600):(big?c.img:(c.thumb||c.img)); return u?`<img ${big?"":'loading="lazy"'} alt="" referrerpolicy="no-referrer" src="${esc(u)}" onerror="${c.type==="windy"?`windyImgFail(this,'${c.id}')`:"this.remove()"}">`:""; }
   return c.videoId?`<img ${big?"":'loading="lazy"'} alt="" src="https://i.ytimg.com/vi/${c.videoId}/${big?"maxresdefault":"hqdefault"}.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${c.videoId}/hqdefault.jpg'}else this.remove()">`:""; }
@@ -889,7 +981,7 @@ function heroHTML(c){
 }
 function statsHTML(){
   const all=Cams.all(), yt=all.filter(c=>c.type==="youtube"&&!c.custom).length, sn=all.filter(c=>c.type==="snapshot"&&!c.custom).length, my=all.filter(c=>c.custom).length;
-  const w=Windy.key()?`<div class="st" role="button" data-tab="windy"><b id="wTotal">${Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"…"}</b><small>🌐 Windy ›</small></div>`:"";
+  const w=Windy.key()?`<div class="st" role="button" data-tab="windy"><b id="wTotal">${Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"…"}</b><small>🌐 전 세계 ›</small></div>`:"";
   if(Windy.key()&&!Windy.allTotal) Windy.countAll().then(n=>{ const e=$("#wTotal"); if(e) e.textContent=n?n.toLocaleString("ko-KR"):"-"; });
   return `<div class="stats"><div class="st" role="button" data-tab="t-youtube"><b>${yt}</b><small>▶️ 유튜브 ›</small></div><div class="st" role="button" data-tab="t-snapshot"><b>${sn}</b><small>📸 스냅샷 ›</small></div><div class="st" role="button" data-tab="mine"><b>${my}</b><small>⭐ 내 캠 ›</small></div>${w}</div>`;
 }
@@ -939,17 +1031,23 @@ const Picker = {
 function render(){
   renderTabs();
   const isClock=state.tab==="clock", isMap=state.tab==="map";
-  $("#tabs").hidden=isClock||isMap; $(".search").hidden=isClock||isMap;
+  $("#tabs").hidden=isClock||isMap; $(".search").hidden=isClock||isMap; $("#subtabs").hidden=!isRec(state.tab);
+  const qi=$("#q"); qi.placeholder=state.tab==="windy"?"지역·도시로 웹캠 찾기 (예: 제주, 파리, 하와이)":"도시·장소 검색 (예: 도쿄, 알프스)";
+  if(state.tab==="windy"&&qi.value!==(WExp.place?WExp.place.name:"")&&document.activeElement!==qi) qi.value=WExp.place?WExp.place.name:"";
+  if(state.tab!=="windy"&&document.activeElement!==qi&&qi.value!==state.q) qi.value=state.q;
   if(isMap){ $("#main").innerHTML=WorldMap.html(); WorldMap.mount(); return; }
   if(state.tab==="windy"){
-    $("#main").innerHTML=Windy.key()?`<div id="windyBox"></div>`:`<div class="empty">Windy API 키가 없어서 전 세계 웹캠을 불러올 수 없어요.<br><br><button class="btn pri" data-settings>⚙️ 키 넣으러 가기</button></div>`;
-    if(Windy.key()) fillWindyTheme("windy"); return;
+    if(WorldMap.map){ WorldMap.map.remove(); WorldMap.map=null; }
+    $("#main").innerHTML=Windy.key()?WExp.html():`<div class="empty">Windy API 키가 없어서 전 세계 웹캠을 불러올 수 없어요.<br><br><button class="btn pri" data-settings>⚙️ 키 넣으러 가기</button></div>`;
+    if(Windy.key()) WExp.load(true); return;
   }
   if(WorldMap.map){ WorldMap.map.remove(); WorldMap.map=null; }
   if(isClock){ $("#main").innerHTML=clockHTML(); return; }
   const home=state.tab==="all"&&!state.q;
   const hc=home?heroCam():null;
   let list=Cams.filtered(); if(hc) list=list.filter(c=>c.id!==hc.id);
+  const favList=home?[...Cams.all().filter(c=>favs.has(c.id)),...Cams.wfavs()]:[];
+  if(home&&favList.length) list=list.filter(c=>!favs.has(c.id));
   const isTheme=THEMES.some(x=>x.id===state.tab);
   let empty="";
   if(!list.length){
@@ -957,14 +1055,18 @@ function render(){
           : state.tab==="mine"?"직접 찾은 라이브 캠을 추가해 보세요.<br><br><button class='btn pri' data-add>+ 내 캠 추가</button>"
           : home||isTheme?"" : "찾는 도시가 없어요. 다른 이름으로 검색해 보세요.";
   }
-  const label=home?"지금 열려 있는 창문":TABS.find(x=>x[0]===state.tab)[1];
-  $("#main").innerHTML = (home?heroHTML(hc)+statsHTML():"")
-    + (list.length||empty?`<div class="sec"><b>${label}</b><span>${home?`캠 ${Cams.all().length}곳`:list.length+"곳"}${state.tab==="mine"&&list.length?` · <button data-add style="color:var(--sun);font-weight:700">+ 추가</button>`:""}</span></div>`:"")
+  const label=home?"지금 바로 켜지는 창문":TABS.find(x=>x[0]===state.tab)[1];
+  const randBar=home&&Windy.key()?`<div class="wtop2" style="margin-top:12px"><button class="wrand" data-wrand-all><span class="dice">🎲</span><span><b>아무 곳이나 열어보기</b><small>전 세계 ${Windy.allTotal?Windy.allTotal.toLocaleString("ko-KR"):"수만"}곳 웹캠 중 한 곳으로 바로 떠나요</small></span></button></div>`:"";
+  const favHTML=favList.length?`<div class="sec"><b>♥ 내 즐겨찾기</b><span>${favList.length}곳</span></div><div class="grid">${favList.map(card).join("")}</div>`:"";
+  $("#main").innerHTML = (home?heroHTML(hc)+statsHTML()+randBar+favHTML:"")
+    + (list.length||empty?`<div class="sec"><b>${label}</b><span>${list.length+"곳"}${state.tab==="mine"&&list.length?` · <button data-add style="color:var(--sun);font-weight:700">+ 추가</button>`:""}</span></div>`:"")
     + (empty?`<div class="empty">${empty}</div>`:`<div class="grid">${list.map(card).join("")}</div>`)
-    + (isTheme?`<div id="windyBox"></div>`+themeFindHTML(state.tab,list.length):"")
+    + (isTheme&&Windy.key()&&WTHEME_OF[state.tab]?`<div style="text-align:center;margin:16px 18px 0"><button class="btn" data-wgo="${WTHEME_OF[state.tab]}">🌐 이 테마 전 세계 웹캠 보러 가기 ›</button></div>`:"")
+    + (isTheme?themeFindHTML(state.tab,list.length):"")
     + (home?exploreHTML():"");
-  if(isTheme) fillWindyTheme(state.tab);
+  if(favList.length) fillWindyFavImgs();
 }
+const WTHEME_OF={city:"city",nature:"mountain",rail:"airport",sea:"beach"};
 function themeFindHTML(id,n){
   const th=THEMES.find(x=>x.id===id), finds=THEME_FINDS[id]||[];
   const head=n?`<div class="sec"><b>${th.ico} ${th.label} 라이브 더 찾기</b><span>앱 밖에서 열려요</span></div>`
@@ -1071,6 +1173,7 @@ function randomCam(){
 /* ── 즐겨찾기 ── */
 function toggleFav(id){
   favs.has(id)?favs.delete(id):favs.add(id); Store.set("favs",[...favs]);
+  const w=Windy.pool[id]; if(w&&w.type==="windy"){ if(favs.has(id)){ const {img,thumb,...meta}=w; wfav[id]=meta; } else delete wfav[id]; Store.set("wfav",wfav); }
   toast(favs.has(id)?"즐겨찾기에 담았어요":"즐겨찾기에서 뺐어요");
 }
 
@@ -1140,10 +1243,17 @@ document.addEventListener("click",e=>{
   const fav=e.target.closest("[data-fav]");
   if(fav){ e.stopPropagation(); toggleFav(fav.dataset.fav); fav.setAttribute("aria-pressed",favs.has(fav.dataset.fav)); if(state.tab==="fav") render(); return; }
   const op=e.target.closest("[data-open]"); if(op){ Player.open(op.dataset.open); return; }
-  const tb=e.target.closest("[data-tab]"); if(tb){ state.tab=tb.dataset.tab; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); return; }
+  const tb=e.target.closest("[data-tab]"); if(tb){ if((tb.dataset.tab==="windy")!==(state.tab==="windy")){ state.q=""; $("#q").value=""; } state.tab=tb.dataset.tab; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); return; }
   const dc=e.target.closest("[data-delclock]"); if(dc){ e.stopPropagation(); clocks=clocks.filter(n=>n!==dc.dataset.delclock); Store.set("clocks",clocks); render(); return; }
   const ac=e.target.closest("[data-addclock]"); if(ac){ clocks.push(ac.dataset.addclock); Store.set("clocks",clocks); Picker.close(); state.clockEdit=false; render(); toast(`${ac.dataset.addclock} 시계를 추가했어요`); setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}),50); return; }
-  if(e.target.closest("[data-wmore]")){ WindyPage.offset+=30; e.target.closest("[data-wmore]").textContent="불러오는 중…"; fillWindyTheme(state.tab,true); return; }
+  if(e.target.closest("[data-wmore]")){ if(!WExp.busy) WExp.load(false); return; }
+  const wr=e.target.closest("[data-wrand],[data-wrand-all]"); if(wr){ windyRandom(wr.hasAttribute("data-wrand"),wr); return; }
+  const ws=e.target.closest("[data-wsort]"); if(ws){ WExp.sort=ws.dataset.wsort; Store.set("wsort",WExp.sort); render(); return; }
+  const wg=e.target.closest("[data-wreg]"); if(wg){ const k=wg.dataset.wreg; WExp.region=WExp.region===k&&!WExp.place?null:k; WExp.place=null; Store.set("wreg",WExp.region); render(); return; }
+  const wt=e.target.closest("[data-wthe]"); if(wt){ const k=wt.dataset.wthe; WExp.theme=WExp.theme===k?null:k; Store.set("wthe",WExp.theme); render(); return; }
+  if(e.target.closest("[data-wall]")){ WExp.region=WExp.theme=WExp.place=null; Store.set("wreg",null); Store.set("wthe",null); $("#q").value=""; render(); return; }
+  if(e.target.closest("[data-wclear]")){ WExp.place=null; $("#q").value=""; render(); return; }
+  const wgo=e.target.closest("[data-wgo]"); if(wgo){ WExp.theme=wgo.dataset.wgo; WExp.region=null; WExp.place=null; Store.set("wthe",WExp.theme); Store.set("wreg",null); state.tab="windy"; Store.set("tab","windy"); render(); syncNav(); window.scrollTo({top:0}); return; }
   if(e.target.closest("[data-settings]")){ Settings.open(); return; }
   if(e.target.closest("[data-nolist]")){ const n=$("#nolist"); n.hidden=!n.hidden; return; }
   if(e.target.closest("[data-clockedit]")){ state.clockEdit=!state.clockEdit; render(); return; }
@@ -1158,10 +1268,11 @@ document.addEventListener("click",e=>{
 function syncNav(){ const m={all:"home",fav:"fav",mine:"mine",clock:"clock",map:"map"}; document.querySelectorAll("nav.bar [data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===(m[state.tab]||"home"))); }
 addEventListener("scroll",()=>$("#toTop").classList.toggle("on",scrollY>700),{passive:true});
 $("#toTop").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
-$("#q").addEventListener("input",e=>{ state.q=e.target.value; render(); });
+$("#q").addEventListener("input",e=>{ if(state.tab==="windy"){ clearTimeout(WExp.qt); const v=e.target.value; WExp.qt=setTimeout(()=>WExp.search(v),800); return; } state.q=e.target.value; render(); });
+$("#q").addEventListener("keydown",e=>{ if(e.key==="Enter"&&state.tab==="windy"){ clearTimeout(WExp.qt); WExp.search(e.target.value); e.target.blur(); } });
 $("#pClose").onclick=()=>Player.close();
 $("#pFav").onclick=()=>{ toggleFav(Player.cur.id); $("#pFav").setAttribute("aria-pressed",favs.has(Player.cur.id)); render(); };
-$("#pNext").onclick=randomCam;
+$("#pNext").onclick=()=>{ if(Player.cur&&Player.cur.type==="windy") windyRandom(state.tab==="windy"); else randomCam(); };
 $("#pFix").onclick=$("#fbFix").onclick=()=>Editor.open("fix",Player.cur);
 $("#pShare").onclick=async()=>{
   const c=Player.cur, url=location.origin+location.pathname+"#cam="+c.id, text=`지금 ${c.name}은(는) ${localParts(c.tz).hm} — 월드뷰 라이브로 같이 봐요`;
@@ -1186,7 +1297,7 @@ render(); syncNav(); tick(); setInterval(tick,15000);
 const deep=location.hash.match(/cam=([\w-]+)/); if(deep&&Cams.byId(deep[1])){ history.replaceState(null,"",location.pathname); Player.open(deep[1]); }
 Weather.refresh(); setInterval(()=>Weather.refresh(),Weather.TTL);
 let hiddenAt=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){ hiddenAt=Date.now(); return; }
-  if(hiddenAt&&Date.now()-hiddenAt>Windy.REFRESH){ Windy.cache={}; WindyPage.items=[]; if(!Player.cur) render(); } });
+  if(hiddenAt&&Date.now()-hiddenAt>Windy.REFRESH){ Windy.cache={}; if(!Player.cur){ if(state.tab==="windy") WExp.reload(); else render(); } } });
 if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
