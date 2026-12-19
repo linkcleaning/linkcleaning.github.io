@@ -149,6 +149,48 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .themepick input{display:none}
 .themepick label:has(input:checked){background:var(--sun);border-color:var(--sun);color:#1A0E05!important;font-weight:700}
 
+/* 날씨 */
+.wx{display:block;text-align:right;font-size:12px;font-weight:700;color:#DDE4EC;margin-top:5px;white-space:nowrap;font-family:"Space Grotesk","IBM Plex Sans KR",sans-serif}
+.wx:empty{display:none}
+.g1 .tm{text-align:right}
+.chip.wxc:empty{display:none}
+.pwx{margin-top:8px;font-size:14px;color:#DDE4EC}
+.pwx:empty{display:none}
+
+/* 지도 */
+.mapwrap{position:relative;isolation:isolate;z-index:0;margin:0 0 0;height:calc(100dvh - 150px - var(--safe-t) - var(--safe-b));min-height:380px}
+#map{position:absolute;inset:0;background:#0b0e12}
+.mapbar{position:absolute;z-index:500;top:10px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.mapbar>*{pointer-events:auto}
+.mapchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#0E1116cc;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff26;font-size:12.5px;font-weight:700;color:var(--text)}
+.mapchip.btn2{background:#FF8A3D26;border-color:#FF8A3D66;color:#FFC79E}
+.pin{position:relative;width:18px;height:18px}
+.pin b{position:absolute;inset:3px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 2px #0E1116,0 0 12px var(--sun)}
+.pin i{position:absolute;inset:0;border-radius:50%;background:var(--sun);opacity:.6;animation:ping 1.8s ease-out infinite}
+.pin.mine b,.pin.mine i{background:#7FD3FF}
+@keyframes ping{0%{transform:scale(.6);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+.leaflet-popup-content-wrapper{background:#161B22f2!important;color:var(--text)!important;border:1px solid #ffffff22;border-radius:16px!important;box-shadow:0 10px 30px #0008!important}
+.leaflet-popup-tip{background:#161B22!important}
+.leaflet-popup-content{margin:14px 16px!important;font-family:"IBM Plex Sans KR",sans-serif!important;min-width:180px}
+.leaflet-container a.leaflet-popup-close-button{color:#9AA6B4!important}
+.pp b{display:block;font-size:15px;letter-spacing:-.02em}
+.pp small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px}
+.pp .row{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.pp .num{font-size:26px;font-weight:700}
+.pp .w{font-size:13px;font-weight:700}
+.pp button{margin-top:10px;width:100%;height:38px;border-radius:12px;background:var(--sun);color:#1A0E05;font-weight:700;font-size:13.5px}
+.leaflet-control-attribution{background:#0E1116b3!important;color:#6B7684!important;font-size:9px!important}
+.leaflet-control-attribution a{color:#9AA6B4!important}
+.leaflet-bar a{background:#161B22!important;color:#EEF1F5!important;border-color:#2A323D!important}
+.nolist{position:absolute;z-index:500;left:12px;right:12px;top:50px;padding:12px;border-radius:16px;background:#0E1116ee;border:1px solid #ffffff22;display:grid;gap:6px}
+.nolist button{display:flex;justify-content:space-between;width:100%;padding:10px 12px;border-radius:12px;background:var(--ink2);font-size:14px;text-align:left}
+
+/* 내 캠: 위치 */
+.locrow{display:flex;gap:8px}
+.locrow input{flex:1;min-width:0}
+.locrow button{flex:none;height:48px;padding:0 16px;border-radius:12px;background:var(--ink3);border:1px solid var(--line);font-weight:700;font-size:14px}
+.locres{font-size:12.5px;color:#FFC79E;min-height:1em}
+
 /* 더 많은 세계 창문 */
 .explore{margin:8px 18px 0}
 .exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -227,6 +269,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
   <button data-nav="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>둘러보기</button>
   <button data-nav="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>즐겨찾기</button>
   <button data-nav="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>세계시계</button>
+  <button data-nav="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>지도</button>
   <button data-nav="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>내 캠</button>
 </nav>
 
@@ -252,6 +295,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
   <div class="pinfo">
     <div class="big"><div class="dn" id="pDn">☀️</div><div><span class="num" id="pTime">--:--</span><small id="pDate"></small></div></div>
     <div class="diff" id="pDiff"></div>
+    <div class="pwx" id="pWx"></div>
     <div class="acts">
       <button class="btn pri" id="pNext">🎲 다른 창문 열기</button>
       <button class="btn" id="pShare">공유하기</button>
@@ -283,6 +327,10 @@ nav.bar button[aria-current=true]{color:var(--sun)}
   <form class="form" id="eForm">
     <label>이름<input name="name" required maxlength="30" placeholder="예: 우리 동네 바다"></label>
     <label>유튜브 라이브 주소<input name="url" required inputmode="url" placeholder="https://youtube.com/watch?v=… 또는 youtu.be/…"></label>
+    <div id="locBox" style="font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:8px">위치 (선택 · 날씨와 지도 핀에 쓰여요)
+      <div class="locrow"><input id="locQ" placeholder="도시 이름 (예: 파리, Reykjavik)" autocomplete="off"><button type="button" id="locFind">찾기</button></div>
+      <div class="locrow"><input name="lat" inputmode="decimal" placeholder="위도 (예: 48.86)"><input name="lng" inputmode="decimal" placeholder="경도 (예: 2.35)"></div>
+      <div class="locres" id="locRes"></div></div>
     <label>도시 시간대<select name="tz" id="tzSel"></select></label>
     <div class="lbl" id="themeBox" style="font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:8px">테마<div class="themepick"><label><input type="radio" name="theme" value="city" checked>🏙️ 도시</label><label><input type="radio" name="theme" value="nature">🦁 동물·자연</label><label><input type="radio" name="theme" value="sky">🚀 우주·하늘</label><label><input type="radio" name="theme" value="rail">🚄 기차·공항</label><label><input type="radio" name="theme" value="sea">🌋 화산·바다</label></div></div>
     <p class="hint">유튜브 앱에서 라이브 영상 → 공유 → 링크 복사 후 붙여 넣으면 돼요. 저장한 캠은 이 기기에만 보관돼요.</p>
@@ -292,7 +340,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v10</div>
+<div class="ver">v11</div>
 
 <script>
 /* ==========================================================================
@@ -305,6 +353,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
    nature  : true면 '자연·풍경' 탭에도 나옴
    videoId : 유튜브 영상 ID (watch?v= 뒤 11자리). 모르면 "" 로 두기
    query   : videoId가 없거나 막혔을 때 유튜브에서 찾을 검색어
+   lat/lng : 위도/경도 — 날씨와 지도 핀에 쓰임 (우주처럼 위치가 없으면 빼면 됨)
    themes  : 테마 — city(도시) · nature(동물·자연) · sky(우주·하늘) · rail(기차·공항) · sea(화산·바다), 여러 개 가능
    country : 국가 · 도시 (카드 작은 글씨) / desc: 카드 한 줄 설명
    source  : 출처(방송사·관광청 등) — 심사 대비 꼭 적어 두기
@@ -312,29 +361,29 @@ nav.bar button[aria-current=true]{color:var(--sun)}
      바뀌면 앱 안 '영상 주소 바꾸기'로 고치거나 아래 videoId만 바꾸세요.
    ========================================================================== */
 const CAMS = [
-  { id:"jeju-seongsan", themes:["sea","nature"], country:"대한민국 · 제주", desc:"유네스코 세계자연유산, 바다 위로 솟은 거대한 분화구", name:"제주 성산일출봉", place:"일출봉과 성산 앞바다", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
+  { id:"jeju-seongsan", lat:33.4581, lng:126.9425, themes:["sea","nature"], country:"대한민국 · 제주", desc:"유네스코 세계자연유산, 바다 위로 솟은 거대한 분화구", name:"제주 성산일출봉", place:"일출봉과 성산 앞바다", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
     videoId:"JQQHqgUcjrY", query:"성산일출봉 실시간 라이브", source:"GiGAeyes Live TV (KT)" },
-  { id:"seoul-hangang", themes:["city"], country:"대한민국 · 서울", desc:"서울을 가로지르는 한강과 강변북로의 불빛", name:"서울 한강", place:"마포·월드컵대교·여의도 방향", city:"서울 seoul 한강 여의도 마포", tz:"Asia/Seoul", region:"kr", nature:false,
+  { id:"seoul-hangang", lat:37.534, lng:126.918, themes:["city"], country:"대한민국 · 서울", desc:"서울을 가로지르는 한강과 강변북로의 불빛", name:"서울 한강", place:"마포·월드컵대교·여의도 방향", city:"서울 seoul 한강 여의도 마포", tz:"Asia/Seoul", region:"kr", nature:false,
     videoId:"vk5BHoDxXf0", query:"서울 한강 실시간 라이브", source:"RIVERWORKER" },
-  { id:"tokyo-shibuya", themes:["city"], country:"일본 · 도쿄", desc:"신호 한 번에 수천 명이 건너는 세계에서 가장 붐비는 교차로", name:"도쿄 시부야 스크램블", place:"하치코 출구 앞 교차로", city:"도쿄 tokyo 시부야", tz:"Asia/Tokyo", region:"asia", nature:false,
+  { id:"tokyo-shibuya", lat:35.6595, lng:139.7005, themes:["city"], country:"일본 · 도쿄", desc:"신호 한 번에 수천 명이 건너는 세계에서 가장 붐비는 교차로", name:"도쿄 시부야 스크램블", place:"하치코 출구 앞 교차로", city:"도쿄 tokyo 시부야", tz:"Asia/Tokyo", region:"asia", nature:false,
     videoId:"dfVK7ld38Ys", query:"渋谷スクランブル交差点 ライブカメラ", source:"FNN 프라임 온라인 (후지TV 뉴스)" },
-  { id:"tokyo-shinjuku", themes:["city"], country:"일본 · 도쿄", desc:"네온이 꺼지지 않는 도쿄의 밤거리, 가부키초 일번가", name:"도쿄 신주쿠 가부키초", place:"가부키초 이치방가이 거리", city:"도쿄 tokyo 신주쿠 가부키초", tz:"Asia/Tokyo", region:"asia", nature:false,
+  { id:"tokyo-shinjuku", lat:35.694, lng:139.7036, themes:["city"], country:"일본 · 도쿄", desc:"네온이 꺼지지 않는 도쿄의 밤거리, 가부키초 일번가", name:"도쿄 신주쿠 가부키초", place:"가부키초 이치방가이 거리", city:"도쿄 tokyo 신주쿠 가부키초", tz:"Asia/Tokyo", region:"asia", nature:false,
     videoId:"DjdUEyjx8GM", query:"新宿 歌舞伎町 ライブカメラ 24時間", source:"Kabukicho Live Channel" },
-  { id:"nyc-times", themes:["city"], country:"미국 · 뉴욕", desc:"전광판이 밤낮없이 빛나는 세계의 교차로", name:"뉴욕 타임스스퀘어", place:"원 타임스스퀘어에서 북쪽 방향", city:"뉴욕 new york 타임스스퀘어", tz:"America/New_York", region:"america", nature:false,
+  { id:"nyc-times", lat:40.758, lng:-73.9855, themes:["city"], country:"미국 · 뉴욕", desc:"전광판이 밤낮없이 빛나는 세계의 교차로", name:"뉴욕 타임스스퀘어", place:"원 타임스스퀘어에서 북쪽 방향", city:"뉴욕 new york 타임스스퀘어", tz:"America/New_York", region:"america", nature:false,
     videoId:"ZxCeWQ3Lcig", query:"EarthCam Times Square live", source:"EarthCam 공식" },
-  { id:"london", themes:["city"], country:"영국 · 런던", desc:"비틀즈 앨범 표지 그대로, 세상에서 가장 유명한 횡단보도", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
+  { id:"london", lat:51.532, lng:-0.1779, themes:["city"], country:"영국 · 런던", desc:"비틀즈 앨범 표지 그대로, 세상에서 가장 유명한 횡단보도", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
     videoId:"zMCea32gpmg", query:"EarthCam Abbey Road live", source:"EarthCam 공식" },
-  { id:"sydney", themes:["city","sea"], country:"호주 · 시드니", desc:"오페라하우스와 하버브리지가 한눈에 들어오는 항구", name:"시드니 하버", place:"하버브리지·오페라하우스", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
+  { id:"sydney", lat:-33.852, lng:151.21, themes:["city","sea"], country:"호주 · 시드니", desc:"오페라하우스와 하버브리지가 한눈에 들어오는 항구", name:"시드니 하버", place:"하버브리지·오페라하우스", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
     videoId:"5uZa3-RMFos", query:"Sydney Harbour live cam", source:"WebcamSydney" },
-  { id:"taoyuan-airport", themes:["rail"], country:"대만 · 타오위안", desc:"대만 관문 공항, 활주로를 오가는 비행기를 4K로", name:"대만 타오위안 공항", place:"TPE 활주로 전경", city:"대만 타이베이 taoyuan 공항 airport", tz:"Asia/Taipei", region:"asia", nature:false,
+  { id:"taoyuan-airport", lat:25.0797, lng:121.2342, themes:["rail"], country:"대만 · 타오위안", desc:"대만 관문 공항, 활주로를 오가는 비행기를 4K로", name:"대만 타오위안 공항", place:"TPE 활주로 전경", city:"대만 타이베이 taoyuan 공항 airport", tz:"Asia/Taipei", region:"asia", nature:false,
     videoId:"91PfFoqvuUk", query:"Taoyuan Airport live camera", source:"遊桃園 Taoyuan Travel (타오위안 관광 채널)" },
-  { id:"chitose-airport", themes:["rail"], country:"일본 · 홋카이도", desc:"눈 덮인 홋카이도 하늘길, 신치토세 공항 파노라마", name:"홋카이도 신치토세 공항", place:"삿포로 관문 공항", city:"홋카이도 삿포로 chitose 공항 airport", tz:"Asia/Tokyo", region:"asia", nature:false,
+  { id:"chitose-airport", lat:42.7752, lng:141.6923, themes:["rail"], country:"일본 · 홋카이도", desc:"눈 덮인 홋카이도 하늘길, 신치토세 공항 파노라마", name:"홋카이도 신치토세 공항", place:"삿포로 관문 공항", city:"홋카이도 삿포로 chitose 공항 airport", tz:"Asia/Tokyo", region:"asia", nature:false,
     videoId:"Azbdr5jbN6o", query:"新千歳空港 ライブカメラ", source:"HTB 홋카이도TV" },
-  { id:"istanbul-airport", themes:["rail"], country:"튀르키예 · 이스탄불", desc:"유럽과 아시아를 잇는 세계 최대급 허브 공항", name:"이스탄불 공항", place:"iGA 공식 카메라", city:"이스탄불 istanbul 공항 airport", tz:"Europe/Istanbul", region:"europe", nature:false,
+  { id:"istanbul-airport", lat:41.2753, lng:28.7519, themes:["rail"], country:"튀르키예 · 이스탄불", desc:"유럽과 아시아를 잇는 세계 최대급 허브 공항", name:"이스탄불 공항", place:"iGA 공식 카메라", city:"이스탄불 istanbul 공항 airport", tz:"Europe/Istanbul", region:"europe", nature:false,
     videoId:"fKgK_p9ruYM", query:"Istanbul Airport live", source:"Istanbul Airport TV (공항 공식)" },
-  { id:"maho-beach", themes:["rail","sea"], country:"신트마르턴 · 카리브해", desc:"해변 바로 위로 비행기가 스치듯 내려앉는 마호 비치", name:"카리브해 마호 비치 공항", place:"SXM 프린세스 줄리아나 공항", city:"카리브해 마호비치 maho sxm 공항 airport", tz:"America/Lower_Princes", region:"america", nature:false,
+  { id:"maho-beach", lat:18.041, lng:-63.119, themes:["rail","sea"], country:"신트마르턴 · 카리브해", desc:"해변 바로 위로 비행기가 스치듯 내려앉는 마호 비치", name:"카리브해 마호 비치 공항", place:"SXM 프린세스 줄리아나 공항", city:"카리브해 마호비치 maho sxm 공항 airport", tz:"America/Lower_Princes", region:"america", nature:false,
     videoId:"2IQmpCXbOmM", query:"SXM Maho Beach live", source:"Flightradar24 공식" },
-  { id:"lanzarote-airport", themes:["rail","sea"], country:"스페인 · 카나리아 제도", desc:"화산섬 란사로테, 대서양 위로 오가는 비행기", name:"카나리아 란사로테 공항", place:"ACE 공항 활주로", city:"스페인 카나리아 란사로테 lanzarote 공항 airport", tz:"Atlantic/Canary", region:"europe", nature:false,
+  { id:"lanzarote-airport", lat:28.9455, lng:-13.6052, themes:["rail","sea"], country:"스페인 · 카나리아 제도", desc:"화산섬 란사로테, 대서양 위로 오가는 비행기", name:"카나리아 란사로테 공항", place:"ACE 공항 활주로", city:"스페인 카나리아 란사로테 lanzarote 공항 airport", tz:"Atlantic/Canary", region:"europe", nature:false,
     videoId:"NwRernS6p-M", query:"Lanzarote Airport live", source:"Flightradar24 공식" }
 ];/* 🌍 더 많은 세계 창문 (앱 밖 공식 사이트·유튜브 실시간 검색으로 연결) */
 const YTLIVE = q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgJAAQ%253D%253D`;
@@ -477,7 +526,7 @@ let favs = new Set(Store.get("favs",[]));
 let mine = Store.get("mine",[]);          // 내 캠 [{id,name,videoId,tz,region,custom:true}]
 let overrides = Store.get("over",{});    // 기본 캠 영상 ID 교체 {camId: videoId}
 let clocks = Store.get("clocks",CLOCK_DEFAULT);
-let state = { tab: (t=>["all","fav","mine","clock","city","nature","sky","rail","sea"].includes(t)?t:"all")(Store.get("tab","all")), q:"", hero:null };
+let state = { tab: (t=>["all","fav","mine","clock","map","city","nature","sky","rail","sea"].includes(t)?t:"all")(Store.get("tab","all")), q:"", hero:null };
 
 /* ── 시간 계산 ── */
 function localParts(tz){
@@ -533,6 +582,80 @@ const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;
 const $=s=>document.querySelector(s);
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("on"),1800); }
 
+/* ── 날씨 모듈 (Open-Meteo, 키 필요 없음 · 20분 캐시) ── */
+const WMO = c => c===0?["맑음","☀️","🌙"]:c===1?["대체로 맑음","🌤️","🌙"]:c===2?["구름 조금","⛅","☁️"]:c===3?["흐림","☁️","☁️"]
+  :c===45||c===48?["안개","🌫️","🌫️"]:c>=51&&c<=57?["이슬비","🌦️","🌧️"]:c>=61&&c<=67?["비","🌧️","🌧️"]:c>=71&&c<=77?["눈","🌨️","🌨️"]
+  :c>=80&&c<=82?["소나기","🌦️","🌧️"]:c===85||c===86?["눈 소나기","🌨️","🌨️"]:c>=95?["뇌우","⛈️","⛈️"]:["--","🌡️","🌡️"];
+const Weather = {
+  TTL: 20*60*1000,
+  key(c){ return (typeof c.lat==="number"&&typeof c.lng==="number")?c.lat.toFixed(2)+","+c.lng.toFixed(2):null; },
+  cache: Store.get("wx",{}),            // { "lat,lng": {t, code, day, at} }
+  get(c){ const k=this.key(c), v=k&&this.cache[k]; if(!v) return null; const [desc,dI,nI]=WMO(v.code); return {t:Math.round(v.t),desc,ic:v.day?dI:nI}; },
+  async refresh(force){
+    const now=Date.now();
+    const need=[...new Set(Cams.all().map(c=>this.key(c)).filter(k=>k&&(force||!this.cache[k]||now-this.cache[k].at>this.TTL)))];
+    if(!need.length) return;
+    try{
+      const lat=need.map(k=>k.split(",")[0]).join(","), lng=need.map(k=>k.split(",")[1]).join(",");
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,is_day&timezone=auto`);
+      if(!r.ok) throw 0;
+      let j=await r.json(); if(!Array.isArray(j)) j=[j];
+      j.forEach((d,i)=>{ if(d&&d.current) this.cache[need[i]]={t:d.current.temperature_2m,code:d.current.weather_code,day:d.current.is_day,at:now}; });
+      Store.set("wx",this.cache); fillWx();
+    }catch(e){ /* 실패해도 조용히 — 날씨 칸만 비어 있음 */ }
+  }
+};
+function wxText(c,long){ const w=Weather.get(c); if(!w) return ""; return long?`${w.ic} ${w.desc} ${w.t}°C`:`${w.ic} ${w.t}°C`; }
+function fillWx(){
+  document.querySelectorAll("[data-wx]").forEach(e=>{ const c=Cams.byId(e.dataset.wx); if(c) e.textContent=wxText(c,!!e.dataset.wxlong); });
+  if(Player.cur) Player.info();
+}
+
+/* ── 세계 지도 모듈 (Leaflet + CartoDB Dark, 키 필요 없음) ── */
+const WorldMap = {
+  map:null, ready:null,
+  load(){
+    if(this.ready) return this.ready;
+    this.ready=new Promise((res,rej)=>{
+      const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l);
+      const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+      s.onload=()=>res(window.L); s.onerror=()=>{ this.ready=null; rej(); }; document.head.appendChild(s);
+    });
+    return this.ready;
+  },
+  html(){
+    const all=Cams.all(), on=all.filter(c=>Weather.key(c)), off=all.filter(c=>!Weather.key(c));
+    return `<div class="mapwrap"><div id="map"></div>
+      <div class="mapbar"><span class="mapchip">📍 라이브 ${on.length}곳 · 핀을 눌러 보세요</span>${off.length?`<button class="mapchip btn2" data-nolist>🛰️ 위치 없는 캠 ${off.length}곳</button>`:""}</div>
+      <div class="nolist" id="nolist" hidden>${off.map(c=>`<button data-open="${c.id}"><span>${esc(c.name)}</span><span>바로 보기 ›</span></button>`).join("")}</div></div>`;
+  },
+  popup(c){
+    const t=localParts(c.tz), w=Weather.get(c), dn=dayNight(t.h);
+    return `<div class="pp"><b>${esc(c.name)}</b><small>${esc(c.country||"내가 추가한 캠")}</small>
+      <div class="row"><span class="num">${t.hm}</span><span class="w">${w?`${w.ic} ${w.t}°C`:`${dn.ic} ${dn.t}`}</span></div>
+      <small>${w?w.desc+" · ":""}${diffShort(c.tz)}</small>
+      <button data-pp="${c.id}">▶ 바로 보기</button></div>`;
+  },
+  async mount(){
+    const el=$("#map"); if(!el) return;
+    let L; try{ L=await this.load(); }catch(e){ el.innerHTML='<div class="empty" style="margin:60px 18px">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>'; return; }
+    if(!$("#map")||state.tab!=="map") return;
+    if(this.map){ this.map.remove(); this.map=null; }
+    const m=this.map=L.map("map",{zoomControl:false,worldCopyJump:true,minZoom:2,attributionControl:true});
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(m);
+    L.control.zoom({position:"bottomright"}).addTo(m);
+    const pts=[];
+    Cams.all().filter(c=>Weather.key(c)).forEach(c=>{
+      const icon=L.divIcon({className:"",html:`<div class="pin${c.custom?" mine":""}"><i></i><b></b></div>`,iconSize:[18,18],iconAnchor:[9,9]});
+      L.marker([c.lat,c.lng],{icon,title:c.name}).addTo(m).bindPopup(()=>this.popup(c),{closeButton:true});
+      pts.push([c.lat,c.lng]);
+    });
+    m.on("popupopen",e=>{ const b=e.popup.getElement().querySelector("[data-pp]"); if(b) b.onclick=()=>{ m.closePopup(); Player.open(b.dataset.pp); }; });
+    if(pts.length) m.fitBounds(pts,{padding:[40,40],maxZoom:5}); else m.setView([20,10],2);
+    setTimeout(()=>m.invalidateSize(),60);
+  }
+};
+
 /* ── 그리기 ── */
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 function hueOf(s){ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))%360; return h; }
@@ -549,7 +672,7 @@ function card(c){
     <span class="fav" role="button" data-fav="${c.id}" aria-label="즐겨찾기" aria-pressed="${favs.has(c.id)}">${HEART}</span>
     <div class="glass">
       <div class="g1"><div class="t"><h3>${esc(c.name)}</h3><div class="ct">${esc(c.country||"내가 추가한 캠")}</div></div>
-        <span class="num" data-tz="${c.tz}">${t.hm}</span></div>
+        <div class="tm"><span class="num" data-tz="${c.tz}">${t.hm}</span><span class="wx" data-wx="${c.id}">${wxText(c)}</span></div></div>
       <p class="gdesc">${esc(c.desc||c.place||"")}</p>
       <div class="g2"><span class="chip ${dn.k}">${dn.ic} 현지 ${dn.t}</span><span class="chip">${diffShort(c.tz)}</span></div>
     </div>
@@ -573,7 +696,7 @@ function heroHTML(c){
       <h2 class="hname">${esc(c.name)}</h2>
       <p class="hdesc">${esc(c.desc||c.place||"")}</p>
       <div class="htime"><span class="num" data-tz="${c.tz}">${t.hm}</span><small>${t.date}</small></div>
-      <div class="chips"><span class="chip ${dn.k}">${dn.ic} 지금 현지는 ${dn.t}</span><span class="chip">🕐 ${diffText(c.tz).replace(/<\/?b>/g,"")}</span></div>
+      <div class="chips"><span class="chip ${dn.k}">${dn.ic} 지금 현지는 ${dn.t}</span><span class="chip wxc" data-wx="${c.id}" data-wxlong="1">${wxText(c,true)}</span><span class="chip">🕐 ${diffText(c.tz).replace(/<\/?b>/g,"")}</span></div>
       <div class="hacts"><button class="play" data-open="${c.id}">▶ 지금 이 창문 열기</button><button class="shuf" data-shuffle aria-label="다른 도시로 바꾸기">🎲</button></div>
     </div>
   </section>`;
@@ -618,8 +741,10 @@ const Picker = {
 };
 function render(){
   renderTabs();
-  const isClock=state.tab==="clock";
-  $("#tabs").hidden=isClock; $(".search").hidden=isClock;
+  const isClock=state.tab==="clock", isMap=state.tab==="map";
+  $("#tabs").hidden=isClock||isMap; $(".search").hidden=isClock||isMap;
+  if(isMap){ $("#main").innerHTML=WorldMap.html(); WorldMap.mount(); return; }
+  if(WorldMap.map){ WorldMap.map.remove(); WorldMap.map=null; }
   if(isClock){ $("#main").innerHTML=clockHTML(); return; }
   const home=state.tab==="all"&&!state.q;
   const hc=home?heroCam():null;
@@ -704,6 +829,7 @@ const Player = {
     $("#pTime").textContent=t.hm; $("#pDn").textContent=dn.ic;
     $("#pDate").textContent=`${t.date} · 현지 ${dn.t}`;
     $("#pDiff").innerHTML=diffText(c.tz);
+    const w=Weather.get(c); $("#pWx").textContent=w?`${w.ic} 지금 ${c.country?c.country.split(" · ").pop():c.name} 날씨: ${w.desc}, ${w.t}°C`:"";
   },
   stop(){ clearTimeout(this.wd); try{ this.yt&&this.yt.destroy() }catch(e){} this.yt=null; $("#yt").innerHTML=""; },
   close(fromPop){
@@ -732,27 +858,41 @@ const Editor = {
     $("#tzSel").innerHTML=TZ_LIST.map(([v,l])=>`<option value="${v}">${l} (${v})</option>`).join("");
     f.reset(); $("#eDel").hidden=!(c&&c.custom);
     const custom=mode==="add"||(c&&c.custom);
-    f.tz.closest("label").hidden=!custom; $("#themeBox").hidden=!custom;
+    f.tz.closest("label").hidden=!custom; $("#themeBox").hidden=!custom; $("#locBox").hidden=!custom; $("#locQ").value=""; $("#locRes").textContent="";
     f.name.closest("label").hidden=!custom; f.name.required=custom;
-    if(mode==="fix"){ $("#eTitle").textContent="영상 주소 바꾸기"; f.url.value=c.videoId?`https://youtu.be/${c.videoId}`:""; if(c.custom){f.name.value=c.name;f.tz.value=c.tz;f.theme.value=(c.themes||["city"])[0];} }
+    if(mode==="fix"){ $("#eTitle").textContent="영상 주소 바꾸기"; f.url.value=c.videoId?`https://youtu.be/${c.videoId}`:""; if(c.custom){f.name.value=c.name;Editor.setTz(c.tz);f.theme.value=(c.themes||["city"])[0];f.lat.value=c.lat??"";f.lng.value=c.lng??"";} }
     else { $("#eTitle").textContent="내 캠 추가"; f.tz.value="Asia/Seoul"; f.theme.value=preTheme||"city"; }
     $("#editor").classList.add("on");
   },
   close(){ $("#editor").classList.remove("on"); },
+  setTz(tz){ const sel=$("#tzSel"); if(tz&&![...sel.options].some(o=>o.value===tz)) sel.insertAdjacentHTML("beforeend",`<option value="${esc(tz)}">${esc(tz)}</option>`); if(tz) sel.value=tz; },
+  readLoc(f){ const la=parseFloat(f.lat.value), ln=parseFloat(f.lng.value); return (isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180)?{lat:la,lng:ln}:{lat:undefined,lng:undefined}; },
+  async find(){
+    const q=$("#locQ").value.trim()||$("#eForm").name.value.trim(); if(!q){ $("#locRes").textContent="도시 이름을 적어 주세요"; return; }
+    $("#locRes").textContent="찾는 중…";
+    const local=CITY_DB.find(c=>c.name===q||c.en.toLowerCase()===q.toLowerCase());
+    try{
+      const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(local?local.en:q)}&count=1&language=ko&format=json`);
+      const j=await r.json(), g=j.results&&j.results[0]; if(!g) throw 0;
+      const f=$("#eForm"); f.lat.value=g.latitude.toFixed(4); f.lng.value=g.longitude.toFixed(4);
+      if(g.timezone) this.setTz(g.timezone);
+      $("#locRes").textContent=`📍 ${g.name}${g.country?", "+g.country:""} — 위치와 시간대를 채웠어요`;
+    }catch(e){ $("#locRes").textContent="못 찾았어요. 영어 이름으로 다시 찾거나 위도·경도를 직접 넣어 주세요."; }
+  },
   save(e){
     e.preventDefault(); const f=e.target; const vid=parseYT(f.url.value);
     if(!vid){ toast("유튜브 주소를 확인해 주세요"); return; }
     if(this.mode==="add"){
-      const c={id:"my-"+Date.now().toString(36),name:f.name.value.trim(),place:"내가 추가한 캠",videoId:vid,tz:f.tz.value,region:"custom",themes:[f.theme.value],custom:true,city:f.name.value};
+      const c={id:"my-"+Date.now().toString(36),name:f.name.value.trim(),place:"내가 추가한 캠",videoId:vid,tz:f.tz.value,region:"custom",themes:[f.theme.value],custom:true,city:f.name.value,...this.readLoc(f)};
       mine.push(c); Store.set("mine",mine); state.tab=f.theme.value; Store.set("tab",state.tab); toast(`${THEMES.find(x=>x.id===f.theme.value).label} 테마에 추가했어요`);
     } else {
       const c=this.target;
-      if(c.custom){ Object.assign(mine.find(m=>m.id===c.id),{name:f.name.value.trim(),videoId:vid,tz:f.tz.value,themes:[f.theme.value]}); Store.set("mine",mine); }
+      if(c.custom){ Object.assign(mine.find(m=>m.id===c.id),{name:f.name.value.trim(),videoId:vid,tz:f.tz.value,themes:[f.theme.value],...this.readLoc(f)}); Store.set("mine",mine); }
       else { overrides[c.id]=vid; Store.set("over",overrides); }
       toast("새 영상 주소로 바꿨어요");
       if(Player.cur&&Player.cur.id===c.id){ this.close(); render(); Player.open(c.id,false); return; }
     }
-    this.close(); render();
+    this.close(); render(); Weather.refresh();
   },
   del(){
     const c=this.target; if(!c||!c.custom) return;
@@ -770,6 +910,7 @@ document.addEventListener("click",e=>{
   const tb=e.target.closest("[data-tab]"); if(tb){ state.tab=tb.dataset.tab; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); return; }
   const dc=e.target.closest("[data-delclock]"); if(dc){ e.stopPropagation(); clocks=clocks.filter(n=>n!==dc.dataset.delclock); Store.set("clocks",clocks); render(); return; }
   const ac=e.target.closest("[data-addclock]"); if(ac){ clocks.push(ac.dataset.addclock); Store.set("clocks",clocks); Picker.close(); state.clockEdit=false; render(); toast(`${ac.dataset.addclock} 시계를 추가했어요`); setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}),50); return; }
+  if(e.target.closest("[data-nolist]")){ const n=$("#nolist"); n.hidden=!n.hidden; return; }
   if(e.target.closest("[data-clockedit]")){ state.clockEdit=!state.clockEdit; render(); return; }
   if(e.target.closest("[data-clockadd]")){ Picker.open(); return; }
   const ad=e.target.closest("[data-add]"); if(ad){ Editor.open("add",null,ad.dataset.theme); return; }
@@ -778,7 +919,7 @@ document.addEventListener("click",e=>{
   if(nv){ const n=nv.dataset.nav;
     state.tab=n==="home"?"all":n; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); }
 });
-function syncNav(){ const m={all:"home",fav:"fav",mine:"mine",clock:"clock"}; document.querySelectorAll("nav.bar [data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===(m[state.tab]||"home"))); }
+function syncNav(){ const m={all:"home",fav:"fav",mine:"mine",clock:"clock",map:"map"}; document.querySelectorAll("nav.bar [data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===(m[state.tab]||"home"))); }
 $("#q").addEventListener("input",e=>{ state.q=e.target.value; render(); });
 $("#pClose").onclick=()=>Player.close();
 $("#pFav").onclick=()=>{ toggleFav(Player.cur.id); $("#pFav").setAttribute("aria-pressed",favs.has(Player.cur.id)); render(); };
@@ -789,6 +930,8 @@ $("#pShare").onclick=async()=>{
   try{ if(navigator.share) await navigator.share({title:"월드뷰 라이브",text,url}); else { await navigator.clipboard.writeText(text+" "+url); toast("링크를 복사했어요"); } }catch(_){}
 };
 $("#eClose").onclick=()=>Editor.close();
+$("#locFind").onclick=()=>Editor.find();
+$("#locQ").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); Editor.find(); } });
 $("#pkClose").onclick=()=>Picker.close();
 $("#pkQ").addEventListener("input",()=>Picker.draw());
 $("#eForm").onsubmit=e=>Editor.save(e);
@@ -799,6 +942,7 @@ addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("#editor").classList.
 /* ── 시작 ── */
 render(); syncNav(); tick(); setInterval(tick,15000);
 const deep=location.hash.match(/cam=([\w-]+)/); if(deep&&Cams.byId(deep[1])){ history.replaceState(null,"",location.pathname); Player.open(deep[1]); }
+Weather.refresh(); setInterval(()=>Weather.refresh(),Weather.TTL);
 if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>

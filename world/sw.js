@@ -1,5 +1,5 @@
 /* 월드뷰 라이브 서비스워커 — 앱 화면은 오프라인에서도 열리고, 유튜브 영상은 캐시하지 않음 */
-const VER = "worldview-v10";
+const VER = "worldview-v11";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -21,7 +21,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   // 글꼴·아이콘 등: 저장본 먼저 → 없으면 받아서 저장
-  if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com/.test(url.hostname)) {
+  if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/.test(url.hostname)) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === "opaque") { const cp = r.clone(); caches.open(VER).then(c => c.put(req, cp)); }
       return r;
