@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>월드뷰 라이브 · 세계의 창문</title>
-<meta name="description" content="전 세계 관광청·공식 채널이 공개한 24시간 라이브 캠을 현지 시각과 함께 한눈에 보는 앱">
+<title>월드뷰 WorldView · 세계의 창문</title>
+<meta name="description" content="월드뷰 WorldView — 전 세계 공식 라이브 캠과 공개 웹캠을 현지 시각·날씨와 함께 보는 앱">
 <meta name="theme-color" content="#0E1116">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -47,7 +47,13 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(var(--ink) 75
 .logo i{width:30px;height:30px;border-radius:9px;background:var(--ink3);border:1.5px solid var(--line);position:relative;overflow:hidden}
 .logo i::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--sun);left:8px;top:9px;box-shadow:0 0 14px var(--sun)}
 .logo b{font-size:19px;letter-spacing:-.02em}
+.enm{font-size:.78em;font-weight:600;color:var(--sub);margin-left:3px;letter-spacing:0}
+html[lang=en] .enm{display:none}
 .logo small{display:block;font-size:11px;color:var(--sub);font-weight:400;margin-top:1px}
+.langbtn{height:40px;padding:0 12px;border-radius:12px;background:var(--ink2);border:1px solid var(--line);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.langbtn .fl{font-size:17px;line-height:1}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border-radius:16px;background:var(--ink2);border:1px solid var(--line);font-size:16px;font-weight:600;margin-bottom:10px;text-align:left}
+.lrow .fl{font-size:24px}.lrow small{margin-left:auto;color:var(--sun);font-size:18px}.lrow[aria-pressed=true]{border-color:var(--sun);background:#ff8a3d1a}
 .seoul{font-size:12px;color:var(--sub);text-align:right;line-height:1.3}
 .seoul .num{font-size:17px;color:var(--text);font-weight:700}
 .search{margin-top:12px;display:flex;align-items:center;gap:8px;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:0 12px}
@@ -323,8 +329,8 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 
 <header>
   <div class="brand">
-    <div class="logo"><img class="lgimg" src="icon-192.png?v=2" alt=""><div><b>월드뷰 라이브</b><small>세계의 창문을 여는 시간</small></div></div>
-    <div style="display:flex;align-items:center;gap:10px"><div class="seoul">지금 서울<br><span class="num" id="seoulNow">--:--</span></div><button class="gear" data-settings aria-label="설정">⚙️</button></div>
+    <div class="logo"><img class="lgimg" src="icon-192.png?v=2" alt=""><div><b>월드뷰 <span class="enm">WorldView</span></b><small>세계의 창문을 여는 시간</small></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><button class="langbtn" data-lang aria-label="언어 선택" id="langBtn"></button><button class="gear" data-settings aria-label="설정">⚙️</button></div>
   </div>
   <div class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -385,6 +391,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
     <h2>설정</h2><span style="width:42px"></span>
   </div>
   <div class="form">
+    <button class="lrow" data-lang id="setLang"></button>
     <details class="stcard adv">
       <summary><b>⚙️ 고급 설정 (개발자용)</b><span>열기</span></summary>
       <p>전 세계 웹캠은 기본으로 연결되어 있어 따로 설정할 필요가 없어요. 개발·시험용으로 다른 Windy API 키를 쓸 때만 입력하세요.</p>
@@ -396,7 +403,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
     <div class="sec" style="margin:14px 2px 0"><b>앱 정보</b></div>
     <!-- 앱 정보 및 출처 (스토어 심사용) -->
     <div class="stcard">
-      <div class="aboutTop"><img src="icon-192.png?v=2" alt="" width="52" height="52"><div><b>월드뷰 라이브</b><small>WorldView Live · 버전 <span id="appVer"></span></small></div></div>
+      <div class="aboutTop"><img src="icon-192.png?v=2" alt="" width="52" height="52"><div><b>월드뷰 <span class="enm">WorldView</span></b><small>버전 <span id="appVer"></span></small></div></div>
       <p>전 세계 공식 라이브 캠과 공개 웹캠을 현지 시각·날씨와 함께 보여 주는 앱이에요.</p>
     </div>
     <div class="stcard">
@@ -417,6 +424,14 @@ nav.bar button[aria-current=true]{color:var(--sun)}
       <!-- ▲ 개인정보처리방침 주소 끝 -->
     </div>
   </div>
+</section>
+
+<section class="sheet" id="langSheet" role="dialog" aria-modal="true" aria-label="언어 선택">
+  <div class="ptop">
+    <button class="ic" id="lgClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+    <h2>언어 선택</h2><span style="width:42px"></span>
+  </div>
+  <div class="form" id="langList"></div>
 </section>
 
 <section class="sheet" id="picker" role="dialog" aria-modal="true" aria-label="도시 추가">
@@ -456,8 +471,9 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 
 <button class="totop" id="toTop" aria-label="맨 위로">↑</button>
 <div class="toast" id="toast"></div>
-<div class="ver">WorldView Live v1.0</div>
+<div class="ver">WorldView v1.0</div>
 
+<script src="i18n.js?v=1"></script>
 <script>
 /* ==========================================================================
    ⚙️ 설정 영역
@@ -643,7 +659,7 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const APP_VER="1.0", APP_BUILD=25;   // 스토어 버전 / 내부 빌드 번호
+const APP_VER="1.0", APP_BUILD=26;   // 스토어 버전 / 내부 빌드 번호
 const TABS = [["all","전체"],["t-youtube","▶️ 유튜브"],["t-snapshot","📸 스냅샷"],["fav","♥ 즐겨찾기"],...THEMES.map(t=>[t.id,t.label]),["mine","내 캠"],["windy","🌐 전 세계 탐색"]];
 const TAB_ROW = ["all","t-youtube","t-snapshot","fav",...THEMES.map(t=>t.id)];   // 추천 안의 작은 칩 줄
 const isRec = t => TAB_ROW.includes(t);
@@ -667,8 +683,10 @@ function localParts(tz){
   const f=new Intl.DateTimeFormat("ko-KR",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:false,month:"long",day:"numeric",weekday:"short"});
   const p=Object.fromEntries(f.formatToParts(d).map(x=>[x.type,x.value]));
   const h=+p.hour%24;
-  return { hm:`${String(h).padStart(2,"0")}:${p.minute}`, h, date:`${p.month} ${p.day}일 (${p.weekday})` };
+  const date=LANG==="ko"?`${p.month} ${p.day}일 (${p.weekday})`:new Intl.DateTimeFormat(LOC(),{timeZone:tz,month:"short",day:"numeric",weekday:"short"}).format(d);
+  return { hm:`${String(h).padStart(2,"0")}:${p.minute}`, h, date };
 }
+function BASE_TZ(){ if(LANG==="ko") return "Asia/Seoul"; try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Seoul"; }catch(e){ return "Asia/Seoul"; } }
 function offsetMin(tz){
   const d=new Date(); const s=d.toLocaleString("en-US",{timeZone:tz}); return Math.round((new Date(s)-new Date(d.toLocaleString("en-US",{timeZone:"UTC"})))/60000);
 }
@@ -679,12 +697,12 @@ function dayNight(h){
   if(h>=17&&h<20) return {ic:"🌇",t:"저녁",k:"sun"};
   return {ic:"🌙",t:"밤",k:"moon"};
 }
-function diffShort(tz){ const m=offsetMin(tz)-offsetMin("Asia/Seoul"); if(!m) return "서울과 같은 시간"; const a=Math.abs(m),h=Math.floor(a/60),r=a%60; return `서울 ${m>0?"+":"−"}${h}${r?":"+String(r).padStart(2,"0"):""}시간`; }
+function diffShort(tz){ const m=offsetMin(tz)-offsetMin(BASE_TZ()); if(!m) return "서울과 같은 시간"; const a=Math.abs(m),h=Math.floor(a/60),r=a%60; return `서울 ${m>0?"+":"−"}${h}${r?":"+String(r).padStart(2,"0"):""}시간`; }
 function diffText(tz){
-  const m=offsetMin(tz)-offsetMin("Asia/Seoul");
+  const m=offsetMin(tz)-offsetMin(BASE_TZ());
   if(m===0) return "서울과 같은 시간";
   const a=Math.abs(m), h=Math.floor(a/60), r=a%60;
-  return `서울보다 <b>${h}시간${r?` ${r}분`:""} ${m>0?"빠름":"느림"}</b>`;
+  return `<b>서울보다 ${h}시간${r?` ${r}분`:""} ${m>0?"빠름":"느림"}</b>`;
 }
 
 /* ── 캠 목록 모듈 ── */
@@ -704,7 +722,7 @@ const Cams = {
       if(t==="t-snapshot"&&!(c.type==="snapshot"&&!c.custom)) return false;
       if(t==="windy") return false;
       if(THEMES.some(x=>x.id===t)&&!(c.themes||["city"]).includes(t)) return false;
-      if(q&&!(c.name+" "+(c.city||"")+" "+(c.place||"")).toLowerCase().includes(q)) return false;
+      if(q&&!(c.name+" "+tr(c.name)+" "+(c.city||"")+" "+(c.place||"")).toLowerCase().includes(q)) return false;
       return true;
     });
   },
@@ -719,7 +737,7 @@ function parseYT(u){
 }
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const $=s=>document.querySelector(s);
-function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("on"),1800); }
+function toast(t){ const e=$("#toast"); e.textContent=tr(t); e.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("on"),1800); }
 
 /* ── Windy Webcams API v3 모듈 (키 없으면 조용히 쉼) ── */
 const Windy = {
@@ -747,7 +765,7 @@ const Windy = {
   async list(params,theme){
     const key=this.key(); if(!key) return [];
     // 무료 플랜 안전장치: 한 번에 최대 50개, offset+limit 이 1,000 을 넘지 않게
-    const p={limit:"12",lang:"ko",include:"images,location,urls",...params};
+    const p={limit:"12",lang:LANG,include:"images,location,urls",...params};
     const lim=Math.min(50,Math.max(1,parseInt(p.limit)||12)); p.limit=String(lim);
     const off=Math.max(0,parseInt(p.offset)||0); if(off+lim>this.MAX_OFFSET) return []; if(off) p.offset=String(off); else delete p.offset;
     const q=new URLSearchParams(p).toString();
@@ -835,7 +853,7 @@ const WExp = {
   async search(q){
     q=q.trim(); if(!q){ if(this.place){ this.place=null; render(); } return; }
     const my=++this.seq; const local=CITY_DB.find(c=>c.name===q);
-    try{ const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(local?local.en:q)}&count=1&language=ko&format=json`);
+    try{ const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(local?local.en:q)}&count=1&language=${LANG}&format=json`);
       const j=r.ok?await r.json():{}; if(my!==this.seq) return; const g=j.results&&j.results[0];
       if(!g){ toast("그 지역을 못 찾았어요. 다른 이름으로 검색해 보세요"); return; }
       this.place={name:q,lat:g.latitude,lng:g.longitude,r:50}; render();
@@ -1030,7 +1048,7 @@ function exploreHTML(){
 }
 function dayKey(tz){ return new Date().toLocaleDateString("en-CA",{timeZone:tz}); }
 function clockHTML(){
-  const seoulKey=dayKey("Asia/Seoul"), edit=state.clockEdit;
+  const seoulKey=dayKey(BASE_TZ()), edit=state.clockEdit, ko=LANG==="ko";
   const list=["서울",...clocks.filter(n=>n!=="서울")].map(n=>CITY_DB.find(c=>c.name===n)).filter(Boolean);
   const rows=list.map(c=>{
     const t=localParts(c.tz), dn=dayNight(t.h), k=dayKey(c.tz);
@@ -1040,7 +1058,7 @@ function clockHTML(){
     const me=c.name==="서울";
     return `<div class="wrow${me?" me":""}${edit&&!me?" ed":""}" ${cam&&!edit?`data-open="${cam.id}" role="button" tabindex="0"`:""}>
       ${edit&&!me?`<button class="wdel" data-delclock="${esc(c.name)}" aria-label="${esc(c.name)} 지우기">−</button>`:""}
-      <div class="wtop"><div class="t"><b>${esc(c.name)}${me?" · 여기":""}</b><small>${esc(c.country)} · ${dn.ic} ${dn.t}${me?"":" · "+diffShort(c.tz).replace("서울 ","")}</small></div>
+      <div class="wtop"><div class="t"><b>${esc(c.name)}${me&&ko?" · 여기":""}</b><small>${esc(c.country)} · ${dn.ic} ${dn.t}${me&&ko?"":" · "+diffShort(c.tz).replace("서울 ","")}</small></div>
         <div><span class="num" data-tz="${c.tz}">${t.hm}</span><span class="wday">${dl} · ${t.date.replace(/^.*?(\d+일)/,"$1")}</span></div></div>
       <div class="wbar"><i style="left:${(mins/1440*100).toFixed(1)}%"></i></div>
       ${cam&&!edit?`<span class="wlive"><i></i>라이브 보기</span>`:""}
@@ -1113,7 +1131,7 @@ function themeFindHTML(id,n){
 }
 function tick(){
   document.querySelectorAll("[data-tz]").forEach(e=>{ e.textContent=localParts(e.dataset.tz).hm; });
-  $("#seoulNow").textContent=localParts("Asia/Seoul").hm;
+  const sn=$("#seoulNow"); if(sn) sn.textContent=localParts(BASE_TZ()).hm;
   if(Player.cur) Player.info();
   if(state.tab==="clock"&&!Player.cur&&!$("#picker").classList.contains("on")) $("#main").innerHTML=clockHTML();
 }
@@ -1179,7 +1197,7 @@ const Player = {
       if(this.cur!==c||!src) { if(!src){ $("#fbTitle").textContent="사진을 불러오지 못했어요"; $("#fbText").textContent="사진 주소가 바뀌었거나 잠시 끊겼어요. 잠시 뒤 다시 시도해 주세요."; fb.classList.add("on"); } return; }
       const im=new Image(); im.referrerPolicy="no-referrer";
       im.onload=()=>{ if(this.cur!==c) return; back.src=src; back.classList.add("on"); front.classList.remove("on"); [front,back]=[back,front]; fb.classList.remove("on");
-        $("#snapTime").textContent="마지막 갱신 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}); };
+        $("#snapTime").textContent="마지막 갱신 "+new Date().toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit",second:"2-digit"}); };
       im.onerror=()=>{ if(this.cur!==c) return; if(!front.src){ $("#fbTitle").textContent="사진을 불러오지 못했어요"; $("#fbText").textContent="사진 주소가 바뀌었거나 잠시 끊겼어요. 잠시 뒤 '지금 새로고침'을 눌러 보세요."; fb.classList.add("on"); } };
       im.src=src;
     };
@@ -1242,7 +1260,7 @@ const Editor = {
     $("#locRes").textContent="찾는 중…";
     const local=CITY_DB.find(c=>c.name===q||c.en.toLowerCase()===q.toLowerCase());
     try{
-      const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(local?local.en:q)}&count=1&language=ko&format=json`);
+      const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(local?local.en:q)}&count=1&language=${LANG}&format=json`);
       const j=await r.json(), g=j.results&&j.results[0]; if(!g) throw 0;
       const f=$("#eForm"); f.lat.value=g.latitude.toFixed(4); f.lng.value=g.longitude.toFixed(4);
       if(g.timezone) this.setTz(g.timezone);
@@ -1269,7 +1287,7 @@ const Editor = {
   },
   del(){
     const c=this.target; if(!c||!c.custom) return;
-    if(!confirm(`'${c.name}'을(를) 지울까요?`)) return;
+    if(!confirm(tr(`'${c.name}'을(를) 지울까요?`))) return;
     mine=mine.filter(m=>m.id!==c.id); Store.set("mine",mine); favs.delete(c.id); Store.set("favs",[...favs]);
     this.close(); if(Player.cur) Player.close(); render(); toast("지웠어요");
   }
@@ -1312,8 +1330,8 @@ $("#pFav").onclick=()=>{ toggleFav(Player.cur.id); $("#pFav").setAttribute("aria
 $("#pNext").onclick=()=>{ if(Player.cur&&Player.cur.type==="windy") windyRandom(state.tab==="windy"); else randomCam(); };
 $("#pFix").onclick=$("#fbFix").onclick=()=>Editor.open("fix",Player.cur);
 $("#pShare").onclick=async()=>{
-  const c=Player.cur, url=location.origin+location.pathname+"#cam="+c.id, text=`지금 ${c.name}은(는) ${localParts(c.tz).hm} — 월드뷰 라이브로 같이 봐요`;
-  try{ if(navigator.share) await navigator.share({title:"월드뷰 라이브",text,url}); else { await navigator.clipboard.writeText(text+" "+url); toast("링크를 복사했어요"); } }catch(_){}
+  const c=Player.cur, url=location.origin+location.pathname+"#cam="+c.id, text=`지금 ${c.name}은(는) ${localParts(c.tz).hm} — 월드뷰로 같이 봐요`;
+  try{ if(navigator.share) await navigator.share({title:"WorldView",text:tr(text),url}); else { await navigator.clipboard.writeText(tr(text)+" "+url); toast("링크를 복사했어요"); } }catch(_){}
 };
 $("#eClose").onclick=()=>Editor.close();
 $("#locFind").onclick=()=>Editor.find();
@@ -1329,7 +1347,20 @@ $("#eDel").onclick=()=>Editor.del();
 addEventListener("popstate",()=>{ if(Player.cur&&!(history.state&&history.state.p)) Player.close(true); });
 addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("#settings").classList.contains("on")) return Settings.close(); if($("#editor").classList.contains("on")) Editor.close(); else if(Player.cur) Player.close(); } });
 
+/* ── 언어 (한국어 · English · 日本語 · 中文) ── */
+const Lang = {
+  label(){ const l=LANGS.find(x=>x[0]===LANG); $("#langBtn").innerHTML=`<span class="fl">${l[1]}</span>${l[2]}`;
+    const sl=$("#setLang"); if(sl) sl.innerHTML=`<span class="fl">${l[1]}</span>${l[2]}<small>›</small>`; },
+  open(){ $("#langList").innerHTML=LANGS.map(([k,f,n])=>`<button class="lrow" data-setlang="${k}" aria-pressed="${k===LANG}"><span class="fl">${f}</span>${n}${k===LANG?"<small>✓</small>":""}</button>`).join(""); $("#langSheet").classList.add("on"); },
+  close(){ $("#langSheet").classList.remove("on"); },
+  set(k){ if(k===LANG){ this.close(); return; } LANG=k; Store.set("lang",k); Windy.cache={}; Windy.allTotal=Windy.allTotal; WExp.items=[];
+    this.label(); this.close(); I18N.apply(); render(); syncNav(); tick(); if(Player.cur) Player.info(); }
+};
+document.addEventListener("click",e=>{ const sl=e.target.closest("[data-setlang]"); if(sl){ Lang.set(sl.dataset.setlang); return; } if(e.target.closest("[data-lang]")){ Lang.open(); } });
+$("#lgClose").onclick=()=>Lang.close();
+
 /* ── 시작 ── */
+Lang.label(); I18N.start(); I18N.apply();
 render(); syncNav(); tick(); setInterval(tick,15000);
 const deep=location.hash.match(/cam=([\w-]+)/); if(deep&&Cams.byId(deep[1])){ history.replaceState(null,"",location.pathname); Player.open(deep[1]); }
 Weather.refresh(); setInterval(()=>Weather.refresh(),Weather.TTL);
