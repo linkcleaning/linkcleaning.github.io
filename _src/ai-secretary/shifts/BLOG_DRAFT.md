@@ -13,7 +13,7 @@
 
 ## 쓰는 법
 1. 제목: CHANNELS.md 순서대로 `golden3`(실제 검색어 '문제+해결+대상' 3개) → `titles` 후보 3개(쉼표·느낌표·과장·'12년' 금지, 25자 안쪽) → 1번을 `title`. 검색수는 `tools/kw_volume.py`(키 파일이 PC에만 있어 클라우드에선 못 쓰면 자동완성 suggestqueries 로 확인, mainKw 옆에 "검색수: PC 꺼짐" 표시).
-2. 사진: `ai-secretary/data/photobox.json` 에서 그 업체(brand) 사진 중 usedBy 가 비어 있는 것(이미 얼굴·번호판 가림 처리된 사진만 저장소에 있음). 쓴 사진은 usedBy 에 글 id. 사진이 없으면 tools/brand_style 생성기 그림으로 쓰고 보고에 "현장 사진 없음".
+2. 사진: (12/19 대표님 "전후 사진으로 저장해 놨으니 전후를 맞춰서") 같은 자리의 **전·후 짝**을 먼저 찾아 [전]→[후] 순서로 나란히 넣고 글도 그 짝 단위로 쓴다(짝을 못 찾은 사진만 따로). `ai-secretary/data/photobox.json` 에서 그 업체(brand) 사진 중 usedBy 가 비어 있는 것(이미 얼굴·번호판 가림 처리된 사진만 저장소에 있음). 쓴 사진은 usedBy 에 글 id. 사진이 없으면 tools/brand_style 생성기 그림으로 쓰고 보고에 "현장 사진 없음".
 3. 영상: ba_maker/reel_maker 로 전후 영상 1개(못 만들면 비워 두고 글은 쓴다).
 4. 본문 규칙: 한 줄 한 문장, 해시태그 줄·명함/지도 자리표시 글씨 금지(태그는 tags 칸), 확인된 사실만.
 
