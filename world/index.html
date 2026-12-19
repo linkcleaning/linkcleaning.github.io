@@ -340,7 +340,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 </section>
 
 <div class="toast" id="toast"></div>
-<div class="ver">v11</div>
+<div class="ver">v12</div>
 
 <script>
 /* ==========================================================================
@@ -611,7 +611,7 @@ function fillWx(){
   if(Player.cur) Player.info();
 }
 
-/* ── 세계 지도 모듈 (Leaflet + CartoDB Dark, 키 필요 없음) ── */
+/* ── 세계 지도 모듈 (Leaflet + Esri Dark Gray, 키 필요 없음) ── */
 const WorldMap = {
   map:null, ready:null,
   load(){
@@ -641,8 +641,10 @@ const WorldMap = {
     let L; try{ L=await this.load(); }catch(e){ el.innerHTML='<div class="empty" style="margin:60px 18px">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>'; return; }
     if(!$("#map")||state.tab!=="map") return;
     if(this.map){ this.map.remove(); this.map=null; }
-    const m=this.map=L.map("map",{zoomControl:false,worldCopyJump:true,minZoom:2,attributionControl:true});
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(m);
+    const m=this.map=L.map("map",{zoomControl:false,worldCopyJump:true,minZoom:1,attributionControl:true});
+    const ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+    L.tileLayer(ESRI+"World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:'Tiles &copy; <a href="https://www.esri.com">Esri</a> — Esri, HERE, Garmin, &copy; OpenStreetMap contributors'}).addTo(m);
+    L.tileLayer(ESRI+"World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,opacity:.85}).addTo(m);
     L.control.zoom({position:"bottomright"}).addTo(m);
     const pts=[];
     Cams.all().filter(c=>Weather.key(c)).forEach(c=>{
