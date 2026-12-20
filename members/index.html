@@ -23,6 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="/v.js" data-v="v2" defer></script>
 <style>
   html, body { background:#0B2A31; }
   body { font-family:'IBM Plex Sans KR',system-ui,sans-serif; color:#fff; -webkit-tap-highlight-color:transparent; -webkit-font-smoothing:antialiased;
@@ -113,7 +114,7 @@
   <!-- 공통: 연락 -->
   <section class="mt-8">
     <div class="grid grid-cols-2 gap-2">
-      <a href="tel:050-6520-0440" class="btn bg-[#F08A3C] text-[#0B2A31]">📞 전화 예약·상담</a>
+      <a href="tel:064-763-4545" class="btn bg-[#F08A3C] text-[#0B2A31]">📞 전화 예약·상담</a>
       <a href="https://pf.kakao.com/_xfxdrxmM" class="btn bg-[#FEE500] text-[#191919]">💬 카카오톡 상담</a>
     </div>
     <a href="https://pf.kakao.com/_xfxdrxmM/friend" class="btn w-full mt-2 bg-white/[.08] border border-white/10 text-white text-[14px]">카카오톡 채널 추가하고 시즌 소식 받기</a>
@@ -265,29 +266,36 @@ if (valid(num)) {
   $('#copyNo').onclick = () => copy(num);
   try {
     JsBarcode('#bar', num, { format: 'CODE128', displayValue: false, margin: 0, height: 64, width: 2 });
-    const s = $('#bar'), w = s.getAttribute('width'), h = s.getAttribute('height');
+    const s = $('#bar'), w = parseFloat(s.getAttribute('width')), h = parseFloat(s.getAttribute('height'));
     s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.setAttribute('preserveAspectRatio', 'none'); s.removeAttribute('width'); s.removeAttribute('height'); s.style.width = '100%'; s.style.height = '64px';
   } catch (e) {}
-  /* 애플 지갑 버튼: 발급기에서 올린 지갑 파일이 있으면 보여줌 (아이폰만) */
-  if (isIOS) {
-    const wurl = `https://linkcleaning.github.io/w/${tier}${BigInt(num).toString(36)}.pkpass`;
-    fetch(`/w/${tier}${BigInt(num).toString(36)}.pkpass`, { method: 'HEAD', cache: 'no-store' }).then(r => {
-      if (!r.ok) return;
-      const a = $('#walletBtn');
-      // 카카오톡 안에서는 지갑이 안 열려서 사파리로 넘겨서 엶
-      a.href = /KAKAOTALK/i.test(navigator.userAgent) ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(wurl) : wurl;
-      a.classList.remove('hidden'); $('#walletHint').classList.remove('hidden');
-    }).catch(() => {});
-  }
-  /* 구글 지갑 버튼 (안드로이드) */
-  if (!isIOS && /android/i.test(navigator.userAgent)) {
-    fetch(`/w/${tier}${BigInt(num).toString(36)}.gw`, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(u => {
-      u = (u || '').trim(); if (!u.startsWith('https://pay.google.com/')) return;
-      const a = $('#gwalletBtn');
-      a.href = /KAKAOTALK/i.test(navigator.userAgent) ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u) : u;
-      a.classList.remove('hidden'); $('#gwalletHint').classList.remove('hidden');
-    }).catch(() => {});
-  }
+  /* 지갑 버튼: 발급기에서 올린 파일이 있으면 보여줌.
+     방금 보낸 카드는 홈페이지 반영에 1~2분 걸려서, 없으면 15초마다 다시 확인 (최대 4분) */
+  const key = `${tier}${BigInt(num).toString(36)}`;
+  const kakao = /KAKAOTALK/i.test(navigator.userAgent);
+  const openUrl = u => kakao ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u) : u;
+  /* 구글 지갑은 구글 정식 승인 전에는 테스트 계정만 넣을 수 있어서 버튼을 숨김 (승인되면 true로) */
+  const GW_LIVE = false;
+  const gwTest = (() => { try { if (new URLSearchParams(location.search).has('gwtest')) localStorage.setItem('lc.gwtest', '1'); return !!localStorage.getItem('lc.gwtest'); } catch (e) { return false; } })();
+  const check = async () => {
+    if (isIOS) {
+      const r = await fetch(`/w/${key}.pkpass`, { method: 'HEAD', cache: 'no-store' });
+      if (!r.ok) return false;
+      $('#walletBtn').href = openUrl(`https://linkcleaning.github.io/w/${key}.pkpass`);
+      $('#walletBtn').classList.remove('hidden'); $('#walletHint').classList.remove('hidden'); return true;
+    }
+    if (/android/i.test(navigator.userAgent) && (GW_LIVE || gwTest)) {
+      const r = await fetch(`/w/${key}.gw`, { cache: 'no-store' });
+      const u = r.ok ? (await r.text()).trim() : '';
+      if (!u.startsWith('https://pay.google.com/')) return false;
+      $('#gwalletBtn').href = openUrl(u);
+      $('#gwalletBtn').classList.remove('hidden'); $('#gwalletHint').classList.remove('hidden'); return true;
+    }
+    return true;
+  };
+  let tries = 0;
+  const poll = () => check().then(ok => { if (!ok && ++tries < 16) setTimeout(poll, 15000); }).catch(() => { if (++tries < 16) setTimeout(poll, 15000); });
+  poll();
   $('#benefits').innerHTML = T.perks.map(b => `<div class="benefit"><div class="ico" style="background:${b.bg}">${b.ico}</div><div><div class="font-bold text-[15px]">${esc(b.t)}</div><div class="text-[13px] text-white/60 mt-0.5 leading-relaxed">${esc(b.d)}</div></div></div>`).join('');
   $('#shareRef').onclick = async () => {
     const url = `https://linkcleaning.github.io/m/?r${BigInt(num).toString(36)}${name ? '.' + b64url(mask(name)) : ''}`;

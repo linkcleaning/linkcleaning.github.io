@@ -60,7 +60,7 @@
   #reader video { object-fit:cover; }
   #reader img[alt="Info icon"], #reader__dashboard { display:none !important; }
 </style>
-<script src="/v.js" data-v="v1" defer></script>
+<script src="/v.js" data-v="v2" defer></script>
 </head>
 <body>
 <div id="app">
@@ -203,8 +203,8 @@
     <button id="sendTextBtn" class="tool w-full mt-3 bg-[#F08A3C] text-[#0B2A31]">💬 카톡·문자로 보내기</button>
     <div class="flex justify-center gap-4 mt-2">
       <button id="sendAllBtn" class="text-[12.5px] text-white/50 underline">지갑 파일만 보내기</button>
-      <button id="sendSmsBtn" class="text-[12.5px] text-white/50 underline">문자 앱으로 바로</button>
-      <button id="copyMsgBtn" class="text-[12.5px] text-white/50 underline">문구 복사</button>
+      <button id="sendSmsBtn" class="hidden">문자 앱으로 바로</button>
+      <button id="copyMsgBtn" class="hidden">문구 복사</button>
     </div>
     <button id="selfAddBtn" class="w-full mt-1 text-[12.5px] text-white/50 underline">내 아이폰 지갑에 미리 넣어보기</button>
   </div>
@@ -218,7 +218,7 @@
   </section>
 
   <section id="historySec" class="hidden mt-10">
-    <h2 class="font-bold text-[16px] mb-3 flex items-center justify-between"><span><span class="gen">내가 만든 패스</span><span class="lconly">발급 대장</span></span><span id="histCount" class="lconly text-[13px] font-normal text-black/40"></span></h2>
+    <h2 class="font-bold text-[16px] mb-3 flex items-center justify-between"><span><span class="gen">내가 만든 패스</span><span class="lconly">발급 대장</span></span><span class="lconly text-[12px] font-normal text-black/40 text-right"><span id="histCount"></span><span id="ledgerSync" class="block text-[11px]"></span></span></h2>
     <input id="histSearch" class="lconly inp mb-3 !py-2.5" placeholder="이름이나 번호로 찾기">
     <div id="history" class="space-y-2"></div>
   </section>
@@ -269,6 +269,7 @@
     <div id="sendSheetMsg" class="mt-3 rounded-xl bg-white/10 px-3 py-2.5 text-[13px] whitespace-pre-wrap break-all text-white/85"></div>
     <button id="shKakao" class="tool w-full mt-4 bg-[#FEE500] text-[#191919] font-bold">💬 카카오톡으로 보내기</button>
     <button id="shSms" class="tool w-full mt-2.5 bg-white/10 text-white border border-white/15">✉️ 문자로 보내기</button>
+    <button id="shCopy" class="tool w-full mt-2.5 bg-white/10 text-white border border-white/15">📋 문구만 복사</button>
     <button id="shClose" class="w-full mt-3 text-[13px] text-white/50 underline">닫기</button>
   </div>
 </div>
@@ -618,7 +619,7 @@ function renderPass() {
   if (svg && num && typeof JsBarcode !== 'undefined') {
     try {
       JsBarcode(svg, num, { format: 'CODE128', displayValue: false, margin: 0, height: 56, width: 2 });
-      const w = svg.getAttribute('width'), h = svg.getAttribute('height');
+      const w = parseFloat(svg.getAttribute('width')), h = parseFloat(svg.getAttribute('height'));
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.removeAttribute('width'); svg.removeAttribute('height');
       svg.style.width = '100%'; svg.style.height = '56px';
     } catch (e) {}
@@ -677,6 +678,7 @@ async function unlock() {
       try {
         keyPem = await decryptKey(pw); await loadGKey(pw);
         try { localStorage.setItem('linkpass.pw', pw); } catch (e) {}
+        if (!ledgerReady) syncLedger();
         $('#lock').classList.add('hidden'); resolve(true);
       } catch (e) { $('#pwErr').classList.remove('hidden'); }
     };
@@ -725,11 +727,11 @@ function googleSaveUrl(d) {
       { id: 'num', header: '회원번호', body: shown },
       { id: 'since', header: '발급일', body: issued || '-' },
       { id: 'perks', header: `${T.name} 회원 혜택`, body: T.perks.map(x => '· ' + x).join('\n') },
-      { id: 'tel', header: '예약·상담', body: '050-6520-0440' }
+      { id: 'tel', header: '예약·상담', body: '064-763-4545' }
     ],
     linksModuleData: { uris: [
       { id: 'mine', uri: memberUrl(num, '', t), description: '내 회원카드·혜택' },
-      { id: 'call', uri: 'tel:050-6520-0440', description: '예약·상담 전화' },
+      { id: 'call', uri: 'tel:064-763-4545', description: '예약·상담 전화' },
       { id: 'web', uri: 'https://linkclean.co.kr', description: '링크클린 홈페이지' }
     ] }
   };
@@ -783,7 +785,7 @@ async function buildPkpass(d, opt) {
           { key: 'benefit', label: `${tierOf(d).name} 회원 혜택`, value: tierOf(d).perks.map(x => '· ' + x).join('\n') },
           { key: 'tiers', label: '등급 안내', value: Object.values(TIERS).filter(t => !t.family).map(t => `${t.name}: ${t.when}`).join('\n') },
           { key: 'ref', label: '지인 소개 코드', value: shown },
-          { key: 'tel', label: '예약·상담', value: '050-6520-0440' },
+          { key: 'tel', label: '예약·상담', value: '064-763-4545' },
           { key: 'web', label: '홈페이지', value: 'https://linkclean.co.kr' }
         ] : []),
         ...(d.memo ? [{ key: 'memo', label: '메모', value: d.memo }] : []),
@@ -836,7 +838,7 @@ const b64url = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))
 const memberUrl = (n, nm, t) => `https://linkcleaning.github.io/m/?${t || 's'}${BigInt(cleanNum(n)).toString(36)}${nm ? '.' + b64url(nm) : ''}`;
 function customerMsg() {
   const n = cleanNum(form.number), nm = form.holder || '고객';
-  const T = tierOf(form), up = form.tier && form.tier !== 's' && loadH().some(x => cleanNum(x.number) === n && x.tier !== form.tier);
+  const RANK = { s: 1, g: 2, v: 3 }, T = tierOf(form), up = !!RANK[form.tier] && loadH().some(x => cleanNum(x.number) === n && RANK[x.tier] && RANK[x.tier] < RANK[form.tier]);
   const url = memberUrl(n, form.holder, form.tier);
   if (T.family) return `[링크클린] ${nm}님, 패밀리 VIP 카드 💝\n${url}`;
   if (up) return `[링크클린] ${nm}님, ${T.name} 승급 🎉\n${url}`;
@@ -897,8 +899,9 @@ const ghToken = () => { try { return localStorage.getItem('linkpass.gh') || ''; 
 const walletPath = (n, t) => `w/${t || 's'}${BigInt(cleanNum(n)).toString(36)}.pkpass`;
 function renderWalletSetup() {
   const el = $('#walletSetup'); if (!el) return;
+  el.classList.toggle('hidden', !!ghToken());
   el.innerHTML = ghToken()
-    ? `🍎 <b>애플 지갑 버튼 연결됨</b> · 손님 카드 페이지에 [애플 지갑에 추가] 버튼이 생겨요. <button id="ghChange" class="underline text-white/60">변경</button>`
+    ? `🍎 <b>애플 지갑 버튼 연결됨</b> <button id="ghChange" class="underline text-white/60">변경</button>`
     : `🍎 <b>애플 지갑 버튼 연결 전</b> · 한 번만 연결하면 손님이 카드 페이지에서 버튼 한 번으로 지갑에 넣어요.
        <div class="flex gap-2 mt-2"><input id="ghInput" class="flex-1 min-w-0 rounded-lg px-2.5 py-2 text-[#0B2A31] text-[13px]" placeholder="GitHub 토큰 붙여넣기 (github_pat_…)" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="ghSave" class="px-3 rounded-lg bg-[#F08A3C] text-[#0B2A31] font-bold">연결</button></div>`;
   const ch = $('#ghChange'); if (ch) ch.onclick = () => { if (confirm('지갑 버튼 연결을 해제하고 토큰을 다시 넣을까요?')) { try { localStorage.removeItem('linkpass.gh'); } catch (e) {} renderWalletSetup(); } };
@@ -909,37 +912,50 @@ function renderWalletSetup() {
       const r = await fetch(`https://api.github.com/repos/${GH_REPO}`, { headers: { Authorization: `Bearer ${t}` } });
       const j = await r.json();
       if (!r.ok || !(j.permissions && j.permissions.push)) throw new Error('권한');
-      localStorage.setItem('linkpass.gh', t); toast('연결됐어요 ✅'); renderWalletSetup();
+      localStorage.setItem('linkpass.gh', t); toast('연결됐어요 ✅'); renderWalletSetup(); syncLedger();
     } catch (e) { toast('토큰을 확인해 주세요 (저장소 쓰기 권한 필요)'); }
     busy(false);
   };
 }
-async function uploadWallet(file, path) {
+async function uploadWallet(file, path, msg) {
   const tok = ghToken(); if (!tok) return false;
   const api = `https://api.github.com/repos/${GH_REPO}/contents/${path}`;
   const h = { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json' };
   let sha;
   try { const g = await fetch(api, { headers: h }); if (g.ok) sha = (await g.json()).sha; } catch (e) {}
   const buf = new Uint8Array(await file.arrayBuffer());
-  const r = await fetch(api, { method: 'PUT', headers: h, body: JSON.stringify({ message: `회원카드 지갑 파일 ${path}`, content: btoa(u8ToBin(buf)), ...(sha ? { sha } : {}) }) });
+  const r = await fetch(api, { method: 'PUT', headers: h, body: JSON.stringify({ message: msg || `회원카드 지갑 파일 ${path}`, content: btoa(u8ToBin(buf)), ...(sha ? { sha } : {}) }) });
+  if (r.status === 401 || r.status === 403) ghExpired();
   return r.ok;
+}
+/* GitHub 토큰이 만료되면 손님 페이지에 지갑 버튼이 안 생김 → 눈에 띄게 알리고 다시 연결하게 */
+function ghExpired() {
+  try { localStorage.removeItem('linkpass.gh'); } catch (e) {}
+  renderWalletSetup();
+  const el = $('#walletSetup'); if (el) el.classList.remove('hidden'); if (el) el.insertAdjacentHTML('afterbegin', '<div class="mb-2 rounded-lg bg-[#C2410C] text-white px-2.5 py-2 font-bold">⚠️ GitHub 토큰이 만료됐어요. 새 토큰을 만들어 아래에 다시 넣어 주세요. (손님 지갑 버튼이 안 생겨요)</div>');
+  toast('GitHub 토큰 만료 · 다시 연결해 주세요');
+}
+/* 켤 때 한 번 토큰이 살아 있는지 확인 */
+(async () => { const t = ghToken(); if (!t) return; try { const r = await fetch(`https://api.github.com/repos/${GH_REPO}`, { headers: { Authorization: `Bearer ${t}` } }); if (r.status === 401 || r.status === 403) ghExpired(); } catch (e) {} })();
+/* 손님 카드 페이지의 지갑 버튼용 파일(애플·구글) 올리기 — 어떤 보내기 버튼을 눌러도 같이 올라감 */
+async function prepareWallet() {
+  if (!ghToken()) return;
+  if (!CERT_PEM || !ENC_KEY || typeof forge === 'undefined') { toast('인터넷 연결을 확인해 주세요'); return; }
+  if (!(await unlock())) return;
+  busy(true, '지갑 버튼 준비 중…');
+  try {
+    const file = await buildPkpass({ ...form }, { hosted: true });
+    if (!(await uploadWallet(file, walletPath(form.number, form.tier)))) toast('지갑 파일 올리기 실패 · 안내는 그대로 보내요');
+    const gurl = googleSaveUrl({ ...form, holder: maskName(form.holder) });
+    if (gurl && ghToken()) await uploadWallet(new Blob([gurl], { type: 'text/plain' }), walletPath(form.number, form.tier).replace(/\.pkpass$/, '.gw'));
+  } catch (e) { toast('지갑 파일 만들기 실패 · 안내는 그대로 보내요'); }
+  busy(false);
 }
 
 $('#sendTextBtn').onclick = async () => {
   if (!validate()) return;
   const text = customerMsg();
-  if (ghToken()) {
-    if (!CERT_PEM || !ENC_KEY || typeof forge === 'undefined') { toast('인터넷 연결을 확인해 주세요'); return; }
-    if (!(await unlock())) return;
-    busy(true, '지갑 버튼 준비 중…');
-    try {
-      const file = await buildPkpass({ ...form }, { hosted: true });
-      if (!(await uploadWallet(file, walletPath(form.number, form.tier)))) toast('지갑 파일 올리기 실패 · 안내는 그대로 보내요');
-      const gurl = googleSaveUrl({ ...form, holder: maskName(form.holder) });
-      if (gurl) await uploadWallet(new Blob([gurl], { type: 'text/plain' }), walletPath(form.number, form.tier).replace(/\.pkpass$/, '.gw'));
-    } catch (e) { toast('지갑 파일 만들기 실패 · 안내는 그대로 보내요'); }
-    busy(false);
-  }
+  await prepareWallet();
   consumeSeq(form.number); saveHistory(); markDone();
   openSendSheet(text);
 };
@@ -947,6 +963,7 @@ $('#sendTextBtn').onclick = async () => {
 function openSendSheet(text) {
   $('#sendSheetMsg').textContent = text; $('#sendSheet').classList.remove('hidden');
   $('#shClose').onclick = () => $('#sendSheet').classList.add('hidden');
+  $('#shCopy').onclick = async () => { await copyPlain(text); toast('복사했어요 · 카톡에 붙여넣으세요'); };
   $('#shSms').onclick = () => { const a = document.createElement('a'); a.href = (isIOS ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(text); document.body.appendChild(a); a.click(); a.remove(); $('#sendSheet').classList.add('hidden'); };
   $('#shKakao').onclick = async () => {
     if (navigator.share) { try { await navigator.share({ text }); $('#sendSheet').classList.add('hidden'); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -962,15 +979,16 @@ $('#sendAllBtn').onclick = async () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.appendChild(a); a.click(); a.remove(); toast('파일을 저장했어요');
 };
-$('#sendSmsBtn').onclick = () => {
+$('#sendSmsBtn').onclick = async () => {
   if (!validate()) return;
   const msg = customerMsg();
+  if (ghToken()) { await prepareWallet(); consumeSeq(form.number); saveHistory(); markDone(); openSendSheet(msg); return; }
   consumeSeq(form.number); saveHistory(); markDone();
   const a = document.createElement('a');
   a.href = (isIOS ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(msg);
   document.body.appendChild(a); a.click(); a.remove();
 };
-$('#copyMsgBtn').onclick = () => { if (!validate()) return; const msg = customerMsg(); consumeSeq(form.number); saveHistory(); markDone(); copyPlain(msg); toast('복사했어요 · 카톡에 붙여넣으세요'); };
+$('#copyMsgBtn').onclick = async () => { if (!validate()) return; const msg = customerMsg(); if (ghToken()) { await prepareWallet(); consumeSeq(form.number); saveHistory(); markDone(); openSendSheet(msg); return; } consumeSeq(form.number); saveHistory(); markDone(); copyPlain(msg); toast('복사했어요 · 카톡에 붙여넣으세요'); };
 async function copyPlain(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } }
 
 /* 소개 코드 확인 */
@@ -1003,7 +1021,63 @@ function saveHistory(rename) {
   const h = loadH().filter(x => !(cleanNum(x.number) === cleanNum(form.number) && x.title === form.title));
   h.unshift({ ...form, at: Date.now() });
   try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 300))); } catch (e) {}
-  renderHistory();
+  const tb = loadTomb(); delete tb[hk(form)]; saveTomb(tb);
+  renderHistory(); queueBackup();
+}
+
+/* ===================== 발급 대장 자동 백업 =====================
+   대장을 발급 비밀번호로 잠가서(AES-256) 홈페이지 저장소에 보관.
+   폰을 바꿔도 비밀번호·토큰만 넣으면 자동으로 되살아나고, 여러 기기에서 발급해도 합쳐짐 */
+const LEDGER_PATH = 'pass/backup/ledger.enc';
+const TKEY = 'linkpass.tomb';
+const hk = x => cleanNum(x.number) + '|' + (x.title || '');
+const loadTomb = () => { try { return JSON.parse(localStorage.getItem(TKEY) || '{}'); } catch (e) { return {}; } };
+const saveTomb = t => { try { localStorage.setItem(TKEY, JSON.stringify(t)); } catch (e) {} };
+const savedPw = () => { try { return localStorage.getItem('linkpass.pw') || ''; } catch (e) { return ''; } };
+const b64e = u8 => btoa(u8ToBin(u8));
+async function encryptText(pw, text) {
+  const s = crypto.getRandomValues(new Uint8Array(16)), i = crypto.getRandomValues(new Uint8Array(12)), n = 310000;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: s, iterations: n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: i }, k, new TextEncoder().encode(text)));
+  return { s: b64e(s), i: b64e(i), n, c: b64e(c) };
+}
+function ledgerStatus(t) { const el = $('#ledgerSync'); if (el) el.textContent = t; }
+const stamp = () => { const d = new Date(); return `${d.getMonth() + 1}.${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+let ledT = null, ledgerReady = false;
+function queueBackup() { if (!ghToken() || !savedPw()) return; clearTimeout(ledT); ledT = setTimeout(backupLedger, 1500); }
+async function backupLedger() {
+  const pw = savedPw(); if (!ghToken() || !pw || !ledgerReady) return;
+  try {
+    const h = loadH().map(x => ({ ...x, cardImg: '' }));
+    const blob = await encryptText(pw, JSON.stringify({ v: 1, h, tomb: loadTomb() }));
+    const ok = await uploadWallet(new Blob([JSON.stringify(blob)], { type: 'application/json' }), LEDGER_PATH, '발급 대장 백업 (암호화)');
+    ledgerStatus(ok ? `☁️ 백업됨 ${stamp()}` : '⚠️ 백업 실패 · 다음 발급 때 다시 시도');
+  } catch (e) { ledgerStatus('⚠️ 백업 실패'); }
+}
+/* 켤 때: 저장소의 대장을 받아 이 폰 대장과 합침 (새 폰이면 그대로 복원) */
+async function syncLedger() {
+  const tok = ghToken(), pw = savedPw(); if (!tok || !pw) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${LEDGER_PATH}`, { headers: { Authorization: `Bearer ${tok}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+    if (r.status === 404) { ledgerReady = true; if (loadH().length) backupLedger(); return; }
+    if (!r.ok) return;
+    const j = await r.json();
+    const raw = new TextDecoder().decode(binToU8(atob(j.content.replace(/\n/g, ''))));
+    const remote = JSON.parse(await decryptKey(pw, JSON.parse(raw)));
+    const local = loadH(), before = JSON.stringify(local);
+    const tomb = loadTomb();
+    for (const [k, at] of Object.entries(remote.tomb || {})) if (!tomb[k] || tomb[k] < at) tomb[k] = at;
+    const map = new Map();
+    for (const x of [...(remote.h || []), ...local]) { const k = hk(x), o = map.get(k); if (!o || (x.at || 0) > (o.at || 0)) map.set(k, x); }
+    const merged = [...map.values()].filter(x => !(tomb[hk(x)] >= (x.at || 0))).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
+    try { localStorage.setItem(HKEY, JSON.stringify(merged)); } catch (e) {}
+    saveTomb(tomb); ledgerReady = true; renderHistory();
+    const added = merged.length - local.length;
+    if (added > 0) toast(`발급 대장 ${added}명을 백업에서 되살렸어요`);
+    ledgerStatus(`☁️ 백업됨`);
+    if (JSON.stringify(merged) !== before || merged.length !== (remote.h || []).length) backupLedger();
+  } catch (e) { ledgerReady = true; ledgerStatus('⚠️ 백업을 열지 못했어요'); }
 }
 function renderHistory() {
   const h = loadH();
@@ -1027,7 +1101,7 @@ function renderHistory() {
 $('#history').addEventListener('click', e => {
   const l = e.target.closest('[data-load]'), d = e.target.closest('[data-del]'), h = loadH();
   if (l) { Object.assign(form, { auto: false, cardImg: '', tier: 's' }, h[+l.dataset.load]); fillInputs(); syncAuto(); syncUI(); appScrollTop(); toast(form.auto ? '불러왔어요 · 등급을 바꿔 다시 보낼 수 있어요' : '불러왔어요 · 다시 추가할 수 있어요'); }
-  if (d) { if (MODE === 'lc' && !confirm('발급 대장에서 지울까요? (손님 카드는 그대로예요)')) return; h.splice(+d.dataset.del, 1); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch (e) {} renderHistory(); }
+  if (d) { if (MODE === 'lc' && !confirm('발급 대장에서 지울까요? (손님 카드는 그대로예요)')) return; const gone = h.splice(+d.dataset.del, 1)[0]; if (gone) { const tb = loadTomb(); tb[hk(gone)] = Date.now(); saveTomb(tb); } try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch (e) {} queueBackup(); renderHistory(); }
 });
 function fillInputs() { $('#fTitle').value = form.title; setNumber(form.number); $('#fHolder').value = form.holder; $('#fLevel').value = form.level; $('#fMemo').value = form.memo; }
 
@@ -1160,6 +1234,15 @@ if (MODE === 'lc') {
   document.title = '링크클린 회원카드 발급기';
 }
 renderWalletSetup();
+syncLedger();
+/* 발급기 순서: 손님 이름 → 등급 → (미리보기·번호) → 보내기. 자주 쓰는 칸을 맨 위로 */
+if (MODE === 'lc') {
+  const top = $('#pass').closest('section'), nameLbl = $('#fHolder').previousElementSibling;
+  const wrap = document.createElement('div'); wrap.id = 'quickTop';
+  top.before(wrap); wrap.append(nameLbl, $('#fHolder'), $('#tierBox'));
+  nameLbl.style.marginTop = '20px';
+  const note = $('#autoBox p'); if (note) note.classList.add('hidden');
+}
 brandIcon(); renderHistory(); syncUI();
 document.fonts && document.fonts.ready.then(() => renderPass());
 </script>
