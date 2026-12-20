@@ -71,6 +71,15 @@
   .ver{position:fixed;right:6px;bottom:2px;font-size:9px;color:#b9ae9e;z-index:30;pointer-events:none}
 
   /* 카드 */
+  .fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:56px}
+  .fold>summary::-webkit-details-marker,.setFold>summary::-webkit-details-marker{display:none}
+  .fold>summary h2{margin:0}
+  .fold .cnt{font-weight:500;color:#6b6b6b;font-size:.85em}
+  .fold .chev{font-size:1.4em;color:#6b6b6b;transition:transform .2s}
+  .fold[open] .chev{transform:rotate(180deg)}
+  .fold[open]>summary{margin-bottom:12px}
+  .setFold{margin:8px 0 0}
+  .setFold>summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-size:.85em;border:1px dashed #cfcac0;border-radius:16px;padding:0 14px}
   .card{
     background:var(--card);border:2px solid var(--line);border-radius:22px;
     padding:18px 16px;margin:0 0 22px;box-shadow:0 3px 0 rgba(0,0,0,.05);
@@ -338,22 +347,24 @@
   </section>
 
   <!-- 메모 -->
-  <section class="card" aria-labelledby="memoTitle">
-    <h2 id="memoTitle"><span class="tag"></span>내 메모</h2>
+  <details class="card fold" id="memoFold">
+    <summary><h2 id="memoTitle"><span class="tag"></span>메모 보기 <span id="memoCount" class="cnt"></span></h2><span class="chev">▾</span></summary>
     <ul class="list" id="memoList"></ul>
     <div class="gap"></div>
     <button class="btn btn-sub" id="typeMemoBtn">⌨️ 글자로 메모 쓰기</button>
-  </section>
+  </details>
 
   <!-- 기록 지키기(백업·복원) -->
-  <section class="card" aria-labelledby="bkTitle">
-    <h2 id="bkTitle"><span class="tag"></span>기록 지키기</h2>
+  <details class="setFold" id="bkFold">
+    <summary>⚙ 설정 · 기록 옮기기</summary>
+    <div class="card" style="margin-top:12px">
     <p class="medNote" style="margin:0 0 14px">휴대폰을 바꾸기 전에 기록을 파일로 저장해 두세요. 새 휴대폰에서 불러오면 그대로 돌아와요.</p>
     <button class="btn btn-sub" id="backupBtn">💾 기록 파일로 저장하기</button>
     <div class="gap"></div>
     <button class="btn btn-sub" id="restoreBtn">📂 저장한 기록 불러오기</button>
     <input type="file" id="restoreFile" accept=".json,application/json" hidden>
-  </section>
+    </div>
+  </details>
   <p class="foot"><a href="privacy.html">개인정보처리방침</a><br>모든 기록은 이 휴대폰에만 저장됩니다 · v1.0</p>
 
 </main>
@@ -661,7 +672,7 @@
 
   /* ---------- 메모 ---------- */
   function renderMemos(){
-    var list=document.getElementById('memoList'); list.innerHTML='';
+    var list=document.getElementById('memoList'); list.innerHTML=''; var mc=document.getElementById('memoCount'); if(mc) mc.textContent=db.memos.length?'('+db.memos.length+'개)':'';
     if(!db.memos.length){ list.innerHTML='<li class="empty">아래 주황색 버튼을 누르고<br>말씀하시면 메모가 저장돼요</li>'; return; }
     db.memos.slice().sort(function(a,b){return b.created-a.created;}).forEach(function(m){
       var d=new Date(m.created);
@@ -673,7 +684,7 @@
   }
   function addMemo(text){
     text=(text||'').trim(); if(!text) return false;
-    db.memos.push({id:uid(),text:text,created:Date.now()}); save(); renderMemos(); return true;
+    db.memos.push({id:uid(),text:text,created:Date.now()}); save(); renderMemos(); var mf=document.getElementById('memoFold'); if(mf) mf.open=true; return true;
   }
   function openTypeMemo(noMic){
     document.getElementById('memoText').value='';
@@ -1003,6 +1014,6 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && todayKey()!==shownDay) renderAll(); });
 })();
 </script>
-<script src="/v.js" data-v="v8" defer></script>
+<script src="/v.js" data-v="v9" defer></script>
 </body>
 </html>

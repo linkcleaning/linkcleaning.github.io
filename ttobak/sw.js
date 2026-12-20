@@ -1,5 +1,5 @@
 /* 약챙김 오프라인 작동용 — 고칠 때마다 CACHE 숫자를 올리세요 */
-const CACHE = 'yakchaenggim-v8';
+const CACHE = 'yakchaenggim-v9';
 const CORE = ['./', 'index.html', 'manifest.json?v=3', 'icon-192.png?v=2', 'icon-512.png?v=2',
   'icon-maskable-512.png', 'apple-touch-icon.png?v=2', 'privacy.html', '/v.js'];
 
