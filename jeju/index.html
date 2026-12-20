@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="제주날씨">
 <link rel="preconnect" href="https://api.open-meteo.com">
-<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
@@ -278,7 +278,7 @@ body.booting #mapWrap,body.booting #panel,body.booting #tip{visibility:hidden}
   </div>
 </section>
 
-<script src="/v.js" data-v="v4" defer></script>
+<script src="/v.js" data-v="v5" defer></script>
 <script>
 "use strict";
 
@@ -694,7 +694,7 @@ function renderCam(){
     html+='<div class="camtabs">'+cams.map(function(c,i){ return c.youtubeId?'<button data-ci="'+i+'" class="'+(i===idx?"on":"")+'">'+esc(c.name[state.lang]||c.name.ko)+'</button>':""; }).join("")+'</div>';
   }
   if(cam&&cam.youtubeId){
-    var src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(cam.youtubeId)+"?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1";
+    var src="https://www.youtube.com/embed/"+encodeURIComponent(cam.youtubeId)+"?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin="+encodeURIComponent(location.origin);
     html+='<div class="player"><span class="badge-live">● LIVE · '+esc(cam.name[state.lang]||cam.name.ko)+'</span>'+
       '<iframe src="'+src+'" title="'+esc(cam.name[state.lang]||cam.name.ko)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></div>';
     html+='<div class="camlinks"><a class="yt" href="https://www.youtube.com/watch?v='+encodeURIComponent(cam.youtubeId)+'" target="_blank" rel="noopener">▶ '+esc(t.ytOpen)+'</a>'+
