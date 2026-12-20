@@ -136,7 +136,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
       <button class="fbtn text-[19px]" data-fs="2" title="아주 크게">가</button>
     </div>
   </div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v15</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v16</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -183,14 +183,16 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
 
   <!-- ③ 검색 & 촌수 -->
   <section id="tab-search" class="tab">
-    <div class="card p-4 mb-4"><h2 class="font-serif font-bold text-lg">다가오는 생일 · 기일</h2><p class="text-xs text-muk mb-2">생년월일·기일이 적힌 분만 나옵니다. 인물 수정에서 기일을 넣을 수 있습니다.</p><div id="annList"></div></div>
-    <div class="card p-4 mb-4"><h2 class="font-serif font-bold text-lg">항렬표</h2><p class="text-xs text-muk mb-2">세대마다 이름에 함께 쓰는 글자입니다.</p><div id="hangList"></div></div>
+
     <div class="card p-4 mb-4">
       <h2 class="font-serif font-bold text-lg mb-2">족보 검색</h2>
       <input id="q" class="inp" placeholder="이름 · 한자 · 세수(31세) · '판종 자녀'처럼도 찾기" oninput="renderSearch()">
       <div id="qInfo" class="text-xs text-muk mt-2"></div>
       <div id="qList" class="mt-2 space-y-2"></div>
     </div>
+    <div class="card p-4 mb-4"><h2 class="font-serif font-bold text-lg">다가오는 생일 · 기일</h2><div id="annList" class="mt-1"></div></div>
+    <details class="card p-4 mb-4"><summary class="font-serif font-bold text-lg cursor-pointer">항렬표 <span class="text-xs text-muk font-sans font-normal">(누르면 열림)</span></summary><p class="text-xs text-muk my-2">세대마다 이름에 함께 쓰는 글자입니다.</p><div id="hangList"></div></details>
+
 
     <div class="card p-4">
       <h2 class="font-serif font-bold text-lg">촌수 계산기</h2>
@@ -608,14 +610,15 @@ function searchCard(p){return `
       <button class="fbtn !w-auto px-2 text-xs" onclick="pickAB('A','${p.id}')">A</button>
       <button class="fbtn !w-auto px-2 text-xs" onclick="pickAB('B','${p.id}')">B</button>
     </div>`;}
+let annAll=false;
 function renderAnn(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const out=[];
   S.people.forEach(p=>{const md=String(p.birthYear).match(/(\d{4})년?\s*(\d{1,2})월\s*(\d{1,2})일/);if(md&&isAlive(p)){let d=new Date(today.getFullYear(),+md[2]-1,+md[3]);if(d<today)d=new Date(today.getFullYear()+1,+md[2]-1,+md[3]);out.push({p,days:Math.round((d-today)/864e5),txt:`${+md[2]}월 ${+md[3]}일 생일 (만 ${d.getFullYear()-+md[1]}세)`,k:'생일'});}
     if(p.gil)out.push({p,days:999,txt:'기일 '+p.gil,k:'기일'});});
   out.sort((a,b)=>a.days-b.days);
-  $('#annList').innerHTML=out.length?out.slice(0,12).map(o=>`<button class="w-full flex items-center gap-3 py-2 border-b border-line last:border-0 text-left" onclick="openPerson('${o.p.id}')">
+  $('#annList').innerHTML=out.length?out.slice(0,annAll?30:4).map(o=>`<button class="w-full flex items-center gap-3 py-2 border-b border-line last:border-0 text-left" onclick="openPerson('${o.p.id}')">
     <span class="rel ${o.k==='기일'?'low':o.days<=7?'me':''} min-w-[3.6rem] text-center">${o.k==='기일'?'기일':o.days===0?'오늘':'D-'+o.days}</span>
-    <span class="flex-1 min-w-0"><b class="font-serif">${esc(o.p.name)}</b> <span class="text-xs text-muk">${esc(relLabel(o.p))}</span><br><span class="text-sm text-muk">${esc(o.txt)}</span></span></button>`).join(''):'<p class="text-sm text-muk">아직 날짜가 적힌 분이 없습니다.</p>';
+    <span class="flex-1 min-w-0"><b class="font-serif">${esc(o.p.name)}</b> <span class="text-xs text-muk">${esc(relLabel(o.p))}</span><br><span class="text-sm text-muk">${esc(o.txt)}</span></span></button>`).join('')+(out.length>4?`<button class="btn btn-s w-full mt-2 !py-1.5 text-sm" onclick="annAll=!annAll;renderAnn()">${annAll?'접기':'더 보기 ('+(out.length-4)+'명)'}</button>`:''):'<p class="text-sm text-muk">아직 날짜가 적힌 분이 없습니다. 인물 수정에서 생년월일·기일을 넣어 주세요.</p>';
 }
 function renderHang(){
   const by={};S.people.forEach(p=>{if(p.generation<28||/○/.test(p.name)||p.gender==='F')return;(by[p.generation]=by[p.generation]||[]).push(p);});
