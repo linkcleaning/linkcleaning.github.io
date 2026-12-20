@@ -15,8 +15,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="전문가 티내기">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- 앱 아이콘: PNG가 먼저, PNG가 없을 때를 대비해 SVG(파일·데이터 주소)도 함께 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%231B2A4A%22/%3E%3Cpath%20d%3D%22M110%20120h292a44%2044%200%200%201%2044%2044v136a44%2044%200%200%201-44%2044H230l-84%2072v-72h-36a44%2044%200%200%201-44-44V164a44%2044%200%200%201%2044-44z%22%20fill%3D%22%23F2B705%22/%3E%3Cpath%20d%3D%22M256%20150a70%2070%200%200%200-41%20126.6c7%205%2011%2013%2011%2021.4v6h60v-6c0-8.4%204-16.4%2011-21.4A70%2070%200%200%200%20256%20150z%22%20fill%3D%22%23fff%22%20stroke%3D%22%231B2A4A%22%20stroke-width%3D%2214%22/%3E%3Cpath%20d%3D%22M232%20330h48%22%20stroke%3D%22%231B2A4A%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22410%22%20cy%3D%2296%22%20r%3D%2234%22%20fill%3D%22%233DC9A8%22/%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -33,13 +37,13 @@
     -webkit-font-smoothing:antialiased;word-break:keep-all;overscroll-behavior-y:none}
   body{background-image:radial-gradient(circle at 1px 1px, rgba(27,42,74,.06) 1px, transparent 0);background-size:18px 18px}
   button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
-  .wrap{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+  .wrap{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(170px + env(safe-area-inset-bottom))}
 
   /* 상단 */
   .top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px}
   .brand{font-weight:900;font-size:19px;letter-spacing:-.04em;display:flex;align-items:center;gap:7px}
-  .brand .logo{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;color:var(--must);font-size:15px;font-weight:900;position:relative}
-  .brand .logo::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--mint);border:2px solid var(--bg)}
+  .brand .logo{width:34px;height:34px;flex:none;display:block}
+  .brand .logo svg{width:100%;height:100%;display:block;filter:drop-shadow(2px 2px 0 rgba(27,42,74,.18))}
   .stats{display:flex;gap:6px}
   .chip{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--paper);border:1.5px solid var(--line);white-space:nowrap}
   .chip b{font-weight:900}
@@ -67,7 +71,14 @@
   @keyframes cardIn{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
   .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .cat{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:8px;background:var(--mint-soft);color:var(--mint-deep)}
-  .count{font-size:12.5px;font-weight:700;color:var(--sub);margin-left:auto}
+  .count{margin-left:auto;text-align:right;line-height:1.15}
+  .count b{font-size:17px;font-weight:900;letter-spacing:-.02em}
+  .count b i{font-style:normal;font-size:13px;color:var(--sub);font-weight:700}
+  .count small{display:block;font-size:11px;color:var(--sub);font-weight:600}
+  .prog{height:7px;background:var(--line);border-radius:99px;margin:12px 0 0;overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .35s ease}
+  .tab em{font-style:normal;font-size:11.5px;font-weight:800;margin-left:4px;padding:1px 6px;border-radius:99px;background:var(--bg);color:var(--sub)}
+  .tab.on em{background:rgba(255,255,255,.18);color:#fff}
   .star{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;border:1.5px solid var(--line);background:#fff;color:#C8C1AE;transition:.2s}
   .star.on{background:var(--must-soft);border-color:var(--must);color:var(--must-deep)}
   .star:active{transform:scale(.88)}
@@ -115,13 +126,18 @@
 
   /* 하단 버튼 */
   .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent, var(--bg) 26%);z-index:20}
+  .dock-share{max-width:520px;margin:0 auto 8px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+  .ds{height:48px;border-radius:14px;border:2px solid var(--ink);background:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+  .ds.copy{background:var(--must-soft)}
+  .ds:active{transform:scale(.97)}
+  .ds:disabled{opacity:.45}
   .dock-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:62px 1fr 62px;gap:8px}
   .db{height:60px;border-radius:17px;font-size:17px;font-weight:900;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 0 var(--ink);transition:transform .1s, box-shadow .1s}
   .db:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .db.next{background:var(--must)}
   .db.icon{font-size:22px}
 
-  .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:700;font-size:14.5px;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+  .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:700;font-size:14.5px;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .lvup{position:fixed;inset:0;display:grid;place-items:center;background:rgba(27,42,74,.45);z-index:60;opacity:0;pointer-events:none;transition:.25s;padding:24px}
   .lvup.show{opacity:1;pointer-events:auto}
@@ -145,7 +161,7 @@
   .boom svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(5px 5px 0 var(--ink))}
   .boom text{font-family:inherit;font-weight:900;font-size:46px;letter-spacing:-2px;paint-order:stroke;stroke:var(--ink);stroke-width:7px;stroke-linejoin:round}
   @keyframes boom{0%{transform:scale(.2) rotate(-20deg);opacity:0}18%{transform:scale(1.08) rotate(-6deg);opacity:1}30%{transform:scale(1) rotate(-4deg)}78%{opacity:1}100%{transform:scale(1.05) rotate(-4deg);opacity:0}}
-  .say{border-width:3px;border-radius:22px;box-shadow:4px 4px 0 var(--ink)}
+  .say{border-width:3px;border-radius:22px;box-shadow:4px 4px 0 var(--ink);margin-bottom:22px}
   .say::after{content:"";position:absolute;left:34px;bottom:-19px;width:22px;height:20px;background:var(--must-soft);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:skewX(-35deg) rotate(8deg);border-bottom-right-radius:4px}
   .acts{margin-top:26px}
   .lvup-box .burst-e{position:relative;width:130px;height:120px;margin:0 auto}
@@ -158,7 +174,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><span class="logo">티</span>전문가 티내기</div>
+    <div class="brand"><span class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1B2A4A"/><path d="M9 9.5h22a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H18.5l-6.5 5.5v-5.5H9a4 4 0 0 1-4-4v-10a4 4 0 0 1 4-4z" fill="#F2B705" stroke="#1B2A4A" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12.2a5.3 5.3 0 0 0-3.1 9.6c.5.4.8 1 .8 1.6v.5h4.6v-.5c0-.6.3-1.2.8-1.6A5.3 5.3 0 0 0 20 12.2z" fill="#fff" stroke="#1B2A4A" stroke-width="1.5"/><path d="M18 25.6h4" stroke="#1B2A4A" stroke-width="1.5" stroke-linecap="round"/><path d="M33.6 4.6l-1.8 1.8M36.4 9.4h-2.4M29 3v2.4" stroke="#3DC9A8" stroke-width="1.8" stroke-linecap="round"/></svg></span>전문가 티내기</div>
     <div class="stats">
       <span class="chip">📖 <b id="stSeen">0</b>장</span>
       <span class="chip">🔥 <b id="stStreak">0</b>연속</span>
@@ -179,7 +195,10 @@
   <div class="swipe-hint" id="hint">👈 좌우로 밀어서 넘겨도 돼요 👉</div>
 </div>
 
-<div class="dock"><div class="dock-in">
+<div class="dock"><div class="dock-share">
+  <button class="ds copy" id="btnCopy">💬 아는 척 멘트만 복사</button>
+  <button class="ds" id="btnShare">📤 친구에게 공유</button>
+</div><div class="dock-in">
   <button class="db icon" id="btnPrev" aria-label="이전 카드">←</button>
   <button class="db next" id="btnNext">다음 상식 →</button>
   <button class="db icon" id="btnRand" aria-label="랜덤 뽑기">🎲</button>
@@ -631,8 +650,8 @@ function levelOf(xp) { let i = 0; LEVELS.forEach((l, k) => { if (xp >= l.xp) i =
 /* ===== 그리기 ===== */
 function renderTabs() {
   $("tabs").innerHTML = TABS.map(t => {
-    const n = t.key === "saved" ? ` ${S.saved.length}` : "";
-    return `<button class="tab ${S.tab === t.key ? "on" : ""}" data-tab="${t.key}">${t.label}${n}</button>`;
+    const n = t.key === "saved" ? S.saved.length : t.cats ? CARDS.filter(c => t.cats.includes(c.category)).length : CARDS.length;
+    return `<button class="tab ${S.tab === t.key ? "on" : ""}" data-tab="${t.key}">${t.label}<em>${n}</em></button>`;
   }).join("");
 }
 function renderLevel(pop) {
@@ -656,6 +675,7 @@ function render(anim) {
   $("hint").style.display = L.length > 1 ? "" : "none";
   if (!L.length) {
     st.innerHTML = `<div class="card in"><div class="empty"><div class="e">⭐</div><h3>저장함이 비어 있어요</h3><p>모임에서 꼭 써먹고 싶은 카드는<br>오른쪽 위 별을 눌러 담아 두세요.</p></div></div>`;
+    $("btnCopy").disabled = true; $("btnShare").disabled = true;
     return;
   }
   if (S.idx >= L.length) S.idx = 0;
@@ -671,9 +691,10 @@ function render(anim) {
   <article class="card ${anim || "in"}" id="card">
     <div class="card-head">
       <span class="cat">${CAT_EMOJI[c.category]} ${CAT_NAME[c.category]}</span>
-      <span class="count">${S.idx + 1} / ${L.length}</span>
+      <span class="count"><b>${S.idx + 1} <i>/ ${L.length}장</i></b>${L.length !== CARDS.length ? `<small>전체 ${CARDS.length}장</small>` : `<small>${Object.keys(S.seen).length}장 봤어요</small>`}</span>
       <button class="star ${on ? "on" : ""}" id="btnStar" aria-label="저장">${on ? "★" : "☆"}</button>
     </div>
+    <div class="prog" aria-hidden="true"><i style="width:${(S.idx + 1) / L.length * 100}%"></i></div>
     <div class="q-zone"><div class="q-mark">Q.</div>
     <h2 class="question">${esc(c.question)}</h2></div>
     <div class="opts ${done ? "done" : ""}">
@@ -691,10 +712,6 @@ function render(anim) {
       <p class="exp">${esc(c.explanation).replace(/\n/g, "<br>")}</p>
       <div class="say"><span class="say-label">💬 오늘의 아는 척 멘트</span>
         <div class="say-text">“${markLine(c.expertLine)}”</div></div>
-      <div class="acts">
-        <button class="act main" id="btnCopy">📋 멘트 복사</button>
-        <button class="act" id="btnShare">📤 카드 공유</button>
-      </div>
     </div></div>
   </article>`;
   bindCard(c);
@@ -779,7 +796,7 @@ async function copyText(t) {
 const APP_URL = "https://linkcleaning.github.io/tinae/";
 async function copyLine(c) {
   const ok = await copyText(`Q. ${c.question}\n💬 ${c.expertLine}`);
-  toast(ok ? "📋 복사 완료! 카톡에 바로 붙여넣으세요" : "복사가 안 됐어요. 길게 눌러 복사해 주세요");
+  toast(ok ? "📋 복사 완료! 카톡에 바로 붙여넣기 하세요!" : "복사가 안 됐어요. 길게 눌러 복사해 주세요");
 }
 async function shareCard(c) {
   const text = `Q. ${c.question}\n\n✅ 정답: ${c.answer}\n\n${c.explanation.replace(/\n/g, " ")}\n\n💬 아는 척 멘트: ${c.expertLine}\n\n— 전문가 티내기`;
@@ -794,8 +811,8 @@ function bindCard(c) {
   document.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => answer(c, +b.dataset.opt));
   const p = $("btnPeek"); if (p) p.onclick = () => answer(c, -1);
   $("btnStar").onclick = () => toggleSave(c);
-  $("btnCopy").onclick = () => copyLine(c);
-  $("btnShare").onclick = () => shareCard(c);
+  $("btnCopy").onclick = () => copyLine(c); $("btnCopy").disabled = false;
+  $("btnShare").onclick = () => shareCard(c); $("btnShare").disabled = false;
   // 스와이프
   const el = $("card"); let x0 = null, y0 = 0;
   el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
@@ -822,6 +839,6 @@ document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); i
 renderTabs(); renderLevel(); render();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
-<script src="/v.js" data-v="v4" defer></script>
+<script src="/v.js" data-v="v5" defer></script>
 </body>
 </html>
