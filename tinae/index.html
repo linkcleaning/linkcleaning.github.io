@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전문가 티내기 · 아는 척 상식 카드</title>
+<meta name="description" content="평소 그냥 지나쳤던 엉뚱한 질문의 진짜 정답, 그리고 그대로 따라 말하면 되는 한 줄 아는 척 멘트">
+<meta property="og:type" content="website">
+<meta property="og:title" content="전문가 티내기 · 아는 척 상식 카드">
+<meta property="og:description" content="길거리 개똥, 끝까지 아무도 안 치우면 누가 치울까? 정답 알고 은근슬쩍 아는 척하기!">
+<meta property="og:url" content="https://linkcleaning.github.io/tinae/">
+<meta property="og:image" content="https://linkcleaning.github.io/tinae/icon-512.png">
+<meta name="theme-color" content="#FFFAEE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="전문가 티내기">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#FFFAEE; --paper:#FFFFFF; --ink:#1B2A4A; --sub:#5E6880; --line:#EDE4CF;
+    --must:#F2B705; --must-soft:#FFF1C2; --must-deep:#C99400;
+    --mint:#3DC9A8; --mint-soft:#DDF6EF; --mint-deep:#1E9C80;
+    --red:#E5533D; --red-soft:#FDE6E2;
+    --r:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    -webkit-font-smoothing:antialiased;word-break:keep-all;overscroll-behavior-y:none}
+  body{background-image:radial-gradient(circle at 1px 1px, rgba(27,42,74,.06) 1px, transparent 0);background-size:18px 18px}
+  button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  .wrap{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+
+  /* 상단 */
+  .top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px}
+  .brand{font-weight:900;font-size:19px;letter-spacing:-.04em;display:flex;align-items:center;gap:7px}
+  .brand .logo{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;color:var(--must);font-size:15px;font-weight:900;position:relative}
+  .brand .logo::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--mint);border:2px solid var(--bg)}
+  .stats{display:flex;gap:6px}
+  .chip{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--paper);border:1.5px solid var(--line);white-space:nowrap}
+  .chip b{font-weight:900}
+
+  .level{background:var(--ink);color:#fff;border-radius:18px;padding:12px 14px 13px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 0 rgba(27,42,74,.12)}
+  .badge{width:46px;height:46px;border-radius:14px;background:var(--must);display:grid;place-items:center;font-size:26px;flex:none;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+  .badge.pop{transform:scale(1.25) rotate(-8deg)}
+  .lv-body{flex:1;min-width:0}
+  .lv-name{font-weight:800;font-size:16px;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .lv-name small{font-size:11.5px;font-weight:600;color:#B9C2D6;white-space:nowrap}
+  .bar{height:8px;background:rgba(255,255,255,.14);border-radius:99px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--must));border-radius:99px;transition:width .6s ease}
+
+  /* 탭 */
+  .tabs{display:flex;gap:7px;overflow-x:auto;margin:14px -16px 12px;padding:2px 16px 4px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;font-size:14px;font-weight:700;padding:9px 14px;border-radius:999px;background:var(--paper);border:1.5px solid var(--line);color:var(--sub);transition:.2s}
+  .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* 카드 */
+  .card{background:var(--paper);border-radius:var(--r);border:2px solid var(--ink);box-shadow:6px 7px 0 var(--ink);padding:18px 18px 20px;position:relative;touch-action:pan-y;transition:transform .28s ease, opacity .28s ease}
+  .card.out-l{transform:translateX(-40px) rotate(-3deg);opacity:0}
+  .card.out-r{transform:translateX(40px) rotate(3deg);opacity:0}
+  .card.in{animation:cardIn .35s cubic-bezier(.2,1.2,.4,1)}
+  @keyframes cardIn{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cat{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:8px;background:var(--mint-soft);color:var(--mint-deep)}
+  .count{font-size:12.5px;font-weight:700;color:var(--sub);margin-left:auto}
+  .star{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;border:1.5px solid var(--line);background:#fff;color:#C8C1AE;transition:.2s}
+  .star.on{background:var(--must-soft);border-color:var(--must);color:var(--must-deep)}
+  .star:active{transform:scale(.88)}
+  .q-mark{font-size:44px;font-weight:900;line-height:1;color:var(--must);margin:14px 0 2px;letter-spacing:-.05em}
+  .question{font-size:22px;line-height:1.42;font-weight:800;letter-spacing:-.035em;margin:0 0 18px}
+
+  .opts{display:grid;gap:9px}
+  .opt{display:flex;align-items:center;gap:11px;text-align:left;width:100%;min-height:58px;padding:12px 14px;border-radius:15px;background:var(--bg);border:2px solid var(--line);font-size:16.5px;font-weight:700;line-height:1.35;transition:.18s}
+  .opt .n{flex:none;width:30px;height:30px;border-radius:9px;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:14px}
+  .opt:active{transform:scale(.98)}
+  .opt.right{background:var(--mint-soft);border-color:var(--mint)}
+  .opt.right .n{background:var(--mint);border-color:var(--mint);color:#fff}
+  .opt.wrong{background:var(--red-soft);border-color:var(--red)}
+  .opt.wrong .n{background:var(--red);border-color:var(--red);color:#fff}
+  .opt.dim{opacity:.5}
+  .opts.done .opt{pointer-events:none}
+  .peek{display:block;margin:12px auto 0;font-size:14.5px;font-weight:700;color:var(--sub);padding:10px 16px;border-radius:999px;text-decoration:underline;text-underline-offset:4px}
+
+  /* 정답 펼침 */
+  .reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease}
+  .reveal.open{grid-template-rows:1fr}
+  .reveal>div{overflow:hidden}
+  .verdict{margin-top:16px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800}
+  .verdict .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px}
+  .verdict.ok .ic{background:var(--mint)} .verdict.ok{color:var(--mint-deep)}
+  .verdict.no .ic{background:var(--red)} .verdict.no{color:var(--red)}
+  .verdict.peeked .ic{background:var(--ink)}
+  .ans{margin-top:10px;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:.02em}
+  .ans-text{font-size:19px;font-weight:900;letter-spacing:-.03em;margin-top:3px}
+  .exp{margin:10px 0 0;font-size:15.5px;line-height:1.7;color:#33405C}
+  .say{margin-top:18px;position:relative;background:var(--must-soft);border:2px solid var(--ink);border-radius:18px 18px 18px 4px;padding:14px 15px 15px}
+  .say-label{position:absolute;top:-12px;left:12px;background:var(--ink);color:var(--must);font-size:12px;font-weight:800;padding:4px 9px;border-radius:8px}
+  .say-text{font-size:17px;font-weight:800;line-height:1.6;letter-spacing:-.02em;margin-top:4px}
+  .say-text mark{background:linear-gradient(transparent 55%, rgba(242,183,5,.75) 55%);color:inherit;padding:0 2px}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .act{min-height:50px;border-radius:14px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);background:#fff}
+  .act.main{background:var(--ink);color:#fff}
+  .act:active{transform:scale(.97)}
+
+  .swipe-hint{text-align:center;font-size:12.5px;color:var(--sub);margin-top:16px;font-weight:600}
+  .empty{text-align:center;padding:34px 10px 26px}
+  .empty .e{font-size:46px}
+  .empty h3{margin:10px 0 6px;font-size:19px;letter-spacing:-.03em}
+  .empty p{margin:0;color:var(--sub);font-size:15px;line-height:1.6}
+
+  /* 하단 버튼 */
+  .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent, var(--bg) 26%);z-index:20}
+  .dock-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:62px 1fr 62px;gap:8px}
+  .db{height:60px;border-radius:17px;font-size:17px;font-weight:900;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 0 var(--ink);transition:transform .1s, box-shadow .1s}
+  .db:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .db.next{background:var(--must)}
+  .db.icon{font-size:22px}
+
+  .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:700;font-size:14.5px;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .lvup{position:fixed;inset:0;display:grid;place-items:center;background:rgba(27,42,74,.45);z-index:60;opacity:0;pointer-events:none;transition:.25s;padding:24px}
+  .lvup.show{opacity:1;pointer-events:auto}
+  .lvup-box{background:#fff;border:2px solid var(--ink);box-shadow:6px 7px 0 var(--ink);border-radius:24px;padding:26px 22px 20px;text-align:center;max-width:320px;width:100%;transform:scale(.9);transition:.3s cubic-bezier(.2,1.4,.4,1)}
+  .lvup.show .lvup-box{transform:none}
+  .lvup-box .e{font-size:58px}
+  .lvup-box small{display:block;color:var(--sub);font-weight:700;margin-top:6px}
+  .lvup-box h3{margin:4px 0 16px;font-size:23px;letter-spacing:-.03em}
+  .lvup-box button{width:100%;height:52px;border-radius:14px;background:var(--must);border:2px solid var(--ink);font-weight:900;font-size:16px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="logo">티</span>전문가 티내기</div>
+    <div class="stats">
+      <span class="chip">📖 <b id="stSeen">0</b>장</span>
+      <span class="chip">🔥 <b id="stStreak">0</b>연속</span>
+    </div>
+  </div>
+
+  <div class="level">
+    <div class="badge" id="lvBadge">🗣️</div>
+    <div class="lv-body">
+      <div class="lv-name"><span id="lvName">동네 수다쟁이</span><small id="lvNext">다음 단계까지 100점</small></div>
+      <div class="bar"><i id="lvBar"></i></div>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main id="stage"></main>
+  <div class="swipe-hint" id="hint">👈 좌우로 밀어서 넘겨도 돼요 👉</div>
+</div>
+
+<div class="dock"><div class="dock-in">
+  <button class="db icon" id="btnPrev" aria-label="이전 카드">←</button>
+  <button class="db next" id="btnNext">다음 상식 →</button>
+  <button class="db icon" id="btnRand" aria-label="랜덤 뽑기">🎲</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div class="lvup" id="lvup"><div class="lvup-box">
+  <div class="e" id="lvupE">🎓</div><small>레벨 업!</small><h3 id="lvupName"></h3>
+  <button id="lvupClose">계속 아는 척하기</button>
+</div></div>
+
+<script>
+/* ===== 상식 데이터 =====
+   { id, category, question, options, answerIndex, explanation, expertLine }
+   category: street(길거리·생활) body(동물·인체) food(음식) sci(과학·우주) law(일상 법률·돈) */
+const CARDS = [
+  { id:"poop", category:"street",
+    question:"길거리에 개똥이 있는데, 끝까지 아무도 안 치우면 결국 누가 치울까?",
+    options:["견주","구청·환경미화원","비와 자연"], answerIndex:1,
+    answer:"결국 지자체(구청·환경미화원 등)가 치워요",
+    explanation:"원칙은 당연히 견주가 바로 수거해야 해요. 안 치우고 가면 동물보호법에 따라 과태료 대상이고요.\n그래도 끝까지 방치되면 결국 지자체 청소 담당, 즉 환경미화원 등이 처리하게 됩니다. 비가 씻어 주길 기다리는 건… 동네 전체의 희생이죠.",
+    expertLine:"그거 원래 견주가 치워야 하고 안 치우면 과태료야. 끝까지 남으면 결국 구청 환경미화원분들이 치우는 거고." },
+  { id:"manhole", category:"street",
+    question:"맨홀 뚜껑은 왜 대부분 동그랄까?",
+    options:["만들기 제일 싸서","어떻게 돌려도 구멍에 안 빠져서","굴려서 옮기려고"], answerIndex:1,
+    answer:"어느 방향으로 들어도 구멍에 빠지지 않아서",
+    explanation:"원은 어느 방향으로 재도 폭(지름)이 똑같아요. 그래서 뚜껑을 비스듬히 세워도 구멍 속으로 쏙 빠지지 않아요.\n네모 뚜껑은 대각선으로 세우면 빠질 수 있죠. 무거운 뚜껑을 굴려 옮기기 편한 건 덤!",
+    expertLine:"맨홀이 둥근 건 원이 어느 방향이든 지름이 같아서야. 네모면 대각선으로 쏙 빠지거든." },
+  { id:"plane", category:"street",
+    question:"비행기 창문은 왜 모서리가 둥글까?",
+    options:["밖이 더 잘 보이라고","네모난 모서리에 힘이 몰려 금이 가서","디자인 유행이라서"], answerIndex:1,
+    answer:"뾰족한 모서리에 압력이 몰려 깨질 위험 때문에",
+    explanation:"높은 하늘에서 기체 안팎 압력 차이가 반복되면 각진 모서리에 힘이 집중돼 금이 가기 쉬워요.\n1950년대 초기 제트 여객기 '코밋'의 연속 사고 원인으로 지목되면서, 이후 창문 모서리가 둥글게 바뀌었어요.",
+    expertLine:"비행기 창문이 둥근 건 멋 때문이 아니라 각진 모서리에 압력이 몰려서 금 가는 걸 막으려는 거야." },
+  { id:"fuel", category:"street",
+    question:"처음 탄 렌터카, 주유구가 어느 쪽인지 내리지 않고 아는 법은?",
+    options:["계기판 주유 아이콘 옆 작은 화살표","운전석 쪽이 무조건 주유구","트렁크를 열어 본다"], answerIndex:0,
+    answer:"계기판 주유기 그림 옆 삼각형(화살표) 방향",
+    explanation:"연료 게이지의 주유기 그림 옆에 작은 ◀ 또는 ▶ 표시가 있어요. 그 방향이 바로 주유구 쪽이에요.\n주유소에서 차를 반대로 댔다가 다시 돌리는 민망함, 이제 끝!",
+    expertLine:"계기판 주유기 그림 옆에 작은 화살표 있지? 그쪽이 주유구야. 렌터카 탈 때 필수 상식." },
+
+  { id:"octopus", category:"body",
+    question:"문어의 심장은 몇 개일까?",
+    options:["1개","2개","3개"], answerIndex:2,
+    answer:"3개",
+    explanation:"아가미에 피를 보내는 심장 2개, 온몸에 피를 돌리는 심장 1개, 합쳐서 3개예요.\n게다가 피 색깔도 파란색! 구리 성분이 들어 있어서 그래요.",
+    expertLine:"문어는 심장이 3개고 피가 파래. 아가미용 2개, 온몸용 1개." },
+  { id:"babybone", category:"body",
+    question:"갓난아기와 어른 중 뼈 개수가 더 많은 쪽은?",
+    options:["어른","갓난아기","똑같다"], answerIndex:1,
+    answer:"갓난아기 (약 270~300개)",
+    explanation:"아기는 뼈가 270~300개 정도인데, 자라면서 여러 뼈가 합쳐져 어른이 되면 206개가 돼요.\n머리뼈 사이 말랑한 '숫구멍'도 아직 뼈가 덜 붙어서 생기는 거예요.",
+    expertLine:"오히려 아기가 뼈가 더 많아. 크면서 서로 붙어서 어른은 206개가 되는 거야." },
+  { id:"giraffe", category:"body",
+    question:"목이 긴 기린의 목뼈는 몇 개일까?",
+    options:["7개","15개","25개 이상"], answerIndex:0,
+    answer:"7개 — 사람과 똑같아요",
+    explanation:"기린도 사람도 목뼈는 7개예요. 대부분의 포유류가 7개로 같아요.\n대신 기린은 목뼈 하나하나가 엄청 길어요. 한 개가 20cm를 넘기도 해요.",
+    expertLine:"기린 목뼈도 사람이랑 똑같이 7개야. 개수가 아니라 한 개 한 개가 긴 거지." },
+  { id:"goldfish", category:"body",
+    question:"'금붕어 기억력은 3초'라는 말, 사실일까?",
+    options:["사실이다","거짓 — 몇 달도 기억한다","1분 정도다"], answerIndex:1,
+    answer:"거짓이에요. 몇 달 동안도 기억해요",
+    explanation:"실험해 보면 금붕어는 소리나 색 신호를 먹이와 연결해 훈련할 수 있고, 몇 달 뒤에도 기억해요.\n이제 금붕어한테 사과하세요.",
+    expertLine:"금붕어 3초 기억력은 낭설이야. 훈련하면 몇 달도 기억한대." },
+  { id:"penguin", category:"body",
+    question:"뒤뚱뒤뚱 걷는 펭귄, 무릎이 있을까?",
+    options:["없다","있다, 몸속에 숨어 있다","새끼 때만 있다"], answerIndex:1,
+    answer:"있어요. 깃털과 살 속에 숨어 있어요",
+    explanation:"펭귄 다리는 생각보다 길고, 무릎은 몸통 깃털 안쪽에 감춰져 있어요.\n늘 쪼그려 앉은 자세라서 짧은 다리처럼 보이는 거예요.",
+    expertLine:"펭귄도 무릎 있어. 몸속에 숨겨서 계속 쪼그려 앉아 걷는 셈이야." },
+  { id:"nails", category:"body",
+    question:"손톱과 발톱 중 더 빨리 자라는 건?",
+    options:["손톱","발톱","똑같다"], answerIndex:0,
+    answer:"손톱 (발톱보다 2~3배 빠름)",
+    explanation:"손톱은 한 달에 약 3mm, 발톱은 1mm 남짓 자라요.\n손을 훨씬 많이 쓰고 혈액순환도 활발해서라는 게 일반적인 설명이에요. 그래서 손톱깎이를 더 자주 찾게 되죠.",
+    expertLine:"손톱이 발톱보다 두세 배는 빨리 자라. 그래서 손톱만 자주 깎는 거야." },
+
+  { id:"banana", category:"food",
+    question:"식물학적으로 '베리(장과)'에 들어가는 건?",
+    options:["딸기","바나나","라즈베리"], answerIndex:1,
+    answer:"바나나",
+    explanation:"식물학에서 베리는 꽃의 씨방 하나가 자라 씨가 과육 속에 들어 있는 열매예요. 바나나·포도·토마토가 여기에 해당해요.\n이름에 '베리'가 붙은 딸기와 라즈베리는 오히려 베리가 아니에요!",
+    expertLine:"웃긴 게 바나나는 식물학적으로 베리고, 딸기는 베리가 아니야." },
+  { id:"honey", category:"food",
+    question:"잘 밀봉한 꿀, 유통기한이 지나면 상할까?",
+    options:["1년이면 상한다","거의 상하지 않는다","냉장고에 넣어야만 안 상한다"], answerIndex:1,
+    answer:"거의 상하지 않아요",
+    explanation:"꿀은 수분이 적고 당 농도가 높은 데다 약한 산성이라 세균이 살기 힘들어요.\n고대 이집트 무덤에서 나온 꿀이 먹을 수 있는 상태였다는 이야기도 유명해요. 하얗게 굳는 건 상한 게 아니라 결정이 생긴 거예요.",
+    expertLine:"꿀은 밀봉만 잘하면 거의 안 상해. 하얗게 굳은 것도 상한 게 아니라 결정이 생긴 거야." },
+  { id:"peanut", category:"food",
+    question:"땅콩은 견과류일까?",
+    options:["견과류다","콩과 식물이다","곡물이다"], answerIndex:1,
+    answer:"콩과 식물(콩 종류)이에요",
+    explanation:"땅콩은 이름 그대로 '땅속에서 열리는 콩'이에요. 꽃이 지면 줄기가 땅속으로 파고들어 꼬투리를 맺어요.\n호두·아몬드 같은 나무 열매와는 출신이 달라요.",
+    expertLine:"땅콩은 사실 견과류가 아니라 콩이야. 이름처럼 땅속에서 열리는 콩." },
+  { id:"jjajang", category:"food",
+    question:"'짜장면'과 '자장면', 표준어는?",
+    options:["자장면만","짜장면만","둘 다"], answerIndex:2,
+    answer:"둘 다 표준어예요",
+    explanation:"원래는 '자장면'만 표준어였는데, 2011년 국립국어원이 많이 쓰는 '짜장면'도 표준어로 인정했어요.\n이제 메뉴판 맞춤법으로 싸울 일은 없어요.",
+    expertLine:"2011년부터 짜장면도 표준어야. 둘 다 맞아." },
+  { id:"spicy", category:"food",
+    question:"매운맛은 혀가 느끼는 '맛'일까?",
+    options:["단맛·짠맛처럼 기본 맛이다","통증(아픔)에 가까운 감각이다","냄새다"], answerIndex:1,
+    answer:"맛이 아니라 통증에 가까운 감각이에요",
+    explanation:"고추의 캡사이신은 혀의 맛 세포가 아니라 뜨거움·통증을 느끼는 신경을 자극해요.\n그래서 매운 걸 먹으면 '뜨겁다'고 느끼고 땀까지 나는 거예요.",
+    expertLine:"매운맛은 사실 맛이 아니라 통각이야. 캡사이신이 뜨거움 느끼는 신경을 건드리는 거지." },
+  { id:"onion", category:"food",
+    question:"양파를 썰면 왜 눈물이 날까?",
+    options:["양파 즙이 튀어서","썰 때 생기는 자극성 가스 때문에","양파 향이 슬퍼서"], answerIndex:1,
+    answer:"세포가 잘리며 생기는 자극성 가스 때문에",
+    explanation:"양파를 자르면 세포 속 성분과 효소가 섞이며 눈을 찌르는 휘발성 물질이 생겨요. 눈이 이걸 씻어 내려고 눈물을 흘리는 거예요.\n양파를 차갑게 하거나 잘 드는 칼을 쓰면 훨씬 덜해요.",
+    expertLine:"양파 눈물은 자를 때 효소 반응으로 생기는 가스 때문이야. 차갑게 해서 썰면 덜 매워." },
+
+  { id:"sky", category:"sci",
+    question:"하늘은 왜 파랄까?",
+    options:["바다가 비쳐서","파란빛이 공기에 더 많이 흩어져서","공기 색이 원래 파래서"], answerIndex:1,
+    answer:"파란빛이 공기 분자에 더 많이 흩어져서",
+    explanation:"햇빛이 공기 분자에 부딪히면 파장이 짧은 파란빛이 훨씬 많이 흩어져요. 이걸 '레일리 산란'이라고 해요.\n해 질 녘엔 빛이 공기를 길게 지나오며 파란빛이 다 흩어지고, 남은 붉은빛이 보여서 노을이 생겨요.",
+    expertLine:"하늘이 파란 건 레일리 산란 때문이야. 파란빛이 공기에 제일 잘 흩어지거든. 노을은 그 반대고." },
+  { id:"venus", category:"sci",
+    question:"금성에서는 하루와 1년 중 뭐가 더 길까?",
+    options:["1년","하루","똑같다"], answerIndex:1,
+    answer:"하루가 더 길어요",
+    explanation:"금성은 한 바퀴 자전하는 데 약 243일, 태양을 한 바퀴 도는 데 약 225일 걸려요.\n게다가 다른 행성과 반대 방향으로 돌아서 해가 서쪽에서 떠요.",
+    expertLine:"금성은 하루가 1년보다 길어. 자전이 243일, 공전이 225일이거든." },
+  { id:"wall", category:"sci",
+    question:"우주(달)에서 맨눈으로 만리장성이 보일까?",
+    options:["잘 보인다","안 보인다","밤에만 보인다"], answerIndex:1,
+    answer:"맨눈으로는 안 보여요",
+    explanation:"만리장성은 길지만 폭이 수 미터 정도라 너무 가늘어요. 색도 주변 땅과 비슷하고요.\n달은커녕 낮은 지구 궤도에서도 맨눈으로 알아보기 어렵다고 중국 우주인도 말했어요.",
+    expertLine:"우주에서 만리장성 보인다는 거 낭설이야. 길기만 하지 폭이 좁아서 맨눈으론 안 보여." },
+  { id:"lightning", category:"sci",
+    question:"'번개는 같은 곳에 두 번 치지 않는다', 사실일까?",
+    options:["사실이다","거짓 — 같은 곳에 자주 친다","10년에 한 번만 친다"], answerIndex:1,
+    answer:"거짓이에요",
+    explanation:"번개는 높고 뾰족한 곳을 좋아해서 같은 곳에 몇 번이고 떨어져요.\n뉴욕 엠파이어스테이트 빌딩은 해마다 스무 번 남짓 번개를 맞는다고 알려져 있어요. 그래서 피뢰침이 있는 거죠.",
+    expertLine:"번개는 같은 데 또 쳐. 엠파이어스테이트 빌딩은 1년에 스무 번 넘게 맞는대." },
+  { id:"space", category:"sci",
+    question:"우주에서 폭발이 일어나면 '쾅' 소리가 들릴까?",
+    options:["엄청 크게 들린다","안 들린다","작게 들린다"], answerIndex:1,
+    answer:"안 들려요",
+    explanation:"소리는 공기 같은 물질이 떨려야 전달되는데, 우주는 거의 진공이라 전해 줄 게 없어요.\n영화 속 우주 전투 효과음은 순전히 연출이에요.",
+    expertLine:"우주는 진공이라 소리가 안 전달돼. 영화 우주 폭발 소리는 다 연출이야." },
+
+  { id:"bill", category:"law",
+    question:"지폐가 찢어져 절반 조금 넘게 남았다면, 은행에서 얼마로 바꿔 줄까?",
+    options:["전액","반액","한 푼도 안 됨"], answerIndex:1,
+    answer:"반액 (남은 면적 2/5 이상 3/4 미만일 때)",
+    explanation:"한국은행 기준으로 남은 면적이 3/4 이상이면 전액, 2/5 이상이면 반액, 2/5 미만이면 교환이 안 돼요.\n조각이 여러 개면 한 장으로 붙여서 가져가면 되고, 불에 탄 돈도 재가 붙어 있으면 면적을 인정받을 수 있어요.",
+    expertLine:"찢어진 돈은 4분의 3 남으면 전액, 5분의 2 남으면 반액 바꿔 줘. 한국은행 기준이야." },
+  { id:"found", category:"law",
+    question:"길에서 주운 지갑을 경찰서에 맡겼는데 주인이 안 나타나면?",
+    options:["국가 소유가 된다","주운 사람이 가질 수 있다","무조건 폐기한다"], answerIndex:1,
+    answer:"일정 기간(6개월)이 지나면 주운 사람이 가질 수 있어요",
+    explanation:"신고 후 공고하고 6개월 안에 주인이 안 나타나면 습득자가 소유권을 얻어요. 그 뒤 3개월 안에 안 찾아가면 국고로 넘어가요.\n주인이 나타나면 물건값의 5~20%를 보상금으로 요구할 수 있어요. 그냥 가지면 점유이탈물횡령이에요!",
+    expertLine:"주운 지갑은 신고하고 6개월 동안 주인 없으면 내 거 돼. 주인 찾으면 5~20% 보상금도 받을 수 있고." },
+  { id:"wrongpay", category:"law",
+    question:"모르는 사람이 실수로 내 통장에 돈을 보냈다면, 써도 될까?",
+    options:["내 통장이니 써도 된다","돌려줘야 하고, 쓰면 처벌받을 수 있다","한 달 지나면 써도 된다"], answerIndex:1,
+    answer:"안 돼요. 돌려줘야 해요",
+    explanation:"잘못 들어온 돈은 내 것이 아니라서 돌려줘야 해요. 마음대로 쓰면 횡령죄가 될 수 있다는 대법원 판례가 있어요.\n보낸 사람은 은행이나 예금보험공사 '착오송금 반환지원'으로 돌려받는 절차도 밟을 수 있어요.",
+    expertLine:"잘못 들어온 돈 쓰면 횡령이야. 판례도 있어. 착오송금은 무조건 돌려줘야 해." },
+  { id:"deposit", category:"law",
+    question:"은행이 망하면 예금은 1인당 얼마까지 보호될까? (2025년 9월부터)",
+    options:["5천만 원","1억 원","전액"], answerIndex:1,
+    answer:"1억 원 (원금+이자, 한 금융회사 기준)",
+    explanation:"예금자보호 한도가 24년 만에 5천만 원에서 1억 원으로 올라 2025년 9월 1일부터 시행됐어요.\n금융회사마다 따로 계산돼서, 여러 은행에 나눠 두면 각각 1억 원까지 보호돼요.",
+    expertLine:"예금자보호 한도가 2025년 9월부터 1억으로 올랐어. 은행마다 따로라 나눠 넣으면 각각 1억씩이야." },
+  { id:"onewon", category:"law",
+    question:"1원짜리 동전, 지금도 돈으로 쓸 수 있을까?",
+    options:["쓸 수 있다","2006년에 폐지됐다","기념품일 뿐이다"], answerIndex:0,
+    answer:"쓸 수 있어요. 여전히 법정통화예요",
+    explanation:"1원·5원 동전은 2006년부터 일반 유통용으로는 더 만들지 않지만, 돈으로서 효력은 그대로예요.\n동전을 모아 은행에 가져가면 바꿔 주기도 해요. 서랍 속 동전, 아직 살아 있어요.",
+    expertLine:"1원짜리 지금도 법정통화야. 새로 안 찍을 뿐이지 돈은 돈이야." }
+];
+
+const CAT_NAME = { street:"길거리·생활", body:"동물·인체", food:"음식", sci:"과학·우주", law:"일상 법률·돈" };
+const CAT_EMOJI = { street:"🚶", body:"🐙", food:"🍌", sci:"🪐", law:"💰" };
+const TABS = [
+  { key:"all", label:"전체" },
+  { key:"street", label:"🚶 길거리·생활", cats:["street"] },
+  { key:"body", label:"🐙 동물·인체", cats:["body"] },
+  { key:"food", label:"🍌 음식", cats:["food"] },
+  { key:"scilaw", label:"🪐 과학·법률", cats:["sci","law"] },
+  { key:"saved", label:"⭐ 저장함" }
+];
+const LEVELS = [
+  { xp:0,   name:"동네 수다쟁이",     e:"🗣️" },
+  { xp:100, name:"생활 잡학 박사",    e:"🧐" },
+  { xp:250, name:"모임 지식인",       e:"🍻" },
+  { xp:450, name:"인간 백과사전",     e:"📚" },
+  { xp:700, name:"걸어 다니는 전문가", e:"🎓" }
+];
+const XP_READ = 10, XP_RIGHT = 15;
+
+/* ===== 저장 ===== */
+const KEY = "tinae-v1";
+let S = { xp:0, seen:{}, ans:{}, streak:0, best:0, saved:[], tab:"all", idx:0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function list() {
+  if (S.tab === "saved") return CARDS.filter(c => S.saved.includes(c.id));
+  const t = TABS.find(t => t.key === S.tab);
+  return t && t.cats ? CARDS.filter(c => t.cats.includes(c.category)) : CARDS;
+}
+function levelOf(xp) { let i = 0; LEVELS.forEach((l, k) => { if (xp >= l.xp) i = k; }); return i; }
+
+/* ===== 그리기 ===== */
+function renderTabs() {
+  $("tabs").innerHTML = TABS.map(t => {
+    const n = t.key === "saved" ? ` ${S.saved.length}` : "";
+    return `<button class="tab ${S.tab === t.key ? "on" : ""}" data-tab="${t.key}">${t.label}${n}</button>`;
+  }).join("");
+}
+function renderLevel(pop) {
+  const i = levelOf(S.xp), L = LEVELS[i], N = LEVELS[i + 1];
+  $("lvBadge").textContent = L.e; $("lvName").textContent = L.name;
+  if (N) {
+    $("lvNext").textContent = `다음 단계까지 ${N.xp - S.xp}점`;
+    $("lvBar").style.width = ((S.xp - L.xp) / (N.xp - L.xp) * 100) + "%";
+  } else { $("lvNext").textContent = `최고 단계 · ${S.xp}점`; $("lvBar").style.width = "100%"; }
+  $("stSeen").textContent = Object.keys(S.seen).length;
+  $("stStreak").textContent = S.streak;
+  if (pop) { $("lvBadge").classList.add("pop"); setTimeout(() => $("lvBadge").classList.remove("pop"), 500); }
+}
+function markLine(line) {
+  // 멘트 핵심 부분(첫 문장)을 형광펜으로
+  const parts = line.split(/(?<=[.?!])\s+/);
+  return `<mark>${esc(parts[0])}</mark>` + (parts.length > 1 ? " " + esc(parts.slice(1).join(" ")) : "");
+}
+function render(anim) {
+  const L = list(), st = $("stage");
+  $("hint").style.display = L.length > 1 ? "" : "none";
+  if (!L.length) {
+    st.innerHTML = `<div class="card in"><div class="empty"><div class="e">⭐</div><h3>저장함이 비어 있어요</h3><p>모임에서 꼭 써먹고 싶은 카드는<br>오른쪽 위 별을 눌러 담아 두세요.</p></div></div>`;
+    return;
+  }
+  if (S.idx >= L.length) S.idx = 0;
+  if (S.idx < 0) S.idx = L.length - 1;
+  const c = L[S.idx], a = S.ans[c.id], done = a !== undefined, on = S.saved.includes(c.id);
+  let verdict = "";
+  if (done) {
+    if (a === -1) verdict = `<div class="verdict peeked"><span class="ic">👀</span>정답을 바로 확인했어요</div>`;
+    else if (a === c.answerIndex) verdict = `<div class="verdict ok"><span class="ic">✓</span>정답! 오늘 좀 티 나는데요?</div>`;
+    else verdict = `<div class="verdict no"><span class="ic">✕</span>아쉽! 이제 알았으니 된 거예요</div>`;
+  }
+  st.innerHTML = `
+  <article class="card ${anim || "in"}" id="card">
+    <div class="card-head">
+      <span class="cat">${CAT_EMOJI[c.category]} ${CAT_NAME[c.category]}</span>
+      <span class="count">${S.idx + 1} / ${L.length}</span>
+      <button class="star ${on ? "on" : ""}" id="btnStar" aria-label="저장">${on ? "★" : "☆"}</button>
+    </div>
+    <div class="q-mark">Q.</div>
+    <h2 class="question">${esc(c.question)}</h2>
+    <div class="opts ${done ? "done" : ""}">
+      ${c.options.map((o, k) => {
+        let cls = "";
+        if (done) cls = k === c.answerIndex ? "right" : (k === a ? "wrong" : "dim");
+        return `<button class="opt ${cls}" data-opt="${k}"><span class="n">${k + 1}</span>${esc(o)}</button>`;
+      }).join("")}
+    </div>
+    ${done ? "" : `<button class="peek" id="btnPeek">그냥 정답 보기</button>`}
+    <div class="reveal ${done ? "open" : ""}" id="reveal"><div>
+      ${verdict}
+      <div class="ans">핵심 정답</div>
+      <div class="ans-text">${esc(c.answer)}</div>
+      <p class="exp">${esc(c.explanation).replace(/\n/g, "<br>")}</p>
+      <div class="say"><span class="say-label">💬 오늘의 아는 척 멘트</span>
+        <div class="say-text">“${markLine(c.expertLine)}”</div></div>
+      <div class="acts">
+        <button class="act main" id="btnCopy">📋 멘트 복사</button>
+        <button class="act" id="btnShare">📤 카드 공유</button>
+      </div>
+    </div></div>
+  </article>`;
+  bindCard(c);
+}
+
+/* ===== 동작 ===== */
+function answer(c, k) {
+  if (S.ans[c.id] !== undefined) return;
+  const before = levelOf(S.xp);
+  S.ans[c.id] = k;
+  if (!S.seen[c.id]) { S.seen[c.id] = 1; S.xp += XP_READ; }
+  if (k === c.answerIndex) { S.xp += XP_RIGHT; S.streak++; S.best = Math.max(S.best, S.streak); }
+  else if (k !== -1) S.streak = 0;
+  save();
+  // 펼침 애니메이션: 정답 영역 먼저 그리고 연다
+  render("");
+  const rv = $("reveal"); rv.classList.remove("open"); void rv.offsetHeight;
+  requestAnimationFrame(() => rv.classList.add("open"));
+  setTimeout(() => { const y = rv.getBoundingClientRect().top + scrollY - 90; if (y > scrollY) window.scrollTo({ top:y, behavior:"smooth" }); }, 380);
+  if (k === c.answerIndex) toast(S.streak >= 3 ? `🔥 ${S.streak}연속 정답! +${XP_READ + XP_RIGHT}점` : `정답! +${XP_READ + XP_RIGHT}점`);
+  else toast(`+${XP_READ}점 · 이제 아는 척할 수 있어요`);
+  const after = levelOf(S.xp);
+  renderLevel(after > before);
+  if (after > before) setTimeout(() => levelUp(LEVELS[after]), 650);
+}
+function go(dir) {
+  const L = list(); if (L.length < 2) return;
+  const card = $("card");
+  if (card) card.classList.add(dir > 0 ? "out-l" : "out-r");
+  setTimeout(() => { S.idx = (S.idx + dir + L.length) % L.length; save(); render(); window.scrollTo({ top:0, behavior:"smooth" }); }, 180);
+}
+function random() {
+  const L = list(); if (L.length < 2) { toast("카드가 더 있어야 뽑을 수 있어요"); return; }
+  // 아직 안 본 카드 먼저
+  const cur = L[S.idx];
+  let pool = L.filter(c => c !== cur && !S.seen[c.id]);
+  if (!pool.length) pool = L.filter(c => c !== cur);
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const card = $("card"); if (card) card.classList.add("out-l");
+  setTimeout(() => { S.idx = L.indexOf(pick); save(); render(); toast("🎲 랜덤 질문 등장!"); window.scrollTo({ top:0, behavior:"smooth" }); }, 180);
+}
+function toggleSave(c) {
+  const i = S.saved.indexOf(c.id);
+  if (i >= 0) { S.saved.splice(i, 1); toast("저장함에서 뺐어요"); }
+  else { S.saved.push(c.id); toast("⭐ 저장함에 담았어요"); }
+  save(); renderTabs();
+  if (S.tab === "saved") render(); else {
+    const b = $("btnStar"), on = S.saved.includes(c.id);
+    b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
+  }
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch(e) {
+    const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch(_) {}
+    ta.remove(); return ok;
+  }
+}
+const APP_URL = "https://linkcleaning.github.io/tinae/";
+async function copyLine(c) {
+  const ok = await copyText(`Q. ${c.question}\n💬 ${c.expertLine}`);
+  toast(ok ? "📋 복사 완료! 카톡에 바로 붙여넣으세요" : "복사가 안 됐어요. 길게 눌러 복사해 주세요");
+}
+async function shareCard(c) {
+  const text = `Q. ${c.question}\n\n✅ 정답: ${c.answer}\n\n${c.explanation.replace(/\n/g, " ")}\n\n💬 아는 척 멘트: ${c.expertLine}\n\n— 전문가 티내기`;
+  if (navigator.share) {
+    try { await navigator.share({ title:"전문가 티내기", text, url:APP_URL }); return; }
+    catch(e) { if (e && e.name === "AbortError") return; }
+  }
+  const ok = await copyText(text + "\n" + APP_URL);
+  toast(ok ? "공유 대신 카드 전체를 복사했어요" : "이 기기에서는 공유가 안 돼요");
+}
+function bindCard(c) {
+  document.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => answer(c, +b.dataset.opt));
+  const p = $("btnPeek"); if (p) p.onclick = () => answer(c, -1);
+  $("btnStar").onclick = () => toggleSave(c);
+  $("btnCopy").onclick = () => copyLine(c);
+  $("btnShare").onclick = () => shareCard(c);
+  // 스와이프
+  const el = $("card"); let x0 = null, y0 = 0;
+  el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  el.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
+  }, { passive:true });
+}
+let tt;
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1800); }
+function levelUp(L) { $("lvupE").textContent = L.e; $("lvupName").textContent = L.name; $("lvup").classList.add("show"); }
+$("lvupClose").onclick = () => $("lvup").classList.remove("show");
+
+$("tabs").onclick = e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  S.tab = b.dataset.tab; S.idx = 0; save(); renderTabs(); render();
+};
+$("btnNext").onclick = () => go(1);
+$("btnPrev").onclick = () => go(-1);
+$("btnRand").onclick = random;
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+
+renderTabs(); renderLevel(); render();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+<script src="/v.js" data-v="v1" defer></script>
+</body>
+</html>
