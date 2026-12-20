@@ -245,6 +245,25 @@
   .lvup-box button{background:linear-gradient(135deg,#5AB8FF,#7B4BE0);border:none;color:#fff;border-radius:16px;box-shadow:0 10px 24px rgba(106,71,222,.45)}
   .boom svg{filter:drop-shadow(0 8px 18px rgba(20,10,80,.35))}
   .empty h3{color:var(--ink)}
+  /* v10: 탭 줄 대신 '전체 ▾' 버튼 + 아래에서 올라오는 선택 창 */
+  .level{margin-bottom:16px}
+  .chip.filter{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,rgba(90,184,255,.35),rgba(123,75,224,.35));border-color:rgba(160,170,255,.45)}
+  .chip.filter i{font-style:normal;font-size:11px;opacity:.85}
+  .stats{display:flex;gap:6px;align-items:center}
+  .sheet{position:fixed;inset:0;z-index:70;background:rgba(8,10,35,0);pointer-events:none;transition:background .25s}
+  .sheet.show{background:rgba(8,10,35,.55);pointer-events:auto;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .sheet-box{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;border-radius:26px 26px 0 0;
+    padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,1,.3,1);box-shadow:0 -20px 50px rgba(0,0,0,.35)}
+  .sheet.show .sheet-box{transform:none}
+  .sheet-grab{width:42px;height:5px;border-radius:9px;background:#DADDF0;margin:0 auto 12px}
+  .sheet h4{margin:0 4px 12px;font-size:17px;letter-spacing:-.02em;color:var(--ink)}
+  .sheet-list{display:grid;gap:8px}
+  .sheet-list .tab{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 16px;border-radius:16px;font-size:16px;font-weight:800;
+    background:#F5F6FC;border:1.5px solid #E6E8F4;color:var(--ink);box-shadow:none}
+  .sheet-list .tab em{background:#fff;color:#6B7194;font-size:12.5px;padding:3px 9px}
+  .sheet-list .tab.on{background:linear-gradient(135deg,#5AB8FF,#7B4BE0);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(123,75,224,.35)}
+  .sheet-list .tab.on em{background:rgba(255,255,255,.25);color:#fff}
   .reveal>div{padding:0 6px;margin:0 -6px}
   .reveal.open>div{padding-bottom:14px}
   .reveal:not(.open)>div{visibility:hidden}
@@ -259,7 +278,7 @@
   <div class="top">
     <div class="brand"><span class="logo"><img src="icon-192.png?v=2" alt=""></span>전문가 티내기</div>
     <div class="stats">
-      <span class="chip">📖 <b id="stSeen">0</b>장</span>
+      <button class="chip filter" id="btnFilter" aria-label="카드 종류 고르기"><span id="fLabel">전체</span><i>▾</i></button><b id="stSeen" hidden>0</b>
       <span class="chip">🔥 <b id="stStreak">0</b>연속</span>
     </div>
   </div>
@@ -272,7 +291,6 @@
     </div>
   </div>
 
-  <nav class="tabs" id="tabs"></nav>
 
   <main id="stage"></main>
   <div class="swipe-hint" id="hint">👈 좌우로 밀어서 넘겨도 돼요 👉</div>
@@ -287,6 +305,11 @@
   <button class="db icon" id="btnRand" aria-label="랜덤 뽑기">🎲</button>
 </div></div>
 
+<div class="sheet" id="sheet"><div class="sheet-box" role="dialog" aria-label="카드 종류 고르기">
+  <div class="sheet-grab"></div>
+  <h4>어떤 카드를 볼까요?</h4>
+  <nav class="sheet-list" id="tabs"></nav>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="lvup" id="lvup"><div class="lvup-box">
   <div class="burst-e"><svg viewBox="-100 -90 200 180"><polygon id="lvBurst" fill="#5AB8FF" stroke="#161B45" stroke-width="5" stroke-linejoin="round"/></svg><div class="e" id="lvupE">🎓</div></div><small>레벨 업!</small><h3 id="lvupName"></h3>
@@ -734,8 +757,10 @@ function levelOf(xp) { let i = 0; LEVELS.forEach((l, k) => { if (xp >= l.xp) i =
 function renderTabs() {
   $("tabs").innerHTML = TABS.map(t => {
     const n = t.key === "saved" ? S.saved.length : t.cats ? CARDS.filter(c => t.cats.includes(c.category)).length : CARDS.length;
-    return `<button class="tab ${S.tab === t.key ? "on" : ""}" data-tab="${t.key}">${t.label}<em>${n}</em></button>`;
+    return `<button class="tab ${S.tab === t.key ? "on" : ""}" data-tab="${t.key}">${t.label}<em>${n}장</em></button>`;
   }).join("");
+  const cur = TABS.find(t => t.key === S.tab) || TABS[0];
+  $("fLabel").textContent = cur.label;
 }
 function renderLevel(pop) {
   const i = levelOf(S.xp), L = LEVELS[i], N = LEVELS[i + 1];
@@ -937,8 +962,12 @@ $("lvupClose").onclick = () => $("lvup").classList.remove("show");
 
 $("tabs").onclick = e => {
   const b = e.target.closest("[data-tab]"); if (!b) return;
-  S.tab = b.dataset.tab; S.idx = 0; save(); renderTabs(); render();
+  S.tab = b.dataset.tab; S.idx = 0; save(); renderTabs(); closeSheet(); render("in-r"); centerCard();
 };
+const openSheet = () => { $("sheet").classList.add("show"); };
+const closeSheet = () => { $("sheet").classList.remove("show"); };
+$("btnFilter").onclick = openSheet;
+$("sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
 $("btnNext").onclick = () => go(1);
 $("btnPrev").onclick = () => go(-1);
 $("btnRand").onclick = random;
@@ -947,6 +976,6 @@ document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); i
 renderTabs(); renderLevel(); render();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
-<script src="/v.js" data-v="v9" defer></script>
+<script src="/v.js" data-v="v10" defer></script>
 </body>
 </html>
