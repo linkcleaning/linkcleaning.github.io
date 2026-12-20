@@ -2,7 +2,7 @@
 > 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`(짧음)를 읽는다. 방법(데이터 형식·게시·로그인 확인)이 필요하면 `archive/2026-12-12/shifts/EVENING_PROMO.md` 의 같은 이름 절만 찾아 읽는다(A-3 게시 요령, S '📎 첨부 방법'·계정 확인). 그 안의 승인·회의·'최우선'·3AI 필수 문장은 무효.
 
 ## 순서 (12/14 개편: 이 근무는 **초안을 만들고, 대표님이 승인한 초안만 게시**한다 — CHANNELS.md)
-0. **승인된 SNS 초안 먼저 게시**: sns-drafts.json approved 전부.
+0. **SNS 초안 먼저**: sns-drafts.json pending → AI 친구 2명 검수(CHANNELS.md 「🗂」 12/20) → 둘 다 OK·approved 전부 게시.
 0-1. **스레드 숫자 기록(12/17 아침 근무에서 옮김)**: /@linkcleaning 지난 글 3편 조회·좋아요·댓글을 threads-posted.json 에(빈칸 금지).
 1. **쿠팡 링크 만들기**: PC 크롬 쿠팡 파트너스(로그인돼 있을 때만)에서 salim.json coupang 의 link 가 없으면 만든다(상품 검색 → 카드에 마우스 → '링크 생성' → 화면의 link.coupang.com/a/… 를 읽음).
 2. **살림기록소 저녁 일반 글 — 초안만**: general[0] 을 sns-drafts.json 에(channel salim-threads, when 내일 아침).
