@@ -281,7 +281,7 @@ body.booting .top,body.booting main{visibility:hidden}
   <p class="foot" id="foot"></p>
 </main>
 
-<script src="/v.js" data-v="v9" defer></script>
+<script src="/v.js" data-v="v10" defer></script>
 <script>
 "use strict";
 
@@ -368,6 +368,25 @@ var LINKS = {
   halla:   "https://visithalla.jeju.go.kr/",
   hallaNP: "https://www.jeju.go.kr/hallasan/index.htm"
 };
+/* 버스 길찾기 도착지 (OpenStreetMap 좌표 확인 2026-12-20) */
+var BUS_DEST = {
+  north:{ lat:33.5122386, lon:126.5275862, name:{ko:"동문재래시장", en:"Dongmun Market", ja:"東門市場", zh:"东门市场"} },
+  east: { lat:33.4627170, lon:126.9330330, name:{ko:"성산일출봉입구", en:"Seongsan Ilchulbong entrance", ja:"城山日出峰入口", zh:"城山日出峰入口"} },
+  south:{ lat:33.2501766, lon:126.5635697, name:{ko:"서귀포매일올레시장", en:"Seogwipo Olle Market", ja:"西帰浦オルレ市場", zh:"西归浦偶来市场"} },
+  west: { lat:33.3942330, lon:126.2408170, name:{ko:"협재해수욕장", en:"Hyeopjae Beach", ja:"挟才海水浴場", zh:"挟才海水浴场"} },
+  halla:{ lat:33.3846340, lon:126.6203530, name:{ko:"성판악", en:"Seongpanak trailhead", ja:"城板岳登山口", zh:"城板岳登山口"} }
+};
+var BUS_LIVE = "https://bus.jeju.go.kr/";
+/* 한국어는 카카오맵, 영어·일본어·중국어는 구글 지도(대중교통) — 둘 다 내 위치에서 출발 */
+function routeTo(nameKo, lat, lon){
+  if(state.lang==="ko") return "https://map.kakao.com/link/to/"+encodeURIComponent(nameKo)+","+lat+","+lon;
+  return "https://www.google.com/maps/dir/?api=1&destination="+lat+","+lon+"&travelmode=transit";
+}
+function routeToName(nameKo){
+  if(state.lang==="ko") return "https://map.kakao.com/link/search/"+encodeURIComponent(nameKo);
+  return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(nameKo+" 제주")+"&travelmode=transit";
+}
+
 var HUB = { north:"its", east:"its", south:"its", west:"its", halla:"hallaNP" };
 var WINDY_KEY = "SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5";
 
@@ -599,10 +618,10 @@ zh:{
 
 /* 날씨돌식 화면에 새로 쓰는 문구 */
 var I18N_V7 = {
-  ko:{ yestTip:function(d){ return d===0?"어제랑 기온이 비슷해요.":"어제보다 "+Math.abs(d)+"° "+(d>0?"따뜻해요.":"쌀쌀해요."); }, lo:"최저", hi:"최고", precip:"강수", tCctv:"📹 실시간 CCTV", hNow:"지금", hUnit:"시", tHours:"🕒 시간대별 예보" },
-  en:{ yestTip:function(d){ return d===0?"About the same as yesterday.":Math.abs(d)+"° "+(d>0?"warmer":"cooler")+" than yesterday."; }, lo:"Low", hi:"High", precip:"Rain", tCctv:"📹 Live CCTV", hNow:"Now", hUnit:"", tHours:"🕒 Hourly forecast" },
-  ja:{ yestTip:function(d){ return d===0?"昨日とほぼ同じ気温です。":"昨日より"+Math.abs(d)+"° "+(d>0?"暖かいです。":"肌寒いです。"); }, lo:"最低", hi:"最高", precip:"降水", tCctv:"📹 ライブCCTV", hNow:"今", hUnit:"時", tHours:"🕒 時間ごとの予報" },
-  zh:{ yestTip:function(d){ return d===0?"气温和昨天差不多。":"比昨天"+(d>0?"暖和":"冷")+Math.abs(d)+"°。"; }, lo:"最低", hi:"最高", precip:"降水", tCctv:"📹 实时监控", hNow:"现在", hUnit:"时", tHours:"🕒 逐时预报" }
+  ko:{ busTo:function(n){ return n+"까지 버스로"; }, busSub:function(a){ return a+" 길찾기가 열리면 🚌 버스 칸을 눌러 주세요"; }, busLive:["제주 버스 실시간 도착","정류장별 도착 예정 (제주 버스정보시스템)"], route:"버스 길찾기", app:"카카오맵", yestTip:function(d){ return d===0?"어제랑 기온이 비슷해요.":"어제보다 "+Math.abs(d)+"° "+(d>0?"따뜻해요.":"쌀쌀해요."); }, lo:"최저", hi:"최고", precip:"강수", tCctv:"📹 실시간 CCTV", hNow:"지금", hUnit:"시", tHours:"🕒 시간대별 예보" },
+  en:{ busTo:function(n){ return "Bus to "+n; }, busSub:function(a){ return "Public transit directions from your location in "+a; }, busLive:["Jeju bus live arrivals","Arrival times by stop (Jeju Bus Info System, Korean)"], route:"Bus route", app:"Google Maps", yestTip:function(d){ return d===0?"About the same as yesterday.":Math.abs(d)+"° "+(d>0?"warmer":"cooler")+" than yesterday."; }, lo:"Low", hi:"High", precip:"Rain", tCctv:"📹 Live CCTV", hNow:"Now", hUnit:"", tHours:"🕒 Hourly forecast" },
+  ja:{ busTo:function(n){ return n+"までバスで"; }, busSub:function(a){ return a+"で現在地から公共交通ルート検索"; }, busLive:["済州バス リアルタイム到着","停留所ごとの到着予定（済州バス情報システム・韓国語）"], route:"バスで行く", app:"Google マップ", yestTip:function(d){ return d===0?"昨日とほぼ同じ気温です。":"昨日より"+Math.abs(d)+"° "+(d>0?"暖かいです。":"肌寒いです。"); }, lo:"最低", hi:"最高", precip:"降水", tCctv:"📹 ライブCCTV", hNow:"今", hUnit:"時", tHours:"🕒 時間ごとの予報" },
+  zh:{ busTo:function(n){ return "坐公交去"+n; }, busSub:function(a){ return "在"+a+"中从当前位置查询公共交通路线"; }, busLive:["济州公交实时到站","各站到站时间（济州公交信息系统·韩语）"], route:"公交路线", app:"Google 地图", yestTip:function(d){ return d===0?"气温和昨天差不多。":"比昨天"+(d>0?"暖和":"冷")+Math.abs(d)+"°。"; }, lo:"最低", hi:"最高", precip:"降水", tCctv:"📹 实时监控", hNow:"现在", hUnit:"时", tHours:"🕒 逐时预报" }
 };
 Object.keys(I18N_V7).forEach(function(l){ Object.keys(I18N_V7[l]).forEach(function(k){ I18N[l][k]=I18N_V7[l][k]; }); });
 
@@ -869,7 +888,10 @@ function renderTraffic(){
   if(id==="west"){ list.push({k:"marado",i:"⛴️",u:LINKS.ferry,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
   if(id==="halla"){ list.push({k:"hallaEntry",i:"🥾",u:LINKS.halla,s:hallaStatus(d)}); list.push({k:"hallaRoad",i:"🧊",u:LINKS.its,s:hallaStatus(d)}); }
   $("tTraffic").textContent=t.tTraffic;
-  $("traffic").innerHTML=list.map(function(x){
+  var bd=BUS_DEST[id], bn=bd.name[state.lang]||bd.name.ko;
+  var bus='<a class="tr" href="'+routeTo(bd.name.ko,bd.lat,bd.lon)+'" target="_blank" rel="noopener"><span class="ti" style="background:#fff3e0">🚌</span><span class="tx"><b>'+esc(t.busTo(bn))+'</b><small>'+esc(t.busSub(t.app))+'</small></span><span class="pill go">'+esc(t.app)+' ↗</span></a>'+
+          '<a class="tr" href="'+BUS_LIVE+'" target="_blank" rel="noopener"><span class="ti" style="background:#fff3e0">🚏</span><span class="tx"><b>'+esc(t.busLive[0])+'</b><small>'+esc(t.busLive[1])+'</small></span><span class="pill go">'+esc(t.ps.go)+' ↗</span></a>';
+  $("traffic").innerHTML=bus+list.map(function(x){
     var cls=x.s==="check"?"caution":x.s;
     return '<a class="tr" href="'+x.u+'" target="_blank" rel="noopener"><span class="ti">'+x.i+'</span><span class="tx"><b>'+esc(t.tr[x.k][0])+'</b><small>'+esc(t.tr[x.k][1])+'</small></span><span class="pill '+cls+'">'+esc(t.ps[x.s])+' ↗</span></a>';
   }).join("");
@@ -879,9 +901,9 @@ function renderSpots(){
   var keys=PLACES[id][bad?"rain":"sun"];
   $("tSpots").innerHTML=esc(t.tSpots)+(bad?'<span class="tag in">'+esc(t.indoor)+'</span>':'<span class="tag sun">'+esc(t.sun)+'</span>');
   $("spots").innerHTML=keys.map(function(k){
-    var p=t.places[k], q=encodeURIComponent(I18N.ko.places[k][0]+" 제주");
-    return '<a class="spot" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">'+
-      '<span class="sv '+(bad?"rain":"sun")+'">'+PLACE_ICON[k]+'</span><span class="sx"><b>'+esc(p[0])+'</b><small>'+esc(p[1])+'</small><span>🗺️ '+esc(t.map)+' ↗</span></span></a>';
+    var p=t.places[k];
+    return '<a class="spot" href="'+routeToName(I18N.ko.places[k][0])+'" target="_blank" rel="noopener">'+
+      '<span class="sv '+(bad?"rain":"sun")+'">'+PLACE_ICON[k]+'</span><span class="sx"><b>'+esc(p[0])+'</b><small>'+esc(p[1])+'</small><span>🚌 '+esc(t.route)+' · '+esc(t.app)+' ↗</span></span></a>';
   }).join("");
 }
 function renderFoot(){
