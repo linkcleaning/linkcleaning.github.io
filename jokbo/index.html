@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3A8A',seal:'#B91C1C',paper:'#F3EEE6',line:'#E5DDD0',muk:'#6B6358'},fontFamily:{serif:['"Noto Serif KR"','"Nanum Myeongjo"','serif'],sans:['"Noto Sans KR"','system-ui','-apple-system','sans-serif']}}}};
+tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3A8A',seal:'#B91C1C',paper:'#F3EEE6',line:'#E5DDD0',muk:'#574F45'},fontFamily:{serif:['"Noto Serif KR"','"Nanum Myeongjo"','serif'],sans:['"Noto Sans KR"','system-ui','-apple-system','sans-serif']}}}};
 </script>
 <style>
   html{font-size:16px;-webkit-text-size-adjust:100%}
@@ -28,8 +28,13 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
   .hy{color:#B91C1C;font-weight:900;border-bottom:2px solid rgba(185,28,28,.35)}
   .seal{display:inline-flex;align-items:center;justify-content:center;background:#B91C1C;color:#fff;
     font-family:"Noto Serif KR",serif;font-weight:700;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
-  .card{background:#fff;border:1px solid #E5DDD0;border-radius:14px;box-shadow:0 1px 0 rgba(80,60,30,.04),0 4px 14px -8px rgba(80,60,30,.18)}
-  .badge{display:inline-block;font-size:.72rem;line-height:1;padding:.32rem .5rem;border-radius:999px;font-weight:700}
+  .card{background:#fff;border:1px solid #E2D8C8;border-radius:14px;box-shadow:0 1px 0 rgba(80,60,30,.05),0 6px 16px -10px rgba(80,60,30,.28)}
+  .rel{display:inline-block;font-size:.8rem;font-weight:800;padding:.28rem .6rem;border-radius:8px;background:#1E3A8A;color:#fff;white-space:nowrap}
+  .rel.me{background:#B91C1C}.rel.low{background:#F3EEE6;color:#1E3A8A;border:1px solid #D9CDB8}
+  .pho{width:3.1rem;height:3.1rem;border-radius:12px;object-fit:cover;flex:none;border:1px solid #E2D8C8}
+  .pho-ph{width:3.1rem;height:3.1rem;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:#F3EEE6;color:#B9AC97;font-family:"Noto Serif KR",serif;font-weight:900;font-size:1.3rem;border:1px solid #E2D8C8}
+  @media print{header,nav,#topBtn,#toast,.noprint,.tl-line{display:none!important}body{background:#fff}.tab{display:none!important}#tab-line{display:block!important}.card{box-shadow:none;break-inside:avoid}main{padding:0!important}}
+  .badge{display:inline-block;font-size:.76rem;line-height:1;padding:.32rem .5rem;border-radius:999px;font-weight:700}
   .b-br{background:#E8EDF8;color:#1E3A8A}
   .b-me{background:#B91C1C;color:#fff}
   .b-dl{background:#F3EEE6;color:#6B6358;border:1px solid #E5DDD0}
@@ -78,7 +83,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
   .icard{flex:1;display:flex;align-items:center;gap:.5rem;background:#fff;border:1.5px solid #E5DDD0;border-radius:10px;padding:.45rem .6rem;text-align:left}
   .icard.dl{border-color:#1E3A8A55;background:#F5F7FD}.icard.me{border-color:#B91C1C}
   .icard.flash{animation:flash 1.4s ease 2}
-  .navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:.5rem 0 .45rem;color:#8A8174;font-size:.74rem;font-weight:700}
+  .navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:.55rem 0 .5rem;color:#6F665A;font-size:.8rem;font-weight:700}
   .navbtn.on{color:#1E3A8A}
   .navbtn.on svg{stroke:#1E3A8A}
   .navbtn svg{width:1.5rem;height:1.5rem;stroke:#A89F92}
@@ -126,7 +131,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
       <button class="fbtn text-[19px]" data-fs="2" title="아주 크게">가</button>
     </div>
   </div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v13</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v14</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -139,7 +144,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
         <div class="font-serif text-xl font-bold mt-0.5" id="lineTitle">-</div>
         <div class="text-sm text-muk mt-1" id="lineStat">-</div>
       </div>
-      <div class="flex flex-col gap-1.5"><button class="btn btn-p text-sm" onclick="pickMeModal(false)">본인 바꾸기</button><button class="btn btn-s text-sm" onclick="openEdit(null)">+ 인물</button></div>
+      <div class="flex flex-col gap-1.5"><button class="btn btn-p text-sm" onclick="pickMeModal(false)">본인 바꾸기</button><button class="btn btn-s text-sm" onclick="openEdit(null)">+ 인물</button><button class="btn btn-s text-sm noprint" onclick="window.print()">인쇄·PDF</button></div>
     </div>
     <div id="lineList" class="relative"></div>
   </section>
@@ -173,6 +178,8 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
 
   <!-- ③ 검색 & 촌수 -->
   <section id="tab-search" class="tab">
+    <div class="card p-4 mb-4"><h2 class="font-serif font-bold text-lg">다가오는 생일 · 기일</h2><p class="text-xs text-muk mb-2">생년월일·기일이 적힌 분만 나옵니다. 인물 수정에서 기일을 넣을 수 있습니다.</p><div id="annList"></div></div>
+    <div class="card p-4 mb-4"><h2 class="font-serif font-bold text-lg">항렬표</h2><p class="text-xs text-muk mb-2">세대마다 이름에 함께 쓰는 글자입니다.</p><div id="hangList"></div></div>
     <div class="card p-4 mb-4">
       <h2 class="font-serif font-bold text-lg mb-2">족보 검색</h2>
       <input id="q" class="inp" placeholder="이름 · 한자 · 세수(31세) · '판종 자녀'처럼도 찾기" oninput="renderSearch()">
@@ -292,7 +299,7 @@ function norm(p){
   return {id:cleanId(p.id)||uid(),generation:parseInt(p.generation)||0,branch:String(p.branch||''),name:String(p.name||'(이름 없음)'),
     hanja:String(p.hanja||''),courtesyName:String(p.courtesyName||''),birthYear:String(p.birthYear||''),
     gender:p.gender==='F'?'F':'M',spouses:Array.isArray(p.spouses)?p.spouses.map(String):(p.spouses?String(p.spouses).split(/[,，、]/).map(s=>s.trim()).filter(Boolean):[]),
-    memo:String(p.memo||''),order:parseInt(p.order)||0,parentId:cleanId(p.parentId),isMyDirectLine:!!p.isMyDirectLine,hangryeol:String(p.hangryeol||'')};
+    memo:String(p.memo||''),order:parseInt(p.order)||0,parentId:cleanId(p.parentId),isMyDirectLine:!!p.isMyDirectLine,hangryeol:String(p.hangryeol||''),gil:String(p.gil||''),photo:String(p.photo||'')};
 }
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)); if(d&&Array.isArray(d.people)&&d.people.length){S={people:d.people.map(norm),meId:cleanId(d.meId),updated:d.updated};fillFromSample();return;}}catch(e){}
@@ -324,7 +331,7 @@ function nameHTML(p){
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity=0,1600);}
 
 /* ================= 글자 크기 ================= */
-const FS=[16,19,22];
+const FS=[17,20,23];
 function setFont(i){document.documentElement.style.fontSize=FS[i]+'px';document.querySelectorAll('[data-fs]').forEach(b=>b.classList.toggle('on',+b.dataset.fs===i));savePref({fs:i});}
 function getPref(){try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return{}}}
 function savePref(o){try{localStorage.setItem(PREF,JSON.stringify({...getPref(),...o}))}catch(e){}}
@@ -347,7 +354,7 @@ function renderAll(){
   $('#hdrSub').textContent=me?`淸州韓氏 · ${me.branch||''} ${me.generation}세 ${me.name}`:'淸州韓氏 · 시조 위양공 한란';
   if(curTab==='line')renderLine();
   if(curTab==='tree')renderTree();
-  if(curTab==='search'){renderSearch();fillSelects();renderChon();}
+  if(curTab==='search'){renderAnn();renderHang();renderSearch();fillSelects();renderChon();}
   if(curTab==='data')renderData();
 }
 
@@ -370,21 +377,28 @@ function renderLine(){
   });
   $('#lineList').innerHTML=html;
 }
+const TTI=['원숭이','닭','개','돼지','쥐','소','호랑이','토끼','용','뱀','말','양'];
+function isAlive(p){return !/졸|卒|돌아가/.test(p.memo)&&!p.gil;}
+function ageText(p){const m=String(p.birthYear).match(/(\d{4})/);if(!m)return '';const y=+m[1];if(y<1900)return '';const t=TTI[y%12]+'띠';if(!isAlive(p))return t;const now=new Date();let age=now.getFullYear()-y;const md=String(p.birthYear).match(/(\d{1,2})월\s*(\d{1,2})일/);if(md&&(now.getMonth()+1<+md[1]||(now.getMonth()+1==+md[1]&&now.getDate()<+md[2])))age--;return `만 ${age}세 · ${t}`;}
+function relLabel(p){if(!S.meId)return '';if(p.id===S.meId)return '나';const r=relTo(S.meId,p.id);return r?r.title.replace(/\s*\(.*\)$/,''):'';}
+function photoHTML(p,cls){return p.photo?`<img src="${p.photo}" class="${cls||'pho'}" alt="">`:`<div class="${cls?cls+'-ph':'pho-ph'}">${esc((p.hanja||p.name).slice(-2,-1)||'韓')}</div>`;}
 function lineCard(p){
-  const isMe=p.id===S.meId, kid=S.meId&&p.parentId===S.meId;
-  return `<button ${isMe?'id="line-me"':''} class="card text-left p-3.5 w-full scroll-mt-24 ${isMe?'!border-seal ring-2 ring-seal/15':''}" onclick="openPerson('${p.id}')">
-    <div class="flex items-center gap-2 flex-wrap">
-      <span class="font-serif text-xl font-bold">${nameHTML(p)}</span>
-      <span class="font-serif text-muk">${esc(p.hanja)}</span>
-      ${isMe?'<span class="badge b-me">나</span>':''}${kid?'<span class="badge b-dl">자녀</span>':''}
+  const isMe=p.id===S.meId, low=S.meId&&p.generation>(P(S.meId)||{}).generation;
+  const rl=relLabel(p), ag=ageText(p);
+  return `<button ${isMe?'id="line-me"':''} class="card text-left p-3 w-full scroll-mt-24 ${isMe?'!border-seal ring-2 ring-seal/20':''}" onclick="openPerson('${p.id}')">
+    <div class="flex items-center gap-3">
+      ${photoHTML(p)}
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-serif text-[1.35rem] leading-tight font-bold">${nameHTML(p)}</span>
+          <span class="font-serif text-muk">${esc(p.hanja)}</span>
+        </div>
+        <div class="text-[.83rem] text-muk mt-0.5 truncate">${[p.birthYear?esc(p.birthYear):'',ag?esc(ag):'',p.courtesyName?esc(p.courtesyName):''].filter(Boolean).join(' · ')||'&nbsp;'}</div>
+      </div>
+      ${rl?`<span class="rel ${isMe?'me':low?'low':''}">${esc(rl)}</span>`:''}
     </div>
-    <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-      ${p.branch?`<span class="badge b-br">${esc(p.branch)}</span>`:''}
-      ${p.hangryeol?`<span class="badge b-dl">항렬 <b class="text-seal">${esc(p.hangryeol)}</b></span>`:''}
-      ${p.birthYear?`<span class="text-xs text-muk">${esc(p.birthYear)}</span>`:''}
-      ${p.courtesyName?`<span class="text-xs text-muk">· ${esc(p.courtesyName)}</span>`:''}
-    </div>
-    ${p.memo?`<div class="text-sm text-muk mt-1.5 line-clamp-2">${esc(p.memo.split('\n')[0])}</div>`:''}
+    ${p.memo&&!isMe?`<div class="text-[.88rem] text-ink/80 mt-2 line-clamp-2 leading-snug">${esc(p.memo.split('\n')[0])}</div>`:''}
+    ${(p.hangryeol||p.gil)?`<div class="flex gap-1.5 mt-2 flex-wrap">${p.hangryeol?`<span class="badge b-dl">항렬 <b class="text-seal">${esc(p.hangryeol)}</b></span>`:''}${p.gil?`<span class="badge b-dl">기일 ${esc(p.gil)}</span>`:''}</div>`:''}
   </button>`;
 }
 
@@ -460,18 +474,20 @@ function openPerson(id){
   const pa=P(p.parentId),kids=childrenOf(id),isMe=id===S.meId;
   modal(`
     <div class="mhead flex items-start gap-3">
-      <div class="seal w-14 h-14 text-sm leading-tight text-center flex-none ${isMe?'':'!bg-jjok'}">${p.generation}<br>世</div>
+      <div class="relative flex-none">${p.photo?`<img src="${p.photo}" class="w-16 h-16 rounded-xl object-cover border border-line">`:`<div class="seal w-16 h-16 text-sm leading-tight text-center ${isMe?'':'!bg-jjok'}">${p.generation}<br>世</div>`}</div>
       <div class="flex-1 min-w-0">
         <div class="font-serif text-2xl font-bold">${nameHTML(p)} <span class="text-lg text-muk">${esc(p.hanja)}</span></div>
         <div class="flex gap-1.5 flex-wrap mt-1.5">
-          ${p.branch?`<span class="badge b-br">${esc(p.branch)}</span>`:''}${isMe?'<span class="badge b-me">나</span>':''}${p.isMyDirectLine&&!isMe?'<span class="badge b-dl">나의 직계</span>':''}
+          <span class="badge b-br">${p.generation}세</span>${p.branch?`<span class="badge b-br">${esc(p.branch)}</span>`:''}${isMe?'<span class="badge b-me">나</span>':''}${p.isMyDirectLine&&!isMe?'<span class="badge b-dl">나의 직계</span>':''}
         </div>
       </div>
       <button class="fbtn flex-none" onclick="closeModal()">✕</button>
     </div>
-    <dl class="mt-4 card px-4 py-1">
+    ${!isMe&&S.meId?`<div class="mt-3 rounded-xl bg-jjok text-white px-4 py-3 flex items-center justify-between"><span class="text-sm opacity-80">나(${esc(shortName(P(S.meId)))})와의 관계</span><b class="font-serif text-lg">${esc(kinText(p))}</b></div>`:''}
+    <dl class="mt-3 card px-4 py-1">
       ${row('자 · 호',esc(p.courtesyName))}
-      ${row('생년',esc(p.birthYear))}
+      ${row('생년',esc(p.birthYear)+(ageText(p)?` <span class="text-muk text-sm">(${esc(ageText(p))})</span>`:''))}
+      ${row('기일',esc(p.gil))}
       ${row('성별',p.gender==='F'?'여':'남')}
       ${row('항렬자',p.hangryeol?`<b class="text-seal font-serif text-lg">${esc(p.hangryeol)}</b>`:'')}
       ${row('배우자',esc(p.spouses.join(', ')))}
@@ -484,10 +500,15 @@ function openPerson(id){
       <button class="btn btn-p" onclick="openEdit(null,'${id}')">＋ 자손 추가</button>
       <button class="btn btn-s" onclick="focusPerson('${id}')">계보도에서 보기</button>
       <button class="btn btn-s" onclick="chonWithMe('${id}')">나와의 촌수</button>
+      <label class="btn btn-s cursor-pointer">📷 사진 ${p.photo?'바꾸기':'넣기'}<input type="file" accept="image/*" class="hidden" onchange="setPhoto('${id}',this)"></label>
+      <button class="btn btn-s" onclick="sharePerson('${id}')">공유·복사</button>
       ${isMe?'<span></span>':`<button class="btn btn-s" onclick="setMe('${id}')">나로 지정</button>`}
       <button class="btn btn-r" onclick="delPerson('${id}')">삭제</button>
     </div>`);
 }
+function setPhoto(id,inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sz=320,sc=Math.max(sz/im.width,sz/im.height);c.width=c.height=sz;const x=c.getContext('2d');x.drawImage(im,(sz-im.width*sc)/2,(sz-im.height*sc)/2,im.width*sc,im.height*sc);P(id).photo=c.toDataURL('image/jpeg',.78);save();openPerson(id);renderAll();};im.src=r.result;};r.readAsDataURL(f);}
+function sharePerson(id){const p=P(id),pa=P(p.parentId);const t=[`청주한씨 ${p.branch||''} ${p.generation}세 ${p.name}${p.hanja?'('+p.hanja+')':''}`.replace(/\s+/g,' '),pa?`부: ${pa.generation}세 ${pa.name}`:'',p.birthYear?`생년: ${p.birthYear}`:'',p.spouses.length?`배우자: ${p.spouses.join(', ')}`:'',S.meId&&id!==S.meId?`나(${P(S.meId).name})와: ${kinText(p)}`:'',p.memo?`행적: ${p.memo}`:''].filter(Boolean).join('\n');
+  if(navigator.share)navigator.share({title:p.name,text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('복사했습니다'),()=>toast('복사하지 못했습니다'));}}
 function shortName(p){return p.name.replace(/^한/,'')}
 function lineText(p,n){const a=ancestors(p.id).slice(0,n||3).reverse();return a.length?a.map(x=>shortName(x)).join(' › ')+' › <b>'+esc(shortName(p))+'</b>':'<b>'+esc(shortName(p))+'</b>';}
 function sameNameCount(p){return S.people.filter(x=>x.name===p.name).length;}
@@ -533,7 +554,8 @@ function openEdit(id,parentId){
       <div><span class="lbl">항렬자 (1글자)</span><input name="hangryeol" maxlength="1" class="inp" value="${esc(d.hangryeol)}" placeholder="예: 재"></div>
       <div><span class="lbl">성별</span><select name="gender" class="inp"><option value="M" ${d.gender!=='F'?'selected':''}>남</option><option value="F" ${d.gender==='F'?'selected':''}>여</option></select></div>
       <div><span class="lbl">자 · 호</span><input name="courtesyName" class="inp" value="${esc(d.courtesyName)}"></div>
-      <div><span class="lbl">생년 / 간지</span><input name="birthYear" class="inp" value="${esc(d.birthYear)}" placeholder="예: 1958 무술"></div>
+      <div><span class="lbl">생년 / 간지</span><input name="birthYear" class="inp" value="${esc(d.birthYear)}" placeholder="예: 1958년 3월 5일"></div>
+      <div class="col-span-2"><span class="lbl">기일 (제삿날)</span><input name="gil" class="inp" value="${esc(d.gil||'')}" placeholder="예: 음력 8월 3일"></div>
       <div class="col-span-2"><span class="lbl">배우자 (본관·성씨, 쉼표로 구분)</span><input name="spouses" class="inp" value="${esc(d.spouses.join(', '))}" placeholder="예: 밀양박씨"></div>
       <div class="col-span-2"><span class="lbl">부(父)</span><select name="parentId" class="inp"><option value="">(최상위 · 부모 없음)</option>${opts}</select></div>
       <div class="col-span-2"><span class="lbl">행적 · 관직 · 묘소</span><textarea name="memo" rows="3" class="inp">${esc(d.memo)}</textarea></div>
@@ -546,6 +568,7 @@ function submitEdit(e,id){
   const f=new FormData(e.target),o=Object.fromEntries(f.entries());
   o.isMyDirectLine=f.has('isMyDirectLine');
   const data=norm({...o,id:id||uid()});
+  if(id&&P(id))data.photo=P(id).photo||'';
   if(!data.name.trim()){toast('이름을 입력해 주세요');return;}
   if(id){const i=S.people.findIndex(p=>p.id===id);S.people[i]=data;}
   else{
@@ -580,6 +603,27 @@ function searchCard(p){return `
       <button class="fbtn !w-auto px-2 text-xs" onclick="pickAB('A','${p.id}')">A</button>
       <button class="fbtn !w-auto px-2 text-xs" onclick="pickAB('B','${p.id}')">B</button>
     </div>`;}
+function renderAnn(){
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const out=[];
+  S.people.forEach(p=>{const md=String(p.birthYear).match(/(\d{4})년?\s*(\d{1,2})월\s*(\d{1,2})일/);if(md&&isAlive(p)){let d=new Date(today.getFullYear(),+md[2]-1,+md[3]);if(d<today)d=new Date(today.getFullYear()+1,+md[2]-1,+md[3]);out.push({p,days:Math.round((d-today)/864e5),txt:`${+md[2]}월 ${+md[3]}일 생일 (만 ${d.getFullYear()-+md[1]}세)`,k:'생일'});}
+    if(p.gil)out.push({p,days:999,txt:'기일 '+p.gil,k:'기일'});});
+  out.sort((a,b)=>a.days-b.days);
+  $('#annList').innerHTML=out.length?out.slice(0,12).map(o=>`<button class="w-full flex items-center gap-3 py-2 border-b border-line last:border-0 text-left" onclick="openPerson('${o.p.id}')">
+    <span class="rel ${o.k==='기일'?'low':o.days<=7?'me':''} min-w-[3.6rem] text-center">${o.k==='기일'?'기일':o.days===0?'오늘':'D-'+o.days}</span>
+    <span class="flex-1 min-w-0"><b class="font-serif">${esc(o.p.name)}</b> <span class="text-xs text-muk">${esc(relLabel(o.p))}</span><br><span class="text-sm text-muk">${esc(o.txt)}</span></span></button>`).join(''):'<p class="text-sm text-muk">아직 날짜가 적힌 분이 없습니다.</p>';
+}
+function renderHang(){
+  const by={};S.people.forEach(p=>{if(p.generation<28||/○/.test(p.name)||p.gender==='F')return;(by[p.generation]=by[p.generation]||[]).push(p);});
+  const me=P(S.meId);
+  const rows=Object.keys(by).map(Number).sort((a,b)=>a-b).map(g=>{const ps=by[g];if(ps.length<3&&!ps.some(p=>p.hangryeol))return '';const cnt={},kor={};
+    const pos=[{},{}];ps.forEach(p=>{const hj=[...p.hanja.replace(/^韓/,'')],ko=[...p.name.replace(/^한/,'')];if(hj.length!==2)return;hj.forEach((c,i)=>{pos[i][c]=(pos[i][c]||0)+1;kor[c]=ko[i]||'';});});
+    const best=pos.map(o=>Math.max(0,...Object.values(o)));Object.assign(cnt,pos[best[1]>best[0]?1:0]);
+    let cands=Object.entries(cnt).filter(([c,n])=>n>=3&&n/ps.length>=.2).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c])=>`${esc(kor[c])}<span class="text-base text-muk">(${esc(c)})</span>`);
+    const ex=ps.filter(p=>p.hangryeol).map(p=>p.hangryeol);if(!cands.length&&ex.length)cands=[esc(ex[0])];if(!cands.length)return '';
+    const sample=ps.slice(0,4).map(p=>esc(p.name)).join(', ');
+    return `<div class="flex items-center gap-3 py-2 border-b border-line last:border-0 ${me&&me.generation===g?'bg-red-50 -mx-2 px-2 rounded-lg':''}"><span class="ngen">${g}세</span><b class="font-serif text-xl text-seal min-w-[4.5rem]">${cands.join(' · ')}</b><span class="text-sm text-muk flex-1 truncate">${sample}</span></div>`;}).join('');
+  $('#hangList').innerHTML=rows||'<p class="text-sm text-muk">항렬 정보가 부족합니다.</p>';
+}
 function fillSelects(){
   const a=$('#selA').value,b=$('#selB').value;
   const o=S.people.slice().sort((x,y)=>x.generation-y.generation||birthNum(x)-birthNum(y)).map(p=>{const pa=P(p.parentId);return `<option value="${p.id}">${p.generation}세 ${esc(p.name)}${p.id===S.meId?' (나)':''}${pa?' · 부 '+esc(shortName(pa)):''}</option>`}).join('');
