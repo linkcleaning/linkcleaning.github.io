@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jeju Live Weather · 제주 5권역 날씨·CCTV</title>
+<meta name="description" content="제주도 5대 권역 실시간 날씨·CCTV·교통 안내 다국어 관광 지도 (KO/EN/JP/ZH)">
+<meta name="theme-color" content="#0b4f6c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jeju Live">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a2d33'/%3E%3Cpath d='M8 44 L26 20 L34 30 L40 24 L56 44 Z' fill='%23ffffff'/%3E%3Cpath d='M0 46 Q16 40 32 46 T64 46 V64 H0Z' fill='%231f8fb8'/%3E%3Ccircle cx='48' cy='15' r='7' fill='%23ff8a1f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://api.open-meteo.com">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+<!-- PWA manifest: 단일 파일 구조라 JS로 생성해 연결 -->
+<script>
+(function () {
+  var icon = function (size) {
+    return "data:image/svg+xml," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='" + size + "' height='" + size + "'>" +
+      "<rect width='64' height='64' rx='14' fill='#2a2d33'/>" +
+      "<path d='M8 44 L26 20 L34 30 L40 24 L56 44 Z' fill='#ffffff'/>" +
+      "<path d='M0 46 Q16 40 32 46 T64 46 V64 H0Z' fill='#1f8fb8'/>" +
+      "<circle cx='48' cy='15' r='7' fill='#ff8a1f'/></svg>");
+  };
+  var manifest = {
+    name: "Jeju Live Weather · 제주 5권역 날씨·CCTV",
+    short_name: "Jeju Live",
+    description: "Jeju 5-zone live weather, CCTV & travel guide",
+    start_url: location.href.split("#")[0].split("?")[0],
+    scope: location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, ""),
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#eef3f4",
+    theme_color: "#0b4f6c",
+    icons: [
+      { src: icon(192), sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+      { src: icon(512), sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+    ]
+  };
+  var link = document.createElement("link");
+  link.rel = "manifest";
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+  document.head.appendChild(link);
+})();
+</script>
+
+<style>
+:root{
+  --basalt:#2a2d33;      /* 현무암 */
+  --basalt-2:#3b3f47;
+  --stone:#6b7079;
+  --sea:#0b4f6c;         /* 깊은 바다 */
+  --sea-2:#1f8fb8;       /* 얕은 바다 */
+  --foam:#e3f2f7;
+  --mist:#eef3f4;        /* 한라산 안개 */
+  --sand:#f6f1e8;
+  --tangerine:#ff8a1f;   /* 감귤 포인트 */
+  --rain:#4a6fa5;
+  --warn:#d9480f;
+  --ok:#2f7d5b;
+  --card:#ffffff;
+  --radius:18px;
+  --shadow:0 8px 28px rgba(20,30,40,.16);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Hiragino Sans","PingFang SC","Microsoft YaHei","Malgun Gothic",sans-serif;
+  background:var(--mist);color:var(--basalt);font-size:15px;line-height:1.45;
+}
+.num{font-family:"Do Hyeon",-apple-system,sans-serif;letter-spacing:.2px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ===== 헤더 ===== */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:calc(10px + var(--safe-t)) 12px 10px;
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,rgba(42,45,51,.96),rgba(42,45,51,.88));
+  color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.logo{width:34px;height:34px;flex:none;border-radius:10px;overflow:hidden}
+.titles{flex:1;min-width:0}
+.titles h1{font-size:16px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titles p{font-size:11px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;flex:none}
+.lang button{padding:5px 8px;border-radius:999px;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.75)}
+.lang button.on{background:#fff;color:var(--basalt)}
+
+/* ===== 교차 추천 배너 ===== */
+#banner{
+  position:fixed;left:10px;right:10px;z-index:999;
+  top:calc(62px + var(--safe-t));
+  display:none;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:14px;
+  background:var(--sand);border:1.5px solid var(--tangerine);
+  box-shadow:var(--shadow);font-size:13.5px;font-weight:700;
+}
+#banner.show{display:flex;animation:drop .35s ease}
+#banner.err{border-color:var(--stone);background:#fff}
+#banner .b-ico{font-size:20px;flex:none}
+#banner .b-txt{flex:1}
+#banner .b-act{flex:none;font-size:12px;font-weight:800;color:var(--sea);padding:6px 10px;border-radius:10px;background:var(--foam)}
+#banner .b-x{flex:none;font-size:18px;opacity:.5;padding:0 2px}
+@keyframes drop{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== 지도 ===== */
+#map{position:fixed;inset:0;z-index:1;background:#cfe3ea}
+.leaflet-control-attribution{font-size:9px!important}
+.leaflet-top{top:calc(60px + var(--safe-t))}
+#mapFallback{
+  position:fixed;inset:0;z-index:2;display:none;align-items:center;justify-content:center;
+  padding:120px 24px 200px;text-align:center;color:var(--stone);font-size:14px;
+  background:linear-gradient(180deg,#d7e9ef,#eef3f4);
+}
+
+/* 권역 마커 배지 */
+.zone-pin{background:none!important;border:0!important}
+.badge{
+  position:relative;transform:translate(-50%,-100%);
+  display:inline-flex;flex-direction:column;align-items:center;
+  min-width:86px;padding:6px 10px 7px;border-radius:14px;
+  background:#fff;box-shadow:0 6px 18px rgba(20,30,40,.25);
+  border:2px solid var(--basalt);white-space:nowrap;cursor:pointer;
+  transition:transform .15s ease;
+}
+.badge:active{transform:translate(-50%,-100%) scale(.95)}
+.badge::after{
+  content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);
+  border:8px solid transparent;border-top-color:var(--basalt);border-bottom:0;
+}
+.badge .z{font-size:11px;font-weight:800;color:var(--stone);line-height:1.1}
+.badge .row{display:flex;align-items:center;gap:4px;line-height:1.05}
+.badge .ic{font-size:20px}
+.badge .t{font-size:24px;color:var(--basalt)}
+.badge .w{font-size:11px;font-weight:800;color:var(--sea);margin-top:1px}
+.badge.windy{border-color:var(--warn)}.badge.windy::after{border-top-color:var(--warn)}
+.badge.windy .w{color:var(--warn)}
+.badge.rainy{border-color:var(--rain)}.badge.rainy::after{border-top-color:var(--rain)}
+.badge.halla{border-style:dashed}
+.badge.sel{background:var(--basalt)}.badge.sel .z,.badge.sel .t{color:#fff}.badge.sel .w{color:var(--tangerine)}
+
+/* ===== 하단 권역 칩 + 상태 ===== */
+#dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:900;
+  padding:10px 10px calc(10px + var(--safe-b));
+  background:linear-gradient(0deg,rgba(238,243,244,1) 55%,rgba(238,243,244,0));
+}
+.status{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--stone);padding:0 4px 6px}
+.status button{font-size:12px;font-weight:800;color:var(--sea);padding:4px 10px;border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;display:flex;align-items:center;gap:8px;
+  background:#fff;border-radius:14px;padding:8px 12px;
+  box-shadow:0 3px 12px rgba(20,30,40,.1);border:1.5px solid transparent;
+}
+.chip .ci{font-size:20px}
+.chip .cn{font-size:12.5px;font-weight:800;text-align:left;line-height:1.15}
+.chip .cn small{display:block;font-weight:600;color:var(--stone);font-size:10.5px}
+.chip .ct{font-size:20px;margin-left:2px}
+.chip.on{border-color:var(--basalt)}
+
+/* ===== 바텀시트 ===== */
+#scrim{position:fixed;inset:0;z-index:1100;background:rgba(20,25,30,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#scrim.show{opacity:1;pointer-events:auto}
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:1200;
+  max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;
+  background:var(--mist);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);
+  transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+}
+#sheet.show{transform:none}
+@media (min-width:760px){
+  #sheet{left:auto;right:16px;bottom:16px;top:calc(76px + var(--safe-t));width:420px;max-height:none;border-radius:24px}
+  #sheet:not(.show){transform:translateX(110%)}
+}
+.grab{padding:8px 0 2px;display:flex;justify-content:center;flex:none}
+.grab span{width:42px;height:5px;border-radius:9px;background:#c4cbcf}
+.sh-head{
+  flex:none;display:flex;align-items:flex-start;gap:12px;padding:8px 16px 14px;
+}
+.sh-head .hz{flex:1;min-width:0}
+.sh-head h2{font-size:21px;font-weight:900;letter-spacing:-.4px}
+.sh-head p{font-size:12px;color:var(--stone);margin-top:2px}
+.sh-head .x{width:34px;height:34px;border-radius:50%;background:#fff;font-size:18px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.sh-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(22px + var(--safe-b));overscroll-behavior:contain}
+
+.card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,30,40,.06)}
+.card h3{font-size:13px;font-weight:900;color:var(--stone);margin-bottom:10px;display:flex;align-items:center;gap:6px;letter-spacing:.2px}
+
+/* 현재 날씨 히어로 */
+.hero{
+  background:linear-gradient(135deg,var(--sea) 0%,var(--sea-2) 100%);color:#fff;position:relative;overflow:hidden;
+}
+.hero.rain{background:linear-gradient(135deg,#34405a 0%,var(--rain) 100%)}
+.hero.halla{background:linear-gradient(135deg,var(--basalt) 0%,#56606b 100%)}
+.hero::after{
+  content:"";position:absolute;right:-30px;bottom:-40px;width:180px;height:120px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.hero h3{color:rgba(255,255,255,.75)}
+.hero-main{display:flex;align-items:center;gap:12px}
+.hero-main .bi{font-size:54px;line-height:1}
+.hero-main .bt{font-size:58px;line-height:.9}
+.hero-main .bt sup{font-size:24px;vertical-align:top}
+.hero-main .bd{font-size:15px;font-weight:800}
+.hero-main .bf{font-size:12px;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 10px}
+.stat small{display:block;font-size:10.5px;opacity:.8;font-weight:700}
+.stat b{font-size:20px;font-weight:400}
+
+.hours{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hours::-webkit-scrollbar{display:none}
+.hr{flex:none;min-width:62px;text-align:center;background:var(--mist);border-radius:14px;padding:8px 6px}
+.hr .hh{font-size:11px;font-weight:800;color:var(--stone)}
+.hr .hi{font-size:22px;margin:2px 0}
+.hr .ht{font-size:19px}
+.hr .hp{font-size:10.5px;color:var(--rain);font-weight:800}
+.hr .hw{font-size:10.5px;color:var(--stone);font-weight:700}
+
+/* 가이드 */
+.guide{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--mist);margin-bottom:8px;font-size:13.5px;font-weight:600}
+.guide:last-child{margin-bottom:0}
+.guide .gi{font-size:20px;line-height:1.2;flex:none}
+.guide.warn{background:#fff1e8;color:#9a3412}
+.guide.rain{background:#e8eef8;color:#2d4673}
+
+/* CCTV */
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cam{border-radius:14px;overflow:hidden;background:var(--basalt);color:#fff;display:flex;flex-direction:column}
+.cam .cv{
+  height:70px;position:relative;display:flex;align-items:center;justify-content:center;font-size:26px;
+  background:
+    radial-gradient(circle at 75% 30%,rgba(255,138,31,.35) 0 14px,transparent 15px),
+    linear-gradient(180deg,#3d6f86 0%,#1f8fb8 55%,#2a2d33 56%,#2a2d33 100%);
+}
+.cam .live{position:absolute;top:6px;left:6px;font-size:9.5px;font-weight:900;background:#e03131;padding:2px 6px;border-radius:6px;letter-spacing:.5px}
+.cam .cn{padding:8px 9px 4px;font-size:12.5px;font-weight:800;line-height:1.25}
+.cam .cb{display:flex;gap:4px;padding:4px 6px 8px}
+.cam .cb a{flex:1;text-align:center;font-size:10.5px;font-weight:800;padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.14)}
+.cam .cb a.yt{background:rgba(224,49,49,.85)}
+.note{font-size:11.5px;color:var(--stone);margin-top:10px;line-height:1.5}
+.hub{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hub a{font-size:12px;font-weight:800;padding:7px 10px;border-radius:10px;background:var(--foam);color:var(--sea)}
+
+/* 교통 배지 */
+.tr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--mist);margin-bottom:8px}
+.tr:last-child{margin-bottom:0}
+.tr .ti{font-size:22px;flex:none}
+.tr .tx{flex:1;min-width:0}
+.tr .tx b{display:block;font-size:13.5px}
+.tr .tx small{font-size:11.5px;color:var(--stone)}
+.pill{flex:none;font-size:11px;font-weight:900;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:#e6f4ec;color:var(--ok)}
+.pill.caution{background:#fff3e0;color:#b45309}
+.pill.bad{background:#fde8e8;color:#c92a2a}
+.pill.go{background:var(--basalt);color:#fff}
+
+/* 추천 장소 */
+.places{display:flex;flex-direction:column;gap:8px}
+.place{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--mist)}
+.place .pi{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#fff}
+.place .px{flex:1;min-width:0}
+.place .px b{display:block;font-size:14px}
+.place .px small{font-size:11.5px;color:var(--stone)}
+.place .pm{flex:none;font-size:11px;font-weight:800;color:var(--sea);padding:6px 9px;border-radius:9px;background:#fff}
+.rec-tag{display:inline-block;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;margin-left:4px}
+.rec-tag.sun{background:#fff3e0;color:#b45309}
+.rec-tag.in{background:#e8eef8;color:#2d4673}
+
+.skel{background:linear-gradient(90deg,#e7ecee 25%,#f3f6f7 50%,#e7ecee 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
+@keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="34" height="34"><rect width="64" height="64" rx="14" fill="#1b1d21"/><path d="M8 44 L26 20 L34 30 L40 24 L56 44 Z" fill="#fff"/><path d="M0 46 Q16 40 32 46 T64 46 V64 H0Z" fill="#1f8fb8"/><circle cx="48" cy="15" r="7" fill="#ff8a1f"/></svg>
+  </div>
+  <div class="titles">
+    <h1 data-i="appTitle">Jeju Live Weather</h1>
+    <p data-i="appSub">제주 5권역 날씨·CCTV</p>
+  </div>
+  <nav class="lang" id="langBar" aria-label="Language">
+    <button data-l="ko">KO</button><button data-l="en">EN</button><button data-l="ja">JP</button><button data-l="zh">ZH</button>
+  </nav>
+</header>
+
+<div id="banner" role="status" aria-live="polite">
+  <span class="b-ico" id="bIco">☀️</span>
+  <span class="b-txt" id="bTxt"></span>
+  <button class="b-act" id="bAct"></button>
+  <button class="b-x" id="bX" aria-label="close">×</button>
+</div>
+
+<div id="map" aria-label="Jeju map"></div>
+<div id="mapFallback"><div><div style="font-size:42px">🗺️</div><p id="mapFbTxt"></p></div></div>
+
+<div id="dock">
+  <div class="status">
+    <span id="updated">…</span>
+    <button id="refreshBtn" data-i="refresh">새로고침</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div id="scrim"></div>
+<section id="sheet" aria-modal="true" role="dialog">
+  <div class="grab" id="grab"><span></span></div>
+  <div class="sh-head">
+    <div class="hz"><h2 id="shTitle"></h2><p id="shSub"></p></div>
+    <button class="x" id="shClose" aria-label="close">✕</button>
+  </div>
+  <div class="sh-body" id="shBody"></div>
+</section>
+
+<script src="/v.js" data-v="v1" defer></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+"use strict";
+
+/* =========================================================
+   1. 권역 데이터
+   ========================================================= */
+var REGIONS = [
+  { id:"north", lat:33.5071, lon:126.4934, ico:"✈️" },
+  { id:"east",  lat:33.4581, lon:126.9425, ico:"🌅" },
+  { id:"south", lat:33.2541, lon:126.5601, ico:"🌊" },
+  { id:"west",  lat:33.3941, lon:126.2397, ico:"🌬️" },
+  { id:"halla", lat:33.3617, lon:126.5292, ico:"⛰️" }
+];
+
+/* 공식 링크 허브 */
+var LINKS = {
+  its:      "https://www.jejuits.go.kr/",                 // 제주특별자치도 교통정보센터 (도로 CCTV·통제)
+  kma:      "https://www.weather.go.kr/w/index.do",       // 기상청 날씨누리
+  airport:  "https://www.airport.co.kr/jeju/index.do",    // 한국공항공사 제주공항
+  ferry:    "https://island.theksa.co.kr/",               // 가보고싶은섬 (여객선 운항·예매)
+  halla:    "https://visithalla.jeju.go.kr/",             // 한라산 탐방예약·입산 안내
+  hallaNP:  "https://www.jeju.go.kr/hallasan/index.htm",  // 한라산국립공원
+  visit:    "https://www.visitjeju.net/"                  // 비짓제주
+};
+
+/* CCTV 카드: 지점별 공식 허브 + 유튜브 라이브 검색 */
+var CAMS = {
+  north: [
+    { k:"airport", q:"제주공항 라이브", off:"airport" },
+    { k:"yongduam", q:"용두암 라이브", off:"its" },
+    { k:"iho", q:"이호테우 해변 라이브", off:"its" },
+    { k:"aewol", q:"애월 해안도로 라이브", off:"its" }
+  ],
+  east: [
+    { k:"hamdeok", q:"함덕 해수욕장 라이브", off:"its" },
+    { k:"woljeong", q:"월정리 라이브", off:"its" },
+    { k:"seongsan", q:"성산일출봉 라이브", off:"its" },
+    { k:"seongsanPort", q:"성산항 우도 라이브", off:"ferry" }
+  ],
+  south: [
+    { k:"jungmun", q:"중문 해수욕장 라이브", off:"its" },
+    { k:"beophwan", q:"법환 바당 라이브", off:"its" },
+    { k:"cheonjiyeon", q:"천지연폭포 라이브", off:"its" },
+    { k:"soesokkak", q:"쇠소깍 라이브", off:"its" }
+  ],
+  west: [
+    { k:"hyeopjae", q:"협재 해수욕장 라이브", off:"its" },
+    { k:"sinchang", q:"신창 풍차해안 라이브", off:"its" },
+    { k:"moseulpo", q:"모슬포항 마라도 라이브", off:"ferry" },
+    { k:"geumneung", q:"금능 해수욕장 라이브", off:"its" }
+  ],
+  halla: [
+    { k:"r1100", q:"1100고지 라이브", off:"its" },
+    { k:"witse", q:"한라산 윗세오름 라이브", off:"hallaNP" },
+    { k:"seongpan", q:"성판악 라이브", off:"halla" },
+    { k:"eoseung", q:"어승생악 라이브", off:"hallaNP" }
+  ]
+};
+
+/* 추천 장소 (맑을 때 / 비·강풍일 때) */
+var PLACES = {
+  north: { sun:["yongduam","iho","aewol"], rain:["museum","nexon","dongmun"] },
+  east:  { sun:["seongsan","hamdeok","woljeong"], rain:["bunker","aqua","haenyeo"] },
+  south: { sun:["cheonjiyeon","soesokkak","beophwan"], rain:["leejs","olle","yeomiji"] },
+  west:  { sun:["hyeopjae","sinchang","songak"], rain:["osulloc","aerospace","bonte"] },
+  halla: { sun:["eoseung","r1100","yeongsil"], rain:["stone","folk","hallaArbo"] }
+};
+var PLACE_ICON = {
+  yongduam:"🪨",iho:"🐴",aewol:"🚗",museum:"🏛️",nexon:"🕹️",dongmun:"🛍️",
+  seongsan:"🌋",hamdeok:"🏖️",woljeong:"☕",bunker:"🎨",aqua:"🐠",haenyeo:"🤿",
+  cheonjiyeon:"💧",soesokkak:"🛶",beophwan:"🌊",leejs:"🖼️",olle:"🍊",yeomiji:"🌺",
+  hyeopjae:"🏝️",sinchang:"🌀",songak:"🥾",osulloc:"🍵",aerospace:"🚀",bonte:"🏯",
+  eoseung:"🥾",r1100:"🌿",yeongsil:"🏔️",stone:"🗿",folk:"🏺",hallaArbo:"🌳"
+};
+
+/* =========================================================
+   2. 다국어 사전
+   ========================================================= */
+var I18N = {
+ko:{
+  appTitle:"Jeju Live Weather", appSub:"제주 5권역 실시간 날씨·CCTV",
+  refresh:"새로고침", loading:"날씨 불러오는 중…", updated:"업데이트", cached:"(저장된 정보)",
+  errMsg:"날씨 정보를 잠시 불러오지 못했어요. 지도와 CCTV 링크는 그대로 쓸 수 있어요.", retry:"다시 시도",
+  mapFail:"지도를 불러오지 못했어요. 아래 권역 버튼을 눌러 날씨와 CCTV를 확인하세요.",
+  now:"현재 날씨", feels:"체감", wind:"풍속", hum:"습도", precip:"강수",
+  next6:"앞으로 6시간", guide:"오늘의 제주 체감 가이드", cctv:"실시간 CCTV",
+  official:"공식 CCTV", ytLive:"라이브 검색",
+  cctvNote:"영상은 각 기관·채널 사이트에서 새 창으로 열려요. 유튜브 라이브가 꺼져 있으면 '공식 CCTV'(제주 교통정보센터·한라산국립공원 등)를 이용해 주세요.",
+  hubTitle:"공식 허브", hubIts:"제주 교통정보센터", hubKma:"기상청 날씨누리", hubVisit:"비짓제주",
+  traffic:"교통·통제 상태", open:"확인하기",
+  recSun:"맑을 때 가기 좋은 곳", recRain:"비·바람 피하는 실내 추천", recOutdoor:"야외", recIndoor:"실내", map:"지도",
+  noData:"정보 없음", ms:"m/s",
+  regions:{north:"북부",east:"동부",south:"남부",west:"서부",halla:"한라산"},
+  areas:{north:"제주시·애월",east:"성산·구좌·우도",south:"서귀포·중문",west:"협재·한림·대정",halla:"1100고지·영실·성판악"},
+  wx:{clear:"맑음",partly:"구름 조금",cloudy:"흐림",fog:"안개",drizzle:"이슬비",rain:"비",snow:"눈",shower:"소나기",thunder:"뇌우",unknown:"정보 없음"},
+  g:{
+    calm:"바람이 잔잔해요. 해안 산책·사진 찍기 좋아요.",
+    breeze:"바닷바람이 있어요. 얇은 겉옷을 챙기세요.",
+    strong:"강풍 주의! 바람막이 필수 / 우산 사용이 어려워요.",
+    storm:"매우 강한 바람! 해안가·오름 접근 자제, 배편 결항 가능성이 높아요.",
+    rain:"비가 와요. 바람 때문에 우산보다 방수 재킷이 편해요.",
+    snow:"눈·결빙 주의! 산간 도로는 체인·통제 여부를 꼭 확인하세요.",
+    cold:"쌀쌀해요(5℃ 미만). 패딩·장갑을 챙기세요.",
+    cool:"선선해요. 니트나 가벼운 패딩이 좋아요.",
+    mild:"걷기 좋은 날씨예요. 가디건 하나면 충분해요.",
+    warm:"따뜻해요. 반팔에 얇은 겉옷을 추천해요.",
+    hot:"더워요! 물·선크림·모자를 챙기세요.",
+    halla:"한라산은 평지보다 훨씬 춥고 바람이 세요. 방한·방풍 장비를 갖추세요."
+  },
+  banner:function(clear,rainy){return "지금 "+rainy+"엔 비가 오지만, "+clear+"은(는) 맑아요!";},
+  bannerGo:"보러 가기",
+  tr:{
+    airport:["제주공항 운항 정보","출발·도착 지연·결항 실시간 확인"],
+    udo:["우도 도항선 운항","성산항 ↔ 우도 배편 운항 여부"],
+    marado:["마라도·가파도 여객선","모슬포·송악산항 배편 운항 여부"],
+    road:["도로 교통·통제","제주 교통정보센터 CCTV·통제 현황"],
+    hallaEntry:["한라산 입산 통제","탐방로 개방·통제 및 탐방 예약"],
+    hallaRoad:["1100도로·516도로","결빙·적설 교통 통제 확인"]
+  },
+  st:{ok:"양호 예상",caution:"주의",bad:"결항·통제 가능성",check:"확인 필요"},
+  cams:{airport:"제주공항",yongduam:"용두암",iho:"이호테우 해변",aewol:"애월 해안도로",hamdeok:"함덕 해수욕장",woljeong:"월정리 해변",seongsan:"성산일출봉",seongsanPort:"성산항 (우도 배편)",jungmun:"중문 해수욕장",beophwan:"법환 해안",cheonjiyeon:"천지연폭포",soesokkak:"쇠소깍",hyeopjae:"협재 해수욕장",sinchang:"신창 풍차해안",moseulpo:"모슬포항 (마라도 배편)",geumneung:"금능 해수욕장",r1100:"1100고지",witse:"윗세오름",seongpan:"성판악",eoseung:"어승생악"},
+  places:{
+    yongduam:["용두암","바다와 용머리 바위"],iho:["이호테우 해변","빨강·하양 목마 등대"],aewol:["애월 해안도로","노을 드라이브"],
+    museum:["국립제주박물관","제주 역사·문화"],nexon:["넥슨컴퓨터박물관","체험형 게임 박물관"],dongmun:["동문재래시장","실내 먹거리 골목"],
+    seongsan:["성산일출봉","유네스코 세계자연유산"],hamdeok:["함덕해수욕장","에메랄드빛 바다"],woljeong:["월정리 해변","바다 앞 카페 거리"],
+    bunker:["빛의 벙커","몰입형 미디어 아트"],aqua:["아쿠아플라넷 제주","대형 수족관"],haenyeo:["제주해녀박물관","해녀 문화 전시"],
+    cheonjiyeon:["천지연폭포","밤 산책도 좋은 폭포"],soesokkak:["쇠소깍","에메랄드 계곡·카약"],beophwan:["법환 해안","범섬 바라보는 올레길"],
+    leejs:["이중섭미술관","화가의 서귀포 시절"],olle:["서귀포매일올레시장","지붕 있는 시장"],yeomiji:["여미지식물원","대형 온실 식물원"],
+    hyeopjae:["협재해수욕장","비양도 뷰 해변"],sinchang:["신창 풍차해안","풍차와 노을"],songak:["송악산 둘레길","절벽 해안 산책"],
+    osulloc:["오설록 티뮤지엄","녹차 박물관·카페"],aerospace:["제주항공우주박물관","실내 체험 전시"],bonte:["본태박물관","건축·공예 미술관"],
+    eoseung:["어승생악","30분 만에 오르는 오름"],r1100:["1100고지 습지","고산 습지 산책로"],yeongsil:["영실 코스","병풍바위 탐방로"],
+    stone:["제주돌문화공원","돌 박물관·전시관"],folk:["제주민속자연사박물관","제주 자연·생활사"],hallaArbo:["한라수목원 산림전시관","숲 속 실내 전시"]
+  }
+},
+en:{
+  appTitle:"Jeju Live Weather", appSub:"5-Zone Live Weather · CCTV",
+  refresh:"Refresh", loading:"Loading weather…", updated:"Updated", cached:"(saved data)",
+  errMsg:"Couldn't load weather right now. The map and CCTV links still work.", retry:"Retry",
+  mapFail:"The map couldn't load. Tap a zone below to see weather and CCTV.",
+  now:"Current weather", feels:"Feels", wind:"Wind", hum:"Humidity", precip:"Rain",
+  next6:"Next 6 hours", guide:"Jeju comfort guide", cctv:"Live CCTV",
+  official:"Official cam", ytLive:"Live search",
+  cctvNote:"Videos open in a new tab on each provider's site. If a YouTube live stream is offline, use the official cams (Jeju Traffic Center, Hallasan National Park).",
+  hubTitle:"Official hubs", hubIts:"Jeju Traffic Center", hubKma:"Korea Met. Admin.", hubVisit:"Visit Jeju",
+  traffic:"Transport & closures", open:"Check",
+  recSun:"Great spots for clear skies", recRain:"Indoor picks for rain & wind", recOutdoor:"Outdoor", recIndoor:"Indoor", map:"Map",
+  noData:"No data", ms:"m/s",
+  regions:{north:"North",east:"East",south:"South",west:"West",halla:"Hallasan"},
+  areas:{north:"Jeju City · Aewol",east:"Seongsan · Gujwa · Udo",south:"Seogwipo · Jungmun",west:"Hyeopjae · Hallim · Daejeong",halla:"1100 Highland · Yeongsil · Seongpanak"},
+  wx:{clear:"Clear",partly:"Partly cloudy",cloudy:"Cloudy",fog:"Fog",drizzle:"Drizzle",rain:"Rain",snow:"Snow",shower:"Showers",thunder:"Thunderstorm",unknown:"No data"},
+  g:{
+    calm:"Light wind. Perfect for coastal walks and photos.",
+    breeze:"Sea breeze today. Bring a light jacket.",
+    strong:"Strong wind! A windbreaker is a must / umbrellas are hard to use.",
+    storm:"Very strong wind! Avoid coasts and ridges; ferries are likely cancelled.",
+    rain:"It's raining. A waterproof jacket beats an umbrella in Jeju wind.",
+    snow:"Snow & ice! Check chains and road closures in the mountains.",
+    cold:"Cold (under 5°C). Bring a padded coat and gloves.",
+    cool:"Cool. A sweater or light down jacket works.",
+    mild:"Pleasant for walking. A cardigan is enough.",
+    warm:"Warm. T-shirt plus a light layer.",
+    hot:"Hot! Bring water, sunscreen and a hat.",
+    halla:"Hallasan is much colder and windier than the coast. Dress for cold and wind."
+  },
+  banner:function(clear,rainy){return "Raining in "+rainy+", but "+clear+" is clear right now!";},
+  bannerGo:"Go",
+  tr:{
+    airport:["Jeju Airport flights","Live delays & cancellations"],
+    udo:["Udo ferry","Seongsan Port ↔ Udo service status"],
+    marado:["Marado · Gapado ferry","Moseulpo / Songaksan port service"],
+    road:["Roads & closures","Jeju Traffic Center CCTV & closures"],
+    hallaEntry:["Hallasan trail access","Trail openings, closures & reservations"],
+    hallaRoad:["1100 Road · 516 Road","Ice/snow road closures"]
+  },
+  st:{ok:"Likely OK",caution:"Caution",bad:"May be suspended",check:"Check"},
+  cams:{airport:"Jeju Airport",yongduam:"Yongduam Rock",iho:"Iho Tewoo Beach",aewol:"Aewol Coastal Road",hamdeok:"Hamdeok Beach",woljeong:"Woljeong-ri Beach",seongsan:"Seongsan Ilchulbong",seongsanPort:"Seongsan Port (Udo ferry)",jungmun:"Jungmun Beach",beophwan:"Beophwan Coast",cheonjiyeon:"Cheonjiyeon Falls",soesokkak:"Soesokkak",hyeopjae:"Hyeopjae Beach",sinchang:"Sinchang Windmill Coast",moseulpo:"Moseulpo Port (Marado ferry)",geumneung:"Geumneung Beach",r1100:"1100 Highland",witse:"Witse Oreum",seongpan:"Seongpanak",eoseung:"Eoseungsaengak"},
+  places:{
+    yongduam:["Yongduam Rock","Dragon-head rock by the sea"],iho:["Iho Tewoo Beach","Red & white horse lighthouses"],aewol:["Aewol Coastal Road","Sunset drive"],
+    museum:["Jeju National Museum","Island history & culture"],nexon:["Nexon Computer Museum","Hands-on game museum"],dongmun:["Dongmun Market","Covered food alleys"],
+    seongsan:["Seongsan Ilchulbong","UNESCO World Natural Heritage"],hamdeok:["Hamdeok Beach","Emerald water"],woljeong:["Woljeong-ri Beach","Seaside café street"],
+    bunker:["Bunker de Lumières","Immersive media art"],aqua:["Aqua Planet Jeju","Large aquarium"],haenyeo:["Haenyeo Museum","Women divers' culture"],
+    cheonjiyeon:["Cheonjiyeon Falls","Lovely at night too"],soesokkak:["Soesokkak","Emerald gorge & kayaks"],beophwan:["Beophwan Coast","Olle trail facing Beomseom"],
+    leejs:["Lee Jung-seob Art Museum","The painter's Seogwipo days"],olle:["Seogwipo Olle Market","Covered market"],yeomiji:["Yeomiji Botanical Garden","Giant glasshouse"],
+    hyeopjae:["Hyeopjae Beach","Biyangdo island view"],sinchang:["Sinchang Windmill Coast","Windmills & sunset"],songak:["Songaksan Trail","Cliffside coastal walk"],
+    osulloc:["O'sulloc Tea Museum","Green tea museum & café"],aerospace:["Jeju Aerospace Museum","Indoor hands-on exhibits"],bonte:["Bonte Museum","Architecture & craft"],
+    eoseung:["Eoseungsaengak","30-min volcanic cone hike"],r1100:["1100 Highland Wetland","Alpine wetland boardwalk"],yeongsil:["Yeongsil Trail","Folding-screen cliffs"],
+    stone:["Jeju Stone Park","Stone culture museum"],folk:["Jeju Folklore & Natural History Museum","Island nature & life"],hallaArbo:["Halla Arboretum Exhibition Hall","Indoor forest exhibits"]
+  }
+},
+ja:{
+  appTitle:"Jeju Live Weather", appSub:"済州5エリア リアルタイム天気・CCTV",
+  refresh:"更新", loading:"天気を読み込み中…", updated:"更新", cached:"(保存データ)",
+  errMsg:"天気情報を取得できませんでした。地図とCCTVリンクはそのまま使えます。", retry:"再試行",
+  mapFail:"地図を読み込めませんでした。下のエリアをタップして天気とCCTVを確認してください。",
+  now:"現在の天気", feels:"体感", wind:"風速", hum:"湿度", precip:"降水",
+  next6:"今後6時間", guide:"済州 体感ガイド", cctv:"ライブCCTV",
+  official:"公式カメラ", ytLive:"ライブ検索",
+  cctvNote:"映像は各機関・チャンネルのサイトが新しいタブで開きます。YouTubeライブが停止中の場合は公式カメラ（済州交通情報センター・漢拏山国立公園など）をご利用ください。",
+  hubTitle:"公式リンク", hubIts:"済州交通情報センター", hubKma:"韓国気象庁", hubVisit:"Visit Jeju",
+  traffic:"交通・規制状況", open:"確認",
+  recSun:"晴れの日のおすすめ", recRain:"雨・風の日の屋内スポット", recOutdoor:"屋外", recIndoor:"屋内", map:"地図",
+  noData:"データなし", ms:"m/s",
+  regions:{north:"北部",east:"東部",south:"南部",west:"西部",halla:"漢拏山"},
+  areas:{north:"済州市・涯月",east:"城山・旧左・牛島",south:"西帰浦・中文",west:"挟才・翰林・大静",halla:"1100高地・霊室・城板岳"},
+  wx:{clear:"晴れ",partly:"晴れ時々くもり",cloudy:"くもり",fog:"霧",drizzle:"霧雨",rain:"雨",snow:"雪",shower:"にわか雨",thunder:"雷雨",unknown:"データなし"},
+  g:{
+    calm:"風は穏やか。海岸散歩や写真撮影に最適です。",
+    breeze:"海風があります。薄手の上着を持って行きましょう。",
+    strong:"強風注意！ウインドブレーカー必須／傘は使いにくいです。",
+    storm:"非常に強い風！海岸やオルムは避けて。船は欠航の可能性大。",
+    rain:"雨です。済州の風では傘より防水ジャケットが便利。",
+    snow:"雪・凍結注意！山間道路はチェーンと通行規制を確認。",
+    cold:"寒いです（5℃未満）。ダウンと手袋を。",
+    cool:"涼しいです。ニットや薄手のダウンがおすすめ。",
+    mild:"歩きやすい天気。カーディガン1枚で十分。",
+    warm:"暖かいです。半袖＋薄手の羽織りを。",
+    hot:"暑いです！水・日焼け止め・帽子を。",
+    halla:"漢拏山は平地よりずっと寒く風も強いです。防寒・防風装備を。"
+  },
+  banner:function(clear,rainy){return rainy+"は雨ですが、今"+clear+"は晴れています！";},
+  bannerGo:"見る",
+  tr:{
+    airport:["済州空港 運航情報","出発・到着の遅延・欠航"],
+    udo:["牛島 渡航船","城山港 ↔ 牛島の運航状況"],
+    marado:["馬羅島・加波島 旅客船","摹瑟浦・松岳山港の運航状況"],
+    road:["道路交通・規制","済州交通情報センター CCTV・規制"],
+    hallaEntry:["漢拏山 入山規制","登山道の開放・規制と予約"],
+    hallaRoad:["1100道路・516道路","凍結・積雪による通行規制"]
+  },
+  st:{ok:"良好見込み",caution:"注意",bad:"欠航・規制の可能性",check:"要確認"},
+  cams:{airport:"済州空港",yongduam:"龍頭岩",iho:"梨湖テウ海辺",aewol:"涯月海岸道路",hamdeok:"咸徳海水浴場",woljeong:"月汀里海辺",seongsan:"城山日出峰",seongsanPort:"城山港（牛島行き）",jungmun:"中文海水浴場",beophwan:"法還海岸",cheonjiyeon:"天地淵瀑布",soesokkak:"ソェソッカク",hyeopjae:"挟才海水浴場",sinchang:"新昌風車海岸",moseulpo:"摹瑟浦港（馬羅島行き）",geumneung:"金陵海水浴場",r1100:"1100高地",witse:"ウィッセオルム",seongpan:"城板岳",eoseung:"御乗生岳"},
+  places:{
+    yongduam:["龍頭岩","竜の頭の形の岩"],iho:["梨湖テウ海辺","赤と白の木馬灯台"],aewol:["涯月海岸道路","夕焼けドライブ"],
+    museum:["国立済州博物館","済州の歴史・文化"],nexon:["ネクソンコンピューター博物館","体験型ゲーム博物館"],dongmun:["東門市場","屋根付きグルメ通り"],
+    seongsan:["城山日出峰","ユネスコ世界自然遺産"],hamdeok:["咸徳海水浴場","エメラルドの海"],woljeong:["月汀里海辺","海辺のカフェ通り"],
+    bunker:["光のバンカー","没入型メディアアート"],aqua:["アクアプラネット済州","大型水族館"],haenyeo:["済州海女博物館","海女文化の展示"],
+    cheonjiyeon:["天地淵瀑布","夜の散歩もおすすめ"],soesokkak:["ソェソッカク","エメラルドの渓谷・カヤック"],beophwan:["法還海岸","虎島を望むオルレ"],
+    leejs:["李仲燮美術館","画家の西帰浦時代"],olle:["西帰浦オルレ市場","屋根付き市場"],yeomiji:["如美地植物園","大温室の植物園"],
+    hyeopjae:["挟才海水浴場","飛揚島ビュー"],sinchang:["新昌風車海岸","風車と夕日"],songak:["松岳山トレイル","断崖の海岸散歩"],
+    osulloc:["オソルロク ティーミュージアム","緑茶博物館・カフェ"],aerospace:["済州航空宇宙博物館","屋内体験展示"],bonte:["本態博物館","建築・工芸美術館"],
+    eoseung:["御乗生岳","30分で登れるオルム"],r1100:["1100高地湿地","高山湿地の散策路"],yeongsil:["霊室コース","屏風岩の登山道"],
+    stone:["済州石文化公園","石の博物館"],folk:["済州民俗自然史博物館","済州の自然と暮らし"],hallaArbo:["漢拏樹木園 森林展示館","森の屋内展示"]
+  }
+},
+zh:{
+  appTitle:"Jeju Live Weather", appSub:"济州5大区域 实时天气·监控",
+  refresh:"刷新", loading:"正在加载天气…", updated:"更新", cached:"(缓存数据)",
+  errMsg:"暂时无法获取天气信息。地图和监控链接仍可使用。", retry:"重试",
+  mapFail:"地图加载失败。请点击下方区域查看天气和监控。",
+  now:"当前天气", feels:"体感", wind:"风速", hum:"湿度", precip:"降水",
+  next6:"未来6小时", guide:"济州体感指南", cctv:"实时监控",
+  official:"官方监控", ytLive:"直播搜索",
+  cctvNote:"视频将在各机构/频道网站的新标签页中打开。若YouTube直播已关闭，请使用官方监控（济州交通信息中心、汉拿山国立公园等）。",
+  hubTitle:"官方入口", hubIts:"济州交通信息中心", hubKma:"韩国气象厅", hubVisit:"Visit Jeju",
+  traffic:"交通·管制状态", open:"查看",
+  recSun:"晴天推荐去处", recRain:"雨天·大风室内推荐", recOutdoor:"户外", recIndoor:"室内", map:"地图",
+  noData:"暂无数据", ms:"m/s",
+  regions:{north:"北部",east:"东部",south:"南部",west:"西部",halla:"汉拿山"},
+  areas:{north:"济州市·涯月",east:"城山·旧左·牛岛",south:"西归浦·中文",west:"挟才·翰林·大静",halla:"1100高地·灵室·城板岳"},
+  wx:{clear:"晴",partly:"少云",cloudy:"阴",fog:"雾",drizzle:"毛毛雨",rain:"雨",snow:"雪",shower:"阵雨",thunder:"雷雨",unknown:"暂无数据"},
+  g:{
+    calm:"风很平静，适合海边散步和拍照。",
+    breeze:"有海风，请带一件薄外套。",
+    strong:"大风注意！必备防风外套／雨伞难以使用。",
+    storm:"风力极强！请远离海岸和山丘，船班很可能停航。",
+    rain:"正在下雨。济州风大，防水外套比雨伞更实用。",
+    snow:"注意降雪结冰！山区道路请确认防滑链与管制。",
+    cold:"寒冷（低于5℃），请带羽绒服和手套。",
+    cool:"凉爽，建议毛衣或薄羽绒。",
+    mild:"适合步行，一件开衫就够了。",
+    warm:"温暖，短袖加薄外套。",
+    hot:"炎热！请带水、防晒霜和帽子。",
+    halla:"汉拿山比平地冷得多、风更大，请做好防寒防风准备。"
+  },
+  banner:function(clear,rainy){return rainy+"正在下雨，但"+clear+"现在是晴天！";},
+  bannerGo:"去看看",
+  tr:{
+    airport:["济州机场航班信息","实时延误·取消"],
+    udo:["牛岛渡轮","城山港 ↔ 牛岛 运航状态"],
+    marado:["马罗岛·加波岛客船","摹瑟浦·松岳山港 运航状态"],
+    road:["道路交通·管制","济州交通信息中心 监控·管制"],
+    hallaEntry:["汉拿山入山管制","登山路开放·管制及预约"],
+    hallaRoad:["1100公路·516公路","结冰·积雪交通管制"]
+  },
+  st:{ok:"预计正常",caution:"注意",bad:"可能停航·管制",check:"需确认"},
+  cams:{airport:"济州机场",yongduam:"龙头岩",iho:"梨湖木马海边",aewol:"涯月海岸路",hamdeok:"咸德海水浴场",woljeong:"月汀里海边",seongsan:"城山日出峰",seongsanPort:"城山港（往牛岛）",jungmun:"中文海水浴场",beophwan:"法还海岸",cheonjiyeon:"天地渊瀑布",soesokkak:"牛沼口",hyeopjae:"挟才海水浴场",sinchang:"新昌风车海岸",moseulpo:"摹瑟浦港（往马罗岛）",geumneung:"金陵海水浴场",r1100:"1100高地",witse:"威势岳",seongpan:"城板岳",eoseung:"御乘生岳"},
+  places:{
+    yongduam:["龙头岩","海边龙头形岩石"],iho:["梨湖木马海边","红白木马灯塔"],aewol:["涯月海岸路","日落兜风"],
+    museum:["国立济州博物馆","济州历史文化"],nexon:["NEXON电脑博物馆","体验型游戏博物馆"],dongmun:["东门市场","室内美食街"],
+    seongsan:["城山日出峰","联合国教科文组织世界自然遗产"],hamdeok:["咸德海水浴场","翡翠色大海"],woljeong:["月汀里海边","海边咖啡街"],
+    bunker:["光之地堡","沉浸式媒体艺术"],aqua:["济州水族馆 Aqua Planet","大型水族馆"],haenyeo:["济州海女博物馆","海女文化展览"],
+    cheonjiyeon:["天地渊瀑布","夜间散步也很美"],soesokkak:["牛沼口","翡翠溪谷·皮划艇"],beophwan:["法还海岸","眺望虎岛的偶来路"],
+    leejs:["李仲燮美术馆","画家的西归浦岁月"],olle:["西归浦偶来市场","有顶棚的市场"],yeomiji:["如美地植物园","大型温室植物园"],
+    hyeopjae:["挟才海水浴场","飞扬岛海景"],sinchang:["新昌风车海岸","风车与日落"],songak:["松岳山环路","悬崖海岸步道"],
+    osulloc:["O'sulloc茶博物馆","绿茶博物馆·咖啡"],aerospace:["济州航空宇宙博物馆","室内体验展"],bonte:["本态博物馆","建筑·工艺美术馆"],
+    eoseung:["御乘生岳","30分钟可登顶的火山丘"],r1100:["1100高地湿地","高山湿地步道"],yeongsil:["灵室路线","屏风岩登山路"],
+    stone:["济州石文化公园","石文化博物馆"],folk:["济州民俗自然史博物馆","济州自然与生活"],hallaArbo:["汉拿树木园 森林展示馆","森林室内展"]
+  }
+}
+};
+
+/* =========================================================
+   3. 상태 & 유틸
+   ========================================================= */
+var state = { lang:"ko", data:{}, cachedAt:null, fromCache:false, failed:false, selected:null, bannerDismissed:false };
+var map = null, markers = {};
+
+function store(key, val){ try{ if(val===undefined) return localStorage.getItem(key); localStorage.setItem(key, val); }catch(e){ return null; } }
+function T(){ return I18N[state.lang]; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function rName(id){ return T().regions[id]; }
+function rFull(id){ return T().regions[id]+" · "+T().areas[id]; }
+
+/* WMO 코드 → 그룹·아이콘 */
+function wmo(code, isDay){
+  if(code===null||code===undefined) return {g:"unknown",i:"❔"};
+  var night = isDay===0;
+  if(code===0) return {g:"clear",i:night?"🌙":"☀️"};
+  if(code<=2)  return {g:"partly",i:night?"☁️":"🌤️"};
+  if(code===3) return {g:"cloudy",i:"☁️"};
+  if(code===45||code===48) return {g:"fog",i:"🌫️"};
+  if(code>=51&&code<=57) return {g:"drizzle",i:"🌦️"};
+  if(code>=61&&code<=67) return {g:"rain",i:"🌧️"};
+  if(code>=71&&code<=77) return {g:"snow",i:"🌨️"};
+  if(code>=80&&code<=82) return {g:"shower",i:"🌦️"};
+  if(code===85||code===86) return {g:"snow",i:"🌨️"};
+  if(code>=95) return {g:"thunder",i:"⛈️"};
+  return {g:"unknown",i:"❔"};
+}
+function isWet(d){ if(!d) return false; var g=wmo(d.code).g; return d.precip>0 || ["drizzle","rain","shower","thunder","snow"].indexOf(g)>-1; }
+function isClear(d){ if(!d) return false; return d.code<=2 && !(d.precip>0); }
+function windLevel(w){ if(w==null) return null; if(w>=10) return "storm"; if(w>=7) return "strong"; if(w>=4) return "breeze"; return "calm"; }
+function fmtT(v){ return v==null?"--":Math.round(v); }
+function fmtW(v){ return v==null?"--":(Math.round(v*10)/10).toFixed(1); }
+
+/* =========================================================
+   4. 날씨 API (Open-Meteo, 키 불필요, 5개 좌표 한 번에)
+   ========================================================= */
+function fetchWeather(){
+  var lats = REGIONS.map(function(r){return r.lat;}).join(",");
+  var lons = REGIONS.map(function(r){return r.lon;}).join(",");
+  var url = "https://api.open-meteo.com/v1/forecast?latitude="+lats+"&longitude="+lons+
+    "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day"+
+    "&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m,is_day"+
+    "&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=2";
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 9000);
+  setUpdated(T().loading);
+  return fetch(url, ctrl?{signal:ctrl.signal}:{})
+    .then(function(res){ if(!res.ok) throw new Error("HTTP "+res.status); return res.json(); })
+    .then(function(json){
+      clearTimeout(timer);
+      var arr = Array.isArray(json)?json:[json];
+      var out = {};
+      REGIONS.forEach(function(r, i){ if(arr[i]) out[r.id] = parseOne(arr[i]); });
+      state.data = out; state.cachedAt = Date.now(); state.fromCache = false; state.failed = false;
+      store("jlw_cache", JSON.stringify({t:state.cachedAt, d:out}));
+    })
+    .catch(function(){
+      clearTimeout(timer);
+      var c = null; try{ c = JSON.parse(store("jlw_cache")||"null"); }catch(e){}
+      if(c && c.d && Date.now()-c.t < 6*3600*1000){ state.data=c.d; state.cachedAt=c.t; state.fromCache=true; state.failed=false; }
+      else { state.failed = true; }
+    })
+    .then(renderAll);
+}
+function parseOne(j){
+  var c = j.current||{}, h = j.hourly||{};
+  var hours = [];
+  if(h.time && c.time){
+    var cur = c.time.slice(0,13), idx = h.time.findIndex(function(t){return t.slice(0,13)===cur;});
+    if(idx<0) idx = 0;
+    for(var k=idx+1; k<=idx+6 && k<h.time.length; k++){
+      hours.push({ t:h.time[k].slice(11,16), temp:h.temperature_2m[k], code:h.weather_code[k],
+        pop:h.precipitation_probability?h.precipitation_probability[k]:null, wind:h.wind_speed_10m[k], day:h.is_day?h.is_day[k]:1 });
+    }
+  }
+  return { temp:c.temperature_2m, feels:c.apparent_temperature, hum:c.relative_humidity_2m, precip:c.precipitation||0,
+    code:c.weather_code, wind:c.wind_speed_10m, gust:c.wind_gusts_10m, day:c.is_day, hours:hours };
+}
+
+/* =========================================================
+   5. 렌더링
+   ========================================================= */
+function applyStaticI18n(){
+  var t = T();
+  document.documentElement.lang = state.lang==="zh"?"zh-CN":state.lang;
+  document.querySelectorAll("[data-i]").forEach(function(el){ var k=el.getAttribute("data-i"); if(t[k]) el.textContent=t[k]; });
+  document.querySelectorAll("#langBar button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-l")===state.lang); });
+  document.getElementById("mapFbTxt").textContent = t.mapFail;
+  document.title = t.appTitle+" · "+t.appSub;
+}
+
+function setUpdated(txt){ document.getElementById("updated").textContent = txt; }
+
+function renderAll(){
+  applyStaticI18n();
+  var t = T();
+  if(state.failed){ setUpdated(t.noData); }
+  else if(state.cachedAt){
+    var d = new Date(state.cachedAt);
+    setUpdated(t.updated+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+(state.fromCache?" "+t.cached:""));
+  }
+  renderMarkers(); renderChips(); renderBanner();
+  if(state.selected) renderSheet(state.selected);
+}
+
+function badgeHTML(r){
+  var d = state.data[r.id], w = wmo(d?d.code:null, d?d.day:1);
+  var cls = "badge"+(r.id==="halla"?" halla":"")+(d&&d.wind>=7?" windy":"")+(isWet(d)?" rainy":"")+(state.selected===r.id?" sel":"");
+  return '<div class="'+cls+'"><span class="z">'+esc(rName(r.id))+'</span>'+
+    '<span class="row"><span class="ic">'+w.i+'</span><span class="t num">'+fmtT(d&&d.temp)+'°</span></span>'+
+    '<span class="w">💨 '+fmtW(d&&d.wind)+' m/s</span></div>';
+}
+
+function renderMarkers(){
+  if(!map) return;
+  REGIONS.forEach(function(r){
+    var icon = L.divIcon({ className:"zone-pin", html:badgeHTML(r), iconSize:[0,0], iconAnchor:[0,0] });
+    if(markers[r.id]) markers[r.id].setIcon(icon);
+    else {
+      markers[r.id] = L.marker([r.lat, r.lon], {icon:icon, keyboard:true, riseOnHover:true}).addTo(map)
+        .on("click", function(){ openSheet(r.id); });
+    }
+    markers[r.id].setZIndexOffset(state.selected===r.id?1000:0);
+  });
+}
+
+function renderChips(){
+  var html = REGIONS.map(function(r){
+    var d = state.data[r.id], w = wmo(d?d.code:null, d?d.day:1);
+    return '<button class="chip'+(state.selected===r.id?" on":"")+'" data-r="'+r.id+'">'+
+      '<span class="ci">'+w.i+'</span><span class="cn">'+esc(rName(r.id))+'<small>'+esc(T().wx[w.g])+'</small></span>'+
+      '<span class="ct num">'+fmtT(d&&d.temp)+'°</span></button>';
+  }).join("");
+  var box = document.getElementById("chips"); box.innerHTML = html;
+  box.querySelectorAll(".chip").forEach(function(b){ b.onclick=function(){ openSheet(b.getAttribute("data-r")); }; });
+}
+
+function renderBanner(){
+  var t = T(), b = document.getElementById("banner");
+  var act = document.getElementById("bAct");
+  b.classList.remove("err");
+  if(state.failed){
+    b.classList.add("show","err");
+    document.getElementById("bIco").textContent="📡";
+    document.getElementById("bTxt").textContent=t.errMsg;
+    act.textContent=t.retry; act.style.display=""; act.onclick=function(){ fetchWeather(); };
+    return;
+  }
+  if(state.bannerDismissed){ b.classList.remove("show"); return; }
+  var coast = REGIONS.filter(function(r){return r.id!=="halla";});
+  var wet = REGIONS.filter(function(r){ return isWet(state.data[r.id]); });
+  var clear = coast.filter(function(r){ return isClear(state.data[r.id]); })
+    .sort(function(a,b){ return (state.data[a.id].wind||0)-(state.data[b.id].wind||0); });
+  if(wet.length && clear.length){
+    var c = clear[0];
+    document.getElementById("bIco").textContent="☀️";
+    document.getElementById("bTxt").textContent=t.banner(rName(c.id)+"("+t.areas[c.id].split(/[·・]/)[0].trim()+")", wet.map(function(r){return rName(r.id);}).join(", "));
+    act.textContent=t.bannerGo; act.style.display="";
+    act.onclick=function(){ openSheet(c.id); };
+    b.classList.add("show");
+  } else b.classList.remove("show");
+}
+
+/* ----- 상세 패널 ----- */
+function guideItems(id, d){
+  var t = T(), g = t.g, items = [];
+  if(!d) return items;
+  var wl = windLevel(Math.max(d.wind||0, (d.gust||0)*0.7));
+  if(wl) items.push({ c:(wl==="strong"||wl==="storm")?"warn":"", i:(wl==="storm"?"🌪️":wl==="strong"?"💨":wl==="breeze"?"🍃":"😌"), x:g[wl] });
+  var grp = wmo(d.code).g;
+  if(grp==="snow") items.push({c:"rain", i:"❄️", x:g.snow});
+  else if(isWet(d)) items.push({c:"rain", i:"🧥", x:g.rain});
+  var tf = d.feels!=null?d.feels:d.temp;
+  if(tf!=null){
+    var k = tf<5?"cold":tf<12?"cool":tf<20?"mild":tf<27?"warm":"hot";
+    items.push({c:"", i:{cold:"🧤",cool:"🧶",mild:"🧥",warm:"👕",hot:"🧴"}[k], x:g[k]});
+  }
+  if(id==="halla") items.push({c:"warn", i:"⛰️", x:g.halla});
+  return items;
+}
+
+function ferryStatus(d){
+  if(!d || d.wind==null) return "check";
+  var w = Math.max(d.wind, (d.gust||0)*0.7);
+  if(w>=10) return "bad"; if(w>=7) return "caution"; return "ok";
+}
+function hallaStatus(d){
+  if(!d) return "check";
+  var g = wmo(d.code).g;
+  if(g==="snow" || (d.temp!=null && d.temp<=0) || d.wind>=14) return "bad";
+  if(d.wind>=9 || isWet(d)) return "caution";
+  return "check";
+}
+function trafficItems(id, d){
+  var t=T(), list=[];
+  if(id==="north"){ list.push({k:"airport",i:"✈️",u:LINKS.airport,s:"go"}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
+  if(id==="east"){ list.push({k:"udo",i:"⛴️",u:LINKS.ferry,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
+  if(id==="south"){ list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
+  if(id==="west"){ list.push({k:"marado",i:"⛴️",u:LINKS.ferry,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
+  if(id==="halla"){ list.push({k:"hallaEntry",i:"🥾",u:LINKS.halla,s:hallaStatus(d)}); list.push({k:"hallaRoad",i:"🧊",u:LINKS.its,s:hallaStatus(d)}); }
+  return list.map(function(x){
+    var label = x.s==="go"?t.open:t.st[x.s];
+    var cls = x.s==="go"?"go":x.s==="check"?"caution":x.s;
+    return '<a class="tr" href="'+x.u+'" target="_blank" rel="noopener"><span class="ti">'+x.i+'</span>'+
+      '<span class="tx"><b>'+esc(t.tr[x.k][0])+'</b><small>'+esc(t.tr[x.k][1])+'</small></span>'+
+      '<span class="pill '+cls+'">'+esc(label)+(x.s!=="go"?" ↗":" ↗")+'</span></a>';
+  }).join("");
+}
+
+function placesHTML(id, d){
+  var t=T(), bad = isWet(d) || (d && d.wind>=9);
+  var keys = PLACES[id][bad?"rain":"sun"];
+  var title = bad? t.recRain+' <span class="rec-tag in">'+t.recIndoor+'</span>' : t.recSun+' <span class="rec-tag sun">'+t.recOutdoor+'</span>';
+  var items = keys.map(function(k){
+    var p = t.places[k], q = encodeURIComponent(I18N.ko.places[k][0]+" 제주");
+    return '<div class="place"><span class="pi">'+PLACE_ICON[k]+'</span><span class="px"><b>'+esc(p[0])+'</b><small>'+esc(p[1])+'</small></span>'+
+      '<a class="pm" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">'+esc(t.map)+' ↗</a></div>';
+  }).join("");
+  return '<div class="card"><h3>📍 '+title+'</h3><div class="places">'+items+'</div></div>';
+}
+
+function camsHTML(id){
+  var t=T();
+  var cards = CAMS[id].map(function(c){
+    var yt = "https://www.youtube.com/results?search_query="+encodeURIComponent(c.q)+"&sp=EgJAAQ%253D%253D";
+    return '<div class="cam"><div class="cv"><span class="live">LIVE</span>📹</div>'+
+      '<div class="cn">'+esc(t.cams[c.k])+'</div>'+
+      '<div class="cb"><a href="'+LINKS[c.off]+'" target="_blank" rel="noopener">'+esc(t.official)+'</a>'+
+      '<a class="yt" href="'+yt+'" target="_blank" rel="noopener">▶ '+esc(t.ytLive)+'</a></div></div>';
+  }).join("");
+  var hub = '<div class="hub"><a href="'+LINKS.its+'" target="_blank" rel="noopener">🚦 '+esc(t.hubIts)+'</a>'+
+    '<a href="'+LINKS.kma+'" target="_blank" rel="noopener">🛰️ '+esc(t.hubKma)+'</a>'+
+    (id==="halla"?'<a href="'+LINKS.hallaNP+'" target="_blank" rel="noopener">⛰️ '+esc(t.regions.halla)+'</a>':'')+
+    '<a href="'+LINKS.visit+'" target="_blank" rel="noopener">🍊 '+esc(t.hubVisit)+'</a></div>';
+  return '<div class="card"><h3>📹 '+esc(t.cctv)+'</h3><div class="cams">'+cards+'</div>'+
+    '<p class="note">'+esc(t.cctvNote)+'</p>'+hub+'</div>';
+}
+
+function renderSheet(id){
+  var t=T(), d=state.data[id], w=wmo(d?d.code:null, d?d.day:1);
+  document.getElementById("shTitle").textContent = (REGIONS.filter(function(r){return r.id===id;})[0].ico)+" "+t.regions[id];
+  document.getElementById("shSub").textContent = t.areas[id];
+  var html = "";
+
+  /* 1) 현재 날씨 */
+  var heroCls = "card hero"+(id==="halla"?" halla":isWet(d)?" rain":"");
+  if(d){
+    html += '<div class="'+heroCls+'"><h3>'+esc(t.now)+'</h3>'+
+      '<div class="hero-main"><span class="bi">'+w.i+'</span><span class="bt num">'+fmtT(d.temp)+'<sup>°C</sup></span>'+
+      '<span><div class="bd">'+esc(t.wx[w.g])+'</div><div class="bf">'+esc(t.feels)+' '+fmtT(d.feels)+'°</div></span></div>'+
+      '<div class="stats"><div class="stat"><small>💨 '+esc(t.wind)+'</small><b class="num">'+fmtW(d.wind)+'</b> <small style="display:inline">m/s</small></div>'+
+      '<div class="stat"><small>💧 '+esc(t.hum)+'</small><b class="num">'+(d.hum==null?"--":Math.round(d.hum))+'</b> <small style="display:inline">%</small></div>'+
+      '<div class="stat"><small>☔ '+esc(t.precip)+'</small><b class="num">'+(d.precip==null?"--":d.precip)+'</b> <small style="display:inline">mm</small></div></div></div>';
+    if(d.hours && d.hours.length){
+      html += '<div class="card"><h3>🕒 '+esc(t.next6)+'</h3><div class="hours">'+d.hours.map(function(h){
+        var hw = wmo(h.code, h.day);
+        return '<div class="hr"><div class="hh">'+h.t+'</div><div class="hi">'+hw.i+'</div><div class="ht num">'+fmtT(h.temp)+'°</div>'+
+          '<div class="hp">☔ '+(h.pop==null?"-":h.pop)+'%</div><div class="hw">💨 '+fmtW(h.wind)+'</div></div>';
+      }).join("")+'</div></div>';
+    }
+    var gi = guideItems(id, d);
+    if(gi.length){
+      html += '<div class="card"><h3>🧭 '+esc(t.guide)+'</h3>'+gi.map(function(x){
+        return '<div class="guide '+x.c+'"><span class="gi">'+x.i+'</span><span>'+esc(x.x)+'</span></div>';
+      }).join("")+'</div>';
+    }
+  } else {
+    html += '<div class="'+heroCls+'"><h3>'+esc(t.now)+'</h3><p style="font-weight:700">📡 '+esc(state.failed?t.errMsg:t.loading)+'</p>'+
+      (state.failed?'<button class="b-act" style="margin-top:10px;background:#fff;color:#0b4f6c;padding:7px 12px;border-radius:10px;font-weight:800" onclick="fetchWeather()">'+esc(t.retry)+'</button>':'')+'</div>';
+  }
+
+  /* 2) CCTV */
+  html += camsHTML(id);
+  /* 3) 교통·통제 */
+  html += '<div class="card"><h3>🚥 '+esc(t.traffic)+'</h3>'+trafficItems(id, d)+'</div>';
+  /* 4) 추천 장소 */
+  html += placesHTML(id, d);
+
+  document.getElementById("shBody").innerHTML = html;
+}
+
+/* ----- 시트 열기/닫기 ----- */
+function openSheet(id){
+  state.selected = id;
+  renderSheet(id);
+  document.getElementById("sheet").classList.add("show");
+  document.getElementById("scrim").classList.add("show");
+  document.getElementById("shBody").scrollTop = 0;
+  renderMarkers(); renderChips();
+  if(map){
+    var r = REGIONS.filter(function(x){return x.id===id;})[0];
+    var wide = window.innerWidth>=760;
+    var pt = map.project([r.lat, r.lon], map.getZoom());
+    pt = wide? pt.add([180,0]) : pt.add([0, Math.round(window.innerHeight*0.28)]);
+    map.panTo(map.unproject(pt, map.getZoom()), {animate:true, duration:.4});
+  }
+}
+function closeSheet(){
+  state.selected = null;
+  document.getElementById("sheet").classList.remove("show");
+  document.getElementById("scrim").classList.remove("show");
+  renderMarkers(); renderChips();
+}
+
+/* =========================================================
+   6. 초기화
+   ========================================================= */
+function initMap(){
+  if(typeof L === "undefined"){ document.getElementById("mapFallback").style.display="flex"; return; }
+  map = L.map("map", { zoomControl:false, attributionControl:true, minZoom:8, maxZoom:17, tap:true })
+        .setView([33.3617, 126.5292], 10);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Weather: <a href="https://open-meteo.com/">Open-Meteo</a>'
+  }).addTo(map);
+  L.control.zoom({ position:"topright" }).addTo(map);
+  map.setMaxBounds([[32.9,125.8],[33.9,127.3]]);
+  if(window.innerWidth<480) map.setZoom(9.4);
+  map.on("click", function(){ if(state.selected) closeSheet(); });
+}
+
+function init(){
+  var saved = store("jlw_lang");
+  if(saved && I18N[saved]) state.lang = saved;
+  else {
+    var nl = (navigator.language||"ko").slice(0,2).toLowerCase();
+    state.lang = nl==="ja"?"ja":nl==="zh"?"zh":nl==="en"?"en":"ko";
+  }
+  applyStaticI18n();
+  initMap();
+  renderAll();
+
+  document.querySelectorAll("#langBar button").forEach(function(b){
+    b.onclick = function(){ state.lang = b.getAttribute("data-l"); store("jlw_lang", state.lang); renderAll(); };
+  });
+  document.getElementById("refreshBtn").onclick = function(){ fetchWeather(); };
+  document.getElementById("bX").onclick = function(){ state.bannerDismissed = true; document.getElementById("banner").classList.remove("show"); };
+  document.getElementById("shClose").onclick = closeSheet;
+  document.getElementById("scrim").onclick = closeSheet;
+  document.getElementById("grab").onclick = closeSheet;
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeSheet(); });
+
+  /* 아래로 스와이프해서 닫기 */
+  var sy = null, sheet = document.getElementById("sheet"), body = document.getElementById("shBody");
+  sheet.addEventListener("touchstart", function(e){ sy = (body.scrollTop<=0 || !body.contains(e.target)) ? e.touches[0].clientY : null; }, {passive:true});
+  sheet.addEventListener("touchend", function(e){ if(sy!==null && e.changedTouches[0].clientY - sy > 90) closeSheet(); sy=null; }, {passive:true});
+
+  /* 아이폰 홈 화면 아이콘(PNG) 생성 */
+  try{
+    var cv = document.createElement("canvas"); cv.width = cv.height = 180;
+    var x = cv.getContext("2d"), img = new Image();
+    img.onload = function(){ x.drawImage(img,0,0,180,180); var l=document.createElement("link"); l.rel="apple-touch-icon"; l.href=cv.toDataURL("image/png"); document.head.appendChild(l); };
+    img.src = document.querySelector("link[rel=icon]").href;
+  }catch(e){}
+
+  fetchWeather();
+  /* 10분마다 자동 갱신 (화면이 보일 때만) */
+  setInterval(function(){ if(!document.hidden) fetchWeather(); }, 10*60*1000);
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && state.cachedAt && Date.now()-state.cachedAt > 10*60*1000) fetchWeather();
+  });
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
