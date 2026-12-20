@@ -131,6 +131,27 @@
   .lvup-box small{display:block;color:var(--sub);font-weight:700;margin-top:6px}
   .lvup-box h3{margin:4px 0 16px;font-size:23px;letter-spacing:-.03em}
   .lvup-box button{width:100%;height:52px;border-radius:14px;background:var(--must);border:2px solid var(--ink);font-weight:900;font-size:16px}
+  /* ===== v2 만화풍 ===== */
+  .card{border-width:3px}
+  .q-zone{position:relative;margin:12px -18px 16px;padding:16px 18px 18px;overflow:hidden;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);
+    background:radial-gradient(circle, rgba(27,42,74,.16) 1.3px, transparent 1.6px) 0 0/9px 9px, #FFE9A3}
+  .q-zone::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.55) 0 5deg, transparent 5deg 15deg);pointer-events:none}
+  .q-zone>*{position:relative}
+  .q-zone .q-mark{margin:0 0 4px;color:var(--must);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;font-size:50px;text-shadow:4px 4px 0 var(--ink);transform:rotate(-6deg);display:inline-block}
+  .q-zone .question{margin:0;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:13px 14px;box-shadow:4px 4px 0 var(--ink);position:relative}
+  .q-zone .question::after{content:"";position:absolute;left:26px;top:-15px;border:8px solid transparent;border-bottom:13px solid var(--ink)}
+  .opt{border-width:2.5px}
+  .boom{position:absolute;left:50%;top:44%;width:250px;height:190px;margin:-95px 0 0 -125px;z-index:5;pointer-events:none;animation:boom 1.5s cubic-bezier(.2,1.5,.4,1) forwards}
+  .boom svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(5px 5px 0 var(--ink))}
+  .boom text{font-family:inherit;font-weight:900;font-size:46px;letter-spacing:-2px;paint-order:stroke;stroke:var(--ink);stroke-width:7px;stroke-linejoin:round}
+  @keyframes boom{0%{transform:scale(.2) rotate(-20deg);opacity:0}18%{transform:scale(1.08) rotate(-6deg);opacity:1}30%{transform:scale(1) rotate(-4deg)}78%{opacity:1}100%{transform:scale(1.05) rotate(-4deg);opacity:0}}
+  .say{border-width:3px;border-radius:22px;box-shadow:4px 4px 0 var(--ink)}
+  .say::after{content:"";position:absolute;left:34px;bottom:-19px;width:22px;height:20px;background:var(--must-soft);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:skewX(-35deg) rotate(8deg);border-bottom-right-radius:4px}
+  .acts{margin-top:26px}
+  .lvup-box .burst-e{position:relative;width:130px;height:120px;margin:0 auto}
+  .lvup-box .burst-e svg{position:absolute;inset:0;width:100%;height:100%}
+  .lvup-box .burst-e .e{position:absolute;inset:0;display:grid;place-items:center}
+  .lvup-box small{font-size:22px;font-weight:900;color:var(--red)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -166,7 +187,7 @@
 
 <div class="toast" id="toast"></div>
 <div class="lvup" id="lvup"><div class="lvup-box">
-  <div class="e" id="lvupE">🎓</div><small>레벨 업!</small><h3 id="lvupName"></h3>
+  <div class="burst-e"><svg viewBox="-100 -90 200 180"><polygon id="lvBurst" fill="#F2B705" stroke="#1B2A4A" stroke-width="5" stroke-linejoin="round"/></svg><div class="e" id="lvupE">🎓</div></div><small>레벨 업!</small><h3 id="lvupName"></h3>
   <button id="lvupClose">계속 아는 척하기</button>
 </div></div>
 
@@ -418,8 +439,8 @@ function render(anim) {
       <span class="count">${S.idx + 1} / ${L.length}</span>
       <button class="star ${on ? "on" : ""}" id="btnStar" aria-label="저장">${on ? "★" : "☆"}</button>
     </div>
-    <div class="q-mark">Q.</div>
-    <h2 class="question">${esc(c.question)}</h2>
+    <div class="q-zone"><div class="q-mark">Q.</div>
+    <h2 class="question">${esc(c.question)}</h2></div>
     <div class="opts ${done ? "done" : ""}">
       ${c.options.map((o, k) => {
         let cls = "";
@@ -445,6 +466,26 @@ function render(anim) {
 }
 
 /* ===== 동작 ===== */
+function burstPts(rx, ry, n, seed) {
+  const pts = []; let r = seed;
+  for (let i = 0; i < n * 2; i++) {
+    r = (r * 9301 + 49297) % 233280; const j = 0.82 + (r / 233280) * 0.28;
+    const a = Math.PI * i / n, k = i % 2 ? 0.62 : j;
+    pts.push((Math.cos(a) * rx * k).toFixed(1) + "," + (Math.sin(a) * ry * k).toFixed(1));
+  }
+  return pts.join(" ");
+}
+function boom(ok, peek) {
+  const card = $("card"); if (!card) return;
+  const word = peek ? "짠!" : ok ? "정답!" : "땡!";
+  const fill = peek ? "#3DC9A8" : ok ? "#F2B705" : "#E5533D";
+  const txt = ok || peek ? "#1B2A4A" : "#FFFFFF";
+  const d = document.createElement("div"); d.className = "boom";
+  d.innerHTML = `<svg viewBox="-125 -95 250 190"><polygon points="${burstPts(122, 92, 13, Date.now() % 997)}" fill="#fff" stroke="#1B2A4A" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="${burstPts(98, 72, 11, 7)}" fill="${fill}"/>
+    <text x="0" y="16" text-anchor="middle" fill="${txt}" ${ok || peek ? 'stroke="#fff"' : ''}>${word}</text></svg>`;
+  card.appendChild(d); setTimeout(() => d.remove(), 1600);
+}
 function answer(c, k) {
   if (S.ans[c.id] !== undefined) return;
   const before = levelOf(S.xp);
@@ -457,6 +498,7 @@ function answer(c, k) {
   render("");
   const rv = $("reveal"); rv.classList.remove("open"); void rv.offsetHeight;
   requestAnimationFrame(() => rv.classList.add("open"));
+  boom(k === c.answerIndex, k === -1);
   setTimeout(() => { const y = rv.getBoundingClientRect().top + scrollY - 90; if (y > scrollY) window.scrollTo({ top:y, behavior:"smooth" }); }, 380);
   if (k === c.answerIndex) toast(S.streak >= 3 ? `🔥 ${S.streak}연속 정답! +${XP_READ + XP_RIGHT}점` : `정답! +${XP_READ + XP_RIGHT}점`);
   else toast(`+${XP_READ}점 · 이제 아는 척할 수 있어요`);
@@ -530,7 +572,7 @@ function bindCard(c) {
 }
 let tt;
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1800); }
-function levelUp(L) { $("lvupE").textContent = L.e; $("lvupName").textContent = L.name; $("lvup").classList.add("show"); }
+function levelUp(L) { $("lvBurst").setAttribute("points", burstPts(96, 84, 12, 3)); $("lvupE").textContent = L.e; $("lvupName").textContent = L.name; $("lvup").classList.add("show"); }
 $("lvupClose").onclick = () => $("lvup").classList.remove("show");
 
 $("tabs").onclick = e => {
@@ -545,6 +587,6 @@ document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); i
 renderTabs(); renderLevel(); render();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
-<script src="/v.js" data-v="v1" defer></script>
+<script src="/v.js" data-v="v2" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* 전문가 티내기 오프라인 작동용 — 고칠 때마다 CACHE 숫자를 올리세요 */
-const CACHE = 'tinae-v1';
+const CACHE = 'tinae-v2';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', '/v.js'];
 
 self.addEventListener('install', e => {
