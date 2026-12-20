@@ -45,6 +45,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
   .tbtn{min-height:2.75rem;border-radius:12px;font-weight:700;font-size:.92rem;display:flex;align-items:center;justify-content:center;gap:.25rem}
   .seg{display:flex;border:1.5px solid #E5DDD0;border-radius:12px;background:#fff;padding:3px;gap:3px}
   .seg>button{flex:1;min-height:2.4rem;border-radius:9px;font-weight:700;font-size:.9rem;color:#574F45}
+  .seg>button.on{background:#1E3A8A;color:#fff}.seg>button.on.red{background:#B91C1C}
   .rel{display:inline-block;font-size:.8rem;font-weight:800;padding:.28rem .6rem;border-radius:8px;background:#1E3A8A;color:#fff;white-space:nowrap}
   .rel{max-width:7.5rem;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
   #lineList .card{min-width:0;overflow:hidden}
@@ -154,7 +155,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기">✕</button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v17</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v18</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -476,11 +477,11 @@ function iNode(p){
     ${kids.length&&!col?`<ul>${kids.map(iNode).join('')}</ul>`:''}</li>`;
 }
 function renderTree(){
-  $('#modeH').className=treeMode==='h'?'bg-jjok text-white':'';
-  $('#modeV').className=treeMode==='v'?'bg-jjok text-white':'';
+  $('#modeH').className=treeMode==='h'?'on':'';
+  $('#modeV').className=treeMode==='v'?'on':'';
   $('#zoomBox').style.display=treeMode==='h'?'':'none';
   const sc=scopeInfo();const rs=sc?[sc.root]:roots();
-  ['all','8','10'].forEach(v=>{const b=document.getElementById('sc'+v);if(b)b.className=scope===v?'bg-seal text-white':'';});
+  ['all','8','10'].forEach(v=>{const b=document.getElementById('sc'+v);if(b)b.className=scope===v?'on red':'';});
   $('#treeBox').innerHTML=!rs.length?'<p class="p-6 text-center text-muk">인물이 없습니다.</p>':
     treeMode==='h'?`<div class="otree"><ul>${rs.map(oNode).join('')}</ul></div>`:`<div class="itree p-3"><ul>${rs.map(iNode).join('')}</ul></div>`;
   applyZoom();
