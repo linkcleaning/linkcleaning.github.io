@@ -667,7 +667,7 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const APP_VER="1.0", APP_BUILD=27;   // 스토어 버전 / 내부 빌드 번호
+const APP_VER="1.0", APP_BUILD=28;   // 스토어 버전 / 내부 빌드 번호
 const TABS = [["all","전체"],["t-youtube","▶️ 유튜브"],["t-snapshot","📸 스냅샷"],["fav","♥ 즐겨찾기"],...THEMES.map(t=>[t.id,t.label]),["mine","내 캠"],["windy","🌐 전 세계 탐색"]];
 const TAB_ROW = ["all","t-youtube","t-snapshot","fav",...THEMES.map(t=>t.id)];   // 추천 안의 작은 칩 줄
 const isRec = t => TAB_ROW.includes(t);
@@ -1207,7 +1207,9 @@ const Player = {
     }
     $("#yt").innerHTML='<div id="ytInner"></div>';
     clearTimeout(this.wd); // 12초 안에 재생이 시작되지 않으면 방송 종료·차단으로 보고 안내
-    this.wd=setTimeout(()=>{ if(this.cur===c){ try{ if(this.yt&&this.yt.getPlayerState&&this.yt.getPlayerState()===1) return; }catch(_){} fb.classList.add("on"); } },12000);
+    this.wd=setTimeout(()=>{ if(this.cur===c){ try{ if(this.yt&&this.yt.getPlayerState&&this.yt.getPlayerState()===1) return;
+        // 방송 정보는 받았는데 자동 재생만 막힌 경우(휴대폰 절전·데이터 절약 등)엔 실패 화면으로 덮지 않고 유튜브 재생 버튼을 그대로 보여 줌
+        const d=this.yt&&this.yt.getVideoData&&this.yt.getVideoData(); if(d&&d.title) return; }catch(_){} fb.classList.add("on"); } },12000);
     this.yt=new YT.Player("ytInner",{
       videoId:c.videoId, host:"https://www.youtube-nocookie.com",
       playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1,origin:location.origin},
