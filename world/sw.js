@@ -1,6 +1,6 @@
 /* 월드뷰 서비스워커 — 앱 화면은 오프라인에서도 열리고, 유튜브 영상은 캐시하지 않음 */
-const VER = "worldview-v29";
-const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "i18n.js?v=3"];
+const VER = "worldview-v30";
+const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "i18n.js?v=4"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -157,6 +157,12 @@ Windy API 키가 없어서 전 세계 웹캠을 불러올 수 없어요.|No Wind
 ✏️ 내 캠 수정·삭제|✏️ Edit or delete my cam|✏️ マイカメラの編集・削除|✏️ 编辑或删除
 🎲 다른 창문 열기|🎲 Open another window|🎲 別の窓をひらく|🎲 打开另一扇窗
 공유하기|Share|共有|分享
+🔔 매일 오늘의 창문 알림|🔔 Daily window reminder|🔔 毎日の「今日の窓」通知|🔔 每日“今日之窗”提醒
+정한 시간에 세계 어딘가의 라이브 창문을 하나 골라 알려 드려요.|At the time you choose, we'll pick a live window somewhere in the world for you.|決めた時間に、世界のどこかのライブ窓をひとつ選んでお知らせします。|在您设定的时间，为您挑选世界某处的一扇直播之窗。
+알림 시간|Reminder time|通知時刻|提醒时间
+🌏 오늘의 창문이 열렸어요|🌏 Today's window is open|🌏 今日の窓がひらきました|🌏 今日之窗已打开
+아이폰 설정에서 월드뷰 알림을 허용해 주세요|Please allow WorldView notifications in iPhone Settings|iPhoneの設定でワールドビューの通知を許可してください|请在iPhone设置中允许世界视窗的通知
+알림을 껐어요|Reminders turned off|通知をオフにしました|已关闭提醒
 다른 창문|Another|別の窓|换一个
 공유|Share|共有|分享
 수정|Edit|編集|编辑
@@ -535,6 +541,8 @@ const P=[
  [/^(.+?) (-?[\d.]+°C)$/, (m)=>{ const w=tr(m[1]); return w===m[1]?null:[`${w} ${m[2]}`,`${w} ${m[2]}`,`${w} ${m[2]}`]; }],
  [/^(.+) 라이브 보기$/, (m)=>{ const x=tr(m[1]); return [`Watch ${x} live`,`${x}のライブを見る`,`观看${x}直播`]; }],
  [/^(.+) 라이브 더 찾기$/, (m)=>{ const x=tr(m[1]); return [`More ${x} live`,`${x}のライブをもっと探す`,`更多${x}直播`]; }],
+ [/^지금 (.+)의 라이브를 보러 가 볼까요\?$/, (m)=>{ const x=tr(m[1]); return [`Want to see ${x} live right now?`,`いまの${x}のライブを見に行きませんか？`,`现在去看看${x}的直播吧？`]; }],
+ [/^매일 (\d\d:\d\d)에 알려 드릴게요$/, (m)=>[`We'll remind you every day at ${m[1]}`,`毎日${m[1]}にお知らせします`,`每天${m[1]}提醒您`]],
  [/^(.+) 라이브 찾기$/, (m)=>{ const x=tr(m[1]); return [`Find ${x} live`,`${x}のライブを探す`,`查找${x}直播`]; }],
  [/^(.+) 라이브를 모으는 중이에요$/, (m)=>{ const x=tr(m[1]); return [`${x} live cams coming soon`,`${x}のライブを集めています`,`${x}直播正在收集中`]; }],
  [/^(.+) 최신 사진$/, (m)=>{ const x=tr(m[1]); return [`Latest photo: ${x}`,`${x}の最新写真`,`${x}最新照片`]; }],

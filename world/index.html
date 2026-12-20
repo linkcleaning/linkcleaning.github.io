@@ -266,6 +266,13 @@ html[lang=en] .enm{display:none}
 .adv summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.adv summary::-webkit-details-marker{display:none}
 .adv summary span{font-size:12.5px;color:var(--sub)}.adv[open] summary span{font-size:0}.adv[open] summary span::after{content:"접기";font-size:12.5px}
 .locres{font-size:12.5px;color:#FFC79E;min-height:1em}
+.nfrow{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.sw{position:relative;flex:none;width:52px;height:32px}.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--ink3);border:1px solid var(--line);transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#C9D1DB;transition:.2s}
+.sw input:checked+i{background:var(--sun);border-color:var(--sun)}.sw input:checked+i::after{left:23px;background:#fff}
+.nftime{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--sub)}
+.nftime input{height:40px;border-radius:10px;background:var(--ink3);border:1px solid var(--line);padding:0 10px;color:var(--text)}
 
 /* 더 많은 세계 창문 */
 .explore{margin:8px 18px 0}
@@ -400,6 +407,11 @@ nav.bar button[aria-current=true]{color:var(--sun)}
   </div>
   <div class="form">
     <button class="lrow" data-lang id="setLang"></button>
+    <div class="stcard" id="nfCard" hidden>
+      <div class="nfrow"><div><b>🔔 매일 오늘의 창문 알림</b><p>정한 시간에 세계 어딘가의 라이브 창문을 하나 골라 알려 드려요.</p></div>
+        <label class="sw"><input type="checkbox" id="nfOn"><i></i></label></div>
+      <label class="nftime">알림 시간<input type="time" id="nfTime" value="08:00"></label>
+    </div>
     <details class="stcard adv">
       <summary><b>⚙️ 고급 설정 (개발자용)</b><span>열기</span></summary>
       <p>전 세계 웹캠은 기본으로 연결되어 있어 따로 설정할 필요가 없어요. 개발·시험용으로 다른 Windy API 키를 쓸 때만 입력하세요.</p>
@@ -481,7 +493,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 <div class="toast" id="toast"></div>
 <div class="ver">WorldView v1.0</div>
 
-<script src="i18n.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
 <script>
 /* ==========================================================================
    ⚙️ 설정 영역
@@ -667,7 +679,7 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const APP_VER="1.0", APP_BUILD=28;   // 스토어 버전 / 내부 빌드 번호
+const APP_VER="1.0", APP_BUILD=29;   // 스토어 버전 / 내부 빌드 번호
 const TABS = [["all","전체"],["t-youtube","▶️ 유튜브"],["t-snapshot","📸 스냅샷"],["fav","♥ 즐겨찾기"],...THEMES.map(t=>[t.id,t.label]),["mine","내 캠"],["windy","🌐 전 세계 탐색"]];
 const TAB_ROW = ["all","t-youtube","t-snapshot","fav",...THEMES.map(t=>t.id)];   // 추천 안의 작은 칩 줄
 const isRec = t => TAB_ROW.includes(t);
@@ -1258,6 +1270,7 @@ function randomCam(){
 
 /* ── 즐겨찾기 ── */
 function toggleFav(id){
+  Native.tap();
   favs.has(id)?favs.delete(id):favs.add(id); Store.set("favs",[...favs]);
   const w=Windy.pool[id]; if(w&&w.type==="windy"){ if(favs.has(id)){ const {img,thumb,...meta}=w; wfav[id]=meta; } else delete wfav[id]; Store.set("wfav",wfav); }
   toast(favs.has(id)?"즐겨찾기에 담았어요":"즐겨찾기에서 뺐어요");
@@ -1364,7 +1377,8 @@ $("#pFix").onclick=()=>Editor.open("fix",Player.cur);
 new MutationObserver(()=>$("#player").classList.toggle("fbon",$("#fb").classList.contains("on"))).observe($("#fb"),{attributes:true,attributeFilter:["class"]});
 $("#pShare").onclick=async()=>{
   const c=Player.cur, url=location.origin+location.pathname+"#cam="+c.id, text=`지금 ${c.name}은(는) ${localParts(c.tz).hm} — 월드뷰로 같이 봐요`;
-  try{ if(navigator.share) await navigator.share({title:"WorldView",text:tr(text),url}); else { await navigator.clipboard.writeText(tr(text)+" "+url); toast("링크를 복사했어요"); } }catch(_){}
+  try{ if(Native.on&&Native.P.Share){ await Native.P.Share.share({title:"WorldView",text:tr(text),url,dialogTitle:tr("공유")}); return; }
+    if(navigator.share) await navigator.share({title:"WorldView",text:tr(text),url}); else { await navigator.clipboard.writeText(tr(text)+" "+url); toast("링크를 복사했어요"); } }catch(_){}
 };
 $("#eClose").onclick=()=>Editor.close();
 $("#locFind").onclick=()=>Editor.find();
@@ -1392,8 +1406,41 @@ const Lang = {
 document.addEventListener("click",e=>{ const sl=e.target.closest("[data-setlang]"); if(sl){ Lang.set(sl.dataset.setlang); return; } if(e.target.closest("[data-lang]")){ Lang.open(); } });
 $("#lgClose").onclick=()=>Lang.close();
 
+/* ── 아이폰·안드로이드 앱에서만 되는 기능 (웹에서는 아무것도 안 함) ── */
+const Native = {
+  on: !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),
+  get P(){ return (window.Capacitor&&Capacitor.Plugins)||{}; },
+  ID: 7001,
+  tap(){ try{ if(this.on&&this.P.Haptics) this.P.Haptics.impact({style:"LIGHT"}); }catch(_){} },
+  pick(){ const l=Cams.all().filter(c=>c.videoId||c.type==="snapshot"); return l[Math.floor(Math.random()*l.length)]; },
+  async schedule(){   // 매번 앱을 열 때 다음 알림의 도시를 새로 골라 다시 걸어 둠
+    const LN=this.P.LocalNotifications; if(!LN) return;
+    try{ await LN.cancel({notifications:[{id:this.ID}]}); }catch(_){}
+    if(!Store.get("nfOn",false)) return;
+    const [h,m]=(Store.get("nfTime","08:00")).split(":").map(Number), c=this.pick(); if(!c) return;
+    await LN.schedule({notifications:[{ id:this.ID, title:tr("🌏 오늘의 창문이 열렸어요"),
+      body:tr(`지금 ${c.name}의 라이브를 보러 가 볼까요?`), extra:{cam:c.id},
+      schedule:{on:{hour:h,minute:m},allowWhileIdle:true} }]});
+  },
+  async init(){
+    if(!this.on) return;
+    $("#nfCard").hidden=false;
+    $("#nfOn").checked=!!Store.get("nfOn",false); $("#nfTime").value=Store.get("nfTime","08:00");
+    $("#nfOn").onchange=async e=>{
+      const LN=this.P.LocalNotifications; if(!LN){ e.target.checked=false; return; }
+      if(e.target.checked){ let p=await LN.checkPermissions(); if(p.display!=="granted") p=await LN.requestPermissions();
+        if(p.display!=="granted"){ e.target.checked=false; toast("아이폰 설정에서 월드뷰 알림을 허용해 주세요"); return; } }
+      Store.set("nfOn",e.target.checked); await this.schedule(); toast(e.target.checked?`매일 ${$("#nfTime").value}에 알려 드릴게요`:"알림을 껐어요");
+    };
+    $("#nfTime").onchange=async e=>{ Store.set("nfTime",e.target.value||"08:00"); await this.schedule(); if($("#nfOn").checked) toast(`매일 ${e.target.value}에 알려 드릴게요`); };
+    try{ this.P.LocalNotifications&&this.P.LocalNotifications.addListener("localNotificationActionPerformed",a=>{ const id=a&&a.notification&&a.notification.extra&&a.notification.extra.cam; if(id&&Cams.byId(id)){ if($("#settings").classList.contains("on")) Settings.close(); Player.open(id); } }); }catch(_){}
+    this.schedule().catch(()=>{});
+  }
+};
+$("#pNext").addEventListener("click",()=>Native.tap());
+
 /* ── 시작 ── */
-Lang.label(); I18N.start(); I18N.apply();
+Lang.label(); I18N.start(); I18N.apply(); Native.init();
 render(); syncNav(); tick(); setInterval(tick,15000);
 const deep=location.hash.match(/cam=([\w-]+)/); if(deep&&Cams.byId(deep[1])){ history.replaceState(null,"",location.pathname); Player.open(deep[1]); }
 /* 날씨: 첫 화면에 보이는 카드만 먼저 (그다음은 스크롤할 때) · 20분마다 본 적 있는 캠만 새로 고침 */
