@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>전문가 티내기 · 아는 척 상식 카드</title>
+<title>엉뚱한 상식 · 알고 나면 전문가 티 나는 카드</title>
 <meta name="description" content="평소 그냥 지나쳤던 엉뚱한 질문의 진짜 정답, 그리고 그대로 따라 말하면 되는 한 줄 아는 척 멘트">
 <meta property="og:type" content="website">
-<meta property="og:title" content="전문가 티내기 · 아는 척 상식 카드">
+<meta property="og:title" content="엉뚱한 상식 · 알고 나면 전문가 티 나는 카드">
 <meta property="og:description" content="길거리 개똥, 끝까지 아무도 안 치우면 누가 치울까? 정답 알고 은근슬쩍 아는 척하기!">
 <meta property="og:url" content="https://linkcleaning.github.io/tinae/">
 <meta property="og:image" content="https://linkcleaning.github.io/tinae/icon-512.png?v=2">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="전문가 티내기">
+<meta name="apple-mobile-web-app-title" content="엉뚱한 상식">
 <!-- 앱 아이콘: PNG가 먼저, PNG가 없을 때를 대비해 SVG(파일·데이터 주소)도 함께 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%231B2A4A%22/%3E%3Cpath%20d%3D%22M110%20120h292a44%2044%200%200%201%2044%2044v136a44%2044%200%200%201-44%2044H230l-84%2072v-72h-36a44%2044%200%200%201-44-44V164a44%2044%200%200%201%2044-44z%22%20fill%3D%22%23F2B705%22/%3E%3Cpath%20d%3D%22M256%20150a70%2070%200%200%200-41%20126.6c7%205%2011%2013%2011%2021.4v6h60v-6c0-8.4%204-16.4%2011-21.4A70%2070%200%200%200%20256%20150z%22%20fill%3D%22%23fff%22%20stroke%3D%22%231B2A4A%22%20stroke-width%3D%2214%22/%3E%3Cpath%20d%3D%22M232%20330h48%22%20stroke%3D%22%231B2A4A%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22410%22%20cy%3D%2296%22%20r%3D%2234%22%20fill%3D%22%233DC9A8%22/%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -245,6 +245,8 @@
   .lvup-box button{background:linear-gradient(135deg,#5AB8FF,#7B4BE0);border:none;color:#fff;border-radius:16px;box-shadow:0 10px 24px rgba(106,71,222,.45)}
   .boom svg{filter:drop-shadow(0 8px 18px rgba(20,10,80,.35))}
   .empty h3{color:var(--ink)}
+  .brand-txt{display:flex;flex-direction:column;line-height:1.1}
+  .brand-txt small{font-size:11px;font-weight:600;color:#AEB4E6;letter-spacing:-.01em;margin-top:3px}
   /* v10: 탭 줄 대신 '전체 ▾' 버튼 + 아래에서 올라오는 선택 창 */
   .level{margin-bottom:16px}
   .chip.filter{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;color:#fff;cursor:pointer;
@@ -338,7 +340,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><span class="logo"><img src="icon-192.png?v=2" alt=""></span>전문가 티내기</div>
+    <div class="brand"><span class="logo"><img src="icon-192.png?v=2" alt=""></span><span class="brand-txt">엉뚱한 상식<small>알고 나면 전문가 티 나는 카드</small></span></div>
     <div class="stats">
       <button class="chip filter" id="btnFilter" aria-label="카드 종류 고르기"><span id="fLabel">전체</span><i>▾</i></button><b id="stSeen" hidden>0</b>
       <span class="chip">🔥 <b id="stStreak">0</b>연속</span>
@@ -1017,9 +1019,9 @@ async function copyLine(c) {
   toast(ok ? "📋 복사 완료! 카톡에 바로 붙여넣기 하세요!" : "복사가 안 됐어요. 길게 눌러 복사해 주세요");
 }
 async function shareCard(c) {
-  const text = `Q. ${c.question}\n\n✅ 정답: ${c.answer}\n\n${c.explanation.replace(/\n/g, " ")}\n\n💬 아는 척 멘트: ${c.expertLine}\n\n— 전문가 티내기`;
+  const text = `Q. ${c.question}\n\n✅ 정답: ${c.answer}\n\n${c.explanation.replace(/\n/g, " ")}\n\n💬 아는 척 멘트: ${c.expertLine}\n\n— 엉뚱한 상식`;
   if (navigator.share) {
-    try { await navigator.share({ title:"전문가 티내기", text, url:APP_URL }); return; }
+    try { await navigator.share({ title:"엉뚱한 상식", text, url:APP_URL }); return; }
     catch(e) { if (e && e.name === "AbortError") return; }
   }
   const ok = await copyText(text + "\n" + APP_URL);
@@ -1075,6 +1077,6 @@ document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); i
 renderTabs(); renderLevel(); render();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
-<script src="/v.js" data-v="v12" defer></script>
+<script src="/v.js" data-v="v13" defer></script>
 </body>
 </html>
