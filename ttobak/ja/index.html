@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>のんだよ - 大きな文字のお薬チェック</title>
+<meta name="description" content="大きな文字で、お薬チェック・予定・声でメモ・家族に電話">
+<meta name="theme-color" content="#F7F5F0">
+<!-- 홈 화면 추가(아이폰) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="のんだよ">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="../icon-192.png?v=2">
+<link rel="manifest" href="manifest.json?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#FFF9EF;          /* 따뜻한 미색 – 눈부심 줄임 */
+    --card:#FFFFFF;
+    --ink:#161616;         /* 거의 검정 – 고대비 */
+    --sub:#3D3D3D;
+    --line:#D9CFC0;
+    --teal:#0B5E5B;        /* 링크 진한 청록 */
+    --teal-soft:#E3F0EE;
+    --orange:#B9470A;      /* 따뜻한 주황(글씨용 진하게) */
+    --orange-bg:#F28A3C;
+    --orange-soft:#FFF0E3;
+    --ok:#1C7A35;          /* 완료 초록 */
+    --ok-soft:#E4F4E8;
+    --danger:#B3261E;
+    --fs:22px;             /* 보통 글씨 (일반 앱의 약 1.4배) */
+    --tap:64px;            /* 최소 터치 높이 */
+  }
+  html.big{ --fs:28px; --tap:72px; }   /* 크게 (약 1.8배) */
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:var(--fs)}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+    line-height:1.5;line-break:strict;
+    padding-bottom:calc(var(--tap) + 70px + env(safe-area-inset-bottom));
+  }
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:none;touch-action:manipulation}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 8px}
+
+  /* 상단 */
+  header{
+    position:sticky;top:0;z-index:5;background:var(--bg);
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    border-bottom:3px solid var(--teal);
+  }
+  .top{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .date{flex:1}
+  .date .md{font-size:1.45rem;font-weight:800;line-height:1.2}
+  .date .wd{font-size:1rem;font-weight:700;color:var(--orange)}
+  .sizeToggle{
+    display:flex;border:3px solid var(--teal);border-radius:16px;overflow:hidden;flex-shrink:0;
+  }
+  .sizeToggle button{
+    min-height:56px;min-width:68px;padding:0 10px;background:#fff;color:var(--teal);
+    font-weight:800;font-size:.8rem;
+  }
+  .sizeToggle button[aria-pressed="true"]{background:var(--teal);color:#fff}
+  .ver{position:fixed;right:6px;bottom:2px;font-size:9px;color:#b9ae9e;z-index:30;pointer-events:none}
+
+  /* 카드 */
+  .fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:56px}
+  .fold>summary::-webkit-details-marker,.setFold>summary::-webkit-details-marker{display:none}
+  .fold>summary h2{margin:0}
+  .fold .cnt{font-weight:500;color:#6b6b6b;font-size:.85em}
+  .fold .chev{font-size:1.4em;color:#6b6b6b;transition:transform .2s}
+  .fold[open] .chev{transform:rotate(180deg)}
+  .fold[open]>summary{margin-bottom:12px}
+  .setFold{margin:8px 0 0}
+  .setFold>summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-size:.85em;border:1px dashed #cfcac0;border-radius:16px;padding:0 14px}
+  .card{
+    background:var(--card);border:2px solid var(--line);border-radius:22px;
+    padding:18px 16px;margin:0 0 22px;box-shadow:0 3px 0 rgba(0,0,0,.05);
+  }
+  .card h2{
+    margin:0 0 14px;font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .tag{width:10px;height:1.1em;border-radius:4px;background:var(--orange-bg)}
+
+  /* 약 체크 */
+  .meds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .med{
+    min-height:calc(var(--tap) * 1.9);border-radius:20px;background:#fff;
+    border:3px solid var(--line);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-weight:800;
+  }
+  .med .ico{font-size:1.5rem;line-height:1}
+  .med .lbl{font-size:.95rem}
+  .med .st{font-size:.7rem;font-weight:700;color:var(--sub)}
+  .med.done{background:var(--ok);border-color:var(--ok);color:#fff}
+  .med.done .st{color:#fff}
+  .med.done .ico{
+    width:1.7em;height:1.7em;border-radius:50%;background:#fff;color:var(--ok);
+    display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+  }
+  .medNote{margin:12px 0 0;font-size:.75rem;color:var(--sub)}
+
+  /* 목록 */
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+  .item{
+    border:2px solid var(--line);border-radius:18px;padding:14px;background:#fff;
+  }
+  .item .when{font-weight:800;color:var(--teal);font-size:.9rem}
+  .item .txt{font-size:1.05rem;font-weight:600;margin:4px 0 12px;white-space:pre-wrap}
+  .item .acts{display:flex;gap:12px}
+  .btn{
+    min-height:var(--tap);border-radius:16px;padding:0 16px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn-say{flex:1;background:var(--teal-soft);color:var(--teal);border:2px solid var(--teal)}
+  .btn-say.on{background:var(--teal);color:#fff}
+  .btn-del{background:#fff;color:var(--danger);border:2px solid var(--danger);min-width:96px}
+  .btn-main{width:100%;background:var(--teal);color:#fff}
+  .btn-sub{width:100%;background:#fff;color:var(--teal);border:3px solid var(--teal)}
+  .btn-orange{width:100%;background:var(--orange-bg);color:#1a1a1a}
+  .empty{
+    padding:16px;border-radius:16px;background:#FBF6EC;color:var(--sub);
+    font-weight:600;text-align:center;font-size:.9rem;
+  }
+  .gap{height:14px}
+  .subhead{font-weight:800;color:var(--sub);font-size:.85rem;margin:20px 0 10px}
+
+  /* 하단 큰 마이크 */
+  .micBar{
+    position:fixed;left:0;right:0;bottom:0;z-index:10;
+    padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,var(--bg) 75%,rgba(255,249,239,0));
+  }
+  .micBtn{
+    display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:640px;margin:0 auto;
+    min-height:calc(var(--tap) + 20px);border-radius:26px;background:var(--orange-bg);color:#1a1a1a;
+    font-size:1.25rem;font-weight:900;box-shadow:0 5px 0 #B9470A;
+  }
+  .micBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #B9470A}
+
+  /* 가족 전화 */
+  .callBig{
+    width:100%;min-height:calc(var(--tap) + 16px);border-radius:22px;margin:0 0 22px;
+    background:var(--teal);color:#fff;font-size:1.25rem;font-weight:900;
+    display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 #063A38;
+  }
+  .callBig:active{transform:translateY(3px);box-shadow:0 2px 0 #063A38}
+  .people{display:flex;flex-direction:column;gap:16px}
+  .person{
+    display:flex;align-items:center;gap:14px;min-height:calc(var(--tap) + 20px);
+    padding:12px 16px;border-radius:20px;background:var(--ok-soft);border:3px solid var(--ok);
+    color:var(--ink);text-decoration:none;
+  }
+  .person .ph{
+    flex-shrink:0;width:2.4em;height:2.4em;border-radius:50%;background:var(--ok);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  }
+  .person .nm{display:block;font-size:1.3rem;font-weight:900;line-height:1.2}
+  .person .no{display:block;font-size:.9rem;font-weight:700;color:var(--sub);letter-spacing:.02em}
+  .cRow{border:2px solid var(--line);border-radius:18px;padding:12px 14px 16px;margin-bottom:16px}
+  .cRow .n{font-weight:900;color:var(--teal)}
+  .cRow label{margin:10px 0 6px}
+
+  /* 복약 문자 */
+  .smsBtn{
+    width:100%;min-height:calc(var(--tap) + 8px);margin-top:16px;border-radius:20px;
+    background:var(--orange-soft);color:var(--orange);border:3px solid var(--orange-bg);
+    font-size:1.05rem;font-weight:900;padding:8px 12px;line-height:1.3;
+  }
+  .person.sms{background:var(--orange-soft);border-color:var(--orange-bg)}
+  .person.sms .ph{background:var(--orange-bg);color:#1a1a1a}
+  .smsPreview{background:#FBF6EC;border-radius:16px;padding:14px;margin:0 0 16px;font-weight:700}
+
+  /* 창(모달) */
+  .modal{
+    position:fixed;inset:0;z-index:50;background:rgba(20,20,20,.55);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .modal.open{display:flex}
+  .sheet{
+    width:100%;max-width:640px;background:#fff;border-radius:28px 28px 0 0;
+    padding:24px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;
+  }
+  .sheet h3{margin:0 0 16px;font-size:1.3rem;font-weight:900}
+  .sheet label{display:block;font-weight:800;margin:14px 0 6px}
+  .sheet input,.sheet textarea{
+    width:100%;min-height:var(--tap);border:3px solid var(--ink);border-radius:16px;
+    padding:10px 14px;font-size:1.05rem;background:#fff;
+  }
+  .sheet textarea{min-height:calc(var(--tap)*2.2);resize:vertical}
+  .sheet .row{display:flex;gap:12px}
+  .sheet .row>*{flex:1}
+  .sheet .btns{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+  .confirm .sheet{border-radius:28px;margin:16px;align-self:center;text-align:center}
+  .confirm .what{
+    background:#FBF6EC;border-radius:16px;padding:14px;margin:0 0 8px;font-weight:700;
+    white-space:pre-wrap;text-align:left;
+  }
+  .btn-danger{width:100%;background:var(--danger);color:#fff}
+
+  /* 듣는 중 화면 */
+  .listen .sheet{text-align:center}
+  .pulse{
+    width:130px;height:130px;margin:8px auto 18px;border-radius:50%;background:var(--orange-bg);
+    display:flex;align-items:center;justify-content:center;font-size:62px;
+    animation:p 1.4s ease-in-out infinite;
+  }
+  @keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(242,138,60,.55)}50%{box-shadow:0 0 0 26px rgba(242,138,60,0)}}
+  .heard{min-height:3em;font-size:1.15rem;font-weight:700;background:#FBF6EC;border-radius:16px;padding:14px;margin-bottom:6px}
+
+  /* 알림 띠 */
+  .toast{
+    position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:60;
+    max-width:600px;margin:0 auto;background:var(--ink);color:#fff;border-radius:18px;
+    padding:18px;font-weight:800;text-align:center;font-size:1.05rem;
+    transform:translateY(-160%);transition:transform .25s;
+  }
+  .toast.show{transform:none}
+  @media (prefers-reduced-motion:reduce){.pulse{animation:none}.toast{transition:none}}
+
+  .foot{text-align:center;font-size:.7rem;color:var(--sub);margin:6px 0 20px}
+  .foot a{color:var(--sub)}
+  .alRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+  .alRow:first-child{border-top:none}
+  .alRow .nm{flex-basis:100%;font-weight:700;font-size:1rem;white-space:nowrap}
+  .alRow input[type=time]{min-height:var(--tap);font-size:1rem;border:2px solid #8A8A8A;border-radius:14px;padding:0 8px;background:#fff;flex:1;min-width:0}
+  .alSw{min-height:var(--tap);min-width:4.6em;border-radius:14px;font-weight:700;border:2px solid #8A8A8A;background:#fff;color:#4A4A4A}
+  .alSw.on{background:#1B7F4B;border-color:#1B7F4B;color:#fff}
+  /* ===== 디자인 v5: 따뜻하고 또렷한 시니어 화면 (기능과 무관, 색·글씨만) ===== */
+  :root{
+    --bg:#F7F5F0; --card:#FFFFFF; --ink:#1E1E1E; --sub:#4A4A4A; --line:#E3DED4;
+    --family:#C8501E;      /* 가족(전화·문자) – 따뜻한 코랄 오렌지 */
+    --family-dk:#9C3B13; --family-soft:#FDEEE6; --family-line:#EBA27F;
+    --ok:#1B7F4B; --ok-soft:#E6F3EC;       /* 약 완료 초록 */
+    --voice:#1565C0; --voice-dk:#0D4A94; --voice-soft:#E8F0FB;   /* 말·소리 파랑 */
+    --gray:#4A4A4A; --calm-red:#A63A32;
+    --shadow:0 1px 2px rgba(30,30,30,.06),0 6px 18px rgba(30,30,30,.07);
+  }
+  body{
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+    font-weight:500;line-height:1.55;letter-spacing:.01em;color:var(--ink);background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  h2,h3,button,.btn,label,.date .md,.date .wd,.med,.med .st,.item .when,.subhead,
+  .person .nm,.person .no,.cRow .n,.sheet h3,.sheet label,.toast,.heard,.smsPreview,.confirm .what{font-weight:700}
+  .item .txt{font-weight:500}
+  .empty,.medNote{font-weight:500;color:var(--sub)}
+  .date .md{letter-spacing:-.01em}
+
+  header{background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(30,30,30,.04)}
+  .date .wd{color:var(--family)}
+  .sizeToggle{border:2px solid var(--ink)}
+  .sizeToggle button{color:var(--ink)}
+  .sizeToggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+  .card{border:1px solid var(--line);box-shadow:var(--shadow);border-radius:24px}
+  .card h2 .tag{background:var(--family)}
+  .item{border:1px solid var(--line);box-shadow:0 1px 3px rgba(30,30,30,.05)}
+  .item .when{color:var(--voice-dk)}
+  .empty,.smsPreview,.confirm .what,.heard{background:#F3F0E9}
+
+  /* 가족 – 코랄 */
+  .callBig{background:var(--family);box-shadow:0 5px 0 var(--family-dk)}
+  .callBig:active{box-shadow:0 2px 0 var(--family-dk)}
+  .person{background:var(--family-soft);border:2px solid var(--family-line)}
+  .person .ph{background:var(--family);color:#fff}
+  .person.sms{background:var(--family-soft);border-color:var(--family-line)}
+  .person.sms .ph{background:var(--family);color:#fff}
+  .smsBtn{background:var(--family-soft);color:var(--family-dk);border:2px solid var(--family-line)}
+  .cRow{border:1px solid var(--line)} .cRow .n{color:var(--family-dk)}
+
+  /* 약 – 초록 완료 */
+  .med{border:2px solid var(--line);box-shadow:0 1px 3px rgba(30,30,30,.05)}
+  .med.done{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 4px 12px rgba(27,127,75,.28)}
+  .med.done .ico{width:2em;height:2em;font-size:1.5rem;color:var(--ok);font-weight:700}
+
+  /* 말·소리 – 파랑 */
+  .micBtn{background:var(--voice);color:#fff;box-shadow:0 5px 0 var(--voice-dk)}
+  .micBtn:active{box-shadow:0 2px 0 var(--voice-dk)}
+  .micBar{background:linear-gradient(to top,var(--bg) 75%,rgba(247,245,240,0))}
+  .btn-say{background:var(--voice-soft);color:var(--voice-dk);border:2px solid var(--voice)}
+  .btn-say.on{background:var(--voice);color:#fff}
+  .btn-orange{background:var(--voice);color:#fff}
+  .pulse{background:var(--voice);color:#fff;animation-name:pBlue}
+  @keyframes pBlue{0%,100%{box-shadow:0 0 0 0 rgba(21,101,192,.45)}50%{box-shadow:0 0 0 26px rgba(21,101,192,0)}}
+
+  /* 저장·확인 / 닫기·취소 / 지우기 */
+  .btn-main{background:var(--ink);color:#fff}
+  .btn-sub{background:#fff;color:var(--gray);border:2px solid #8A8A8A}
+  .btn-del{background:#fff;color:var(--calm-red);border:2px solid #D7A39E}
+  .btn-danger{background:var(--calm-red);color:#fff}
+  .sheet input,.sheet textarea{border:2px solid #8A8A8A;font-weight:500}
+  .sheet input:focus,.sheet textarea:focus{outline:3px solid var(--voice);outline-offset:1px;border-color:var(--voice)}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--voice);outline-offset:3px}
+  .smsBtn.line{background:#06C755;color:#fff;border-color:#06C755}
+  header .wd{white-space:nowrap}
+  .med .st{line-height:1.25}
+  .smsSub{width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="date">
+      <div class="md" id="todayMD">--月--日</div>
+      <div class="wd" id="todayWD">-曜日</div>
+    </div>
+    <div class="sizeToggle" role="group" aria-label="文字の大きさ">
+      <button id="sizeBig" aria-pressed="true">文字<br>大きく</button>
+      <button id="sizeNormal" aria-pressed="false">ふつう</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <button class="callBig" id="callBtn">📞 家族に電話する</button>
+
+  <!-- 약 체크 -->
+  <section class="card" aria-labelledby="medTitle">
+    <h2 id="medTitle"><span class="tag"></span>今日のお薬</h2>
+    <div class="meds" id="meds"></div>
+    <p class="medNote">飲んだら1回押してください。まちがえたら、もう1回押すと元に戻ります。</p>
+    <div id="smsWrap"></div>
+  </section>
+
+  <!-- 오늘 할 일 -->
+  <section class="card" aria-labelledby="todoTitle">
+    <h2 id="todoTitle"><span class="tag"></span>今日の予定</h2>
+    <ul class="list" id="todayList"></ul>
+    <div id="upcomingWrap"></div>
+    <div class="gap"></div>
+    <button class="btn btn-sub" id="addEventBtn">＋ 予定を入れる</button>
+    <div class="gap"></div>
+    <button class="btn btn-say" id="readTodayBtn" style="width:100%">🔊 今日を声で聞く</button>
+  </section>
+
+  <!-- お薬の時間のお知らせ -->
+  <section class="card" aria-labelledby="alTitle">
+    <h2 id="alTitle"><span class="tag"></span>お薬の時間に通知</h2>
+    <div id="alarmRows"></div>
+    <p class="medNote" id="alarmNote" style="margin:12px 0 0"></p>
+  </section>
+
+  <!-- 메모 -->
+  <details class="card fold" id="memoFold">
+    <summary><h2 id="memoTitle"><span class="tag"></span>メモを見る <span id="memoCount" class="cnt"></span></h2><span class="chev">▾</span></summary>
+    <ul class="list" id="memoList"></ul>
+    <div class="gap"></div>
+    <button class="btn btn-sub" id="typeMemoBtn">⌨️ 文字でメモを書く</button>
+  </details>
+
+  <!-- 기록 지키기(백업·복원) -->
+  <details class="setFold" id="bkFold">
+    <summary>⚙ 設定・記録の引っこし</summary>
+    <div class="card" style="margin-top:12px">
+    <p class="medNote" style="margin:0 0 14px">スマホを買いかえる前に、記録をファイルに保存してください。新しいスマホで読みこむと、そのまま戻ります。</p>
+    <button class="btn btn-sub" id="backupBtn">💾 記録をファイルに保存</button>
+    <div class="gap"></div>
+    <button class="btn btn-sub" id="restoreBtn">📂 保存した記録を読みこむ</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    </div>
+  </details>
+  <p class="foot"><a href="privacy.html">プライバシーポリシー</a> · <a href="../?lang=ko" id="toKo">한국어</a><br>記録はすべてこのスマホの中だけに保存されます · v1.0</p>
+
+</main>
+
+<!-- 하단 큰 마이크 -->
+<div class="micBar">
+  <button class="micBtn" id="micBtn">🎤 声でメモする</button>
+</div>
+
+<!-- 일정 넣기 창 -->
+<div class="modal" id="eventModal" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+  <div class="sheet">
+    <h3 id="evTitle">予定を入れる</h3>
+    <div class="row">
+      <div><label for="evDate">日にち</label><input type="date" id="evDate"></div>
+      <div><label for="evTime">時間</label><input type="time" id="evTime"></div>
+    </div>
+    <label for="evText">どんな予定ですか？</label>
+    <input type="text" id="evText" placeholder="例）整形外科の受診">
+    <div class="btns">
+      <button class="btn btn-orange" id="evMic">🎤 声で入れる</button>
+      <button class="btn btn-main" id="evSave">保存する</button>
+      <button class="btn btn-sub" data-close>閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 글자로 메모 창 -->
+<div class="modal" id="memoModal" role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+  <div class="sheet">
+    <h3 id="mmTitle">メモを書く</h3>
+    <p id="mmNote" style="margin:0 0 8px;color:var(--sub);font-weight:600;display:none">
+      このスマホでは声で入力できないので、文字で書きます。
+    </p>
+    <textarea id="memoText" placeholder="ここに書いてください"></textarea>
+    <div class="btns">
+      <button class="btn btn-main" id="memoSave">保存する</button>
+      <button class="btn btn-sub" data-close>閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 가족 전화 창 -->
+<div class="modal" id="callModal" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+  <div class="sheet">
+    <h3 id="callTitle">だれに電話しますか？</h3>
+    <div class="people" id="people"></div>
+    <div class="btns">
+      <button class="btn btn-sub" id="editContactsBtn">✏️ 番号の登録・変更</button>
+      <button class="btn btn-sub" data-close>閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 복약 문자 보낼 사람 고르기 창 -->
+<div class="modal" id="smsModal" role="dialog" aria-modal="true" aria-labelledby="smsTitle">
+  <div class="sheet">
+    <h3 id="smsTitle">だれに送りますか？</h3>
+    <div class="smsPreview" id="smsPreview"></div>
+    <div class="people" id="smsPeople"></div>
+    <div class="btns">
+      <button class="btn btn-sub" data-close>閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 번호 등록 창 -->
+<div class="modal" id="contactsModal" role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+  <div class="sheet">
+    <h3 id="ctTitle">家族の番号を登録</h3>
+    <p style="margin:0 0 14px;color:var(--sub);font-weight:600">名前と番号を書いて［保存する］を押してください。空いている欄は表示されません。番号はこのスマホの中だけに保存されます。</p>
+    <div id="contactRows"></div>
+    <div class="btns">
+      <button class="btn btn-main" id="contactsSave">保存する</button>
+      <button class="btn btn-sub" data-close>閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 듣는 중 창 -->
+<div class="modal listen" id="listenModal" role="dialog" aria-modal="true" aria-labelledby="lsTitle">
+  <div class="sheet">
+    <div class="pulse" aria-hidden="true">🎤</div>
+    <h3 id="lsTitle">どうぞ話してください。聞いています</h3>
+    <div class="heard" id="heard" aria-live="polite">…</div>
+    <div class="btns">
+      <button class="btn btn-main" id="listenStop">話し終わりました</button>
+      <button class="btn btn-sub" id="listenCancel">やめる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 지우기 확인 창 -->
+<div class="modal confirm" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="sheet">
+    <h3 id="cfTitle">本当に消しますか？</h3>
+    <div class="what" id="cfWhat"></div>
+    <p style="margin:0 0 6px;color:var(--sub);font-weight:600">消すと元に戻せません。</p>
+    <div class="btns">
+      <button class="btn btn-sub" id="cfNo">いいえ、そのままにします</button>
+      <button class="btn btn-danger" id="cfYes">はい、消します</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="assertive"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 저장소 ---------- */
+  var KEY = 'ttobak-alimi-v1';
+  var db = { meds:{}, events:[], memos:[], big:true, contacts:[], alarms:{m:{on:false,t:'08:00'},l:{on:false,t:'12:30'},e:{on:false,t:'18:30'}} };
+  try { var raw = localStorage.getItem(KEY); if (raw) db = Object.assign(db, JSON.parse(raw)); } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast('保存する場所が足りません'); } }
+
+  /* ---------- 날짜 도우미 ---------- */
+  var WD = ['日','月','火','水','木','金','土'];
+  function pad(n){ return (n<10?'0':'')+n; }
+  function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function todayKey(){ return ymd(new Date()); }
+  function parseYmd(s){ var p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function koDate(s){ var d=parseYmd(s); return (d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'）'; }
+  function koTime(t){
+    if(!t) return '';
+    var h=+t.split(':')[0], m=+t.split(':')[1];
+    var ap = h<12 ? '午前' : '午後'; var hh = h%12; if(hh===0) hh=12;
+    return ap+hh+'時'+(m? m+'分' : '');
+  }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  // 30일 지난 약 기록·일정 정리
+  (function cleanup(){
+    var lim = new Date(); lim.setDate(lim.getDate()-30); var limK = ymd(lim);
+    Object.keys(db.meds).forEach(function(k){ if(k<limK) delete db.meds[k]; });
+    db.events = db.events.filter(function(e){ return e.date>=limK; });
+    save();
+  })();
+
+  /* ---------- 글자 크기 ---------- */
+  var $big=document.getElementById('sizeBig'), $nor=document.getElementById('sizeNormal');
+  function applySize(){
+    document.documentElement.classList.toggle('big', !!db.big);
+    $big.setAttribute('aria-pressed', db.big?'true':'false');
+    $nor.setAttribute('aria-pressed', db.big?'false':'true');
+  }
+  $big.onclick=function(){ db.big=true; save(); applySize(); };
+  $nor.onclick=function(){ db.big=false; save(); applySize(); };
+
+  /* ---------- 상단 날짜 ---------- */
+  var shownDay='';
+  function renderDate(){
+    var d=new Date();
+    document.getElementById('todayMD').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日';
+    document.getElementById('todayWD').textContent=WD[d.getDay()]+'曜日・今日';
+  }
+
+  /* ---------- 소리로 읽기 (TTS) ---------- */
+  var synth = window.speechSynthesis || null, koVoice=null, speakingBtn=null;
+  function pickVoice(){
+    if(!synth) return;
+    var vs = synth.getVoices();
+    koVoice = vs.filter(function(v){return /ja[-_]JP/i.test(v.lang);})[0] || vs.filter(function(v){return /^ja/i.test(v.lang);})[0] || null;
+  }
+  if(synth){ pickVoice(); if(synth.onvoiceschanged!==undefined) synth.onvoiceschanged=pickVoice; }
+  function resetSayBtn(){
+    if(speakingBtn){ speakingBtn.classList.remove('on'); speakingBtn.innerHTML=speakingBtn.dataset.label; speakingBtn=null; }
+  }
+  function speak(text, btn){
+    if(!synth){ toast('このスマホは読み上げに対応していません'); return; }
+    // 같은 버튼 다시 누르면 멈춤
+    if(btn && btn===speakingBtn){ synth.cancel(); resetSayBtn(); return; }
+    synth.cancel(); resetSayBtn();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang='ja-JP'; if(koVoice) u.voice=koVoice;
+    u.rate=0.85; u.pitch=1; u.volume=1;   // 또박또박 천천히
+    if(btn){
+      btn.dataset.label = btn.dataset.label || btn.innerHTML;
+      btn.classList.add('on'); btn.innerHTML='⏹ 止める'; speakingBtn=btn;
+    }
+    u.onend=u.onerror=function(){ resetSayBtn(); };
+    synth.speak(u);
+  }
+
+  /* ---------- 약 체크 ---------- */
+  var MEDS=[{k:'m',lbl:'朝の薬',ico:'🌅'},{k:'l',lbl:'昼の薬',ico:'☀️'},{k:'e',lbl:'夜の薬',ico:'🌙'}];
+  function renderMeds(){
+    var t=todayKey(); var st=db.meds[t]||{};
+    var box=document.getElementById('meds'); box.innerHTML='';
+    MEDS.forEach(function(m){
+      var done=st[m.k];
+      var b=document.createElement('button');
+      b.className='med'+(done?' done':'');
+      b.setAttribute('aria-pressed', done?'true':'false');
+      b.innerHTML='<span class="ico">'+(done?'✔':m.ico)+'</span><span class="lbl">'+m.lbl+'</span><span class="st">'+(done? '飲んだ<br>'+esc(shortTime(done)):'まだ')+'</span>';
+      b.onclick=function(){
+        var cur=db.meds[t]||{};
+        if(cur[m.k]){ delete cur[m.k]; toast(m.lbl+'のチェックを消しました'); }
+        else{
+          var d=new Date(); cur[m.k]=koTime(pad(d.getHours())+':'+pad(d.getMinutes()));
+          toast(m.lbl+'、飲みました 👍');
+          if(navigator.vibrate) navigator.vibrate(60);
+        }
+        db.meds[t]=cur; save(); renderMeds();
+      };
+      box.appendChild(b);
+    });
+    renderSmsBtn();
+  }
+
+  /* ---------- 지우기 확인 ---------- */
+  var pendingDel=null, cfDoneMsg=null;
+  function setConfirmText(title,note,no,yes){
+    document.getElementById('cfTitle').textContent=title;
+    document.querySelector('#confirmModal .sheet > p').textContent=note;
+    document.getElementById('cfNo').textContent=no;
+    document.getElementById('cfYes').textContent=yes;
+  }
+  function askDelete(desc, fn){
+    setConfirmText('本当に消しますか？','消すと元に戻せません。','いいえ、そのままにします','はい、消します');
+    pendingDel=fn; document.getElementById('cfWhat').textContent=desc; openModal('confirmModal');
+    setTimeout(function(){ document.getElementById('cfNo').focus(); },50);
+  }
+  document.getElementById('cfNo').onclick=function(){ pendingDel=null; closeModal('confirmModal'); };
+  document.getElementById('cfYes').onclick=function(){
+    var msg=cfDoneMsg||'消しました'; cfDoneMsg=null;
+    if(pendingDel) pendingDel(); pendingDel=null; closeModal('confirmModal'); toast(msg);
+  };
+
+  /* ---------- 항목 그리기 ---------- */
+  function itemEl(when, text, sayText, onDel, delDesc){
+    var li=document.createElement('li'); li.className='item';
+    li.innerHTML=(when?'<div class="when">'+esc(when)+'</div>':'')+'<div class="txt">'+esc(text)+'</div>'+
+      '<div class="acts"><button class="btn btn-say">🔊 声で聞く</button><button class="btn btn-del">消す</button></div>';
+    var say=li.querySelector('.btn-say');
+    say.onclick=function(){ speak(sayText, say); };
+    li.querySelector('.btn-del').onclick=function(){ askDelete(delDesc, onDel); };
+    return li;
+  }
+
+  /* ---------- 일정 ---------- */
+  function sortEv(a,b){ return (a.date+(a.time||'99:99')).localeCompare(b.date+(b.time||'99:99')); }
+  function renderEvents(){
+    var t=todayKey();
+    var list=document.getElementById('todayList'); list.innerHTML='';
+    var todays=db.events.filter(function(e){return e.date===t;}).sort(sortEv);
+    if(!todays.length){
+      list.innerHTML='<li class="empty">今日は予定がありません</li>';
+    }
+    todays.forEach(function(e){
+      var when=e.time?koTime(e.time):'時間は決めていない';
+      list.appendChild(itemEl(when, e.text, '今日、'+(e.time?koTime(e.time)+'に、':'')+e.text+'。',
+        function(){ db.events=db.events.filter(function(x){return x.id!==e.id;}); save(); renderEvents(); },
+        when+'\n'+e.text));
+    });
+
+    var up=db.events.filter(function(e){return e.date>t;}).sort(sortEv);
+    var wrap=document.getElementById('upcomingWrap'); wrap.innerHTML='';
+    if(up.length){
+      var h=document.createElement('div'); h.className='subhead'; h.textContent='これからの予定'; wrap.appendChild(h);
+      var ul=document.createElement('ul'); ul.className='list'; wrap.appendChild(ul);
+      up.forEach(function(e){
+        var when=koDate(e.date)+(e.time?' · '+koTime(e.time):'');
+        ul.appendChild(itemEl(when, e.text, koDate(e.date)+(e.time?' '+koTime(e.time)+'に、':'に、')+e.text+'。',
+          function(){ db.events=db.events.filter(function(x){return x.id!==e.id;}); save(); renderEvents(); },
+          when+'\n'+e.text));
+      });
+    }
+  }
+
+  document.getElementById('addEventBtn').onclick=function(){
+    document.getElementById('evDate').value=todayKey();
+    document.getElementById('evTime').value='';
+    document.getElementById('evText').value='';
+    openModal('eventModal');
+  };
+  document.getElementById('evSave').onclick=function(){
+    var d=document.getElementById('evDate').value, tm=document.getElementById('evTime').value,
+        tx=document.getElementById('evText').value.trim();
+    if(!d){ toast('日にちを選んでください'); return; }
+    if(!tx){ toast('どんな予定か書いてください'); document.getElementById('evText').focus(); return; }
+    db.events.push({id:uid(),date:d,time:tm,text:tx}); save(); renderEvents();
+    closeModal('eventModal'); toast('予定を入れました');
+  };
+  document.getElementById('evMic').onclick=function(){
+    listen(function(text){ document.getElementById('evText').value=text; }, function(){
+      toast('声で入力できません。文字で書いてください'); document.getElementById('evText').focus();
+    });
+  };
+
+  document.getElementById('readTodayBtn').onclick=function(){
+    var t=todayKey(), st=db.meds[t]||{};
+    var parts=['今日は'+koDate(t)+'です。'];
+    var left=MEDS.filter(function(m){return !st[m.k];}).map(function(m){return m.lbl;});
+    parts.push(left.length? 'まだ'+left.join('と')+'を飲んでいません。' : '今日のお薬は全部飲みました。');
+    var todays=db.events.filter(function(e){return e.date===t;}).sort(sortEv);
+    if(todays.length){
+      parts.push('今日の予定は'+todays.length+'つです。');
+      todays.forEach(function(e){ parts.push((e.time?koTime(e.time)+'に、':'')+e.text+'。'); });
+    } else parts.push('今日は予定がありません。');
+    speak(parts.join(' '), this);
+  };
+
+  /* ---------- 메모 ---------- */
+  function renderMemos(){
+    var list=document.getElementById('memoList'); list.innerHTML=''; var mc=document.getElementById('memoCount'); if(mc) mc.textContent=db.memos.length?'（'+db.memos.length+'件）':'';
+    if(!db.memos.length){ list.innerHTML='<li class="empty">下の青いボタンを押して<br>話すと、メモが保存されます</li>'; return; }
+    db.memos.slice().sort(function(a,b){return b.created-a.created;}).forEach(function(m){
+      var d=new Date(m.created);
+      var when=koDate(ymd(d))+' '+koTime(pad(d.getHours())+':'+pad(d.getMinutes()));
+      list.appendChild(itemEl(when, m.text, m.text,
+        function(){ db.memos=db.memos.filter(function(x){return x.id!==m.id;}); save(); renderMemos(); },
+        m.text));
+    });
+  }
+  function addMemo(text){
+    text=(text||'').trim(); if(!text) return false;
+    db.memos.push({id:uid(),text:text,created:Date.now()}); save(); renderMemos(); var mf=document.getElementById('memoFold'); if(mf) mf.open=true; return true;
+  }
+  function openTypeMemo(noMic){
+    document.getElementById('memoText').value='';
+    document.getElementById('mmNote').style.display=noMic?'block':'none';
+    openModal('memoModal');
+    setTimeout(function(){ document.getElementById('memoText').focus(); },80);
+  }
+  document.getElementById('typeMemoBtn').onclick=function(){ openTypeMemo(false); };
+  document.getElementById('memoSave').onclick=function(){
+    if(addMemo(document.getElementById('memoText').value)){ closeModal('memoModal'); toast('メモを保存しました'); }
+    else toast('内容を書いてください');
+  };
+  document.getElementById('micBtn').onclick=function(){
+    listen(function(text){ if(addMemo(text)) toast('メモを保存しました ✔'); },
+           function(){ openTypeMemo(true); });
+  };
+
+  /* ---------- 말로 적기 (STT) ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var rec=null, finalText='', cancelled=false, gotResult=false, onDoneCb=null;
+  var $heard=document.getElementById('heard');
+
+  function nativeListen(P,onDone,onFail){
+    if(synth) synth.cancel();
+    var text='', done=false, timer=null, subs=[];
+    cancelled=false;
+    function finish(){
+      if(done) return; done=true; clearTimeout(timer);
+      subs.forEach(function(h){ try{ h.remove(); }catch(e){} });
+      closeModal('listenModal');
+      if(cancelled) return;
+      if(text.trim()) onDone(text.trim()); else toast('声が聞こえませんでした。もう一度押してください');
+    }
+    window.__nativeStop=function(cancel){ if(cancel) cancelled=true; P.stop().catch(function(){}); setTimeout(finish,700); };
+    P.requestPermissions().then(function(r){
+      if(r&&r.speechRecognition&&r.speechRecognition!=='granted'){ toast('設定でマイクと音声認識を許可してください'); onFail(); return; }
+      $heard.textContent='…'; openModal('listenModal');
+      Promise.all([
+        P.addListener('partialResults',function(d){ if(d&&d.matches&&d.matches[0]){ text=d.matches[0]; $heard.textContent=text; } }),
+        P.addListener('listeningState',function(d){ if(d&&d.status==='stopped') setTimeout(finish,400); })
+      ]).then(function(h){ subs=h; });
+      P.start({language:'ja-JP',maxResults:1,partialResults:true,popup:false}).catch(function(){ closeModal('listenModal'); onFail(); });
+      timer=setTimeout(function(){ if(!text) window.__nativeStop(false); },12000);
+    }).catch(function(){ onFail(); });
+  }
+
+  function listen(onDone, onFail){
+    var NSR=plug('SpeechRecognition');
+    if(NSR){ window.__nativeStop=null; nativeListen(NSR,onDone,onFail); return; }
+    window.__nativeStop=null;
+    if(!SR){ onFail(); return; }
+    if(synth) synth.cancel();
+    try{
+      rec=new SR(); rec.lang='ja-JP'; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    }catch(e){ onFail(); return; }
+    finalText=''; cancelled=false; gotResult=false; onDoneCb=onDone;
+    $heard.textContent='…';
+    openModal('listenModal');
+
+    rec.onresult=function(ev){
+      var interim=''; finalText='';
+      for(var i=0;i<ev.results.length;i++){
+        if(ev.results[i].isFinal) finalText+=ev.results[i][0].transcript;
+        else interim+=ev.results[i][0].transcript;
+      }
+      gotResult=true;
+      $heard.textContent=(finalText+interim)||'…';
+      if(interim && !finalText) finalText='';
+      rec._last=(finalText+interim);
+    };
+    rec.onerror=function(ev){
+      if(ev.error==='not-allowed'||ev.error==='service-not-allowed'||ev.error==='audio-capture'){
+        cancelled=true; closeModal('listenModal');
+        toast('マイクが使えません。文字で書いてください'); onFail();
+      } else if(ev.error==='no-speech'){
+        cancelled=true; closeModal('listenModal'); toast('声が聞こえませんでした。もう一度押してください');
+      } else if(ev.error!=='aborted'){
+        // 인터넷 끊김·언어 미지원 등 → 글자로 적기로 넘어감
+        cancelled=true; closeModal('listenModal');
+        toast('いまは声で入力できません。文字で書いてください'); onFail();
+      }
+    };
+    rec.onend=function(){
+      closeModal('listenModal');
+      if(cancelled) return;
+      var text=(finalText||rec._last||'').trim();
+      if(text && onDoneCb) onDoneCb(text);
+      else if(!gotResult) toast('声が聞こえませんでした。もう一度押してください');
+    };
+    try{ rec.start(); }catch(e){ closeModal('listenModal'); onFail(); }
+    // 12초 동안 아무 소리도 못 받으면 저절로 닫힘(멈춤 방지)
+    var myRec=rec;
+    setTimeout(function(){
+      if(rec===myRec && !gotResult && document.getElementById('listenModal').classList.contains('open')){
+        cancelled=true; try{rec.abort();}catch(e){} closeModal('listenModal');
+        toast('声が聞こえませんでした。もう一度押してください');
+      }
+    },12000);
+  }
+  document.getElementById('listenStop').onclick=function(){ if(window.__nativeStop){ window.__nativeStop(false); return; } if(rec) try{rec.stop();}catch(e){} };
+  document.getElementById('listenCancel').onclick=function(){
+    cancelled=true; if(window.__nativeStop){ window.__nativeStop(true); closeModal('listenModal'); return; } if(rec) try{rec.abort();}catch(e){} closeModal('listenModal');
+  };
+
+  /* ---------- 가족 전화 ---------- */
+  var MAXC=4;
+  function telDigits(t){ return String(t||'').replace(/[^0-9+]/g,''); }
+  function prettyTel(t){
+    var d=telDigits(t);
+    if(/^01\d{8,9}$/.test(d)) return d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+    if(/^02\d{7,8}$/.test(d)) return d.replace(/^(02)(\d{3,4})(\d{4})$/,'$1-$2-$3');
+    if(/^0\d{9,10}$/.test(d)) return d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
+    return d;
+  }
+  function renderPeople(){
+    var box=document.getElementById('people'); box.innerHTML='';
+    var list=(db.contacts||[]).filter(function(c){return c.name&&telDigits(c.tel);});
+    if(!list.length){
+      box.innerHTML='<div class="empty">まだ番号が登録されていません。<br>下の［番号の登録・変更］を押してください。</div>';
+      return;
+    }
+    list.forEach(function(c){
+      var a=document.createElement('a'); a.className='person';
+      a.href='tel:'+telDigits(c.tel);
+      a.setAttribute('aria-label',c.name+'に電話する');
+      a.innerHTML='<span class="ph" aria-hidden="true">📞</span><span><span class="nm">'+esc(c.name)+'</span><span class="no">'+esc(prettyTel(c.tel))+'</span></span>';
+      box.appendChild(a);
+    });
+  }
+  function renderContactRows(){
+    var box=document.getElementById('contactRows'); box.innerHTML='';
+    var hints=['息子','娘','夫・妻','孫'];
+    for(var i=0;i<MAXC;i++){
+      var c=(db.contacts||[])[i]||{name:'',tel:''};
+      var d=document.createElement('div'); d.className='cRow';
+      d.innerHTML='<div class="n">家族 '+(i+1)+'</div>'+
+        '<label for="cn'+i+'">名前</label><input type="text" id="cn'+i+'" maxlength="12" placeholder="例）'+hints[i]+'" value="'+esc(c.name)+'">'+
+        '<label for="ct'+i+'">電話番号</label><input type="tel" id="ct'+i+'" inputmode="tel" autocomplete="tel" placeholder="090-0000-0000" value="'+esc(c.tel)+'">';
+      box.appendChild(d);
+    }
+  }
+  document.getElementById('callBtn').onclick=function(){
+    renderPeople(); openModal('callModal');
+    var has=(db.contacts||[]).some(function(c){return c.name&&telDigits(c.tel);});
+    if(!has){ closeModal('callModal'); renderContactRows(); openModal('contactsModal'); }
+  };
+  document.getElementById('editContactsBtn').onclick=function(){
+    closeModal('callModal'); renderContactRows(); openModal('contactsModal');
+  };
+  document.getElementById('contactsSave').onclick=function(){
+    var out=[];
+    for(var i=0;i<MAXC;i++){
+      var n=document.getElementById('cn'+i).value.trim(), t=document.getElementById('ct'+i).value.trim();
+      if(!n && !t) continue;
+      if(!n){ toast('家族 '+(i+1)+' の名前を書いてください'); document.getElementById('cn'+i).focus(); return; }
+      var d=telDigits(t);
+      if(d.replace('+','').length<8){ toast(n+'さんの番号をもう一度確認してください'); document.getElementById('ct'+i).focus(); return; }
+      out.push({name:n,tel:prettyTel(t)});
+    }
+    db.contacts=out; save(); closeModal('contactsModal');
+    toast(out.length? '番号を保存しました':'番号をすべて消しました');
+    if(out.length){
+      if(pendingSms){ pendingSms=false; sendMedSms(); }
+      else { renderPeople(); openModal('callModal'); }
+    } else pendingSms=false;
+  };
+
+  /* ---------- 복약 문자 보내기 ---------- */
+  var pendingSms=false;
+  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function shortTime(k){ // "午前8時15分" → "午前8:15"
+    var m=String(k||'').match(/(午前|午後)(\d+)時(?:(\d+)分)?/);
+    return m? m[1]+m[2]+':'+pad(+(m[3]||0)) : String(k||'');
+  }
+  function medSmsText(){
+    var st=db.meds[todayKey()]||{};
+    var done=MEDS.filter(function(m){return st[m.k];}).map(function(m){return m.lbl+'('+shortTime(st[m.k])+')';});
+    return '【のんだよ】今日の'+done.join('、')+'を飲みました。';
+  }
+  function smsLink(tel,body){
+    // 아이폰은 &body=, 안드로이드는 ?body=
+    return 'sms:'+telDigits(tel)+(isIOS?'&':'?')+'body='+encodeURIComponent(body);
+  }
+  function renderSmsBtn(){
+    var wrap=document.getElementById('smsWrap'); if(!wrap) return;
+    var st=db.meds[todayKey()]||{};
+    var any=MEDS.some(function(m){return st[m.k];});
+    wrap.innerHTML='';
+    if(!any) return;
+    var b=document.createElement('button'); b.className='smsBtn';
+    b.innerHTML='<span style="white-space:nowrap">💬「飲んだよ」を</span><br><span style="white-space:nowrap">LINEで家族に送る</span>';
+    b.classList.add('line');
+    b.onclick=sendMedLine;
+    wrap.appendChild(b);
+    var s2=document.createElement('button'); s2.className='btn btn-sub smsSub';
+    s2.textContent='📩 SMSで送る'; s2.onclick=sendMedSms;
+    wrap.appendChild(s2);
+  }
+
+  function sendMedLine(){
+    location.href='https://line.me/R/share?text='+encodeURIComponent(medSmsText());
+  }
+  (function(){ var k=document.getElementById('toKo'); if(k) k.onclick=function(){ try{localStorage.setItem('yak-lang','ko');}catch(e){} }; })();
+  try{ localStorage.setItem('yak-lang','ja'); }catch(e){}
+  function sendMedSms(){
+    var list=(db.contacts||[]).filter(function(c){return c.name&&telDigits(c.tel);});
+    if(!list.length){
+      pendingSms=true; toast('先に家族の番号を登録してください');
+      renderContactRows(); openModal('contactsModal'); return;
+    }
+    var body=medSmsText();
+    if(list.length===1){ location.href=smsLink(list[0].tel,body); return; }
+    document.getElementById('smsPreview').textContent='送る文：'+body;
+    var box=document.getElementById('smsPeople'); box.innerHTML='';
+    list.forEach(function(c){
+      var a=document.createElement('a'); a.className='person sms';
+      a.href=smsLink(c.tel,body);
+      a.setAttribute('aria-label',c.name+'にSMSを送る');
+      a.innerHTML='<span class="ph" aria-hidden="true">📩</span><span><span class="nm">'+esc(c.name)+'</span><span class="no">'+esc(prettyTel(c.tel))+'</span></span>';
+      a.onclick=function(){ setTimeout(function(){ closeModal('smsModal'); },300); };
+      box.appendChild(a);
+    });
+    openModal('smsModal');
+  }
+
+  /* ---------- 기록 지키기 (백업·복원) ---------- */
+  document.getElementById('backupBtn').onclick=function(){
+    var data=JSON.stringify({app:'yakchaenggim',savedAt:new Date().toISOString(),db:db},null,1);
+    var name='nondayo-'+todayKey()+'.json';
+    var FS=plug('Filesystem'), SH=plug('Share');
+    if(FS&&SH){
+      FS.writeFile({path:name,data:data,directory:'CACHE',encoding:'utf8'}).then(function(r){
+        return SH.share({title:'のんだよ 記録',files:[r.uri]});
+      }).then(function(){ toast('記録を保存しました'); }).catch(function(e){ if(!/cancel/i.test(String(e&&e.message))) toast('保存できませんでした'); });
+      return;
+    }
+    var blob=new Blob([data],{type:'application/json'});
+    try{
+      var f=new File([blob],name,{type:'application/json'});
+      if(navigator.canShare && navigator.canShare({files:[f]})){
+        navigator.share({files:[f],title:'のんだよ 記録'}).then(function(){toast('記録を保存しました');}).catch(function(){});
+        return;
+      }
+    }catch(e){}
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('記録ファイルを保存しました');
+  };
+  document.getElementById('restoreBtn').onclick=function(){ document.getElementById('restoreFile').click(); };
+  document.getElementById('restoreFile').onchange=function(){
+    var file=this.files&&this.files[0]; this.value='';
+    if(!file) return;
+    var r=new FileReader();
+    r.onload=function(){
+      var d; try{ d=JSON.parse(r.result); }catch(e){ d=null; }
+      if(!d||d.app!=='yakchaenggim'||!d.db){ toast('この記録ファイルは読みこめません'); return; }
+      var n=(d.db.memos||[]).length, m=(d.db.events||[]).length;
+      setConfirmText('記録を読みこみますか？','いまスマホにある記録は、読みこんだ記録に入れかわります。','いいえ','はい、読みこみます');
+      document.getElementById('cfWhat').textContent='メモ '+n+'件・予定 '+m+'件・家族の番号 '+((d.db.contacts||[]).length)+'件';
+      cfDoneMsg='記録を読みこみました';
+      pendingDel=function(){
+        db=Object.assign({meds:{},events:[],memos:[],big:true,contacts:[]},d.db); save(); applySize(); renderAll(); scheduleAlarms(false);
+      };
+      openModal('confirmModal');
+    };
+    r.readAsText(file);
+  };
+
+  /* ---------- 앱(아이폰·안드로이드) 기능 ---------- */
+  var CAP=window.Capacitor, NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+  function plug(n){ return NATIVE&&CAP.Plugins&&CAP.Plugins[n]?CAP.Plugins[n]:null; }
+
+  /* ---------- お薬の時間のお知らせ ---------- */
+  var AL_ID={m:101,l:102,e:103};
+  function ensureAlarms(){
+    if(!db.alarms) db.alarms={};
+    [['m','08:00'],['l','12:30'],['e','18:30']].forEach(function(x){ if(!db.alarms[x[0]]) db.alarms[x[0]]={on:false,t:x[1]}; });
+  }
+  function renderAlarms(){
+    ensureAlarms();
+    var box=document.getElementById('alarmRows'); box.innerHTML='';
+    MEDS.forEach(function(m){
+      var a=db.alarms[m.k];
+      var row=document.createElement('div'); row.className='alRow';
+      row.innerHTML='<span class="nm">'+m.ico+' '+m.lbl+'</span>'+
+        '<input type="time" value="'+a.t+'" aria-label="'+m.lbl+'のお知らせ時間">'+
+        '<button class="alSw'+(a.on?' on':'')+'" aria-pressed="'+(a.on?'true':'false')+'">'+(a.on?'オン':'オフ')+'</button>';
+      var tm=row.querySelector('input'), sw=row.querySelector('button');
+      tm.onchange=function(){ if(!tm.value) return; a.t=tm.value; save(); scheduleAlarms(true); };
+      sw.onclick=function(){ a.on=!a.on; save(); renderAlarms(); scheduleAlarms(true); };
+      box.appendChild(row);
+    });
+    document.getElementById('alarmNote').textContent = NATIVE
+      ? 'オンにした時間に、スマホの通知でお知らせします。アプリを閉じていても鳴ります。'
+      : 'お知らせは、ストアから入れたアプリで鳴ります。ここでは時間だけ保存されます。';
+  }
+  function scheduleAlarms(showToast){
+    var LN=plug('LocalNotifications'); if(!LN) return;
+    ensureAlarms();
+    var want=MEDS.filter(function(m){return db.alarms[m.k].on;});
+    Promise.resolve(want.length?LN.requestPermissions():{display:'granted'}).then(function(p){
+      return LN.cancel({notifications:[{id:101},{id:102},{id:103}]}).catch(function(){}).then(function(){ return p; });
+    }).then(function(p){
+      if(!want.length){ if(showToast) toast('お知らせをオフにしました'); return; }
+      if(p&&p.display&&p.display!=='granted'){ toast('設定で通知を許可してください'); return; }
+      return LN.schedule({notifications:want.map(function(m){
+        var t=db.alarms[m.k].t.split(':');
+        return {id:AL_ID[m.k], title:'のんだよ 💊', body:m.lbl+'の時間です。飲んだらアプリで押してください。',
+          schedule:{on:{hour:+t[0],minute:+t[1]},allowWhileIdle:true}};
+      })}).then(function(){ if(showToast) toast('お知らせをセットしました ⏰'); });
+    }).catch(function(){ if(showToast) toast('お知らせをセットできませんでした'); });
+  }
+
+  /* ---------- 창 열고 닫기 ---------- */
+  function openModal(id){ document.getElementById(id).classList.add('open'); }
+  function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'),function(b){
+    b.onclick=function(){ b.closest('.modal').classList.remove('open'); };
+  });
+  // 바깥을 눌러도 닫히지 않게 함(실수 방지) — 지우기 확인 창은 버튼으로만 닫힘
+
+  /* ---------- 알림 띠 ---------- */
+  var tt=null;
+  function toast(msg){
+    var el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){ el.classList.remove('show'); },2200);
+  }
+
+  /* ---------- 시작 ---------- */
+  function renderAll(){ shownDay=todayKey(); renderDate(); renderMeds(); renderEvents(); renderMemos(); renderAlarms(); }
+  applySize(); renderAll(); scheduleAlarms(false);
+  if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){}); });
+  }
+  // 자정이 지나면 자동으로 새 날로 바뀜
+  setInterval(function(){ if(todayKey()!==shownDay) renderAll(); },30000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden && todayKey()!==shownDay) renderAll(); });
+})();
+</script>
+<script src="/v.js" data-v="v10" defer></script>
+</body>
+</html>
