@@ -152,13 +152,14 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .card .cb{padding:8px 18px 18px}
 
 .player{position:relative;width:100%;aspect-ratio:16/9;background:#0b1220}
-.player iframe,.player img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.player iframe,.player img,.player video{background:#0b1220;position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .live{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#fff;background:rgba(220,38,38,.92);padding:3px 8px;border-radius:7px;pointer-events:none;max-width:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live i{width:6px;height:6px;border-radius:50%;background:#fff;flex:none;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
+.empty[hidden]{display:none!important}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px;color:#fff;background:linear-gradient(160deg,#0369a1 0%,#0284c7 55%,#38bdf8 100%)}
 .empty b{font-size:14px}.empty small{font-size:12px;opacity:.85}
-.camtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 10px}
+.camtabs{display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 10px}
 .camtabs::-webkit-scrollbar{display:none}
 .camtabs button{flex:none;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;background:#f1f5f9;color:var(--sub)}
 .camtabs button.on{background:var(--ink);color:#fff}
@@ -284,7 +285,7 @@ body.booting .top,body.booting main{visibility:hidden}
   <p class="foot" id="foot"></p>
 </main>
 
-<script src="/v.js" data-v="v12" defer></script>
+<script src="/v.js" data-v="v13" defer></script>
 <script>
 "use strict";
 
@@ -300,7 +301,12 @@ var CCTV_LIST = [
   { region:"south", youtubeId:"8z8EJJ0E7KY", name:{ko:"남원 감귤밭", en:"Namwon tangerine farm", ja:"南元のみかん畑", zh:"南元柑橘园"} },
   { region:"north", youtubeId:"", search:"제주 애월 라이브", name:{ko:"애월 해안", en:"Aewol coast", ja:"涯月海岸", zh:"涯月海岸"} },
   { region:"west",  youtubeId:"", search:"제주 협재 라이브", name:{ko:"협재 해변", en:"Hyeopjae Beach", ja:"挟才海水浴場", zh:"挟才海水浴场"} },
-  { region:"halla", youtubeId:"", search:"한라산 실시간", name:{ko:"한라산 윗세오름", en:"Hallasan Witse Oreum", ja:"漢拏山 ウィッセオルム", zh:"汉拿山 威势岳"} }
+  /* 한라산: 제주도 공식 CCTV (jeju.go.kr/tool/halla/cctv_01~05.html) 실시간 영상 */
+  { region:"halla", hls:"https://hallacctv.kr/live/cctv01.stream_360p/playlist.m3u8", page:"https://www.jeju.go.kr/tool/halla/cctv_01.html", name:{ko:"백록담", en:"Baengnokdam", ja:"白鹿潭", zh:"白鹿潭"} },
+  { region:"halla", hls:"https://hallacctv.kr/live/cctv03.stream_360p/playlist.m3u8", page:"https://www.jeju.go.kr/tool/halla/cctv_03.html", name:{ko:"윗세오름", en:"Witse Oreum", ja:"ウィッセオルム", zh:"威势岳"} },
+  { region:"halla", hls:"https://hallacctv.kr/live/cctv02.stream_360p/playlist.m3u8", page:"https://www.jeju.go.kr/tool/halla/cctv_02.html", name:{ko:"왕관릉", en:"Wanggwalleung", ja:"王冠陵", zh:"王冠陵"} },
+  { region:"halla", hls:"https://hallacctv.kr/live/cctv04.stream_360p/playlist.m3u8", page:"https://www.jeju.go.kr/tool/halla/cctv_04.html", name:{ko:"어승생악", en:"Eoseungsaengak", ja:"御乗生岳", zh:"御乘生岳"} },
+  { region:"halla", hls:"https://hallacctv.kr/live/cctv05.stream_360p/playlist.m3u8", page:"https://www.jeju.go.kr/tool/halla/cctv_05.html", name:{ko:"1100도로", en:"1100 Road", ja:"1100道路", zh:"1100公路"} }
 ];
 
 /* =========================================================
@@ -427,7 +433,7 @@ ko:{
   wx:{clear:"맑음",partly:"구름 조금",cloudy:"흐림",fog:"안개",drizzle:"이슬비",rain:"비",snow:"눈",shower:"소나기",thunder:"뇌우",unknown:"정보 없음"},
   feels:"체감", wind:"바람", hum:"습도",
   st:{g:"🟢 여행 좋음",y:"🟡 강풍 주의",r:"🔴 비·통제 주의",n:"⚪ 확인 중"},
-  ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
+  camOff:"지금은 영상이 나오지 않아요", camOffSub:"한라산 CCTV는 밤이나 점검 때 꺼질 수 있어요. 아래 공식 페이지에서 확인해 주세요", camOfficial:"제주도 공식 한라산 CCTV", ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
   camEmpty:"이 권역은 유튜브 라이브를 준비 중이에요", camEmptySub:"'공식 CCTV 허브'에서 바로 볼 수 있어요.", photo:"공개 웹캠 · 몇 분마다 새 화면",
   tGuide:"🧭 지금 이곳 한 줄 가이드", tHours:"🕒 앞으로 6시간", tTraffic:"🚥 교통·통제 바로가기", tSpots:"📍 지금 날씨에 맞는 추천",
   sun:"맑을 때", indoor:"실내", now:"지금", map:"지도 보기",
@@ -477,7 +483,7 @@ en:{
   wx:{clear:"Clear",partly:"Partly cloudy",cloudy:"Cloudy",fog:"Fog",drizzle:"Drizzle",rain:"Rain",snow:"Snow",shower:"Showers",thunder:"Thunderstorm",unknown:"No data"},
   feels:"Feels", wind:"Wind", hum:"Humidity",
   st:{g:"🟢 Good to go",y:"🟡 Windy",r:"🔴 Rain / closures",n:"⚪ Checking"},
-  ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
+  camOff:"The camera is offline right now", camOffSub:"Hallasan cameras can go off at night or during maintenance. Check the official page below", camOfficial:"Official Hallasan CCTV", ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
   camEmpty:"A YouTube live stream for this zone is coming soon", camEmptySub:"Use 'Official CCTV' for now.", photo:"Public webcam · refreshes every few min",
   tGuide:"🧭 Quick guide for here", tHours:"🕒 Next 6 hours", tTraffic:"🚥 Transport & closures", tSpots:"📍 Picks for this weather",
   sun:"Sunny", indoor:"Indoor", now:"Now", map:"Map",
@@ -527,7 +533,7 @@ ja:{
   wx:{clear:"晴れ",partly:"晴れ時々くもり",cloudy:"くもり",fog:"霧",drizzle:"霧雨",rain:"雨",snow:"雪",shower:"にわか雨",thunder:"雷雨",unknown:"データなし"},
   feels:"体感", wind:"風", hum:"湿度",
   st:{g:"🟢 観光日和",y:"🟡 強風注意",r:"🔴 雨・規制注意",n:"⚪ 確認中"},
-  ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
+  camOff:"現在、映像が出ていません", camOffSub:"漢拏山のカメラは夜間や点検中に止まることがあります。下の公式ページでご確認ください", camOfficial:"済州道 公式 漢拏山CCTV", ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
   camEmpty:"このエリアのYouTubeライブは準備中です", camEmptySub:"「公式CCTV」からご覧いただけます。", photo:"公開ウェブカメラ・数分ごとに更新",
   tGuide:"🧭 ここのひとことガイド", tHours:"🕒 今後6時間", tTraffic:"🚥 交通・規制", tSpots:"📍 今の天気のおすすめ",
   sun:"晴れの日", indoor:"屋内", now:"今", map:"地図",
@@ -577,7 +583,7 @@ zh:{
   wx:{clear:"晴",partly:"少云",cloudy:"阴",fog:"雾",drizzle:"毛毛雨",rain:"雨",snow:"雪",shower:"阵雨",thunder:"雷雨",unknown:"暂无数据"},
   feels:"体感", wind:"风", hum:"湿度",
   st:{g:"🟢 适合出行",y:"🟡 注意大风",r:"🔴 雨·管制注意",n:"⚪ 确认中"},
-  ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
+  camOff:"当前暂无画面", camOffSub:"汉拿山摄像头在夜间或维护时可能关闭，请查看下方官方页面", camOfficial:"济州道官方汉拿山监控", ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
   camEmpty:"该区域的YouTube直播准备中", camEmptySub:"可先点“官方监控”查看。", photo:"公开摄像头·每隔几分钟更新",
   tGuide:"🧭 本区域一句话指南", tHours:"🕒 未来6小时", tTraffic:"🚥 交通·管制", tSpots:"📍 适合当前天气的推荐",
   sun:"晴天", indoor:"室内", now:"现在", map:"地图",
@@ -754,7 +760,7 @@ function fetchLive(){
 /* =========================================================
    그리기
    ========================================================= */
-function camsFor(id){ return CCTV_LIST.filter(function(c){return c.region===id;}).sort(function(a,b){return (b.youtubeId?1:0)-(a.youtubeId?1:0);}); }
+function camsFor(id){ return CCTV_LIST.filter(function(c){return c.region===id;}).sort(function(a,b){return ((b.youtubeId||b.hls)?1:0)-((a.youtubeId||a.hls)?1:0);}); }
 
 function render(switching){
   var t=T();
@@ -844,13 +850,34 @@ function renderGlass(){
     '<div class="pl"><small>💧 '+esc(t.hum)+'</small><b>'+(d&&d.hum!=null?Math.round(d.hum):"--")+'<em>%</em></b></div>';
 }
 
+var HLS_JS="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js", hlsInst=null;
+function playHls(v,url,fail){
+  if(hlsInst){ try{hlsInst.destroy();}catch(e){} hlsInst=null; }
+  var done=false; function bad(){ if(!done){ done=true; fail(); } }
+  var tm=setTimeout(function(){ if(v.readyState<2) bad(); },12000);
+  v.addEventListener("playing",function(){ done=true; clearTimeout(tm); });
+  if(v.canPlayType("application/vnd.apple.mpegurl")){ v.src=url; v.addEventListener("error",bad); var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); return; }
+  function go(){
+    if(!window.Hls||!Hls.isSupported()) return bad();
+    hlsInst=new Hls({lowLatencyMode:false}); hlsInst.loadSource(url); hlsInst.attachMedia(v);
+    hlsInst.on(Hls.Events.MANIFEST_PARSED,function(){ var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); });
+    hlsInst.on(Hls.Events.ERROR,function(e,d){ if(d&&d.fatal) bad(); });
+  }
+  if(window.Hls) go(); else { var sc=document.createElement("script"); sc.src=HLS_JS; sc.onload=go; sc.onerror=bad; document.head.appendChild(sc); }
+}
 function renderPlayer(){
-  var t=T(), id=state.sel, cams=camsFor(id), playable=cams.filter(function(c){return c.youtubeId;});
+  var t=T(), id=state.sel, cams=camsFor(id), playable=cams.filter(function(c){return c.youtubeId||c.hls;});
   var idx=Math.min(state.camIdx[id]||0,Math.max(0,cams.length-1)), cam=cams[idx], box=$("player");
-  $("camTabs").innerHTML = playable.length>1 ? '<div class="camtabs">'+cams.map(function(c,i){ return c.youtubeId?'<button data-ci="'+i+'" class="'+(i===idx?"on":"")+'">'+esc(c.name[state.lang]||c.name.ko)+'</button>':""; }).join("")+'</div>' : "";
+  $("camTabs").innerHTML = playable.length>1 ? '<div class="camtabs">'+cams.map(function(c,i){ return (c.youtubeId||c.hls)?'<button data-ci="'+i+'" class="'+(i===idx?"on":"")+'">'+esc(c.name[state.lang]||c.name.ko)+'</button>':""; }).join("")+'</div>' : "";
   $("camTabs").querySelectorAll("[data-ci]").forEach(function(b){ b.onclick=function(){ state.camIdx[id]=+b.getAttribute("data-ci"); renderPlayer(); }; });
   var links='';
-  if(cam&&cam.youtubeId){
+  if(cam&&cam.hls){
+    var hn=cam.name[state.lang]||cam.name.ko;
+    box.innerHTML='<span class="live"><i></i>LIVE · '+esc(hn)+'</span><video id="hv" muted autoplay playsinline controls preload="auto"></video>'+
+      '<div class="empty hoff" id="hoff" hidden><span style="font-size:30px">🏔️</span><b>'+esc(t.camOff)+'</b><small>'+esc(t.camOffSub)+'</small></div>';
+    playHls($("hv"),cam.hls,function(){ $("hv").style.display="none"; $("hoff").hidden=false; var lv=$("player").querySelector(".live"); if(lv) lv.style.display="none"; });
+    links='<a class="yt" href="'+cam.page+'" target="_blank" rel="noopener">🏔️ '+esc(t.camOfficial)+'</a>';
+  } else if(cam&&cam.youtubeId){
     var nm=cam.name[state.lang]||cam.name.ko;
     var src="https://www.youtube.com/embed/"+encodeURIComponent(cam.youtubeId)+"?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin="+encodeURIComponent(location.origin);
     box.innerHTML='<span class="live"><i></i>LIVE · '+esc(nm)+'</span><iframe src="'+src+'" title="'+esc(nm)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>';
