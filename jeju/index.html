@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jeju Live Weather · 제주 5권역 날씨·CCTV</title>
 <meta name="description" content="제주도 5대 권역 실시간 날씨·CCTV·교통 안내 다국어 관광 지도 (KO/EN/JP/ZH)">
-<meta name="theme-color" content="#0b4f6c">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f4c81">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jeju Live">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a2d33'/%3E%3Cpath d='M8 44 L26 20 L34 30 L40 24 L56 44 Z' fill='%23ffffff'/%3E%3Cpath d='M0 46 Q16 40 32 46 T64 46 V64 H0Z' fill='%231f8fb8'/%3E%3Ccircle cx='48' cy='15' r='7' fill='%23ff8a1f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://api.open-meteo.com">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,38 +20,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
-<!-- PWA manifest: 단일 파일 구조라 JS로 생성해 연결 -->
-<script>
-(function () {
-  var icon = function (size) {
-    return "data:image/svg+xml," + encodeURIComponent(
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='" + size + "' height='" + size + "'>" +
-      "<rect width='64' height='64' rx='14' fill='#2a2d33'/>" +
-      "<path d='M8 44 L26 20 L34 30 L40 24 L56 44 Z' fill='#ffffff'/>" +
-      "<path d='M0 46 Q16 40 32 46 T64 46 V64 H0Z' fill='#1f8fb8'/>" +
-      "<circle cx='48' cy='15' r='7' fill='#ff8a1f'/></svg>");
-  };
-  var manifest = {
-    name: "Jeju Live Weather · 제주 5권역 날씨·CCTV",
-    short_name: "Jeju Live",
-    description: "Jeju 5-zone live weather, CCTV & travel guide",
-    start_url: location.href.split("#")[0].split("?")[0],
-    scope: location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, ""),
-    display: "standalone",
-    orientation: "portrait",
-    background_color: "#eef3f4",
-    theme_color: "#0b4f6c",
-    icons: [
-      { src: icon(192), sizes: "192x192", type: "image/svg+xml", purpose: "any" },
-      { src: icon(512), sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-    ]
-  };
-  var link = document.createElement("link");
-  link.rel = "manifest";
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
-  document.head.appendChild(link);
-})();
-</script>
 
 <style>
 :root{
@@ -93,9 +63,16 @@ header{
 .titles{flex:1;min-width:0}
 .titles h1{font-size:16px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .titles p{font-size:11px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lang{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;flex:none}
-.lang button{padding:5px 8px;border-radius:999px;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.75)}
-.lang button.on{background:#fff;color:var(--basalt)}
+.lang{display:flex;gap:6px;flex:none}
+.lang button{
+  min-width:36px;padding:5px 8px;border-radius:9px;
+  border:1.5px solid rgba(255,255,255,.55);background:transparent;
+  font-size:12px;font-weight:800;letter-spacing:.3px;color:#fff;line-height:1.1;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.lang button.on{background:#fff;color:var(--basalt);border-color:#fff}
+.lang button:not(.on):active{background:rgba(255,255,255,.18)}
+@media (max-width:360px){.lang{gap:4px}.lang button{min-width:32px;padding:5px 6px;font-size:11px}}
 
 /* ===== 교차 추천 배너 ===== */
 #banner{
@@ -172,18 +149,21 @@ header{
 .chip.on{border-color:var(--basalt)}
 
 /* ===== 바텀시트 ===== */
-#scrim{position:fixed;inset:0;z-index:1100;background:rgba(20,25,30,.35);opacity:0;pointer-events:none;transition:opacity .25s}
-#scrim.show{opacity:1;pointer-events:auto}
+#scrim{position:fixed;inset:0;z-index:1100;background:rgba(20,25,30,.35);display:none}
+#scrim.show{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 #sheet{
   position:fixed;left:0;right:0;bottom:0;z-index:1200;
   max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;
   background:var(--mist);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);
-  transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+  display:none;
 }
-#sheet.show{transform:none}
+#sheet.show{display:flex;animation:sheetUp .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 @media (min-width:760px){
   #sheet{left:auto;right:16px;bottom:16px;top:calc(76px + var(--safe-t));width:420px;max-height:none;border-radius:24px}
-  #sheet:not(.show){transform:translateX(110%)}
+  #sheet.show{animation-name:sheetIn}
+  @keyframes sheetIn{from{transform:translateX(110%)}to{transform:none}}
 }
 .grab{padding:8px 0 2px;display:flex;justify-content:center;flex:none}
 .grab span{width:42px;height:5px;border-radius:9px;background:#c4cbcf}
@@ -280,16 +260,48 @@ header{
 .rec-tag.sun{background:#fff3e0;color:#b45309}
 .rec-tag.in{background:#e8eef8;color:#2d4673}
 
+/* 실시간 웹캠 (Windy) */
+.live-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.live-strip::-webkit-scrollbar{display:none}
+.lc{flex:none;width:150px;border-radius:14px;overflow:hidden;background:var(--basalt);color:#fff;text-align:left;position:relative}
+.lc img{display:block;width:150px;height:92px;object-fit:cover;background:#3b3f47}
+.lc .lt{padding:6px 8px 7px;font-size:11.5px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc .la{display:block;font-size:10px;font-weight:700;opacity:.7}
+.lc .live{position:absolute;top:6px;left:6px;font-size:9.5px;font-weight:900;background:#e03131;padding:2px 6px;border-radius:6px}
+#viewer{position:fixed;inset:0;z-index:1500;background:rgba(15,17,20,.96);display:none;flex-direction:column;color:#fff}
+#viewer.show{display:flex}
+#viewer .vh{display:flex;align-items:center;gap:10px;padding:calc(12px + var(--safe-t)) 14px 10px}
+#viewer .vh b{flex:1;font-size:15px;line-height:1.3}
+#viewer .vh button{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);font-size:18px;flex:none}
+#viewer .vi{flex:1;display:flex;align-items:center;justify-content:center;padding:0 8px;min-height:0}
+#viewer .vi img{max-width:100%;max-height:100%;border-radius:12px}
+#viewer .vf{display:flex;gap:8px;align-items:center;padding:12px 14px calc(14px + var(--safe-b));font-size:12px;opacity:.9}
+#viewer .vf span{flex:1}
+#viewer .vf a,#viewer .vf button.vb{font-size:12px;font-weight:800;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff}
+/* 첫 로딩 화면 — 날씨를 받기 전엔 지도 위 버튼·배지·패널을 모두 가림 */
+#loader{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:linear-gradient(180deg,#0f4c81 0%,#1f8fb8 70%,#eef3f4 100%);color:#fff;transition:opacity .4s ease}
+#loader img{width:76px;height:76px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#loader .spin{width:34px;height:34px;border-radius:50%;border:3.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+#loader p{font-size:14px;font-weight:700;letter-spacing:.2px}
+#loader.out{opacity:0;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.booting #dock,body.booting #banner,body.booting .leaflet-marker-pane,body.booting .leaflet-control-container{visibility:hidden}
+#dock{animation:fade .35s ease}
 .skel{background:linear-gradient(90deg,#e7ecee 25%,#f3f6f7 50%,#e7ecee 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
 @keyframes sk{to{background-position:-200% 0}}
 </style>
 </head>
-<body>
+<body class="booting">
+
+<div id="loader" role="status" aria-live="polite">
+  <img src="./icon-192.png" alt="">
+  <div class="spin" aria-hidden="true"></div>
+  <p id="loaderTxt">날씨 정보를 불러오는 중...</p>
+</div>
 
 <header>
-  <div class="logo" aria-hidden="true">
-    <svg viewBox="0 0 64 64" width="34" height="34"><rect width="64" height="64" rx="14" fill="#1b1d21"/><path d="M8 44 L26 20 L34 30 L40 24 L56 44 Z" fill="#fff"/><path d="M0 46 Q16 40 32 46 T64 46 V64 H0Z" fill="#1f8fb8"/><circle cx="48" cy="15" r="7" fill="#ff8a1f"/></svg>
-  </div>
+  <img class="logo" src="./icon-192.png" alt="" width="34" height="34">
   <div class="titles">
     <h1 data-i="appTitle">Jeju Live Weather</h1>
     <p data-i="appSub">제주 5권역 날씨·CCTV</p>
@@ -327,7 +339,12 @@ header{
   <div class="sh-body" id="shBody"></div>
 </section>
 
-<script src="/v.js" data-v="v2" defer></script>
+<div id="viewer" role="dialog" aria-modal="true">
+  <div class="vh"><b id="vTitle"></b><button id="vClose" aria-label="close">✕</button></div>
+  <div class="vi"><img id="vImg" alt=""></div>
+  <div class="vf"><span id="vAgo"></span><button class="vb" id="vRefresh"></button><a id="vLink" target="_blank" rel="noopener"></a></div>
+</div>
+<script src="/v.js" data-v="v3" defer></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -411,13 +428,14 @@ var PLACE_ICON = {
 var I18N = {
 ko:{
   appTitle:"Jeju Live Weather", appSub:"제주 5권역 실시간 날씨·CCTV",
-  refresh:"새로고침", loading:"날씨 불러오는 중…", updated:"업데이트", cached:"(저장된 정보)",
+  refresh:"새로고침", loading:"날씨 불러오는 중…", boot:"날씨 정보를 불러오는 중...", updated:"업데이트", cached:"(저장된 정보)",
   errMsg:"날씨 정보를 잠시 불러오지 못했어요. 지도와 CCTV 링크는 그대로 쓸 수 있어요.", retry:"다시 시도",
   mapFail:"지도를 불러오지 못했어요. 아래 권역 버튼을 눌러 날씨와 CCTV를 확인하세요.",
   now:"현재 날씨", feels:"체감", wind:"풍속", hum:"습도", precip:"강수",
   next6:"앞으로 6시간", guide:"오늘의 제주 체감 가이드", cctv:"실시간 CCTV",
   official:"공식 CCTV", ytLive:"라이브 검색",
   cctvNote:"영상은 각 기관·채널 사이트에서 새 창으로 열려요. 유튜브 라이브가 꺼져 있으면 '공식 CCTV'(제주 교통정보센터·한라산국립공원 등)를 이용해 주세요.",
+  liveNow:"지금 이 화면", liveNote:"몇 분마다 새로 찍히는 공개 웹캠 화면이에요. 누르면 크게 보여요.", ago:function(m){return m<1?"방금":m<60?m+"분 전":Math.round(m/60)+"시간 전";}, live:"실시간", openWindy:"타임랩스 보기", refreshImg:"새로 보기",
   hubTitle:"공식 허브", hubIts:"제주 교통정보센터", hubKma:"기상청 날씨누리", hubVisit:"비짓제주",
   traffic:"교통·통제 상태", open:"확인하기",
   recSun:"맑을 때 가기 좋은 곳", recRain:"비·바람 피하는 실내 추천", recOutdoor:"야외", recIndoor:"실내", map:"지도",
@@ -466,13 +484,14 @@ ko:{
 },
 en:{
   appTitle:"Jeju Live Weather", appSub:"5-Zone Live Weather · CCTV",
-  refresh:"Refresh", loading:"Loading weather…", updated:"Updated", cached:"(saved data)",
+  refresh:"Refresh", loading:"Loading weather…", boot:"Loading weather...", updated:"Updated", cached:"(saved data)",
   errMsg:"Couldn't load weather right now. The map and CCTV links still work.", retry:"Retry",
   mapFail:"The map couldn't load. Tap a zone below to see weather and CCTV.",
   now:"Current weather", feels:"Feels", wind:"Wind", hum:"Humidity", precip:"Rain",
   next6:"Next 6 hours", guide:"Jeju comfort guide", cctv:"Live CCTV",
   official:"Official cam", ytLive:"Live search",
   cctvNote:"Videos open in a new tab on each provider's site. If a YouTube live stream is offline, use the official cams (Jeju Traffic Center, Hallasan National Park).",
+  liveNow:"Right now", liveNote:"Public webcams that refresh every few minutes. Tap to enlarge.", ago:function(m){return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago";}, live:"LIVE", openWindy:"Timelapse", refreshImg:"Refresh",
   hubTitle:"Official hubs", hubIts:"Jeju Traffic Center", hubKma:"Korea Met. Admin.", hubVisit:"Visit Jeju",
   traffic:"Transport & closures", open:"Check",
   recSun:"Great spots for clear skies", recRain:"Indoor picks for rain & wind", recOutdoor:"Outdoor", recIndoor:"Indoor", map:"Map",
@@ -521,13 +540,14 @@ en:{
 },
 ja:{
   appTitle:"Jeju Live Weather", appSub:"済州5エリア リアルタイム天気・CCTV",
-  refresh:"更新", loading:"天気を読み込み中…", updated:"更新", cached:"(保存データ)",
+  refresh:"更新", loading:"天気を読み込み中…", boot:"天気情報を読み込み中...", updated:"更新", cached:"(保存データ)",
   errMsg:"天気情報を取得できませんでした。地図とCCTVリンクはそのまま使えます。", retry:"再試行",
   mapFail:"地図を読み込めませんでした。下のエリアをタップして天気とCCTVを確認してください。",
   now:"現在の天気", feels:"体感", wind:"風速", hum:"湿度", precip:"降水",
   next6:"今後6時間", guide:"済州 体感ガイド", cctv:"ライブCCTV",
   official:"公式カメラ", ytLive:"ライブ検索",
   cctvNote:"映像は各機関・チャンネルのサイトが新しいタブで開きます。YouTubeライブが停止中の場合は公式カメラ（済州交通情報センター・漢拏山国立公園など）をご利用ください。",
+  liveNow:"いまの様子", liveNote:"数分ごとに更新される公開ウェブカメラです。タップで拡大。", ago:function(m){return m<1?"たった今":m<60?m+"分前":Math.round(m/60)+"時間前";}, live:"ライブ", openWindy:"タイムラプス", refreshImg:"更新",
   hubTitle:"公式リンク", hubIts:"済州交通情報センター", hubKma:"韓国気象庁", hubVisit:"Visit Jeju",
   traffic:"交通・規制状況", open:"確認",
   recSun:"晴れの日のおすすめ", recRain:"雨・風の日の屋内スポット", recOutdoor:"屋外", recIndoor:"屋内", map:"地図",
@@ -576,13 +596,14 @@ ja:{
 },
 zh:{
   appTitle:"Jeju Live Weather", appSub:"济州5大区域 实时天气·监控",
-  refresh:"刷新", loading:"正在加载天气…", updated:"更新", cached:"(缓存数据)",
+  refresh:"刷新", loading:"正在加载天气…", boot:"正在加载天气信息...", updated:"更新", cached:"(缓存数据)",
   errMsg:"暂时无法获取天气信息。地图和监控链接仍可使用。", retry:"重试",
   mapFail:"地图加载失败。请点击下方区域查看天气和监控。",
   now:"当前天气", feels:"体感", wind:"风速", hum:"湿度", precip:"降水",
   next6:"未来6小时", guide:"济州体感指南", cctv:"实时监控",
   official:"官方监控", ytLive:"直播搜索",
   cctvNote:"视频将在各机构/频道网站的新标签页中打开。若YouTube直播已关闭，请使用官方监控（济州交通信息中心、汉拿山国立公园等）。",
+  liveNow:"此刻画面", liveNote:"每隔几分钟更新的公开摄像头画面，点击可放大。", ago:function(m){return m<1?"刚刚":m<60?m+"分钟前":Math.round(m/60)+"小时前";}, live:"实时", openWindy:"延时回放", refreshImg:"刷新",
   hubTitle:"官方入口", hubIts:"济州交通信息中心", hubKma:"韩国气象厅", hubVisit:"Visit Jeju",
   traffic:"交通·管制状态", open:"查看",
   recSun:"晴天推荐去处", recRain:"雨天·大风室内推荐", recOutdoor:"户外", recIndoor:"室内", map:"地图",
@@ -700,7 +721,7 @@ function fetchWeather(){
       if(c && c.d && Date.now()-c.t < 6*3600*1000){ state.data=c.d; state.cachedAt=c.t; state.fromCache=true; state.failed=false; }
       else { state.failed = true; }
     })
-    .then(renderAll);
+    .then(function(){ renderAll(); finishBoot(); });
 }
 function parseOne(j){
   var c = j.current||{}, h = j.hourly||{};
@@ -726,10 +747,20 @@ function applyStaticI18n(){
   document.querySelectorAll("[data-i]").forEach(function(el){ var k=el.getAttribute("data-i"); if(t[k]) el.textContent=t[k]; });
   document.querySelectorAll("#langBar button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-l")===state.lang); });
   document.getElementById("mapFbTxt").textContent = t.mapFail;
+  var lt = document.getElementById("loaderTxt"); if(lt) lt.textContent = t.boot;
   document.title = t.appTitle+" · "+t.appSub;
 }
 
 function setUpdated(txt){ document.getElementById("updated").textContent = txt; }
+
+/* 첫 날씨 응답(성공·실패 모두) 뒤 로딩 화면을 걷어냄 */
+function finishBoot(){
+  if(!document.body.classList.contains("booting")) return;
+  document.body.classList.remove("booting");
+  var l = document.getElementById("loader"); if(!l) return;
+  l.classList.add("out"); setTimeout(function(){ if(l.parentNode) l.parentNode.removeChild(l); }, 450);
+  if(map) map.invalidateSize();
+}
 
 function renderAll(){
   applyStaticI18n();
@@ -858,6 +889,68 @@ function placesHTML(id, d){
   return '<div class="card"><h3>📍 '+title+'</h3><div class="places">'+items+'</div></div>';
 }
 
+/* =========================================================
+   실시간 공개 웹캠 (Windy Webcams API) — 제주 반경 안 웹캠을 권역별로 묶어 앱 안에서 바로 보기
+   ========================================================= */
+var WINDY_KEY = "SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5";
+var LIVE = { list:[], at:0, busy:false, cur:null, timer:null };
+function nearestRegion(lat, lon){
+  var best=null, bd=1e9;
+  REGIONS.forEach(function(r){ var d=Math.pow(r.lat-lat,2)+Math.pow((r.lon-lon)*0.84,2); if(d<bd){bd=d;best=r.id;} });
+  return best;
+}
+function windyConv(w){
+  var im=(w.images&&w.images.current)||{}, loc=w.location||{};
+  var upd = w.lastUpdatedOn ? Date.parse(w.lastUpdatedOn) : null;
+  return { id:w.webcamId, title:w.title||"", img:im.preview||im.thumbnail||"", thumb:im.thumbnail||im.preview||"",
+    lat:loc.latitude, lon:loc.longitude, upd:upd, detail:(w.urls&&w.urls.detail)||("https://www.windy.com/webcams/"+w.webcamId),
+    region: (typeof loc.latitude==="number") ? nearestRegion(loc.latitude, loc.longitude) : null };
+}
+function fetchLive(){
+  if(!WINDY_KEY || LIVE.busy || (LIVE.at && Date.now()-LIVE.at < 9*60*1000)) return;
+  LIVE.busy = true;
+  var q = "nearby=33.38,126.55,50&limit=50&include=images,location,urls&lang="+(state.lang==="zh"?"zh":state.lang);
+  fetch("https://api.windy.com/webcams/api/v3/webcams?"+q, {headers:{"x-windy-api-key":WINDY_KEY}})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      LIVE.list = (j.webcams||[]).filter(function(w){return w.status!=="inactive";}).map(windyConv).filter(function(c){return c.img && c.region;});
+      LIVE.at = Date.now();
+      if(state.selected) renderSheet(state.selected);
+    })
+    .catch(function(){})
+    .then(function(){ LIVE.busy=false; });
+}
+function liveHTML(id){
+  var t=T(), cams=LIVE.list.filter(function(c){return c.region===id;}).slice(0,8);
+  if(!cams.length) return "";
+  return '<div class="live-strip">'+cams.map(function(c){
+    var ago = c.upd ? t.ago(Math.max(0,Math.round((Date.now()-c.upd)/60000))) : "";
+    return '<button class="lc" data-live="'+c.id+'"><span class="live">● '+esc(t.live)+'</span><img loading="lazy" src="'+esc(c.thumb)+'" alt="">'+
+      '<span class="lt">'+esc(c.title)+'<span class="la">'+esc(ago)+'</span></span></button>';
+  }).join("")+'</div><p class="note" style="margin:0 0 12px">'+esc(t.liveNote)+'</p>';
+}
+function openLive(camId){
+  var c = LIVE.list.filter(function(x){return String(x.id)===String(camId);})[0]; if(!c) return;
+  var t=T(); LIVE.cur=c;
+  document.getElementById("vTitle").textContent=c.title;
+  document.getElementById("vImg").src=c.img;
+  document.getElementById("vAgo").textContent = c.upd ? t.ago(Math.max(0,Math.round((Date.now()-c.upd)/60000))) : "";
+  document.getElementById("vRefresh").textContent="↻ "+t.refreshImg;
+  var a=document.getElementById("vLink"); a.href=c.detail; a.textContent=t.openWindy+" ↗";
+  document.getElementById("viewer").classList.add("show");
+  clearInterval(LIVE.timer); LIVE.timer=setInterval(refreshLive, 60*1000);
+}
+function refreshLive(){
+  var c=LIVE.cur; if(!c) return;
+  fetch("https://api.windy.com/webcams/api/v3/webcams/"+c.id+"?include=images", {headers:{"x-windy-api-key":WINDY_KEY}})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(w){
+      var im=(w.images&&w.images.current)||{}; if(im.preview) c.img=im.preview; if(w.lastUpdatedOn) c.upd=Date.parse(w.lastUpdatedOn);
+      if(LIVE.cur===c){ document.getElementById("vImg").src=c.img; document.getElementById("vAgo").textContent = c.upd ? T().ago(Math.max(0,Math.round((Date.now()-c.upd)/60000))) : ""; }
+    }).catch(function(){});
+}
+function closeLive(){ LIVE.cur=null; clearInterval(LIVE.timer); document.getElementById("viewer").classList.remove("show"); }
+
 function camsHTML(id){
   var t=T();
   var cards = CAMS[id].map(function(c){
@@ -871,7 +964,7 @@ function camsHTML(id){
     '<a href="'+LINKS.kma+'" target="_blank" rel="noopener">🛰️ '+esc(t.hubKma)+'</a>'+
     (id==="halla"?'<a href="'+LINKS.hallaNP+'" target="_blank" rel="noopener">⛰️ '+esc(t.regions.halla)+'</a>':'')+
     '<a href="'+LINKS.visit+'" target="_blank" rel="noopener">🍊 '+esc(t.hubVisit)+'</a></div>';
-  return '<div class="card"><h3>📹 '+esc(t.cctv)+'</h3><div class="cams">'+cards+'</div>'+
+  return '<div class="card"><h3>📹 '+esc(t.cctv)+'</h3>'+liveHTML(id)+'<div class="cams">'+cards+'</div>'+
     '<p class="note">'+esc(t.cctvNote)+'</p>'+hub+'</div>';
 }
 
@@ -916,6 +1009,7 @@ function renderSheet(id){
   html += placesHTML(id, d);
 
   document.getElementById("shBody").innerHTML = html;
+  document.querySelectorAll("#shBody [data-live]").forEach(function(b){ b.onclick=function(){ openLive(b.getAttribute("data-live")); }; });
 }
 
 /* ----- 시트 열기/닫기 ----- */
@@ -984,24 +1078,21 @@ function init(){
   document.getElementById("shClose").onclick = closeSheet;
   document.getElementById("scrim").onclick = closeSheet;
   document.getElementById("grab").onclick = closeSheet;
-  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeSheet(); });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ if(LIVE.cur) closeLive(); else closeSheet(); } });
 
   /* 아래로 스와이프해서 닫기 */
   var sy = null, sheet = document.getElementById("sheet"), body = document.getElementById("shBody");
   sheet.addEventListener("touchstart", function(e){ sy = (body.scrollTop<=0 || !body.contains(e.target)) ? e.touches[0].clientY : null; }, {passive:true});
   sheet.addEventListener("touchend", function(e){ if(sy!==null && e.changedTouches[0].clientY - sy > 90) closeSheet(); sy=null; }, {passive:true});
 
-  /* 아이폰 홈 화면 아이콘(PNG) 생성 */
-  try{
-    var cv = document.createElement("canvas"); cv.width = cv.height = 180;
-    var x = cv.getContext("2d"), img = new Image();
-    img.onload = function(){ x.drawImage(img,0,0,180,180); var l=document.createElement("link"); l.rel="apple-touch-icon"; l.href=cv.toDataURL("image/png"); document.head.appendChild(l); };
-    img.src = document.querySelector("link[rel=icon]").href;
-  }catch(e){}
 
   fetchWeather();
+  setTimeout(finishBoot, 12000);
+  fetchLive();
+  document.getElementById("vClose").onclick = closeLive;
+  document.getElementById("vRefresh").onclick = refreshLive;
   /* 10분마다 자동 갱신 (화면이 보일 때만) */
-  setInterval(function(){ if(!document.hidden) fetchWeather(); }, 10*60*1000);
+  setInterval(function(){ if(!document.hidden){ fetchWeather(); fetchLive(); } }, 10*60*1000);
   document.addEventListener("visibilitychange", function(){
     if(!document.hidden && state.cachedAt && Date.now()-state.cachedAt > 10*60*1000) fetchWeather();
   });
