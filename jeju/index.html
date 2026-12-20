@@ -83,7 +83,7 @@ a{color:inherit;text-decoration:none}
 
 /* ===== 헤더 ===== */
 header{
-  position:fixed;top:0;left:0;right:0;z-index:1000;
+  position:fixed;top:0;left:0;right:0;z-index:1300;
   padding:calc(10px + var(--safe-t)) 12px 10px;
   display:flex;align-items:center;gap:10px;
   background:linear-gradient(180deg,rgba(42,45,51,.96),rgba(42,45,51,.88));
@@ -117,7 +117,7 @@ header{
 /* ===== 지도 ===== */
 #map{position:fixed;inset:0;z-index:1;background:#cfe3ea}
 .leaflet-control-attribution{font-size:9px!important}
-.leaflet-top{top:calc(60px + var(--safe-t))}
+.leaflet-bottom.leaflet-right{bottom:120px}
 #mapFallback{
   position:fixed;inset:0;z-index:2;display:none;align-items:center;justify-content:center;
   padding:120px 24px 200px;text-align:center;color:var(--stone);font-size:14px;
@@ -129,7 +129,7 @@ header{
 .badge{
   position:relative;transform:translate(-50%,-100%);
   display:inline-flex;flex-direction:column;align-items:center;
-  min-width:86px;padding:6px 10px 7px;border-radius:14px;
+  min-width:70px;padding:3px 8px 4px;border-radius:12px;
   background:#fff;box-shadow:0 6px 18px rgba(20,30,40,.25);
   border:2px solid var(--basalt);white-space:nowrap;cursor:pointer;
   transition:transform .15s ease;
@@ -139,11 +139,11 @@ header{
   content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);
   border:8px solid transparent;border-top-color:var(--basalt);border-bottom:0;
 }
-.badge .z{font-size:11px;font-weight:800;color:var(--stone);line-height:1.1}
-.badge .row{display:flex;align-items:center;gap:4px;line-height:1.05}
-.badge .ic{font-size:20px}
-.badge .t{font-size:24px;color:var(--basalt)}
-.badge .w{font-size:11px;font-weight:800;color:var(--sea);margin-top:1px}
+.badge .row{display:flex;align-items:center;gap:3px;line-height:1}
+.badge .ic{font-size:17px}
+.badge .t{font-size:21px;color:var(--basalt)}
+.badge .z{font-size:10.5px;font-weight:800;color:var(--stone);line-height:1.15}
+.badge .w{font-size:10.5px;font-weight:800;color:var(--sea)}
 .badge.windy{border-color:var(--warn)}.badge.windy::after{border-top-color:var(--warn)}
 .badge.windy .w{color:var(--warn)}
 .badge.rainy{border-color:var(--rain)}.badge.rainy::after{border-top-color:var(--rain)}
@@ -341,7 +341,7 @@ var REGIONS = [
   { id:"east",  lat:33.4581, lon:126.9425, ico:"🌅" },
   { id:"south", lat:33.2541, lon:126.5601, ico:"🌊" },
   { id:"west",  lat:33.3941, lon:126.2397, ico:"🌬️" },
-  { id:"halla", lat:33.3617, lon:126.5292, ico:"⛰️" }
+  { id:"halla", lat:33.3617, lon:126.5292, mlat:33.385, ico:"⛰️" }
 ];
 
 /* 공식 링크 허브 */
@@ -439,7 +439,7 @@ ko:{
     hot:"더워요! 물·선크림·모자를 챙기세요.",
     halla:"한라산은 평지보다 훨씬 춥고 바람이 세요. 방한·방풍 장비를 갖추세요."
   },
-  banner:function(clear,rainy){return "지금 "+rainy+"엔 비가 오지만, "+clear+"은(는) 맑아요!";},
+  banner:function(clear,rainy){return "지금 "+rainy+"엔 비가 오지만, "+clear+josa(clear)+" 맑아요!";},
   bannerGo:"보러 가기",
   tr:{
     airport:["제주공항 운항 정보","출발·도착 지연·결항 실시간 확인"],
@@ -640,6 +640,12 @@ var map = null, markers = {};
 function store(key, val){ try{ if(val===undefined) return localStorage.getItem(key); localStorage.setItem(key, val); }catch(e){ return null; } }
 function T(){ return I18N[state.lang]; }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+/* 받침 여부로 은/는 고르기 (괄호는 건너뜀) */
+function josa(word){
+  var w = String(word).replace(/[)\]\s]+$/,""), c = w.charCodeAt(w.length-1);
+  if(c<0xAC00||c>0xD7A3) return "은(는)";
+  return ((c-0xAC00)%28)?"은":"는";
+}
 function rName(id){ return T().regions[id]; }
 function rFull(id){ return T().regions[id]+" · "+T().areas[id]; }
 
@@ -740,9 +746,8 @@ function renderAll(){
 function badgeHTML(r){
   var d = state.data[r.id], w = wmo(d?d.code:null, d?d.day:1);
   var cls = "badge"+(r.id==="halla"?" halla":"")+(d&&d.wind>=7?" windy":"")+(isWet(d)?" rainy":"")+(state.selected===r.id?" sel":"");
-  return '<div class="'+cls+'"><span class="z">'+esc(rName(r.id))+'</span>'+
-    '<span class="row"><span class="ic">'+w.i+'</span><span class="t num">'+fmtT(d&&d.temp)+'°</span></span>'+
-    '<span class="w">💨 '+fmtW(d&&d.wind)+' m/s</span></div>';
+  return '<div class="'+cls+'"><span class="row"><span class="ic">'+w.i+'</span><span class="t num">'+fmtT(d&&d.temp)+'°</span></span>'+
+    '<span class="z">'+esc(rName(r.id))+' · <span class="w">💨'+fmtW(d&&d.wind)+'</span></span></div>';
 }
 
 function renderMarkers(){
@@ -751,7 +756,7 @@ function renderMarkers(){
     var icon = L.divIcon({ className:"zone-pin", html:badgeHTML(r), iconSize:[0,0], iconAnchor:[0,0] });
     if(markers[r.id]) markers[r.id].setIcon(icon);
     else {
-      markers[r.id] = L.marker([r.lat, r.lon], {icon:icon, keyboard:true, riseOnHover:true}).addTo(map)
+      markers[r.id] = L.marker([r.mlat||r.lat, r.lon], {icon:icon, keyboard:true, riseOnHover:true}).addTo(map)
         .on("click", function(){ openSheet(r.id); });
     }
     markers[r.id].setZIndexOffset(state.selected===r.id?1000:0);
@@ -782,7 +787,7 @@ function renderBanner(){
   }
   if(state.bannerDismissed){ b.classList.remove("show"); return; }
   var coast = REGIONS.filter(function(r){return r.id!=="halla";});
-  var wet = REGIONS.filter(function(r){ return isWet(state.data[r.id]); });
+  var wet = coast.filter(function(r){ return isWet(state.data[r.id]); });
   var clear = coast.filter(function(r){ return isClear(state.data[r.id]); })
     .sort(function(a,b){ return (state.data[a.id].wind||0)-(state.data[b.id].wind||0); });
   if(wet.length && clear.length){
@@ -941,15 +946,23 @@ function closeSheet(){
    ========================================================= */
 function initMap(){
   if(typeof L === "undefined"){ document.getElementById("mapFallback").style.display="flex"; return; }
-  map = L.map("map", { zoomControl:false, attributionControl:true, minZoom:8, maxZoom:17, tap:true })
+  map = L.map("map", { zoomControl:false, attributionControl:true, minZoom:8, maxZoom:17, zoomSnap:0.1 })
         .setView([33.3617, 126.5292], 10);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Weather: <a href="https://open-meteo.com/">Open-Meteo</a>'
   }).addTo(map);
-  L.control.zoom({ position:"topright" }).addTo(map);
-  map.setMaxBounds([[32.9,125.8],[33.9,127.3]]);
-  if(window.innerWidth<480) map.setZoom(9.4);
+  if(window.innerWidth>=760) L.control.zoom({ position:"bottomright" }).addTo(map);
+  map.setMaxBounds([[32.7,125.6],[34.1,127.5]]);
+  fitJeju();
+  window.addEventListener("resize", function(){ if(!state.selected) fitJeju(); });
   map.on("click", function(){ if(state.selected) closeSheet(); });
+}
+
+/* 5개 권역 배지가 화면 안에 모두 들어오게 맞춤 (배지는 좌표 위쪽으로 그려지므로 위 여백을 넉넉히) */
+function fitJeju(){
+  if(!map) return;
+  var b = L.latLngBounds(REGIONS.map(function(r){return [r.lat, r.lon];}));
+  map.fitBounds(b, { paddingTopLeft:[44, 130], paddingBottomRight:[44, 150], maxZoom:10 });
 }
 
 function init(){
