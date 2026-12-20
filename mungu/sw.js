@@ -1,5 +1,5 @@
 /* 1초문구 오프라인 작동용 — 고칠 때마다 CACHE 숫자를 올리세요 */
-const CACHE = 'mungu-v6';
+const CACHE = 'mungu-v7';
 const CORE = ['./', 'index.html', 'manifest.json?v=3', 'icon-192.png?v=3', 'icon-512.png?v=3',
   'icon-maskable-512.png?v=3', 'apple-touch-icon.png?v=5', 'logo.png?v=5', '/v.js'];
 
