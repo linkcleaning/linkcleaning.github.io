@@ -155,7 +155,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기">✕</button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v19</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v20</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -325,9 +325,10 @@ function norm(p){
     gender:p.gender==='F'?'F':'M',spouses:Array.isArray(p.spouses)?p.spouses.map(String):(p.spouses?String(p.spouses).split(/[,，、]/).map(s=>s.trim()).filter(Boolean):[]),
     memo:String(p.memo||''),order:parseInt(p.order)||0,parentId:cleanId(p.parentId),isMyDirectLine:!!p.isMyDirectLine,hangryeol:String(p.hangryeol||''),gil:String(p.gil||''),photo:String(p.photo||''),birthCal:p.birthCal==='음'?'음':(p.birthCal==='양'?'양':''),gilCal:p.gilCal==='양'?'양':(p.gilCal==='음'?'음':''),grave:String(p.grave||'')};
 }
+let firstRun=false;
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)); if(d&&Array.isArray(d.people)&&d.people.length){S={people:d.people.map(norm),meId:cleanId(d.meId),updated:d.updated};fillFromSample();return;}}catch(e){}
-  useSample();
+  firstRun=true;useSample();
 }
 function fillFromSample(){SAMPLE.forEach(sp=>{const p=S.people.find(x=>x.id===sp.id);if(!p){S.people.push(norm(sp));return;}['birthYear','hanja','courtesyName','memo','hangryeol','gil','grave'].forEach(k=>{if(!p[k]&&sp[k])p[k]=sp[k]});if(!p.spouses.length&&sp.spouses&&sp.spouses.length)p.spouses=sp.spouses.slice();if(!p.order&&sp.order)p.order=sp.order;});}
 function useSample(){S={people:SAMPLE.map(p=>norm(p)),meId:'g35',updated:null};recomputeDirect();save(true);}
@@ -840,7 +841,7 @@ treeMode=pref.tm?(pref.tm==='v'?'v':'h'):(innerWidth<640?'v':'h');
 scope=['all','8','10'].includes(pref.sc)?pref.sc:'8';
 renderAll();
 scrollToMe(false);
-if(!pref.picked)setTimeout(()=>pickMeModal(true),500);
+if(firstRun&&!pref.picked)setTimeout(()=>pickMeModal(true),500); // 처음 한 번만
 setupPWA();
 updBk();
 </script>
