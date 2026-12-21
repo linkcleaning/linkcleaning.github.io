@@ -4,6 +4,7 @@
 ## 순서 — 위에서부터, 1~4가 끝나기 전에는 5를 하지 않는다
 1. ~~이케이클린 블로그 초안~~ — 12/17부터 06:41 ☁️ 블로그 초안 근무가 1편씩 쓴다. 대신 **🤝 AI 친구 점검 덧붙이기**(PC 브라우저): aiCheck 가 skip 이거나 verdict 없는 글(링크클린·이케이클린 draft-queue — 서랍 글 포함, 살림 homepan) 전부를 **CHANNELS.md '🤝 블로그 발행 승인 = 세 AI 다수결'(12/21)** 대로 — 제목·키워드 투표(동점이면 제미나이 안) → 본문 제미나이 1번(민감 현장만 챗GPT 1번 더) → bossOk. status "hold" 글은 건드리지 않는다. 이미 임시저장된 글은 본문 대신 fix-notes 에 남기고 OK 판정만 받는다.
 0. **SNS 초안 먼저**: sns-drafts.json pending → AI 친구 2명 검수(CHANNELS.md 「🗂」 12/20) → 둘 다 OK·approved 게시.
+0-1. **✅ 결재함 처리(12/21 대표님 "결재함 탭")**: PC 크롬 새 탭에서 https://linkclean-promo.han0829.workers.dev/api/hub/decide 를 읽는다(비밀번호 없이 GET). done:false 인 것만, id 로 구분해 처리: `blog-<글id>` ok → draft-queue 그 글 publish:true · status "pending" · approval.bossOk {by:"대표님(결재함)", at} / hold → status "hold". `day-<날짜>-<번호>`·`meet-…` ok → 그 제목대로 처리(대표님이 "그 번호 해줘"라고 하신 것과 같음), hold → 하지 않고 그대로 둠. `photo-…` → 처리할 것 없음(대표님이 데스크톱 앱에서 재승인함). 플레이스 소식은 결재함 [승인] 때 허브 placeok 로 바로 가므로 여기서 할 일 없음. 처리한 것마다 같은 주소에 POST {"id":…,"done":true,"note":"한 일 한 줄"} (헤더 X-Hub-Pin: {허브 비밀번호}) — 같은 일을 두 번 하지 않게.
 2. **플레이스 소식 — 초안만**: 4곳 중 오늘 차례, 사진 1장 이상(없으면 표지 카드), PLACES.md. place-news.json 에 approval.publish:false 로 넣고 sns-drafts.json 에 초안(channel place, ref). 대표님 승인 시 publish:true. status.place "초안 S번호".
 3. **답글**(우리 글에 달린 댓글 답글은 지금처럼 — 개편 대상 아님): 스레드 내 글 댓글 답글(옛 작업 R), 리뷰 답글 초안(옛 작업 H). status.replies·reviews.
 4. ~~청소팁 카드~~ — 12/31까지 멈춤(대표님 12/14 "일일 작업 10건 이내"). (옛: **청소팁 카드**(옛 작업 C, 화·금 저녁 6곳 홍보용): 실제 집 재료·업체만 아는 포인트 1개 이상(TIP_BANK.md). status.tipcard.

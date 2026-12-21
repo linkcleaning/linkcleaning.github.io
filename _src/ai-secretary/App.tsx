@@ -46,13 +46,14 @@ import {
   Download,
   TrendingUp,
   ArrowLeft,
+  ClipboardCheck,
   type LucideIcon,
 } from 'lucide-react';
 
 /* =========================================================
  *  타입 정의
  * ========================================================= */
-type Tab = 'brief' | 'routine' | 'sales' | 'keyword' | 'memo' | 'siri' | 'health';
+type Tab = 'brief' | 'approve' | 'routine' | 'sales' | 'keyword' | 'memo' | 'siri' | 'health';
 type CityKey = 'jeju' | 'seogwipo';
 type PlaceKey = CityKey | 'here'; // here = 휴대폰 현재 위치
 interface HerePos {
@@ -1384,9 +1385,10 @@ function BriefingTab(props: {
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {top}
-      {/* 날씨 카드 */}
+      {/* 날씨 카드 — 12/21 접어 둠 */}
+      <Section id="sec-weather" label="🌤 현장 날씨">
       <section className={card}>
         <SectionTitle
           icon={Umbrella}
@@ -1468,6 +1470,7 @@ function BriefingTab(props: {
           </>
         )}
       </section>
+      </Section>
 
       {bottom}
     </div>
@@ -3903,7 +3906,7 @@ interface DayReport { date?: string; at?: string; headline?: string; done?: stri
 /* =========================================================
  *  🔔 알림함 · 📣 오늘 나간 홍보 (대표님 11/19: "여기서 모든 정보·회사 홍보·소식 알림을")
  * ========================================================= */
-const goCard = (id: string) => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+const goCard = (id: string) => { try { window.dispatchEvent(new CustomEvent('opensec', { detail: id })); } catch { /* 무시 */ } setTimeout(() => { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
 /* 12/14 대표님: 현장에서 한 손으로 — 원터치 문자 복사 · 네이버 바로가기 · 지난 기록 접기 */
 const QT_KEY = 'sec_quick_texts_v1';
 interface QuickText { id: string; title: string; text: string; alts?: { label: string; text: string }[] }
@@ -4043,11 +4046,53 @@ function ArchiveBox({ today }: { today: string }) {
     </div>
   );
 }
-function Section({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+/* 12/21 대표님 "스크롤이 너무 길고 숨이 막힌다" — 브리핑 칸은 모두 제목 한 줄로 접어 두고, 누르면 펼침 */
+function Section({ id, label, children, right }: { id: string; label: string; children: ReactNode; right?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const h = (e: Event) => { if ((e as CustomEvent).detail === id) setOpen(true); };
+    window.addEventListener('opensec', h);
+    return () => window.removeEventListener('opensec', h);
+  }, [id]);
   return (
-    <div id={id} className="scroll-mt-3 space-y-4">
-      <p className="px-1 pt-2 text-[13px] font-extrabold tracking-tight text-[#6B6E76]">{label}</p>
-      {children}
+    <div id={id} className={'acc scroll-mt-3' + (open ? ' is-open' : '')}>
+      <button className="acc-head" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="acc-t">{label}</span>
+        {right && <span className="acc-r">{right}</span>}
+        <ChevronDown className="acc-chev h-4 w-4" />
+      </button>
+      {open && <div className="acc-body space-y-4">{children}</div>}
+    </div>
+  );
+}
+
+/* 🚨 긴급 한 줄 (12/21): 못 한 일·사진함 연결 끊김만 빨간 한 줄 — 누르면 이유·조치 */
+function UrgentLines({ status, today }: { status: AgentStatus | null; today: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const st = status?.date === today ? status.items || {} : {};
+  const rows = Object.entries(st).filter(([, v]) => v && v.done === false);
+  if (!rows.length) return null;
+  return (
+    <div className="urg">
+      {rows.map(([k, v]) => {
+        const t = /^\[긴급\]/.test(String(v.note || '')) ? String(v.note) : (SEC_LABEL[k] || k) + ' 못 함' + (v.note ? ' · ' + String(v.note) : '');
+        const f = v.fix;
+        return (
+          <div key={k} className="urg-row">
+            <button className="urg-line" onClick={() => setOpen(open === k ? null : k)}>
+              <span className="urg-dot" /> <span className="urg-t">{t}</span> <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
+            </button>
+            {open === k && (
+              <div className="urg-more">
+                {f?.why && <p><b>왜</b> {f.why}</p>}
+                {f?.act && <p><b>비서실</b> {f.act}</p>}
+                {f?.you && f.you !== '없어요.' && <p><b>대표님</b> {f.you}</p>}
+                {!f && v.detail && <p>{Array.isArray(v.detail) ? v.detail.join(' / ') : String(v.detail).slice(0, 200)}</p>}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -4141,14 +4186,14 @@ function InboxCard({ status, bids, grants, dayRep, agent, placeNews, ek, today }
 }) {
   const rows: { icon: string; text: string; sub?: string; go: string; hot?: boolean }[] = [];
   const st = status?.date === today ? status.items || {} : {};
-  Object.entries(st).forEach(([k, v]) => { if (v && v.done === false) rows.push({ icon: '⚠️', text: (SEC_LABEL[k] || k) + ' 못 함', sub: v.note, go: 'sec-work', hot: true }); });
+  void st;
   const naver: string[] = [];
   if (agent?.date === today && agent.blog?.title) naver.push('블로그 초안');
   const pn = placeNews?.items?.[0]; if (pn && pn.date === today) naver.push('플레이스 소식');
   if (ek?.date === today && (ek.blog || ek.place)) naver.push('이케이클린 블로그·소식');
   if (naver.length) rows.push({ icon: '📲', text: '네이버에 올릴 것 ' + naver.length + '개', sub: naver.join(' · '), go: 'sec-naver' });
   const ap = dayRep?.date === today ? dayRep.approvals || [] : [];
-  if (ap.length) rows.push({ icon: '✅', text: '승인하실 것 ' + ap.length + '건', sub: '저녁 보고 알림에 "1번 해줘"로 답장', go: 'sec-top' });
+  void ap;
   const nb = (bids?.items || []).filter((b) => b.new && (!b.deadline || b.deadline >= today));
   if (nb.length) rows.push({ icon: '📋', text: '새 입찰·공고 ' + nb.length + '건', sub: nb[0].title, go: 'sec-money' });
   (grants?.items || []).filter((g) => g.deadline && /^\d{4}-/.test(g.deadline) && g.deadline >= today && daysBetween(today, g.deadline) <= 14).slice(0, 2)
@@ -4380,12 +4425,9 @@ function DayReportCard({ rep, today }: { rep: DayReport | null; today: string })
         </>
       )}
       {(rep.approvals || []).length > 0 && (
-        <div className="mt-3 rounded-2xl bg-white/10 p-3">
-          <p className="text-[11px] font-extrabold text-cw">승인하실 것 — 저녁 보고 알림에 "1번 해줘"라고 답장만</p>
-          <ul className="mt-1 space-y-1 text-[13px] leading-snug">
-            {(rep.approvals || []).map((x, i) => <li key={i}>{i + 1}. {String(x).replace(/^\s*\d+[.)]\s*/, '')}</li>)}
-          </ul>
-        </div>
+        <button onClick={() => window.dispatchEvent(new CustomEvent('gotab', { detail: 'approve' }))} className="mt-3 w-full rounded-2xl bg-white/10 p-3 text-left text-[13px] font-extrabold text-cw">
+          ✅ 승인 요청 {(rep.approvals || []).length}건은 결재함에 있어요 ›
+        </button>
       )}
     </section>
   );
@@ -5928,10 +5970,100 @@ function SettingsModal({
 }
 
 /* =========================================================
+ *  ✅ 결재함 (12/21 대표님 "승인할 것만 한곳에 — 제목 한 줄 + [승인]/[보류], 터치 한 번으로")
+ *  - 플레이스 소식: [승인] = 허브 placeok 승인(다음 날 08:00 어사이드가 올림)
+ *  - 그 밖(서랍 블로그·저녁 보고 승인 요청·회의 확인·사진함 재승인): 허브 /decide 에 기록 → PC 근무가 읽어 처리
+ * ========================================================= */
+type KjItem = { id: string; kind: 'place' | 'blog' | 'day' | 'meet' | 'photo'; tag: string; title: string; place?: 'jeju' | 'seogwipo' | 'ek'; body?: string; photos?: string[]; link?: string };
+type KjDec = { id: string; decision: 'ok' | 'hold'; at?: string; done?: boolean };
+function useKyeol({ today, placeNews, ek, dayRep, status, hubPin, toast }: { today: string; placeNews: PlaceNewsData | null; ek: EkData | null; dayRep: DayReport | null; status: AgentStatus | null; hubPin: string; toast: (m: string) => void }) {
+  const [dec, setDec] = useState<KjDec[]>([]);
+  const [pok, setPok] = useState<PlaceOkItem[]>([]);
+  const [drawer, setDrawer] = useState<{ id: string; title: string }[]>([]);
+  const [meets, setMeets] = useState<MeetingItem[]>([]);
+  const [busy, setBusy] = useState('');
+  const load = useCallback(() => {
+    fetch(`${HUB_BASE}/decide?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => setDec(Array.isArray(j.items) ? j.items : [])).catch(() => {});
+    fetch(`${HUB_BASE}/placeok?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => setPok(Array.isArray(j.items) ? j.items : [])).catch(() => {});
+    fetch('./data/draft-queue.json?' + Date.now()).then((r) => r.json()).then((d) => setDrawer(((d && d.items) || []).filter((x: any) => x && x.status === 'drawer').map((x: any) => ({ id: String(x.id), title: String(x.title || '') })))).catch(() => {});
+    fetchAgentJson<{ items?: MeetingItem[] }>('meetings.json').then((d) => setMeets(d && Array.isArray(d.items) ? d.items.slice(0, 10) : []));
+  }, []);
+  useEffect(() => { load(); const h = () => { if (!document.hidden) load(); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, [load, today]);
+  const items: KjItem[] = [];
+  const recent = (d?: string) => !!d && d <= today && daysBetween(d, today) <= 3;
+  const pn = placeNews?.items?.[0];
+  if (pn && recent(pn.date)) items.push({ id: `pn-${pn.date}-${pn.place || 'jeju'}`, kind: 'place', tag: pn.place === 'seogwipo' ? '플레이스 · 링크클린 서귀포점' : '플레이스 · 링크클린 제주시점', title: pn.title, place: pn.place === 'seogwipo' ? 'seogwipo' : 'jeju', body: pn.body, photos: Array.isArray(pn.photos) ? pn.photos : [] });
+  if (ek?.place && recent(ek.date)) items.push({ id: `ek-${ek.date}`, kind: 'place', tag: '플레이스 · 이케이클린', title: ek.place.title, place: 'ek', body: ek.place.body, photos: [] });
+  const ps = status?.date === today ? status.items?.photobox : undefined;
+  if (ps && ps.done === false) items.push({ id: `photo-${today}`, kind: 'photo', tag: '긴급 · 데스크톱 앱에서', title: '사진함 폴더 재승인 — 다 하셨으면 [승인]' });
+  drawer.forEach((d) => items.push({ id: `blog-${d.id}`, kind: 'blog', tag: '블로그 발행 · 서랍 글', title: d.title, link: './post.html?id=' + encodeURIComponent(d.id) }));
+  if (dayRep?.date === today) (dayRep.approvals || []).forEach((x, i) => items.push({ id: `day-${today}-${i + 1}`, kind: 'day', tag: '저녁 보고 승인 요청', title: String(x).replace(/^\s*\d+[.)]\s*/, '') }));
+  meets.filter((m) => m.date && recent(m.date)).forEach((m) => (m.approvals || []).forEach((a, k) => items.push({ id: `meet-${m.id || m.date}-${k + 1}`, kind: 'meet', tag: '회의 결론 확인 · ' + (m.title || '').slice(0, 18), title: String(a) })));
+  const state = (it: KjItem): 'ok' | 'hold' | 'posted' | '' => {
+    if (it.kind === 'place') { const p = pok.find((x) => x.id === it.id); if (p?.status === 'posted') return 'posted'; if (p?.status === 'approved') return 'ok'; }
+    const d = dec.find((x) => x.id === it.id); return d ? d.decision : '';
+  };
+  const pending = items.filter((it) => !state(it)).length;
+  const post = async (url: string, body: unknown) => {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Hub-Pin': hubPin }, body: JSON.stringify(body) });
+    const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || String(r.status)); return j;
+  };
+  const decide = async (it: KjItem, d: 'ok' | 'hold' | 'undo') => {
+    if (!hubPin) { toast('설정(⚙️)에서 허브 비밀번호를 먼저 넣어 주세요.'); return; }
+    setBusy(it.id);
+    try {
+      if (it.kind === 'place' && d === 'ok') { const j = await post(`${HUB_BASE}/placeok`, { approve: { id: it.id, place: it.place, title: it.title, body: it.body, photos: it.photos || [] } }); setPok(j.items || []); }
+      else if (it.kind === 'place' && d === 'undo' && state(it) === 'ok') { const j = await post(`${HUB_BASE}/placeok`, { cancel: it.id }); setPok(j.items || []); }
+      if (!(it.kind === 'place' && d === 'ok')) { const j = await post(`${HUB_BASE}/decide`, d === 'undo' ? { id: it.id, undo: true } : { id: it.id, kind: it.kind, title: it.title, decision: d }); setDec(j.items || []); }
+      toast(d === 'ok' ? '승인했어요.' : d === 'hold' ? '보류했어요.' : '되돌렸어요.');
+    } catch (e) { toast('보내지 못했어요: ' + String((e as Error).message || e)); } finally { setBusy(''); }
+  };
+  return { items, state, pending, decide, busy, reload: load };
+}
+
+function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
+  const [showDone, setShowDone] = useState(false);
+  const todo = kj.items.filter((it) => !kj.state(it));
+  const done = kj.items.filter((it) => kj.state(it));
+  const lab = (s: string) => (s === 'ok' ? '✅ 승인함' : s === 'posted' ? '✓ 올라감' : '⏸ 보류함');
+  return (
+    <div className="kj">
+      <div className="kj-head">
+        <p className="kj-h1">결재함</p>
+        <p className="kj-h2">{todo.length ? `결재할 것 ${todo.length}건` : '결재할 것이 없어요 👍'}</p>
+      </div>
+      {todo.map((it) => (
+        <div key={it.id} className={'kj-item' + (it.kind === 'photo' ? ' is-hot' : '')}>
+          <p className="kj-tag">{it.tag}</p>
+          <p className="kj-title">{it.title}</p>
+          {it.link && <a href={it.link} className="kj-link">글 미리보기 ›</a>}
+          <div className="kj-btns">
+            <button disabled={kj.busy === it.id} className="kj-ok" onClick={() => kj.decide(it, 'ok')}>{kj.busy === it.id ? '…' : '승인'}</button>
+            <button disabled={kj.busy === it.id} className="kj-hold" onClick={() => kj.decide(it, 'hold')}>보류</button>
+          </div>
+        </div>
+      ))}
+      {done.length > 0 && (
+        <button className="kj-donebtn" onClick={() => setShowDone(!showDone)}>처리한 것 {done.length}건 {showDone ? '접기' : '보기'}</button>
+      )}
+      {showDone && done.map((it) => (
+        <div key={it.id} className="kj-item is-done">
+          <p className="kj-tag">{it.tag} · {lab(kj.state(it))}</p>
+          <p className="kj-title">{it.title}</p>
+          {kj.state(it) !== 'posted' && <button className="kj-undo" disabled={kj.busy === it.id} onClick={() => kj.decide(it, 'undo')}>되돌리기</button>}
+        </div>
+      ))}
+      <p className="kj-foot">승인·보류는 허브에 바로 저장되고, 비서실 PC 근무가 읽어서 처리해요. 플레이스 소식은 다음 날 아침 8시에 어사이드가 올려요.</p>
+    </div>
+  );
+}
+
+/* =========================================================
  *  메인 App
  * ========================================================= */
 const TABS: { key: Tab; label: string; Icon: LucideIcon }[] = [
   { key: 'brief', label: '브리핑', Icon: Newspaper },
+  { key: 'approve', label: '결재함', Icon: ClipboardCheck },
   { key: 'routine', label: '총무부', Icon: Wallet },
   { key: 'sales', label: '고객지원팀', Icon: Phone },
   { key: 'keyword', label: '홍보지원팀', Icon: KeyRound },
@@ -6057,6 +6189,8 @@ export default function App() {
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToastMsg(''), 2400);
   }, []);
+  /* ✅ 결재함 (12/21) */
+  const kj = useKyeol({ today, placeNews, ek: ekData, dayRep, status: agentStatus, hubPin, toast });
 
   /* ---------- 자정 자동 초기화 ---------- */
   useEffect(() => {
@@ -6676,13 +6810,27 @@ export default function App() {
             goTab={setTab}
             top={
               <>
-                <div id="sec-top" className="space-y-4">
-                  <BlogPreviewCard today={today} />
-                  <ApproveTopCard placeNews={placeNews} ek={ekData} today={today} hubPin={hubPin} toast={toast} />
-                  <InboxCard status={agentStatus} bids={bids} grants={grants} dayRep={dayRep} agent={agent} placeNews={placeNews} ek={ekData} today={today} />
-                  <DayReportCard rep={dayRep} today={today} />
-                  <MeetingCard today={today} />
-                </div>
+                <UrgentLines status={agentStatus} today={today} />
+                {kj.pending > 0 && (
+                  <button className="kj-jump" onClick={() => { setTab('approve'); window.scrollTo({ top: 0 }); }}>
+                    <span>✅ 결재할 것 <b>{kj.pending}건</b></span><span>결재함 ›</span>
+                  </button>
+                )}
+                <div id="sec-top" className="space-y-2">
+                  <Section id="sec-inbox" label="🔔 오늘 알림">
+                    <InboxCard status={agentStatus} bids={bids} grants={grants} dayRep={dayRep} agent={agent} placeNews={placeNews} ek={ekData} today={today} />
+                  </Section>
+                  <Section id="sec-blogpv" label="📖 이번 주 블로그 글">
+                    <BlogPreviewCard today={today} />
+                  </Section>
+                  {dayRep?.date === today && (
+                    <Section id="sec-dayrep" label="🌙 비서실장 저녁 보고">
+                      <DayReportCard rep={dayRep} today={today} />
+                    </Section>
+                  )}
+                  <Section id="sec-meet" label="🗣 비서진 회의">
+                    <MeetingCard today={today} />
+                  </Section>
                 <Section id="sec-work" label="📋 오늘 비서실 보고">
                   <AgentCard
                     agent={agent}
@@ -6709,8 +6857,13 @@ export default function App() {
                 <Section id="sec-money" label="📋 입찰·공고">
                   <BidsCard bids={bids} today={today} />
                 </Section>
-                <FlightCard />
-                <ArchiveBox today={today} />
+                <Section id="sec-flight" label="✈️ 항공권 지켜보기">
+                  <FlightCard />
+                </Section>
+                <Section id="sec-archive" label="🗂 보고함·보관함">
+                  <ArchiveBox today={today} />
+                </Section>
+                </div>
               </>
             }
             bottom={null && (
@@ -6727,6 +6880,7 @@ export default function App() {
             )}
           />
         )}
+        {tab === 'approve' && <ApproveTab kj={kj} />}
         {tab === 'routine' && <MoneyTab hub={hub} hasPin={!!hubPin} today={today} onOpenSettings={() => setShowSettings(true)} stats={salesStats} grants={grants} salim={salim} goBrief={() => setTab('brief')} exec={<ExecBrief stats={salesStats} moves={rankMoves} goTab={setTab} deals={deals} setDeals={setDeals} setTarget={(w) => setSettings((p) => ({ ...p, monthlyTarget: w }))} today={today} toast={toast} />} />}
         {tab === 'sales' && <QuickTextsCard toast={toast} />}
         {tab === 'sales' && <CallsTab hub={hub} hasPin={!!hubPin} toast={toast} onOpenSettings={() => setShowSettings(true)} onAddDeal={(c) => {
@@ -6815,7 +6969,7 @@ export default function App() {
 
       {/* 하단 탭바 */}
       <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-[22px] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_14px_rgba(0,0,0,0.06)]">
-        <div className="mx-auto grid max-w-md grid-cols-5">
+        <div className="mx-auto grid max-w-md" style={{ gridTemplateColumns: 'repeat(6, minmax(0, 1fr))' }}>
           {TABS.map(({ key, label, Icon }) => {
             const active = tab === key;
             return (
@@ -6833,6 +6987,11 @@ export default function App() {
                   <Icon className="h-[22px] w-[22px]" />
                 </span>
                 {label}
+                {key === 'approve' && kj.pending > 0 && (
+                  <span className="absolute right-[18%] top-1.5 min-w-[18px] rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-[18px] text-white">
+                    {kj.pending}
+                  </span>
+                )}
                 {key === 'sales' && missedToday > 0 && (
                   <span className="absolute right-[22%] top-2 min-w-[18px] rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-[18px] text-white">
                     {missedToday}
