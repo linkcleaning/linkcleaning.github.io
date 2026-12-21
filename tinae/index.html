@@ -268,6 +268,35 @@
   .sheet-box{max-height:88vh;overflow-y:auto}
   .sheet-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
   .sheet-info a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;background:#F5F6FC;border:1.5px solid #E6E8F4;color:#4B47C9;font-weight:800;font-size:14px;text-decoration:none}
+  .top{gap:8px}
+  .brand{min-width:0;flex:1}
+  .brand-txt{min-width:0}
+  .brand-txt,.brand-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stats{flex:none}
+  .chip.filter{max-width:38vw}
+  .chip.filter span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (max-width:370px){.brand-txt small{display:none}.chip.filter{max-width:34vw}}
+  @media (max-height:800px){
+    .wrap{padding-top:calc(6px + env(safe-area-inset-top))}
+    .top{margin:2px 2px 8px}
+    .level{padding:9px 12px;border-radius:18px;margin-bottom:10px}
+    .badge{width:38px;height:38px;font-size:21px;border-radius:12px}
+    .bar{margin-top:6px;height:7px}
+    .card{padding:16px 16px 18px}
+    .cat-badge{width:44px;height:44px;font-size:23px}
+    .prog{margin-top:9px}
+    .q-zone{margin:12px -16px 14px;padding:12px 16px 16px}
+    .q-zone .q-mark{font-size:32px;margin-bottom:2px}
+    .q-zone .question{font-size:19.5px;padding:12px 14px 13px;line-height:1.45}
+    .opts{gap:8px}
+    .opt{min-height:52px;padding:9px 12px;font-size:16px}
+    .opt .n{width:30px;height:30px;font-size:14px}
+    .dock{padding-top:6px}
+    .dock-share{margin-bottom:7px}
+    .ds{height:40px;font-size:13.5px}
+    .db{height:50px}
+    .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  }
   .sheet-note{margin:10px 4px 0;font-size:12.5px;color:#8B90B5;text-align:center}
   .reveal>div{padding:0 6px;margin:0 -6px}
   .reveal.open>div{padding-bottom:14px}
@@ -1050,7 +1079,7 @@ function renderTabs() {
     return `<button class="tab ${S.tab === t.key ? "on" : ""}" data-tab="${t.key}">${t.label}<em>${n}장</em></button>`;
   }).join("");
   const cur = TABS.find(t => t.key === S.tab) || TABS[0];
-  $("fLabel").textContent = cur.label;
+  $("fLabel").textContent = cur.label.replace(/^[^\s가-힣]+\s/, "");
 }
 function renderLevel(pop) {
   const i = levelOf(S.xp), L = LEVELS[i], N = LEVELS[i + 1];
@@ -1291,6 +1320,6 @@ document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); i
 renderTabs(); renderLevel(); render();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
-<script src="/v.js" data-v="v16" defer></script>
+<script src="/v.js" data-v="v18" defer></script>
 </body>
 </html>
