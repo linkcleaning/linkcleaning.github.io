@@ -2,7 +2,7 @@
 > 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`(짧음)를 읽는다. 방법(게시·첨부·로그인 확인·데이터 형식)이 필요하면 `archive/2026-12-12/shifts/MIDDAY.md` 의 같은 이름 작업 절만 찾아 읽는다. 그 안의 승인·회의·'최우선'·3AI 필수·line.json 문장은 무효.
 
 ## 순서 — 위에서부터, 1~4가 끝나기 전에는 5를 하지 않는다
-1. ~~이케이클린 블로그 초안~~ — 12/17부터 06:41 ☁️ 블로그 초안 근무가 1편씩 쓴다. 대신 **🤝 AI 친구 점검 덧붙이기**(PC 브라우저): aiCheck 가 skip 이거나 verdict 없는 글(링크클린·이케이클린 draft-queue — 서랍 글 포함, 살림 homepan) 전부를 **CHANNELS.md '🤝 블로그 발행 승인 = AI 친구 2명 OK'** 대로 검수한다 — 고칠 곳 반영 → 재질문 → 둘 다 OK 면 bossOk(대표님 12/19 위임). 이미 임시저장된 글은 본문 대신 fix-notes 에 남기고 OK 판정만 받는다.
+1. ~~이케이클린 블로그 초안~~ — 12/17부터 06:41 ☁️ 블로그 초안 근무가 1편씩 쓴다. 대신 **🤝 AI 친구 점검 덧붙이기**(PC 브라우저): aiCheck 가 skip 이거나 verdict 없는 글(링크클린·이케이클린 draft-queue — 서랍 글 포함, 살림 homepan) 전부를 **CHANNELS.md '🤝 블로그 발행 승인 = 세 AI 다수결'(12/21)** 대로 — 제목·키워드 투표(동점이면 제미나이 안) → 본문 제미나이 1번(민감 현장만 챗GPT 1번 더) → bossOk. status "hold" 글은 건드리지 않는다. 이미 임시저장된 글은 본문 대신 fix-notes 에 남기고 OK 판정만 받는다.
 0. **SNS 초안 먼저**: sns-drafts.json pending → AI 친구 2명 검수(CHANNELS.md 「🗂」 12/20) → 둘 다 OK·approved 게시.
 2. **플레이스 소식 — 초안만**: 4곳 중 오늘 차례, 사진 1장 이상(없으면 표지 카드), PLACES.md. place-news.json 에 approval.publish:false 로 넣고 sns-drafts.json 에 초안(channel place, ref). 대표님 승인 시 publish:true. status.place "초안 S번호".
 3. **답글**(우리 글에 달린 댓글 답글은 지금처럼 — 개편 대상 아님): 스레드 내 글 댓글 답글(옛 작업 R), 리뷰 답글 초안(옛 작업 H). status.replies·reviews.

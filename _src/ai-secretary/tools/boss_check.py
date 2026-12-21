@@ -141,8 +141,12 @@ def history_check(x, items, pb):
     E = []
     if x['id'][:10] < '2026-12-22': return E
     blog = x.get('blog') or ''
-    past = sorted([y for y in items if y is not x and (y.get('blog') or '') == blog and y['id'] < x['id']
-                   and y.get('status') in ('published', 'pending', 'saved', 'drawer')], key=lambda y: y['id'])
+    # 12/21 대표님 최종 지시 4번: 비교 대상은 '발행 완료' + '발행 대기(승인됨)' 글만 — 초안·서랍·보류(hold)는 세지 않는다
+    def _counted(y):
+        if y.get('status') == 'published': return True
+        if y.get('status') in ('hold', 'dropped', 'replaced', 'failed', 'drawer'): return False
+        return bool(y.get('status') == 'approved' or ((y.get('approval') or {}).get('bossOk') and y.get('publish')))
+    past = sorted([y for y in items if y is not x and (y.get('blog') or '') == blog and y['id'] < x['id'] and _counted(y)], key=lambda y: y['id'])
     import datetime as _dt
     d0 = _dt.date.fromisoformat(x['id'][:10])
     recent30 = [y for y in past if (d0 - _dt.date.fromisoformat(y['id'][:10])).days <= 30]
@@ -162,7 +166,7 @@ def history_check(x, items, pb):
     h = set(_heads(x.get('body')))
     for y in past[-10:]:
         yh = set(_heads(y.get('body')))
-        if h and yh and len(h & yh) / len(h) > 0.4: E.append(f'소제목이 {y["id"]} 글과 {round(len(h & yh) / len(h) * 100)}% 겹침 — 40% 넘으면 다시(12/21 점검 ②)'); break
+        if h and yh and len(h & yh) / len(h) >= 0.4: E.append(f'소제목이 {y["id"]} 글과 {round(len(h & yh) / len(h) * 100)}% 겹침 — 40% 이상이면 차단(12/21 최종 지시 4번)'); break
     # ③ 틀 4가지 돌려쓰기
     f = (x.get('format') or '').upper()[:1]
     if f not in FORMATS: E.append('format 칸 없음 — A 현장 전후 / B 비용·견적 / C 체크리스트 / D 왜 질문 중 하나(12/21 점검 ③)')
@@ -222,6 +226,7 @@ def check_queue(path, ids=None):
                 E.append('이사·입주·준공 순서·범위 글인데 crossCheck(제미나이·챗GPT 협의 + 다른 사이트 2곳) 없음 — 12/12 20:23')
         E += title_plan(x, x['id'][:10])
         E += history_check(x, d['items'], _pb)
+        if x.get('status') == 'hold' and x.get('publish'): E.append('보류(hold) 글인데 publish:true — 보류 글은 발행기가 집어 가면 안 됨(12/21 대표님)')
         if 'linkcleaning' in (x.get('blog') or '') and x['id'][:10] >= '2026-12-15':
             tb = x.get('title', '') + '\n' + x.get('body', '')
             if not _re.match(r'\s*(제주|서귀포|애월|조천|구좌|한림|한경|대정|안덕|남원|표선|성산|중문)', x.get('title', '')): E.append('링크클린 제목이 지역(제주·서귀포 등)으로 시작하지 않음 — 12/14 지역+업종 키워드')
