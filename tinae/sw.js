@@ -1,5 +1,5 @@
 /* 엉뚱한 상식 오프라인 작동용 — 고칠 때마다 CACHE 숫자를 올리세요 */
-const CACHE = 'tinae-v13';
+const CACHE = 'tinae-v14';
 const CORE = ['./', 'index.html', 'manifest.json?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2', 'apple-touch-icon.png?v=2', 'icon.svg', '/v.js'];
 
 self.addEventListener('install', e => {
