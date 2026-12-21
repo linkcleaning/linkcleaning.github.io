@@ -163,6 +163,8 @@ def main():
         except Exception as e:
             pb['items'].append({'src': '', 'orig': src, 'mtimeMs': mt.get(name), 'skipped': f'못 읽음: {e}'}); skipped += 1; continue
         dt = shot[:10].replace(':', '-') if shot else ''
+        if dt[5:] in ('07-12', '11-27'):  # 12/18 에 icloud-*.jpg 로 이미 가져온 현장
+            pb['items'].append({'src': '', 'orig': src, 'mtimeMs': mt.get(name), 'skipped': '이미 가져온 현장(12/18 icloud 7/12·11/27)'}); skipped += 1; continue
         brand, sitename = lookup(dm, dt[5:]) if dt else ('미정', '현장')
         dong, area = dong_of(*g) if g else ('', '')
         if dt[5:] == '11-19': area = area or '도쿄'
