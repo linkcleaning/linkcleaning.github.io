@@ -118,9 +118,86 @@ def title_plan(x, made):
 
 import re as _re_mod
 
+# ── 12/21 대표님 승인 점검 ②③: 현장·주제·틀 돌려쓰기 금지 + 동 이름 ──────────────────
+_PLACE = r'(제주시|서귀포시?|애월|조천|구좌|한림|한경|대정|안덕|남원|표선|성산|우도|추자|[가-힣]{1,4}(동|읍|면)|도쿄|오사카|후쿠오카)'
+FORMATS = {'A': '현장 전후 일지', 'B': '비용·견적 기준', 'C': '체크리스트', 'D': "'왜' 질문(AI 브리핑)"}
+
+def _heads(b):
+    return [_re_mod.sub(r'^#+\s*|^\d+\.\s*|[^\w가-힣 ?]', '', l).strip() for l in (b or '').split('\n') if l.startswith('#')]
+
+def _sites_of(x, pb):
+    """글의 사진이 나온 현장들 — photobox 사진 경로 → site/group·dong·area·private"""
+    ph = {str(p.get('url', p) if isinstance(p, dict) else p).split('photobox/')[-1] for p in (x.get('photos') or [])}
+    out = {}
+    for it in pb.get('items', []):
+        if it.get('skipped') or not it.get('src'): continue
+        if it['src'].split('photobox/')[-1] in ph:
+            k = it.get('site') or it.get('group') or ''
+            if k: out[k] = it
+    return out
+
+def history_check(x, items, pb):
+    """새 글(2026-12-22~)을 같은 블로그의 지난 글과 비교한다. 오류 문장 목록을 돌려준다."""
+    E = []
+    if x['id'][:10] < '2026-12-22': return E
+    blog = x.get('blog') or ''
+    past = sorted([y for y in items if y is not x and (y.get('blog') or '') == blog and y['id'] < x['id']
+                   and y.get('status') in ('published', 'pending', 'saved', 'drawer')], key=lambda y: y['id'])
+    import datetime as _dt
+    d0 = _dt.date.fromisoformat(x['id'][:10])
+    recent30 = [y for y in past if (d0 - _dt.date.fromisoformat(y['id'][:10])).days <= 30]
+    recent14 = [y for y in past if (d0 - _dt.date.fromisoformat(y['id'][:10])).days <= 14]
+    # ② 같은 현장 30일 2편까지
+    mine = _sites_of(x, pb)
+    for site in mine:
+        n = sum(site in _sites_of(y, pb) for y in recent30)
+        if n >= 2: E.append(f'같은 현장 "{site}" 글이 최근 30일에 이미 {n}편 — 30일 2편까지(12/21 점검 ②). photo-index.json 에서 안 쓴 현장을 고르기')
+    # ② 같은 핵심어 14일 금지
+    kw = (x.get('mainKw') or '').replace('제주', '').replace('서귀포', '').split()
+    for y in recent14:
+        yk = (y.get('mainKw') or y.get('title') or '').replace('제주', '').replace('서귀포', '').split()
+        same = [w for w in kw if len(w) >= 2 and w in yk and w not in ('청소', '업체')]
+        if same: E.append(f'핵심어 "{same[0]}" 가 14일 안 글({y["id"]})과 겹침 — 12/21 점검 ②'); break
+    # ② 소제목 40% 넘게 겹치면 반려
+    h = set(_heads(x.get('body')))
+    for y in past[-10:]:
+        yh = set(_heads(y.get('body')))
+        if h and yh and len(h & yh) / len(h) > 0.4: E.append(f'소제목이 {y["id"]} 글과 {round(len(h & yh) / len(h) * 100)}% 겹침 — 40% 넘으면 다시(12/21 점검 ②)'); break
+    # ③ 틀 4가지 돌려쓰기
+    f = (x.get('format') or '').upper()[:1]
+    if f not in FORMATS: E.append('format 칸 없음 — A 현장 전후 / B 비용·견적 / C 체크리스트 / D 왜 질문 중 하나(12/21 점검 ③)')
+    elif past and (past[-1].get('format') or '').upper()[:1] == f: E.append(f'바로 앞 글({past[-1]["id"]})과 같은 틀 {f} — 틀을 돌려쓰기(12/21 점검 ③)')
+    body = x.get('body') or ''
+    if past:
+        pb_ = past[-1].get('body') or ''
+        if '자주 묻는 질문' in body and '자주 묻는 질문' in pb_: E.append('"자주 묻는 질문"이 앞 글에도 있음 — 2편에 1번만(12/21 점검 ③)')
+        if '한눈에' in body and '한눈에' in pb_: E.append('"한눈에 보는~"이 앞 글에도 있음 — 2편에 1번만(12/21 점검 ③)')
+    # ③ 동 이름(위치 없음·비공개 현장은 시·읍·면·도시 허용)
+    if (x.get('kind') or 'site') == 'site' and mine:
+        top = x.get('title', '') + '\n' + '\n'.join([l for l in body.split('\n') if l.strip()][:6])
+        need = []
+        for it in mine.values():
+            if it.get('dong') and not it.get('private'): need.append(it['dong'])
+        if need:
+            if not any(d in top or d[:-1] in top for d in need): E.append(f'동 이름({", ".join(sorted(set(need)))})이 제목·첫 문단에 없음 — 일반 현장은 동 이름 필수(12/21 대표님)')
+        elif not _re_mod.search(_PLACE, top): E.append('지역 이름이 제목·첫 문단에 없음 — 위치 없음·비공개 현장은 시·읍·면(서귀포·애월·도쿄 등)으로(12/21 대표님)')
+    return E
+
+def homepan_title_check(x, items):
+    """살림기록소: "○○법과 ○○" 두 키워드 이은 제목은 최근 4편에 1번만(12/21 점검 ③)"""
+    if (x.get('date') or '') < '2026-12-22': return []
+    pat = r'(법|방법|효과|온도|대상|요령)[과와]\s|[가-힣]+[과와]\s[가-힣]+\s?(방법|법|효과|온도|대상)$'
+    if not _re_mod.search(pat, x.get('title', '')): return []
+    prev = sorted([y for y in items if (y.get('date') or '') < x['date']], key=lambda y: y.get('date', ''))[-3:]
+    if any(_re_mod.search(pat, y.get('title', '')) for y in prev):
+        return ['"○○법과 ○○" 모양 제목이 최근 4편에 또 — 질문형·숫자형·상황형·비교형·흔한 실수형으로 바꾸기(12/21 점검 ③, 요일표 HOMEPAN.md)']
+    return []
+
 def check_queue(path, ids=None):
     """링크클린·이케이클린 초안: 그림 스타일·영상 검사 (대표님 12/12 "이미지나 영상은 어제 말한 대로")"""
     d = json.load(open(path)); bad = 0
+    try: _pb = json.load(open(os.path.join(os.path.dirname(os.path.abspath(path)), 'photobox.json')))
+    except Exception: _pb = {'items': []}
     for x in d['items']:
         if x.get('status') in ('published', 'dropped', 'failed') or (ids and x['id'] not in ids): continue
         E = check(x.get('title', ''), x.get('body', ''), kind='ek' if 'ekclean' in (x.get('blog') or '') else 'linkclean', keyword=x.get('keyword'))
@@ -144,6 +221,7 @@ def check_queue(path, ids=None):
             if not (cc.get('gemini') and cc.get('chatgpt') and len(cc.get('sources') or []) >= 2):
                 E.append('이사·입주·준공 순서·범위 글인데 crossCheck(제미나이·챗GPT 협의 + 다른 사이트 2곳) 없음 — 12/12 20:23')
         E += title_plan(x, x['id'][:10])
+        E += history_check(x, d['items'], _pb)
         if 'linkcleaning' in (x.get('blog') or '') and x['id'][:10] >= '2026-12-15':
             tb = x.get('title', '') + '\n' + x.get('body', '')
             if not _re.match(r'\s*(제주|서귀포|애월|조천|구좌|한림|한경|대정|안덕|남원|표선|성산|중문)', x.get('title', '')): E.append('링크클린 제목이 지역(제주·서귀포 등)으로 시작하지 않음 — 12/14 지역+업종 키워드')
@@ -168,7 +246,7 @@ if __name__ == '__main__':
             for lab, t, b, im, kw, kw2 in [('대기', x['title'], x['body'], len(x.get('images', [])), x.get('keyword'), x.get('keyword2'))] + ([('수정본', x['revise']['title'], x['revise']['body'], len(x['revise'].get('images', [1])), x['revise'].get('keyword'), x['revise'].get('keyword2'))] if 'revise' in x else []):
                 if not o.id and lab == '대기' and 'origDate' not in x and x['date'] < '2026-12-12': continue
                 _ke, _kn = kiwi_notes(t, b, [x.get('mainKw')] + list(x.get('golden3') or [])[:2]) if (lab == '대기' and x.get('date','') >= '2026-12-16') else ([], [])
-                e = check(t, b, 'salim', im, kw, kw2) + (title_plan(x, x.get('date')) if lab == '대기' else []) + _ke; bad += bool(e)
+                e = check(t, b, 'salim', im, kw, kw2) + (title_plan(x, x.get('date')) if lab == '대기' else []) + _ke + (homepan_title_check(x, d['items']) if lab == '대기' else []); bad += bool(e)
                 print(('✗ ' if e else '✓ ') + f"{x['date']} [{lab}] {t}"); [print('   - ' + s) for s in e]; [print('   ' + n) for n in _kn]
     else:
         e = check(o.title, open(o.body).read(), o.kind, o.images); bad = bool(e)
