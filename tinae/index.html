@@ -13,15 +13,14 @@
 <meta name="theme-color" content="#0E1233">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="엉뚱한 상식">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="엉뚱한 상식">
-<!-- 앱 아이콘: PNG가 먼저, PNG가 없을 때를 대비해 SVG(파일·데이터 주소)도 함께 -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%231B2A4A%22/%3E%3Cpath%20d%3D%22M110%20120h292a44%2044%200%200%201%2044%2044v136a44%2044%200%200%201-44%2044H230l-84%2072v-72h-36a44%2044%200%200%201-44-44V164a44%2044%200%200%201%2044-44z%22%20fill%3D%22%23F2B705%22/%3E%3Cpath%20d%3D%22M256%20150a70%2070%200%200%200-41%20126.6c7%205%2011%2013%2011%2021.4v6h60v-6c0-8.4%204-16.4%2011-21.4A70%2070%200%200%200%20256%20150z%22%20fill%3D%22%23fff%22%20stroke%3D%22%231B2A4A%22%20stroke-width%3D%2214%22/%3E%3Cpath%20d%3D%22M232%20330h48%22%20stroke%3D%22%231B2A4A%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22410%22%20cy%3D%2296%22%20r%3D%2234%22%20fill%3D%22%233DC9A8%22/%3E%3C/svg%3E" type="image/svg+xml">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
-<link rel="icon" href="icon-512.png?v=2" type="image/png" sizes="512x512">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" sizes="180x180">
-<link rel="manifest" href="manifest.json?v=2">
+<!-- 앱 아이콘: 말풍선 박사 캐릭터(PNG). 서비스 워커가 미리 저장해 오프라인에서도 보임 -->
+<link rel="icon" href="./icon-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="icon" href="./icon-512.png?v=2" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" sizes="180x180">
+<link rel="manifest" href="./manifest.json?v=2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
@@ -340,7 +339,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><span class="logo"><img src="icon-192.png?v=2" alt=""></span><span class="brand-txt">엉뚱한 상식<small>알고 나면 전문가 티 나는 카드</small></span></div>
+    <div class="brand"><span class="logo"><img src="./icon-192.png?v=2" alt=""></span><span class="brand-txt">엉뚱한 상식<small>알고 나면 전문가 티 나는 카드</small></span></div>
     <div class="stats">
       <button class="chip filter" id="btnFilter" aria-label="카드 종류 고르기"><span id="fLabel">전체</span><i>▾</i></button><b id="stSeen" hidden>0</b>
       <span class="chip">🔥 <b id="stStreak">0</b>연속</span>
@@ -972,6 +971,8 @@ const EXTRA = [
     x:"잠 안 자기 기록이 11일인데, 너무 위험해서 기네스가 아예 도전을 없앴대." }
 ];
 
+// 해외 카드 중 법·규정 이야기는 '해외·황당법'으로 분리
+const WORLD_LAW = "sgnude swisspet snowwalk venice rome gainesville greekheel snail finland_fine iceland_name sg_gum svalbard royalfish sarpourenx de_naked fr_ketchup ch_petmeat uk_passport swiss_shelter".split(" ");
 // 짧은 키를 앱 형식으로 바꾸고, 보기 순서를 카드마다 정해진 방식으로 섞기 (정답 위치가 늘 같지 않게)
 EXTRA.forEach(k => {
   let h = 0; for (const ch of k.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -979,9 +980,10 @@ EXTRA.forEach(k => {
   CARDS.push({ id:k.id, category:k.c, question:k.q, options:order.map(i => k.o[i]),
     answerIndex:order.indexOf(0), answer:k.o[0], explanation:k.e, expertLine:k.x });
 });
+CARDS.forEach(c => { if (WORLD_LAW.includes(c.id)) c.category = "worldlaw"; });
 
-const CAT_NAME = { street:"길거리·생활", body:"동물·인체", food:"음식", sci:"과학·우주", law:"일상 법률·돈", world:"해외 문화·법", guinness:"기네스·황당기록" };
-const CAT_EMOJI = { street:"🚗", body:"🐙", food:"🍜", sci:"🔭", law:"⚖️", world:"🌍", guinness:"🏆" };
+const CAT_NAME = { street:"길거리·생활", body:"동물·인체", food:"음식", sci:"과학·우주", law:"일상 법률·돈", world:"해외·문화", worldlaw:"해외·황당법", guinness:"기네스·황당기록" };
+const CAT_EMOJI = { street:"🚗", body:"🐙", food:"🍜", sci:"🔭", law:"⚖️", world:"🌍", worldlaw:"🚨", guinness:"🏆" };
 const CAT_COLOR = {
   street:["linear-gradient(135deg,#5AB8FF,#3FE0D0)","rgba(63,200,224,.40)"],
   body:["linear-gradient(135deg,#FF8FB1,#FFB86B)","rgba(255,143,177,.40)"],
@@ -989,7 +991,8 @@ const CAT_COLOR = {
   sci:["linear-gradient(135deg,#7B4BE0,#5AB8FF)","rgba(123,75,224,.40)"],
   law:["linear-gradient(135deg,#3B3FD8,#9A5BF0)","rgba(59,63,216,.40)"],
   world:["linear-gradient(135deg,#22C7A9,#5AB8FF)","rgba(34,199,169,.40)"],
-  guinness:["linear-gradient(135deg,#FFD86B,#FF6B6B)","rgba(255,140,90,.42)"]
+  guinness:["linear-gradient(135deg,#FFD86B,#FF6B6B)","rgba(255,140,90,.42)"],
+  worldlaw:["linear-gradient(135deg,#FF6B8B,#8E4FE6)","rgba(255,107,139,.40)"]
 };
 /* 난이도: 1 많이 아는 상식 · 2 보통 · 3 알면 진짜 전문가 */
 const LV1 = "poop sky space onion spicy lightning thunder lanecolor greenwait metalmw microwave eggfloat battery password wifi firedoor breath hiccup mosquito camel sneeze jjajang octopus honey checkout sushisoy okbrazil busacard braille sidemirror".split(" ");
@@ -1001,7 +1004,8 @@ const TABS = [
   { key:"body", label:"🐙 동물·인체", cats:["body"] },
   { key:"food", label:"🍜 음식", cats:["food"] },
   { key:"scilaw", label:"🔭 과학·법률", cats:["sci","law"] },
-  { key:"world", label:"🌍 해외", cats:["world"] },
+  { key:"world", label:"🌍 해외·문화", cats:["world"] },
+  { key:"worldlaw", label:"🚨 해외·황당법", cats:["worldlaw"] },
   { key:"guinness", label:"🏆 기네스·황당기록", cats:["guinness"] },
   { key:"saved", label:"⭐ 저장함" }
 ];
@@ -1278,6 +1282,6 @@ document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); i
 renderTabs(); renderLevel(); render();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
-<script src="/v.js" data-v="v14" defer></script>
+<script src="/v.js" data-v="v15" defer></script>
 </body>
 </html>
