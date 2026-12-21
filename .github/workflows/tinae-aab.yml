@@ -1,0 +1,46 @@
+name: Build 엉뚱한 상식 Android AAB (unsigned)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/tinae/twa-manifest.json'
+      - '.github/workflows/tinae-aab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Generate TWA project with Bubblewrap
+        run: |
+          npm i -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          mkdir -p /tmp/twa && cp android/tinae/twa-manifest.json /tmp/twa/
+          cd /tmp/twa
+          yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json 2>&1 | tee update.log || true
+          ls -la
+      - name: Build unsigned AAB
+        working-directory: /tmp/twa
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease 2>&1 | tail -40
+          ls -la app/build/outputs/bundle/release/
+      - name: Commit unsigned AAB (서명은 따로)
+        run: |
+          mkdir -p android/tinae/out
+          cp /tmp/twa/app/build/outputs/bundle/release/*.aab android/tinae/out/tinae-unsigned.aab
+          echo "run ${{ github.run_number }} $(date -u)" > android/tinae/out/BUILD.txt
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add android/tinae/out
+          git commit -m "엉뚱한 상식 AAB 빌드 (unsigned) #${{ github.run_number }} [skip ci]"
+          git pull --rebase origin main && git push
