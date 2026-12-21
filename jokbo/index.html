@@ -155,7 +155,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기">✕</button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v18</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v19</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -548,6 +548,7 @@ function lineText(p,n){const a=ancestors(p.id).slice(0,n||3).reverse();return a.
 function sameNameCount(p){return S.people.filter(x=>x.name===p.name).length;}
 function kinText(p){if(!S.meId)return '';const r=relTo(S.meId,p.id);return r?(r.chon?r.chon+'촌 · ':'')+r.title:'';}
 function pickMeModal(first){
+  if(first)savePref({picked:1}); // 한 번 보여 주면 다시 안 띄움 (바깥을 눌러 닫아도)
   modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">이 족보에서 본인을 찾아 주세요</h3>${first?'':'<button class="fbtn" onclick="closeModal()">✕</button>'}</div>
   <p class="text-sm text-muk mb-3">본인 이름을 누르면 「나의 직계」와 촌수가 모두 본인 기준으로 바뀝니다. 이 휴대폰에만 적용됩니다.</p>
   <input id="pq" class="inp mb-2" placeholder="이름으로 찾기 (예: 승주)" oninput="renderPick()">
