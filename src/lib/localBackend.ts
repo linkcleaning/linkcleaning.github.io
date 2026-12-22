@@ -8,7 +8,7 @@ import {
 } from './game';
 import { DEFAULT_CENTER, neighborTiles, tileIdOf } from './grid';
 import type { Spot } from './spots';
-import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot } from './types';
+import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, MemberPatch, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot } from './types';
 
 const MAX_EVENTS = 60;
 
@@ -129,7 +129,7 @@ export class LocalBackend implements FamilyBackend {
     this.persist();
   }
 
-  async updateMember(me: RoleId, patch: { name?: string; look?: Look }) {
+  async updateMember(me: RoleId, patch: MemberPatch) {
     this.state = { ...this.state, members: { ...this.state.members, [me]: { ...this.state.members[me], ...patch } } };
     this.persist();
   }

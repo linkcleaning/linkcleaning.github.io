@@ -13,8 +13,10 @@ body {
   overscroll-behavior: none;
 }
 button { -webkit-user-select: none; user-select: none; }
-.safe-top { padding-top: env(safe-area-inset-top); }
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-top { padding-top: max(env(safe-area-inset-top), var(--sat, 0px)); }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), var(--sab, 0px)); }
+/* 지도 줌에 따라 아이콘 크기 (--bdj-s는 지도 화면이 넣어 줌) */
+.leaflet-marker-pane .leaflet-marker-icon > * { scale: var(--bdj-s, 1); transform-origin: 50% 85%; transition: scale 0.2s; }
 
 /* 아이폰 사파리에서 지도 타일이 하얗게 사라지는 문제 방지 */
 .leaflet-container img.leaflet-tile { mix-blend-mode: normal !important; }

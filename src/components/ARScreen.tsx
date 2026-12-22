@@ -8,6 +8,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Shield, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { josa } from '../lib/game';
 import { useFamily } from '../hooks/useFamily';
 import { ITEMS, isOwned } from '../lib/items';
 import { CATCH_RATE, markSpawn, RARITY_COLOR, RARITY_LABEL, Spawn, SPECIES_BY_ID } from '../lib/monsters';
@@ -417,7 +418,7 @@ function AR({ spawn, onClose, onDex }: { spawn: Spawn; onClose: () => void; onDe
               {phase === 'flee' && sp && (
                 <>
                   <div className="text-[56px]">💨</div>
-                  <div className="mt-2 text-[22px] font-black text-ink">{sp.name}이(가) 도망갔어요</div>
+                  <div className="mt-2 text-[22px] font-black text-ink">{josa(sp.name)} 도망갔어요</div>
                   <p className="mt-1 text-[13px] text-sub">15분마다 새 몬스터가 나타나요. 다시 걸어 보세요!</p>
                 </>
               )}

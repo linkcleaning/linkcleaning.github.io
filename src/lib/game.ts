@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────
 // 땅따먹기 핵심 규칙 (로컬·Firebase 공통으로 사용하는 순수 함수)
 // ───────────────────────────────────────────────
-import { ITEM_BY_ID, isOwned } from './items';
+import { ITEM_BY_ID, isOwned, migrateLook } from './items';
 import { Spot, spotPeriod } from './spots';
 import {
   FamilyEvent, Look, Member, RoleId, roleOf, ROLE_ORDER, RULES, Snapshot, Tile, WalkResult, DayStat,
@@ -35,7 +35,7 @@ export function defaultMember(id: RoleId): Member {
 export function normalizeMember(id: RoleId, raw: Partial<Member> | null | undefined): Member {
   const d = defaultMember(id);
   const m = { ...d, ...(raw ?? {}), id } as Member;
-  m.look = { ...d.look, ...(raw?.look ?? {}) };
+  m.look = migrateLook({ ...d.look, ...(raw?.look ?? {}) });
   m.owned = Array.isArray(raw?.owned) ? raw!.owned : Object.values((raw?.owned as unknown as Record<string, string>) ?? {});
   m.daily = raw?.daily ?? {};
   m.coins = typeof raw?.coins === 'number' ? raw.coins : d.coins;

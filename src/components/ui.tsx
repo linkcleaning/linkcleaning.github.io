@@ -5,7 +5,7 @@ import type { Session } from '../hooks/useTerritoryTracker';
 
 export type TabId = 'home' | 'map' | 'stats' | 'my';
 
-export const APP_VERSION = 'v21';
+export const APP_VERSION = 'v22';
 
 export function BottomNav({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
   const items: { id: TabId; label: string; icon: typeof Home }[] = [
@@ -119,8 +119,10 @@ export function WalkBar({ session, onPlay, onPause, onFinish, onOpen }: { sessio
   const label = session.state === 'walking' ? (session.mode === 'run' ? '달리는 중' : '걷는 중') : session.state === 'paused' ? '일시정지 중' : '걷기·달리기';
   const dist = session.meters >= 1000 ? `${(session.meters / 1000).toFixed(2)}km` : `${Math.round(session.meters)}m`;
   return (
-    <div className="px-4 pb-2 pt-1">
-      <div onClick={onOpen} className="flex h-[60px] cursor-pointer items-center gap-3 rounded-[20px] bg-[#16181D] pl-5 pr-2 text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]">
+    <div className="relative bg-paper px-4 pb-2 pt-1">
+      {/* 본문이 바 밑으로 뚝 잘려 보이지 않게 살짝 흐리게 */}
+      <div className="pointer-events-none absolute inset-x-0 -top-5 h-5 bg-gradient-to-t from-paper to-transparent" />
+      <div onClick={onOpen} className={`flex ${session.state === 'idle' ? 'h-[50px]' : 'h-[60px]'} cursor-pointer items-center gap-3 rounded-[20px] bg-[#16181D] pl-5 pr-2 text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]`}>
         <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${session.state === 'walking' ? (session.mode === 'run' ? 'animate-pulse bg-[#F97316]' : 'animate-pulse bg-mint') : 'bg-white/40'}`} />
         <span className="shrink-0 text-[15px] font-bold">{label}</span>
         <span className="text-[17px] font-extrabold tabular-nums">{fmtDuration(ms)}</span>
@@ -136,7 +138,7 @@ export function WalkBar({ session, onPlay, onPause, onFinish, onOpen }: { sessio
           <button
             onClick={session.state === 'walking' ? onPause : onPlay}
             aria-label={session.state === 'walking' ? '일시정지' : '산책 시작'}
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#16181D] active:scale-95"
+            className={`flex ${session.state === 'idle' ? 'h-9 w-9' : 'h-11 w-11'} items-center justify-center rounded-xl bg-white text-[#16181D] active:scale-95`}
           >
             {session.state === 'walking' ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-0.5" />}
           </button>

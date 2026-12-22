@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 import { ReactNode, useEffect, useState } from 'react';
 
 let svgSeq = 0;
-import { Item, ItemCat, itemOf } from '../lib/items';
+import { Item, ItemCat, itemOf, migrateLook } from '../lib/items';
 import { pawSvg } from '../lib/paws';
 import { Look, roleOf, RoleId } from '../lib/types';
 
@@ -99,7 +99,7 @@ export default function CharacterAvatar({ member, look, state = 'idle', size = 2
 
 // ───────── 조립식 SVG ─────────
 type Layer = 'body' | ItemCat;
-const ALL: Layer[] = ['body', 'hair', 'top', 'bottom', 'shoes', 'acc'];
+const ALL: Layer[] = ['body', 'hair', 'top', 'bottom', 'shoes', 'hat', 'glasses', 'neck', 'acc'];
 
 export function CharacterSvg({
   look, walking = false, layers = ALL, viewBox = '0 0 200 220', animate = true, faintHead = false,
@@ -111,7 +111,11 @@ export function CharacterSvg({
   const top = itemOf(look.top, 'top');
   const bottom = itemOf(look.bottom, 'bottom');
   const shoes = itemOf(look.shoes, 'shoes');
-  const acc = itemOf(look.acc, 'acc');
+  const lk = migrateLook(look);
+  const acc = itemOf(lk.acc, 'acc');
+  const hat = itemOf(lk.hat, 'hat');
+  const glasses = itemOf(lk.glasses, 'glasses');
+  const neck = itemOf(lk.neck, 'neck');
   const dur = walking ? 0.5 : 2.2;
   const limb = { transformBox: 'fill-box' as const, originX: '50%', originY: '0%' };
   const sw = (dir: 1 | -1) => (animate ? (walking ? { rotate: [22 * dir, -22 * dir, 22 * dir] } : { rotate: [3 * dir, -3 * dir, 3 * dir] }) : undefined);
@@ -119,7 +123,7 @@ export function CharacterSvg({
   // 손그림체: 그라디언트 대신 단색 + 펜 선
   const flat: Record<string, string> = { hair: hair.c1, top: top.c1, skin: SKIN.mid, gloss: 'none' };
   const g = (id: string) => flat[id] ?? `url(#${id}${uid})`;
-  const hatHidesHair = ['chef', 'santahat', 'beanie', 'bucket', 'fedora', 'beret'].includes(acc.style);
+  const hatHidesHair = on('hat') && ['chef', 'santahat', 'beanie', 'bucket', 'fedora', 'beret', 'gyul', 'straw'].includes(hat.style);
   const isDress = top.style === 'dress' || top.style === 'dressdot';
   const legBottom = isDress ? null : bottom;
   const showBody = on('body');
@@ -193,28 +197,30 @@ export function CharacterSvg({
       )}
 
       {/* 머리 */}
-      {(showBody || on('hair') || on('acc')) && (
+      {(showBody || on('hair') || on('acc') || on('hat') || on('glasses')) && (
         <g opacity={faintHead ? 0.28 : 1}>
           <ellipse cx="44" cy="94" rx="8" ry="10" fill={SKIN.ear} />
           <ellipse cx="156" cy="94" rx="8" ry="10" fill={SKIN.ear} />
           <circle cx="100" cy="86" r="58" fill={g('skin')} />
         </g>
       )}
-      {on('hair') && !(hatHidesHair && on('acc')) && <HairFront item={hair} fill={g('hair')} />}
+      {on('hair') && !hatHidesHair && <HairFront item={hair} fill={g('hair')} />}
       {on('hair') && <Bangs item={hair} fill={g('hair')} />}
-      {on('hair') && hatHidesHair && on('acc') && <HairUnderHat item={hair} fill={g('hair')} />}
-      {on('hair') && !(hatHidesHair && on('acc')) && <HairStrands item={hair} />}
+      {on('hair') && hatHidesHair && <HairUnderHat item={hair} fill={g('hair')} />}
+      {on('hair') && !hatHidesHair && <HairStrands item={hair} />}
       </g>
 
       {/* 얼굴 */}
       {(showBody || on('hair')) && <Face walking={walking} female={FEMALE_HAIR.includes(hair.style) || hair.g === 'f'} brow={shade(hair.c1, -0.12)} uid={uid} />}
 
       {/* 소품 */}
-      {on('acc') && (
-        <g stroke={INK} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-          <Acc item={acc} />
-        </g>
-      )}
+      {/* 얼굴 소품 → 안경 → 모자 순서로 겹치기 */}
+      <g stroke={INK} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+        {on('neck') && neck.style !== 'none' && <Acc item={neck} />}
+        {on('acc') && acc.style !== 'none' && <Acc item={acc} />}
+        {on('glasses') && glasses.style !== 'none' && <Acc item={glasses} />}
+        {on('hat') && hat.style !== 'none' && <Acc item={hat} />}
+      </g>
     </svg>
   );
 }
@@ -1016,6 +1022,49 @@ function Acc({ item }: { item: Item }) {
           <path d="M80 130 L80 140 M100 134 L100 146 M118 130 L118 140" stroke={c2} strokeWidth="2" />
         </g>
       );
+    case 'gyul':
+      // 제주 감귤 모자: 동글동글 귤 껍질 + 초록 잎 꼭지
+      return (
+        <g>
+          <path d="M40 72 Q38 14 100 12 Q162 14 160 72 Z" fill={c1} />
+          {[[70, 34], [92, 24], [118, 28], [138, 44], [62, 54], [104, 46], [128, 60], [82, 60]].map(([x, y]) => (
+            <circle key={`${x}${y}`} cx={x} cy={y} r="1.8" fill={shade(c1, -0.18)} stroke="none" />
+          ))}
+          <rect x="38" y="62" width="124" height="14" rx="7" fill={shade(c1, -0.1)} />
+          <path d="M100 13 L100 3" stroke="#6B4A2A" strokeWidth="4" fill="none" />
+          <path d="M100 6 Q84 -10 70 0 Q84 12 100 6 Z" fill={c2} />
+          <path d="M100 6 Q114 -6 126 2 Q114 12 100 6 Z" fill={shade(c2, 0.12)} />
+        </g>
+      );
+    case 'straw':
+      return (
+        <g>
+          <ellipse cx="100" cy="62" rx="80" ry="15" fill={c1} />
+          <path d="M52 62 Q54 14 100 14 Q146 14 148 62 Z" fill={c1} />
+          <path d="M53 50 Q100 42 147 50 L148 60 Q100 52 52 60 Z" fill={c2} />
+          {[66, 84, 100, 116, 134].map((x) => <path key={x} d={`M${x} 22 L${x - 2} 44`} stroke={shade(c1, -0.2)} strokeWidth="1.6" fill="none" />)}
+        </g>
+      );
+    case 'heartglass':
+      return (
+        <g>
+          {[78, 122].map((cx) => (
+            <path key={cx} d={`M${cx} 110 L${cx - 15} 96 Q${cx - 19} 86 ${cx - 10} 84 Q${cx - 3} 83 ${cx} 90 Q${cx + 3} 83 ${cx + 10} 84 Q${cx + 19} 86 ${cx + 15} 96 Z`} fill={c1} />
+          ))}
+          <path d="M93 92 L107 92 M63 92 L46 88 M137 92 L154 88" fill="none" strokeWidth="3" />
+        </g>
+      );
+    case 'bag':
+      // 크로스백: 왼쪽 어깨 → 오른쪽 허리
+      return (
+        <g>
+          <path d="M70 134 L134 178" fill="none" stroke={c2} strokeWidth="5" />
+          <path d="M70 134 L134 178" fill="none" stroke={INK} strokeWidth="1.2" opacity="0.4" />
+          <rect x="120" y="166" width="30" height="24" rx="6" fill={c1} />
+          <path d="M120 174 Q135 182 150 174" fill="none" strokeWidth="2" />
+          <circle cx="135" cy="180" r="2.4" fill="#F2C14E" />
+        </g>
+      );
     case 'halo':
       return <ellipse cx="100" cy="10" rx="34" ry="9" fill="none" stroke={c1} strokeWidth="6" style={{ filter: `drop-shadow(0 0 6px ${c2})` }} />;
     default:
@@ -1030,17 +1079,17 @@ const THUMB_VIEW: Record<ItemCat, string> = {
   top: '44 114 112 80',
   bottom: '52 166 96 54',
   shoes: '62 186 76 34',
-  acc: '20 -10 160 150',
+  acc: '30 50 140 110',
+  hat: '20 -10 160 150',
+  glasses: '34 62 132 78',
+  neck: '46 100 108 100',
 };
 
-const NECK = ['bowtie', 'necklace', 'scarf'];
-const FACE = ['mustache', 'beard', 'earring', 'glasses', 'sunglasses', 'squareglasses'];
 function thumbView(item: Item) {
   if (item.cat === 'top' && (item.style === 'dress' || item.style === 'dressdot')) return '40 114 120 100';
   if (item.cat === 'hair' && ['long', 'wavelong', 'hime', 'halfup', 'braid', 'highpony', 'pony', 'pig'].includes(item.style)) return '20 -6 162 196';
   if (item.cat === 'bottom' && (item.style === 'longskirt' || item.style === 'hanbok')) return '48 164 104 54';
-  if (item.cat === 'acc' && NECK.includes(item.style)) return '50 90 100 90';
-  if (item.cat === 'acc' && FACE.includes(item.style)) return '30 50 140 110';
+  if (item.style === 'bag') return '46 110 120 100';
   return THUMB_VIEW[item.cat];
 }
 
@@ -1052,13 +1101,13 @@ export function PartThumb({ item }: { item: Item }) {
         <span style={{ transform: 'rotate(12deg) translateY(-6px)' }} dangerouslySetInnerHTML={{ __html: pawSvg(item.style, item.c1, 30) }} />
       </div>
     );
-  const base = { hair: 'h_short_br', top: 't_tee_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_none', foot: 'f_human' };
+  const base: Look = { hair: 'h_short_br', top: 't_tee_white', bottom: 'b_jeans', shoes: 's_white', acc: 'a_none', foot: 'f_human' };
   const look = { ...base, [item.cat]: item.id } as Look;
   if (item.style === 'none')
     return <span className="text-[13px] font-bold text-sub">없음</span>;
   return (
     <div className="h-full w-full">
-      <CharacterSvg look={look} layers={[item.cat]} viewBox={thumbView(item)} animate={false} faintHead={item.cat === 'acc'} />
+      <CharacterSvg look={look} layers={[item.cat]} viewBox={thumbView(item)} animate={false} faintHead={['acc', 'hat', 'glasses'].includes(item.cat)} />
     </div>
   );
 }
@@ -1077,7 +1126,7 @@ export function HeadSvg({ look }: { look: Look }) {
         <image href={picUrl(pic)} x="-2" y="-4" width="104" height="104" preserveAspectRatio="xMidYMin meet" />
       </svg>
     );
-  return <CharacterSvg look={look} layers={['hair', 'acc']} viewBox="14 -14 172 172" animate={false} />;
+  return <CharacterSvg look={look} layers={['hair', 'acc', 'hat', 'glasses']} viewBox="14 -14 172 172" animate={false} />;
 }
 
 export function MiniAvatar({ member, look, size = 36, ring = true }: { member: RoleId; look?: Look; size?: number; ring?: boolean }) {

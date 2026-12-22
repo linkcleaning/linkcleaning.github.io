@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
-import { CAT_LABEL, Gender, isOwned, Item, ItemCat, ITEM_BY_ID, ITEMS } from '../lib/items';
+import { CAT_LABEL, Gender, isOwned, Item, ItemCat, ITEM_BY_ID, ITEMS, migrateLook, NONE_OF } from '../lib/items';
 import { Look, PICS, roleOf } from '../lib/types';
 import CharacterAvatar, { PartThumb, picOf, picUrl } from './CharacterAvatar';
 import { Coin, CoinBadge } from './ui';
@@ -53,7 +53,10 @@ function Closet({ onClose }: { onClose: () => void }) {
   const pick = async (it: Item) => {
     if (isOwned(my.owned, it.id)) {
       setTrying(null);
-      await backend.updateMember(me, { look: { ...my.look, [it.cat]: it.id } });
+      const cur = migrateLook(my.look);
+      // 이미 입고 있는 모자·안경·목도리·소품을 다시 누르면 벗기
+      const off = cur[it.cat as keyof Look] === it.id && NONE_OF[it.cat];
+      await backend.updateMember(me, { look: { ...cur, [it.cat]: off || it.id } });
     } else {
       setTrying(it);
     }
@@ -176,7 +179,7 @@ function Closet({ onClose }: { onClose: () => void }) {
         )}
         <div className="grid grid-cols-4 gap-2.5">
           {list.map((it) => {
-            const worn = my.look[it.cat] === it.id;
+            const worn = (migrateLook(my.look) as unknown as Record<string, string>)[it.cat] === it.id;
             const owned = isOwned(my.owned, it.id);
             const sel = trying?.id === it.id;
             return (
@@ -189,6 +192,9 @@ function Closet({ onClose }: { onClose: () => void }) {
               >
                 <div className="relative w-full flex-1">
                   <PartThumb item={it} />
+                  {owned && it.price > 0 && !worn && (
+                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full bg-paper/95 px-1.5 py-0.5 text-[10px] font-extrabold text-mint-deep shadow-sm">보유</span>
+                  )}
                   {!owned && (
                     <span className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-paper/95 px-1.5 py-0.5 text-[10px] font-extrabold text-gold-deep shadow-sm">
                       <Coin size={10} />
@@ -203,6 +209,7 @@ function Closet({ onClose }: { onClose: () => void }) {
                   </span>
                 )}
                 {it.isNew && !owned && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#E5484D]" />}
+                {worn && it.style !== 'none' && <span className="absolute right-1 top-1 rounded-full bg-mint px-1.5 py-[1px] text-[9px] font-extrabold text-white">착용</span>}
               </button>
             );
           })}
