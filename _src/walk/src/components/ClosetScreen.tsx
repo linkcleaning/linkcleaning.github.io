@@ -114,22 +114,39 @@ function Closet({ onClose }: { onClose: () => void }) {
   const short = trying ? Math.max(0, trying.price - my.coins) : 0;
 
   // 행운 뽑기: 30코인 → 아직 없는 옷·소품 하나 (다 모았으면 15코인 돌려받기)
-  const GACHA = 30;
+  const freeKey = `bdj_free_gacha_${me}`;
+  const today = new Date().toLocaleDateString('sv-SE');
+  const free = (() => {
+    try {
+      return localStorage.getItem(freeKey) !== today;
+    } catch {
+      return false;
+    }
+  })();
+  const GACHA = free ? 0 : 30;
   const spin = async () => {
     if (gacha) return;
     if (my.coins < GACHA) return flash(`코인 ${GACHA - my.coins}개가 더 필요해요`);
+    if (free) {
+      try {
+        localStorage.setItem(freeKey, today);
+      } catch {
+        /* 무시 */
+      }
+    }
     setTrying(null);
     setGacha('spin');
     const pool = DOLL_ITEMS.filter((i) => i.price > 0 && !owned.includes(i.id));
     await new Promise((r) => setTimeout(r, 1300));
     try {
       if (!pool.length) {
-        await backend.addCoins(me, -GACHA + 15);
-        setGacha({ item: null, refund: 15 });
+        if (GACHA) await backend.addCoins(me, -GACHA + 15);
+        else await backend.addCoins(me, 5);
+        setGacha({ item: null, refund: GACHA ? 15 : 5 });
         return;
       }
       const item = pool[Math.floor(Math.random() * pool.length)];
-      await backend.addCoins(me, -GACHA);
+      if (GACHA) await backend.addCoins(me, -GACHA);
       const nextOwned = [...owned, item.id];
       const nextLook = { ...look, [item.slot]: item.id, dollAt: Date.now() };
       saveDollLocal(me, nextLook, nextOwned);
@@ -169,8 +186,8 @@ function Closet({ onClose }: { onClose: () => void }) {
             🎁
           </motion.span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-extrabold text-[#5B3F36]">행운 뽑기 · 30코인</span>
-            <span className="block text-[11.5px] font-semibold text-[#8A6A5E]">{my.coins >= GACHA ? '아직 없는 옷·소품 중 하나가 랜덤으로!' : `코인 ${GACHA - my.coins}개만 더 모으면 돌릴 수 있어요`}</span>
+            <span className="block text-[15px] font-extrabold text-[#5B3F36]">{free ? '행운 뽑기 · 오늘 무료 1회!' : '행운 뽑기 · 30코인'}</span>
+            <span className="block text-[11.5px] font-semibold text-[#8A6A5E]">{free ? '매일 한 번은 공짜! 아직 없는 옷·소품이 랜덤으로' : my.coins >= GACHA ? '아직 없는 옷·소품 중 하나가 랜덤으로!' : `코인 ${GACHA - my.coins}개만 더 모으면 돌릴 수 있어요`}</span>
           </span>
           <span className="rounded-xl bg-white/80 px-3 py-2 text-[13px] font-extrabold text-[#E9468F]">{gacha === 'spin' ? '두근두근…' : '돌리기'}</span>
         </button>
@@ -308,14 +325,14 @@ function Closet({ onClose }: { onClose: () => void }) {
                   </div>
                   <div className="mt-3 text-[20px] font-black text-[#5B3F36]">{gacha.item.name}</div>
                   <div className="mt-1 text-[13px] text-[#8A6A5E]">
-                    {gacha.item.price}코인짜리가 나왔어요! {gacha.item.price > GACHA ? '대박 🎉' : ''} 바로 입혀 줬어요
+                    {gacha.item.price}코인짜리가 나왔어요! {gacha.item.price > 30 ? '대박 🎉' : ''} 바로 입혀 줬어요
                   </div>
                 </>
               ) : (
                 <>
                   <div className="text-[40px]">🏆</div>
                   <div className="mt-1 text-[18px] font-black text-[#5B3F36]">옷장을 전부 모았어요!</div>
-                  <div className="mt-1 text-[13px] text-[#8A6A5E]">더 나올 게 없어서 {gacha.refund}코인을 돌려드렸어요</div>
+                  <div className="mt-1 text-[13px] text-[#8A6A5E]">더 나올 게 없어서 {gacha.refund}코인을 드렸어요</div>
                 </>
               )}
               <button onClick={() => setGacha(null)} className="mt-4 w-full rounded-2xl bg-[#5B3F36] py-3 text-[15px] font-bold text-white">
