@@ -153,10 +153,13 @@ export interface Member {
   runDay?: string; // 오늘의 첫 1km 달리기 보상 받은 날
   dex?: Record<string, number>; // 몬스터 도감: 종류 → 잡은 수
   goal?: number; // 일일 목표 걸음 (MY에서 변경)
+  life?: { steps: number; caps: number; steals: number }; // 평생 기록 (레벨용)
+  badges?: string[]; // 받은 배지
+  _seedLife?: boolean; // 서버에 평생 기록이 아직 없음 (화면용 표시, 저장 안 함)
 }
 
 /** 이름·꾸미기·목표·백업 복원으로 바꿀 수 있는 것 (코인은 제외) */
-export type MemberPatch = { name?: string; look?: Look; goal?: number; owned?: string[]; dex?: Record<string, number> };
+export type MemberPatch = { name?: string; look?: Look; goal?: number; owned?: string[]; dex?: Record<string, number>; life?: { steps: number; caps: number; steals: number }; badges?: string[] };
 
 /** 일일 목표 걸음 */
 export const goalOf = (m?: { goal?: number }) => (m?.goal && m.goal >= 1000 ? m.goal : RULES.DAILY_GOAL);

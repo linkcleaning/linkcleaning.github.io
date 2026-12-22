@@ -40,6 +40,12 @@ export function normalizeMember(id: RoleId, raw: Partial<Member> | null | undefi
   m.owned = Array.isArray(raw?.owned) ? raw!.owned : Object.values((raw?.owned as unknown as Record<string, string>) ?? {});
   m.daily = raw?.daily ?? {};
   m.coins = typeof raw?.coins === 'number' ? raw.coins : d.coins;
+  if (!raw?.life) {
+    // 평생 기록이 없던 옛 데이터: 남아 있는 날짜 기록으로 시작값 만들기
+    const days = Object.values(m.daily ?? {});
+    m.life = { steps: days.reduce((a, x) => a + (x.steps ?? 0), 0), caps: days.reduce((a, x) => a + (x.captured ?? 0), 0), steals: days.reduce((a, x) => a + (x.stolen ?? 0), 0) };
+    m._seedLife = true;
+  } else m.life = { steps: raw.life.steps ?? 0, caps: raw.life.caps ?? 0, steals: raw.life.steals ?? 0 };
   return m;
 }
 
@@ -109,6 +115,12 @@ export function computeWalk(
   m.daily[today] = day;
   m.daily = pruneDaily(m.daily);
   m.coins = (m.coins ?? 0) + coins;
+  const l = m.life ?? { steps: 0, caps: 0, steals: 0 };
+  m.life = {
+    steps: l.steps + (countDaily ? steps : 0),
+    caps: l.caps + (result.outcome === 'claimed' || result.outcome === 'stolen' ? 1 : 0),
+    steals: l.steals + (result.outcome === 'stolen' ? 1 : 0),
+  };
   m.lastTileId = tileId;
   m.lastSeen = now;
   return { member: m, tile, events, result };
@@ -126,6 +138,8 @@ export function computeDaily(member: Member, date: string, steps: number, meters
   }
   m.daily[date] = day;
   m.daily = pruneDaily(m.daily);
+  const l = m.life ?? { steps: 0, caps: 0, steals: 0 };
+  m.life = { ...l, steps: l.steps + Math.max(0, day.steps - before) };
   return m;
 }
 

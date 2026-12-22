@@ -26,6 +26,8 @@ import { neighborTiles } from './lib/grid';
 import { ROLE_ORDER } from './lib/types';
 import { dollKey } from './components/ClosetScreen';
 import WhoPicker from './components/WhoPicker';
+import { ensureNotify, notifyNow } from './lib/notify';
+import { formatEvent } from './lib/game';
 
 function Shell() {
   const { backend, me, snap } = useFamily();
@@ -46,6 +48,28 @@ function Shell() {
     } catch {
       /* 무시 */
     }
+  }, [snap, me, backend]);
+  // 폰 알림: 앱이 뒤에 있을 때 내 땅을 뺏기거나 응원을 받으면 바로 알려 주기 (스토어 앱)
+  const notifiedAt = useRef(Date.now());
+  useEffect(() => {
+    void ensureNotify();
+  }, []);
+  useEffect(() => {
+    if (!snap) return;
+    const fresh = snap.events.filter((e) => e.at > notifiedAt.current && e.target === me && e.actor !== me && (e.type === 'steal' || e.type === 'cheer'));
+    if (!fresh.length) return;
+    notifiedAt.current = Math.max(...fresh.map((e) => e.at));
+    if (document.visibilityState === 'visible') return;
+    for (const e of fresh.slice(0, 3)) void notifyNow(e.type === 'steal' ? '내 땅이 뺏겼어요! 😱' : '응원이 왔어요 💌', formatEvent(e, me, snap.members));
+  }, [snap, me]);
+
+  // 평생 기록(레벨용)이 서버에 없으면 한 번 올려 두기
+  const lifeSeeded = useRef('');
+  useEffect(() => {
+    const m = snap?.members[me];
+    if (!m?._seedLife || !m.life || !backend || lifeSeeded.current === me) return;
+    lifeSeeded.current = me;
+    void backend.updateMember(me, { life: m.life }).catch(() => undefined);
   }, [snap, me, backend]);
   const [tab, setTab] = useState<TabId>('home');
   const [closet, setCloset] = useState(false);
@@ -75,6 +99,15 @@ function Shell() {
   const [bot, setBot] = useState(() => localStorage.getItem('bdj_bot') !== '0');
 
   const health = useWatchHealthSync(backend, me);
+  // 스토어 앱 첫 실행: 건강 앱 걸음 수 연결을 한 번 물어보기 (앱 안 켜도 걸음 자동 집계)
+  useEffect(() => {
+    if (!health.isNative || health.authorized || !backend) return;
+    if (localStorage.getItem('bdj_health_asked') === '1') return;
+    localStorage.setItem('bdj_health_asked', '1');
+    const t = setTimeout(() => void health.requestPermission(), 1500);
+    return () => clearTimeout(t);
+  }, [health, backend]);
+
   // 워치 걸음 연결 시: 하루 걸음은 워치 기록 사용, GPS 걸음은 땅따먹기 진행에만 사용
   const tracker = useTerritoryTracker(backend, me, !health.usesWatchSteps);
   const hunter = useTreasureHunter(tracker);
@@ -119,7 +152,7 @@ function Shell() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} onTreasure={() => setTreasureOpen(true)} onStartWalk={() => { tracker.startSession('walk'); setWalkOpen(true); }} />}
+            {tab === 'home' && <HomeScreen tracker={tracker} health={health} onGoMap={() => setTab('map')} onCloset={() => setCloset(true)} onViewLand={viewLand} onTreasure={() => setTreasureOpen(true)} onStartWalk={() => { tracker.startSession('walk'); setWalkOpen(true); }} onGoStats={() => setTab('stats')} />}
             {tab === 'map' && <TerritoryMapScreen tracker={tracker} focus={focus} setFocus={setFocus} onGuide={() => setGuideOpen(true)} onTreasure={() => setTreasureOpen(true)} spotFocus={spotFocus} onSpawn={openSpawn} />}
             {tab === 'stats' && <StatsScreen onViewLand={viewLand} />}
             {tab === 'my' && <MyScreen health={health} bot={bot} setBot={setBot} onCloset={() => setCloset(true)} onAdmin={() => setAdmin(true)} onDex={() => setDexOpen(true)} />}

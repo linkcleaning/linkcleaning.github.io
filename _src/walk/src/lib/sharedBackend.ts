@@ -135,6 +135,11 @@ class SharedBackend implements FamilyBackend {
       [`members/${me}/lastSeen`]: Date.now(),
     };
     if (delta) patch[`members/${me}/coins`] = inc(delta);
+    const L0 = before.life ?? { steps: 0, caps: 0, steals: 0 };
+    const L1 = r.member.life ?? L0;
+    if (L1.steps - L0.steps) patch[`members/${me}/life/steps`] = inc(L1.steps - L0.steps);
+    if (L1.caps - L0.caps) patch[`members/${me}/life/caps`] = inc(L1.caps - L0.caps);
+    if (L1.steals - L0.steals) patch[`members/${me}/life/steals`] = inc(L1.steals - L0.steals);
     await this.req('', 'PATCH', patch);
     await this.postEvents(r.events);
     this.snap = { ...this.snap, members: { ...this.snap.members, [me]: r.member }, tiles: { ...this.snap.tiles, [tileId]: r.tile }, events: [...r.events, ...this.snap.events] };
@@ -148,6 +153,8 @@ class SharedBackend implements FamilyBackend {
     const delta = m.coins - before.coins;
     const patch: Record<string, unknown> = { [`members/${me}/daily/${date}`]: m.daily[date] };
     if (delta) patch[`members/${me}/coins`] = inc(delta);
+    const dl = (m.life?.steps ?? 0) - (before.life?.steps ?? 0);
+    if (dl > 0) patch[`members/${me}/life/steps`] = inc(dl);
     await this.req('', 'PATCH', patch);
     this.snap = { ...this.snap, members: { ...this.snap.members, [me]: m } };
     this.emit();
