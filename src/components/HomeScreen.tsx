@@ -2,7 +2,7 @@
 // 홈: 코인 · 순위/옷장 · 말풍선 알림 · 3D 아바타 · 걸음/거리 · 가족 리더보드
 // ───────────────────────────────────────────────
 import { AnimatePresence, animate, motion } from 'framer-motion';
-import { Heart, MapPin, RefreshCw, Shirt, Trophy, Watch, Play } from 'lucide-react';
+import { Bell, Heart, MapPin, RefreshCw, Shirt, Watch, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
@@ -13,7 +13,9 @@ import ChallengeSheet, { useChallengeReady } from './ChallengeSheet';
 import { fmtDist, useNearestSpot } from './Treasure';
 import { WalkCountCard } from './WalkCount';
 import CharacterAvatar, { MiniAvatar } from './CharacterAvatar';
-import { Card, CoinBadge, fmtKm, fmtNum, OutlineBtn, Sheet } from './ui';
+import { Card, CoinBadge, fmtKm, fmtNum, Sheet } from './ui';
+import { InboxSheet, LevelBar, ProgressSheet, useBadgeReady, useUnread } from './ProgressSheets';
+import { streakOf } from './StampCalendar';
 
 /** 동물 말풍선: 오늘 걸음 수에 따라 */
 function stepLine(steps: number, goal: number) {
@@ -28,6 +30,84 @@ function cheerLine(steps: number, pct: number) {
   if (pct >= 100) return '오늘 목표 달성! 땅 부자 되는 중 👑';
   if (pct >= 50) return '절반 넘었어! 조금만 더 걷자';
   return '좋아, 계속 걸으면 땅이 늘어나!';
+}
+
+function Tile({ emoji, label, onClick, dot }: { emoji: string; label: string; onClick: () => void; dot?: boolean }) {
+  return (
+    <button onClick={onClick} className="relative flex flex-col items-center gap-1 rounded-2xl bg-mist py-2.5 active:scale-95">
+      <span className="text-[22px]">{emoji}</span>
+      <span className="text-[12px] font-extrabold text-ink">{label}</span>
+      {dot && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#E5484D]" />}
+    </button>
+  );
+}
+
+function Ring({ pct }: { pct: number }) {
+  const r = 30;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative h-[78px] w-[78px] shrink-0">
+      <svg viewBox="0 0 78 78" className="h-full w-full -rotate-90">
+        <circle cx="39" cy="39" r={r} fill="none" stroke="#EEF0F3" strokeWidth="9" />
+        <motion.circle cx="39" cy="39" r={r} fill="none" stroke={pct >= 100 ? '#F5A524' : '#10B981'} strokeWidth="9" strokeLinecap="round" strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - Math.min(pct, 100) / 100) }} transition={{ duration: 0.9 }} />
+      </svg>
+      <span className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-[17px] font-black text-ink">{pct}%</span>
+        {pct >= 100 && <span className="text-[10px]">👑</span>}
+      </span>
+    </div>
+  );
+}
+
+/** 홈 무대 배경: 하늘 · 한라산 · 오름 · 돌담 · 유채꽃 */
+function JejuScene() {
+  const h = new Date().getHours();
+  const night = h >= 19 || h < 6;
+  const sky = night ? ['#2D3A66', '#5B6FA8'] : h >= 16 ? ['#FFC9A8', '#FFF0DC'] : ['#9ED8F2', '#EAF7FB'];
+  return (
+    <svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+      <defs>
+        <linearGradient id="jsky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={sky[0]} />
+          <stop offset="1" stopColor={sky[1]} />
+        </linearGradient>
+      </defs>
+      <rect width="400" height="290" fill="url(#jsky)" />
+      {night ? (
+        <g fill="#FFF7D6">
+          <circle cx="330" cy="58" r="16" />
+          {[[60, 40], [120, 70], [200, 30], [260, 80], [370, 110], [30, 100]].map(([x, y]) => (
+            <circle key={`${x}${y}`} cx={x} cy={y} r="1.8" />
+          ))}
+        </g>
+      ) : (
+        <circle cx="330" cy="62" r="20" fill="#FFE27A" />
+      )}
+      <g fill="#FFFFFF" opacity="0.85">
+        <ellipse cx="80" cy="64" rx="34" ry="11" />
+        <ellipse cx="104" cy="56" rx="22" ry="12" />
+      </g>
+      {/* 한라산 */}
+      <path d="M-10 200 Q90 120 200 112 Q310 120 410 200 Z" fill={night ? '#3F5A78' : '#8DBFA0'} />
+      <path d="M170 118 Q200 108 230 118 L222 126 Q200 120 178 126 Z" fill="#FFFFFF" opacity="0.8" />
+      {/* 오름 */}
+      <path d="M-20 230 Q60 170 150 220 Q250 180 420 226 L420 290 L-20 290 Z" fill={night ? '#355E52' : '#7CC47F'} />
+      {/* 유채꽃 */}
+      <g fill="#F7D648">
+        {[30, 54, 330, 356, 378, 12, 300].map((x, i) => (
+          <circle key={x} cx={x} cy={238 + (i % 3) * 8} r="5" />
+        ))}
+      </g>
+      {/* 돌담 */}
+      <g fill={night ? '#4B4F57' : '#6E7074'}>
+        {Array.from({ length: 14 }, (_, i) => (
+          <ellipse key={i} cx={i * 30 + 10} cy={268} rx="16" ry="9" />
+        ))}
+      </g>
+      <rect y="272" width="400" height="20" fill={night ? '#2E4A40' : '#6AB46E'} />
+      <ellipse cx="200" cy="272" rx="70" ry="9" fill="#000" opacity="0.12" />
+    </svg>
+  );
 }
 
 function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) {
@@ -47,7 +127,7 @@ function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) 
   return <span ref={ref}>{decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString()}</span>;
 }
 
-export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewLand, onTreasure, onStartWalk }: { tracker: Tracker; health: HealthSync; onGoMap: () => void; onCloset: () => void; onViewLand: (id: RoleId) => void; onTreasure: () => void; onStartWalk: () => void }) {
+export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewLand, onTreasure, onStartWalk, onGoStats }: { tracker: Tracker; health: HealthSync; onGoMap: () => void; onCloset: () => void; onViewLand: (id: RoleId) => void; onTreasure: () => void; onStartWalk: () => void; onGoStats: () => void }) {
   const { snap, me, backend } = useFamily();
   const [unit, setUnit] = useState<'steps' | 'km'>('steps');
   const [rankOpen, setRankOpen] = useState(false);
@@ -56,6 +136,8 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
   const near = useNearestSpot(tracker.pos.lat, tracker.pos.lng);
   const [cheered, setCheered] = useState<RoleId | null>(null);
   const [toast, setToast] = useState('');
+  const [progOpen, setProgOpen] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
 
   const today = dateKey();
   const counts = useMemo(() => (snap ? tileCounts(snap) : null), [snap]);
@@ -92,6 +174,9 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
     .sort((a, b) => b.day.steps - a.day.steps);
 
   const goalPct = Math.min(100, Math.round((myDay.steps / goalOf(my)) * 100));
+  const streak = streakOf(my);
+  const unread = useUnread(snap, me);
+  const badgeReady = useBadgeReady(my, counts[me] ?? 0);
 
   const cheer = async (id: RoleId) => {
     if (!backend) return;
@@ -129,79 +214,87 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
           <div className="rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-bold text-white shadow-card">{toast}</div>
         </div>
       )}
-      {/* 상단 바 */}
+      {/* 상단 바: 레벨 · 코인 · 알림 · 옷장 */}
       <div className="flex items-center justify-between">
-        <CoinBadge coins={my.coins} />
-        <div className="flex items-center gap-2.5">
-          <OutlineBtn onClick={() => setChOpen(true)} label="주간 챌린지">
-            챌린지
-            {chReady && <span className="-mr-1 -mt-4 h-2 w-2 rounded-full bg-[#E5484D]" />}
-          </OutlineBtn>
-          <OutlineBtn onClick={() => setRankOpen(true)} label="가족 땅따먹기 순위">
-            <Trophy size={20} className="text-gold" />
-          </OutlineBtn>
-          <OutlineBtn onClick={onCloset} label="옷장">
-            <Shirt size={21} />
-          </OutlineBtn>
+        <LevelBar m={my} onClick={() => setProgOpen(true)} />
+        <div className="flex items-center gap-2">
+          <CoinBadge coins={my.coins} />
+          <button onClick={() => setInboxOpen(true)} aria-label="알림" className="relative flex h-[42px] w-[42px] items-center justify-center rounded-2xl border-[1.5px] border-line bg-paper active:scale-95">
+            <Bell size={20} />
+            {unread > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E5484D] px-1 text-[11px] font-black text-white">{unread > 9 ? '9+' : unread}</span>}
+          </button>
+          <button onClick={onCloset} aria-label="옷장" className="flex h-[42px] w-[42px] items-center justify-center rounded-2xl border-[1.5px] border-line bg-paper active:scale-95">
+            <Shirt size={20} />
+          </button>
         </div>
       </div>
 
-      {/* 말풍선 */}
-      <div className="mt-4 flex justify-center">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={bubble}
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="relative flex max-w-[92%] items-center gap-2.5 rounded-full border-[1.5px] border-line bg-paper px-5 py-3 text-[16px] font-bold text-ink shadow-[0_14px_30px_-14px_rgba(31,36,48,0.18)]"
-          >
-            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tracker.session.state === 'walking' ? 'animate-pulse bg-mint' : recent ? 'bg-gold' : 'bg-sub/60'}`} />
-            <span className="min-w-0">{bubble}</span>
-            <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-[1.5px] border-r-[1.5px] border-line bg-paper" />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* 아바타 + 발밑 배지 */}
-      <div className="relative mt-4 flex flex-col items-center">
-        <div className="absolute bottom-[36px] h-8 w-36 rounded-[50%] bg-[#E9F1EE]" />
-        <CharacterAvatar member={me} look={my.look} state={tracker.isMoving || tracker.session.state === 'walking' ? 'walking' : 'idle'} size={150} shadow={false} />
-        <button onClick={onGoMap} className="-mt-2 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold" style={{ color: footBadge.color, background: `${footBadge.color}14` }}>
-          <MapPin size={14} /> {footBadge.text}
-        </button>
-      </div>
-
-      {/* 걸음/거리 토글 + 큰 숫자 */}
-      <div className="mt-3 flex flex-col items-center">
-        <button onClick={() => setUnit(unit === 'steps' ? 'km' : 'steps')} className="flex items-center gap-1.5 rounded-2xl border-[1.5px] border-line px-3.5 py-1.5 text-[14px] font-semibold text-sub active:scale-95">
-          <RefreshCw size={15} /> {unit === 'steps' ? '걸음수' : '거리'}
-        </button>
-        <div className="mt-2 flex items-end gap-2">
-          <span className="mb-2 text-[15px] font-semibold text-sub">오늘</span>
-          <span className="text-[60px] font-black leading-none tracking-tighter text-ink">
-            {unit === 'steps' ? <CountUp value={myDay.steps} /> : <CountUp value={myDay.meters / 1000} decimals={2} />}
-          </span>
-          <span className="mb-2 text-[20px] font-extrabold text-ink">{unit === 'steps' ? '걸음' : 'km'}</span>
+      {/* 동물 무대: 제주 풍경 + 말풍선 + 동물 */}
+      <div className="relative mt-3 h-[290px] overflow-hidden rounded-[28px]" onClick={onCloset}>
+        <JejuScene />
+        <div className="absolute inset-x-0 top-3 flex justify-center px-4">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={bubble}
+              initial={{ opacity: 0, y: 8, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="relative max-w-[92%] rounded-2xl bg-white/95 px-4 py-2.5 text-center text-[15px] font-bold text-[#2B211E] shadow-[0_10px_24px_-12px_rgba(31,36,48,0.4)]"
+            >
+              {bubble}
+              <span className="absolute -bottom-[6px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white/95" />
+            </motion.div>
+          </AnimatePresence>
         </div>
-        <p className="mt-2 text-[17px] font-bold text-ink">{cheerLine(myDay.steps, goalPct)}</p>
-        <div className="mt-3 w-full max-w-[240px]">
-          <div className="h-2 overflow-hidden rounded-full bg-mist">
-            <motion.div className="h-full rounded-full bg-mint" initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 0.8 }} />
-          </div>
-          <div className="mt-1.5 flex justify-between text-[12px] text-sub">
-            <span>목표 {fmtNum(goalOf(my))}걸음</span>
-            <span className="flex items-center gap-1">
+        <div className="absolute inset-x-0 bottom-3 flex justify-center">
+          <CharacterAvatar member={me} look={my.look} state={tracker.isMoving || tracker.session.state === 'walking' ? 'walking' : 'idle'} size={170} shadow={false} />
+        </div>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onGoMap();
+          }}
+          className="absolute bottom-3 left-3 flex max-w-[60%] items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-bold"
+          style={{ color: footBadge.color }}
+        >
+          <MapPin size={12} /> <span className="truncate">{footBadge.text}</span>
+        </button>
+        <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-bold text-[#5B3F36]">👕 꾸미기</span>
+      </div>
+
+      {/* 오늘 걸음 + 목표 링 */}
+      <div className="relative z-10 -mt-4 mx-2 rounded-[24px] bg-paper p-4 shadow-[0_14px_30px_-16px_rgba(31,36,48,0.35)]">
+        <div className="flex items-center gap-4">
+          <button onClick={() => setUnit(unit === 'steps' ? 'km' : 'steps')} className="min-w-0 flex-1 text-left">
+            <span className="flex items-center gap-1 text-[13px] font-bold text-sub">
+              오늘 {unit === 'steps' ? '걸음' : '거리'} <RefreshCw size={12} />
               {health.usesWatchSteps && <Watch size={12} />}
-              {goalPct}%
             </span>
-          </div>
+            <span className="mt-0.5 flex items-end gap-1">
+              <span className="text-[44px] font-black leading-none tracking-tighter text-ink">
+                {unit === 'steps' ? <CountUp value={myDay.steps} /> : <CountUp value={myDay.meters / 1000} decimals={2} />}
+              </span>
+              <span className="mb-1 text-[16px] font-extrabold text-ink">{unit === 'steps' ? '걸음' : 'km'}</span>
+            </span>
+            <span className="mt-1 block text-[13px] font-semibold text-sub">
+              목표 {fmtNum(goalOf(my))}걸음 · {cheerLine(myDay.steps, goalPct)}
+            </span>
+          </button>
+          <Ring pct={goalPct} />
         </div>
         {tracker.session.state === 'idle' && (
-          <button onClick={onStartWalk} className="mt-3 flex h-12 w-full max-w-[240px] items-center justify-center gap-2 rounded-2xl bg-mint text-[16px] font-extrabold text-white shadow-[0_10px_20px_-10px_rgba(16,185,129,0.8)] active:scale-[0.98]">
+          <button onClick={onStartWalk} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-mint text-[16px] font-extrabold text-white shadow-[0_10px_20px_-10px_rgba(16,185,129,0.8)] active:scale-[0.98]">
             <Play size={18} fill="currentColor" /> 걷기 시작
           </button>
         )}
+      </div>
+
+      {/* 바로가기 타일 */}
+      <div className="mt-3 grid grid-cols-4 gap-2">
+        <Tile emoji="🔥" label={streak ? `${streak}일 연속` : '도장 달력'} onClick={onGoStats} />
+        <Tile emoji="🏅" label="배지" dot={badgeReady > 0} onClick={() => setProgOpen(true)} />
+        <Tile emoji="🎯" label="챌린지" dot={chReady} onClick={() => setChOpen(true)} />
+        <Tile emoji="👑" label="땅 순위" onClick={() => setRankOpen(true)} />
       </div>
 
       {/* 오늘의 걷기 횟수 */}
@@ -283,6 +376,8 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
         </ul>
       </Card>
 
+      <ProgressSheet open={progOpen} onClose={() => setProgOpen(false)} tiles={counts[me] ?? 0} />
+      <InboxSheet open={inboxOpen} onClose={() => setInboxOpen(false)} />
       <ChallengeSheet open={chOpen} onClose={() => setChOpen(false)} />
       <RankingSheet open={rankOpen} onClose={() => setRankOpen(false)} counts={counts} onPick={(id) => { setRankOpen(false); onViewLand(id); }} />
     </div>

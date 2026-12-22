@@ -37,11 +37,9 @@ function bucketByDay(samples: Sample[]) {
   return out;
 }
 
-const HEALTH_ON = false as boolean;
+const HEALTH_ON = true as boolean; // v25: 스토어 앱에서 건강 앱(아이폰)·Health Connect(안드로이드) 걸음 자동 집계
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const loadHealth = async (): Promise<{ Health: any }> => {
-  throw new Error('워치 연결 준비 중');
-};
+const loadHealth = async (): Promise<{ Health: any }> => import('@capgo/capacitor-health');
 
 const AUTH_KEY = 'bdj_health_authorized';
 
