@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { Ledger } from '../store';
 import { uid } from '../store';
 import { FUEL_LABEL, MAINT_LABEL, OTHER_LABEL, type FuelType, type MaintenanceCategory, type MaintenanceLog, type OtherExpenseCategory, type OtherExpenseLog, type Vehicle } from '../types';
-import { nextDueFor, todayStr } from '../calc';
+import { nextDueFor, OFFICIAL_PRESETS, todayStr } from '../calc';
 import { NumField, Sheet, TextField, TwoTap } from './common';
 import { ICamera, ITrash } from './icons';
 
@@ -178,6 +178,7 @@ export function VehicleSheet({ ledger, editing, onClose, onSaved }: { ledger: Le
   const [mileage, setMileage] = useState<number | ''>(editing?.currentMileage ?? '');
   const [eff, setEff] = useState<number | ''>(editing?.officialEfficiency || '');
   const [tank, setTank] = useState<number | ''>(editing?.tankCapacity || '');
+  const presets = OFFICIAL_PRESETS.filter((p) => p.match.test(name) && p.fuel === (editing?.fuelType ?? fuelType));
   const save = () => {
     const v: Vehicle = {
       id: editing?.id ?? uid('veh'),
@@ -233,8 +234,20 @@ export function VehicleSheet({ ledger, editing, onClose, onSaved }: { ledger: Le
       </div>
       <NumField label="지금 누적 주행거리 (계기판 ODO)" unit="km" value={mileage} onChange={setMileage} placeholder="예: 52340" />
       <p className="hint">처음 한 번만 넣으면, 다음부터는 주유할 때 넣는 트립 거리로 자동으로 늘어나요.</p>
+      {presets.length > 0 && (
+        <div className="field">
+          <span>공인 연비 바로 넣기 · {FUEL_LABEL[editing?.fuelType ?? fuelType]}</span>
+          <div className="chips" style={{ marginTop: 6 }}>
+            {presets.map((p) => (
+              <button key={p.label} type="button" className={`chip${Number(eff) === p.value ? ' on' : ''}`} style={{ background: Number(eff) === p.value ? undefined : 'var(--surface-100)' }} onClick={() => setEff(p.value)}>
+                {p.label.replace(/^\S+ /, '')} {p.value}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="pair">
-        <NumField decimal label="공인 연비 (선택)" unit={fuelType === 'electric' ? 'km/kWh' : 'km/L'} value={eff} onChange={setEff} />
+        <NumField decimal label="공인 복합연비" unit={fuelType === 'electric' ? 'km/kWh' : 'km/L'} value={eff} onChange={setEff} />
         <NumField label="연료탱크 (선택)" unit={fuelType === 'electric' ? 'kWh' : 'L'} value={tank} onChange={setTank} />
       </div>
     </Sheet>

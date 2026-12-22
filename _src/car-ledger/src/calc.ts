@@ -27,6 +27,27 @@ const DAY = 86400000;
 export const daysBetween = (a: string, b: string) => Math.round((new Date(b).getTime() - new Date(a).getTime()) / DAY);
 export const weekday = (date: string) => '일월화수목금토'[new Date(date + 'T00:00:00').getDay()];
 
+/** 유종별로 말이 되는 공인 연비 범위 (이 밖이면 잘못 넣은 값으로 보고 비교하지 않음) */
+const OFFICIAL_RANGE: Record<string, [number, number]> = {
+  gasoline: [5, 25], premium_gasoline: [5, 20], diesel: [6, 25], lpg: [4, 11.5], hybrid: [8, 30], electric: [2.5, 8],
+};
+export function officialCheck(v: Vehicle | undefined, recentEff: number) {
+  const off = v?.officialEfficiency || 0;
+  if (!v || !off) return { state: 'none' as const, ratio: 0 };
+  const [lo, hi] = OFFICIAL_RANGE[v.fuelType] ?? [2, 40];
+  if (off < lo || off > hi) return { state: 'suspect' as const, ratio: 0 };
+  return { state: recentEff ? ('ok' as const) : ('none' as const), ratio: recentEff ? recentEff / off : 0 };
+}
+
+/** 차 이름으로 찾는 공인 복합연비 (현대 가격표·카탈로그 기준) */
+export const OFFICIAL_PRESETS: { match: RegExp; fuel: string; label: string; value: number }[] = [
+  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 투어러·라운지', value: 6.7 },
+  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 카고', value: 6.9 },
+  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 킨더', value: 6.2 },
+  { match: /스타리아/, fuel: 'diesel', label: '스타리아 디젤 2.2', value: 10.8 },
+  { match: /스타리아/, fuel: 'hybrid', label: '스타리아 하이브리드 1.6T', value: 12.6 },
+];
+
 export const unitOf = (v?: Vehicle) => (v?.fuelType === 'electric' ? 'kWh' : 'L');
 export const effUnit = (v?: Vehicle) => (v?.fuelType === 'electric' ? 'km/kWh' : 'km/L');
 

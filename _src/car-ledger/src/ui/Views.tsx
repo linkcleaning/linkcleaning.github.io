@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Ledger } from '../store';
 import { MAINT_LABEL, OTHER_LABEL, type Entry, type Vehicle } from '../types';
 import {
-  addMonths, consumables, daysBetween, effUnit, entriesOf, fmt, fuelSegments, monthSum, thisYm, todayStr, unitOf, weekday, wonShort, ymLabel, ymOf,
+  addMonths, consumables, officialCheck, daysBetween, effUnit, entriesOf, fmt, fuelSegments, monthSum, thisYm, todayStr, unitOf, weekday, wonShort, ymLabel, ymOf,
 } from '../calc';
 import { IKindIcon, ILeft, IRight } from './icons';
 
@@ -64,9 +64,11 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, editVehicle }: { 
   const lastFuel = d.entries.find((e) => e.kind === 'fuel');
   const recentSeg = d.seg.segments.slice(-3);
   const recentEff = recentSeg.length ? recentSeg.reduce((a, s) => a + s.dist, 0) / recentSeg.reduce((a, s) => a + s.vol, 0) : 0;
-  const ratio = v.officialEfficiency && recentEff ? recentEff / v.officialEfficiency : 0;
+  const off = officialCheck(v, recentEff);
+  const ratio = off.ratio;
   const cons = consumables(v, ledger.maint);
   const due = cons.filter((c) => c.hasRecord && c.status !== 'ok');
+  const hasCons = cons.some((c) => c.hasRecord);
   const diff = cur.total - prev.total;
   const m = Number(ym.slice(5));
 
@@ -103,7 +105,12 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, editVehicle }: { 
           <span className="unit">{effUnit(v)}</span>
         </div>
         <div className="sub">
-          {ratio ? (
+          {off.state === 'suspect' ? (
+            <span className="state">
+              <i className="dot soon" />
+              공인 연비 확인 필요
+            </span>
+          ) : ratio ? (
             <span className="state">
               <i className={`dot ${ratio >= 0.9 ? 'ok' : ratio >= 0.75 ? 'soon' : 'over'}`} />
               공인 대비 {Math.round(ratio * 100)}%
@@ -136,12 +143,12 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, editVehicle }: { 
           {fmt(v.currentMileage || 0)}
           <span className="unit">km</span>
         </div>
-        <div className="sub">트립으로 자동 증가 · 눌러서 맞추기</div>
+        <div className="sub">눌러서 수정</div>
       </button>
       <button className="card tap" onClick={goManage}>
         <span className="label">소모품</span>
         <div className="num-card">
-          {due.length ? `${due.length}개` : '양호'}
+          {!hasCons ? '기록 없음' : due.length ? `${due.length}개` : '양호'}
         </div>
         <div className="sub">
           {due.length ? (

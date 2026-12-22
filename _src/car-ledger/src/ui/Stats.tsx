@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Ledger } from '../store';
 import { MAINT_LABEL, type Vehicle } from '../types';
-import { addMonths, effUnit, fmt, monthSum, thisYm, unitOf, wonShort, ymLabel } from '../calc';
+import { officialCheck, addMonths, effUnit, fmt, monthSum, thisYm, unitOf, wonShort, ymLabel } from '../calc';
 import { useVehicleData } from './Views';
 
 const W = 320;
@@ -220,7 +220,7 @@ export function Stats({ ledger, v }: { ledger: Ledger; v: Vehicle }) {
           실연비 추이 <small>최근 가득 주유 {effPts.length}번</small>
         </div>
         {effPts.length >= 1 ? (
-          <LineChart pts={effPts} refValue={v.officialEfficiency || undefined} label="실연비 추이" />
+          <LineChart pts={effPts} refValue={officialCheck(v, 1).state === 'ok' ? v.officialEfficiency : undefined} label="실연비 추이" />
         ) : (
           <div className="empty">가득 주유를 두 번 이상 기록하면 그래프가 나와요.</div>
         )}

@@ -89,7 +89,7 @@ export const MAINT_LABEL: Record<MaintenanceCategory, string> = {
   spark_plug: '점화플러그',
   wiper: '와이퍼',
   coolant: '냉각수',
-  wash_detail: '세차·광택',
+  wash_detail: '광택·코팅', // 세차는 기타 지출에만. 예전 '세차·광택' 기록도 이 이름으로 보임
   inspection: '정기검사',
   other: '기타 수리',
 };

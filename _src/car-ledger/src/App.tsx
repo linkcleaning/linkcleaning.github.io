@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLedger } from './store';
 import type { Entry, FuelLog, MaintenanceLog, OtherExpenseLog, Vehicle } from './types';
 import { FUEL_LABEL } from './types';
-import { fmt } from './calc';
+import { fmt, officialCheck } from './calc';
 import { Home, Records } from './ui/Views';
 import { Stats } from './ui/Stats';
 import { Manage } from './ui/Manage';
@@ -52,6 +52,25 @@ export default function App() {
       ledger.clearSaveError();
     }
   }, [ledger, ledger.saveError]);
+
+  // v7 한 번만: 스타리아 LPG인데 공인 연비가 LPG로는 말이 안 되는 값이면 공식 복합연비(투어러·라운지 6.7)로 맞춤.
+  // 바꾸는 건 그 차의 공인 연비 칸 하나뿐이고, 차량·주유 기록은 건드리지 않음.
+  useEffect(() => {
+    const FLAG = 'scl-fix-v7-official';
+    try {
+      if (localStorage.getItem(FLAG)) return;
+      ledger.vehicles.forEach((x) => {
+        if (/스타리아/.test(x.name) && x.fuelType === 'lpg' && (officialCheck(x, 0).state === 'suspect' || x.officialEfficiency < 5.5 || x.officialEfficiency > 7.5)) {
+          ledger.saveVehicle({ ...x, officialEfficiency: 6.7 });
+          setMsg(x.officialEfficiency ? `${x.name} 공인 연비를 ${fmt(x.officialEfficiency, 1)} → 6.7km/L(스타리아 LPG 3.5)로 고쳤어요` : `${x.name} 공인 연비 6.7km/L(스타리아 LPG 3.5)를 넣었어요`);
+        }
+      });
+      localStorage.setItem(FLAG, '1');
+    } catch {
+      /* 저장소를 못 쓰면 건너뜀 */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const close = useCallback(() => setOpen(null), []);
   const saved = useCallback((m: string) => {

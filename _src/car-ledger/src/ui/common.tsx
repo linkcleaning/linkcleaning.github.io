@@ -146,3 +146,27 @@ export function TwoTap({ label, armedLabel, onConfirm, className = 'clear', icon
     </button>
   );
 }
+
+/** 가운데 뜨는 확인 팝업 — 지우기·덮어쓰기처럼 되돌릴 수 없는 일 앞에 */
+export function Confirm({ title, body, ok, okDanger, onOk, onCancel }: { title: string; body?: ReactNode; ok: string; okDanger?: boolean; onOk: () => void; onCancel: () => void }) {
+  useEffect(() => {
+    lockBody();
+    return () => unlockBody();
+  }, []);
+  return (
+    <div className="dim center" onClick={onCancel}>
+      <div className="confirm" role="alertdialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <h2>{title}</h2>
+        {body && <div className="confirm-body">{body}</div>}
+        <div className="pair">
+          <button className="btn ghost" onClick={onCancel}>
+            취소
+          </button>
+          <button className={`btn ${okDanger ? 'danger-fill' : 'primary'}`} onClick={onOk}>
+            {ok}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

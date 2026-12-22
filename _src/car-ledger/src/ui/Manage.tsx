@@ -3,15 +3,18 @@ import type { Ledger } from '../store';
 import { FUEL_LABEL, type Vehicle } from '../types';
 import { consumables, fmt } from '../calc';
 import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, shareOrDownload, type Backup } from '../backup';
-import { TwoTap } from './common';
+import { Confirm } from './common';
 import { ICar, IDownload, IPlus, IUpload } from './icons';
 
-export const APP_VERSION = 'v6';
+export const APP_VERSION = 'v7';
 
 export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void }) {
   const cons = consumables(v, ledger.maint);
   const fileRef = useRef<HTMLInputElement>(null);
   const [incoming, setIncoming] = useState<Backup | null>(null);
+  const [ask, setAsk] = useState<null | 'samples' | 'replace' | 'merge'>(null);
+  const cur = buildBackup();
+  const curRecords = cur.fuelLogs.length + cur.maintenanceLogs.length + cur.otherExpenseLogs.length;
 
   const pick = async (f?: File) => {
     if (!f) return;
@@ -23,8 +26,18 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledg
   };
   const apply = (mode: 'replace' | 'merge') => {
     if (!incoming) return;
+    // 복원 직전 지금 기록을 한 벌 따로 보관 (잘못 불러와도 되돌릴 수 있게)
+    try {
+      localStorage.setItem('smart_car_backup_before_restore', JSON.stringify(buildBackup()));
+    } catch {
+      /* 공간 부족이면 건너뜀 */
+    }
     applyBackup(incoming, mode);
     location.reload();
+  };
+  const exportJson = async () => {
+    const r = await shareOrDownload(backupName(), JSON.stringify(buildBackup(), null, 1), 'application/json');
+    if (r !== 'cancelled') toast(r === 'shared' ? '백업 파일을 보냈어요. 카톡 나에게·드라이브에 꼭 보관하세요' : '백업 파일을 저장했어요');
   };
 
   return (
@@ -35,7 +48,9 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledg
             <b>예시 기록 {ledger.sampleCount}개가 들어 있어요</b>
             <div className="row-sub" style={{ whiteSpace: 'normal' }}>예전 버전이 처음에 넣어 둔 아반떼·쏘렌토 예시예요. 직접 넣은 기록은 지워지지 않아요.</div>
           </span>
-          <TwoTap label="예시 지우기" armedLabel="한 번 더" icon={false} className="btn ghost small" onConfirm={() => { ledger.removeSamples(); toast('예시 기록을 지웠어요'); }} />
+          <button className="btn ghost small" style={{ background: 'var(--surface-100)' }} onClick={() => setAsk('samples')}>
+            예시 지우기
+          </button>
         </div>
       )}
 
@@ -95,33 +110,44 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledg
         <p className="hint" style={{ padding: '8px 0 0' }}>정비 기록에 항목을 고르면 그날부터 다시 계산돼요. 주기는 일반 승용차 권장 기준이에요.</p>
       </div>
 
-      <div className="card wide">
+      <div className="card wide" id="backup">
         <div className="card-title">
-          기록 옮기기 <small>다른 폰·새 주소로</small>
+          데이터 백업·복원 <small>폰 바꿀 때·캐시 지울 때</small>
         </div>
         <p className="sub" style={{ marginTop: 0, marginBottom: 10 }}>
-          이 폰에서 백업 보내기 → 카톡 '나에게'·드라이브로 전달 → 새 폰에서 불러오기
+          기록은 이 폰 브라우저 안에만 있어요. 폰을 바꾸거나 사파리 기록을 지우면 사라지니, 가끔 백업 파일을 카톡 '나에게'나 드라이브에 보관해 두세요.
         </p>
-        <div className="pair">
-          <button className="btn primary small" onClick={async () => { const r = await shareOrDownload(backupName(), JSON.stringify(buildBackup()), 'application/json'); if (r !== 'cancelled') toast(r === 'shared' ? '백업 파일을 보냈어요' : '백업 파일을 저장했어요'); }}>
-            <IUpload size={16} /> 백업 보내기
+        <div className="kv" style={{ borderTop: 0, paddingTop: 0 }}>
+          <span>지금 저장된 기록</span>
+          <b>차 {cur.vehicles.length}대 · {curRecords}건</b>
+        </div>
+        <div className="pair" style={{ marginTop: 6 }}>
+          <button className="btn primary small" onClick={exportJson}>
+            <IUpload size={16} /> 데이터 백업
           </button>
           <button className="btn ghost small" style={{ background: 'var(--surface-100)' }} onClick={() => fileRef.current?.click()}>
-            <IDownload size={16} /> 불러오기
+            <IDownload size={16} /> 데이터 복원
           </button>
         </div>
+        <p className="hint" style={{ padding: '6px 2px 0' }}>백업은 JSON 파일로 내보내고, 복원은 그 파일을 불러와요.</p>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
         {incoming && (
           <div style={{ marginTop: 10, background: 'var(--brand-tint)', borderRadius: 12, padding: 12 }}>
             <b style={{ fontSize: 14 }}>
-              백업: 차량 {incoming.vehicles.length}대 · 기록 {incoming.fuelLogs.length + incoming.maintenanceLogs.length + incoming.otherExpenseLogs.length}건
+              불러온 파일: 차 {incoming.vehicles.length}대 · 기록 {incoming.fuelLogs.length + incoming.maintenanceLogs.length + incoming.otherExpenseLogs.length}건
+              {incoming.exportedAt ? ` (${incoming.exportedAt.slice(0, 10)} 백업)` : ''}
             </b>
             <div className="pair" style={{ marginTop: 10 }}>
-              <TwoTap label="이걸로 바꾸기" armedLabel="지금 기록 지워짐" icon={false} className="btn primary small" onConfirm={() => apply('replace')} />
-              <button className="btn ghost small" onClick={() => apply('merge')}>
+              <button className="btn ghost small" onClick={() => setAsk('merge')}>
                 지금 기록에 합치기
               </button>
+              <button className="btn primary small" onClick={() => setAsk('replace')}>
+                파일로 바꾸기
+              </button>
             </div>
+            <button className="more" style={{ marginTop: 4 }} onClick={() => setIncoming(null)}>
+              취소
+            </button>
           </div>
         )}
         <button className="btn ghost small" style={{ background: 'var(--surface-100)', marginTop: 8, width: '100%' }} onClick={async () => { const r = await shareOrDownload(csvName(), buildCsv(buildBackup()), 'text/csv'); if (r !== 'cancelled') toast('엑셀에서 여는 CSV 파일을 만들었어요'); }}>
@@ -132,6 +158,49 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledg
       <p className="hint wide" style={{ gridColumn: '1/-1', textAlign: 'center', marginTop: 6 }}>
         스마트차계부 · 기록은 이 폰에만 저장돼요 · 주유소 가격 오피넷
       </p>
+
+      {ask === 'samples' && (
+        <Confirm
+          title="예시 기록만 삭제할까요?"
+          body={
+            <>
+              예전 버전이 넣어 둔 <b>예시 {ledger.sampleCount}개</b>만 지워요.
+              <br />
+              직접 입력한 차량({ledger.vehicles.filter((x) => !/^veh-\d{2}$/.test(x.id)).map((x) => x.name).join(', ') || '없음'})과 기록은 그대로 남아요.
+            </>
+          }
+          ok="예시만 삭제"
+          okDanger
+          onCancel={() => setAsk(null)}
+          onOk={() => {
+            setAsk(null);
+            ledger.removeSamples();
+            toast('예시 기록만 지웠어요');
+          }}
+        />
+      )}
+      {(ask === 'replace' || ask === 'merge') && incoming && (
+        <Confirm
+          title={ask === 'replace' ? '백업 파일로 바꿀까요?' : '지금 기록에 합칠까요?'}
+          body={
+            ask === 'replace' ? (
+              <>
+                지금 기록(차 {cur.vehicles.length}대 · {curRecords}건)이 <b>백업 파일 내용으로 바뀌어요.</b>
+                <br />
+                혹시 몰라 바꾸기 전 기록을 이 폰에 한 벌 따로 보관해 둬요.
+              </>
+            ) : (
+              <>
+                지금 기록은 그대로 두고 백업의 기록을 더해요. 같은 기록은 백업 내용으로 맞춰져요.
+              </>
+            )
+          }
+          ok={ask === 'replace' ? '바꾸기' : '합치기'}
+          okDanger={ask === 'replace'}
+          onCancel={() => setAsk(null)}
+          onOk={() => apply(ask)}
+        />
+      )}
     </div>
   );
 }
