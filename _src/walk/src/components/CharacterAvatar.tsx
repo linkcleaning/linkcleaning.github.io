@@ -9,6 +9,8 @@ import { ReactNode, useEffect, useState } from 'react';
 
 let svgSeq = 0;
 import { Item, ItemCat, itemOf, migrateLook } from '../lib/items';
+import { withDoll } from '../lib/doll';
+import { AnimalDoll, DOLL_HEAD_VIEW } from './AnimalDoll';
 import { pawSvg } from '../lib/paws';
 import { Look, roleOf, RoleId } from '../lib/types';
 
@@ -69,7 +71,7 @@ interface Props {
 export default function CharacterAvatar({ member, look, state = 'idle', size = 200, shadow = true, className = '', noImage, forceSvg }: Props) {
   const img = useCharacterImage(member, state);
   const walking = state === 'walking';
-  const lk = look ?? roleOf(member).look;
+  const lk = withDoll(look ?? roleOf(member).look, member);
   const bounce = walking
     ? { y: [0, -10, 0], rotate: [-3, 3, -3], transition: { duration: 0.5, repeat: Infinity, ease: 'easeInOut' as const } }
     : { y: [0, -5, 0], scaleY: [1, 1.025, 1], scaleX: [1, 0.985, 1], transition: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' as const } };
@@ -77,7 +79,9 @@ export default function CharacterAvatar({ member, look, state = 'idle', size = 2
   return (
     <div className={`relative flex flex-col items-center ${className}`} style={{ width: size, height: size * 1.15 }}>
       <motion.div className="relative z-10" style={{ width: size, height: size * 1.1, transformOrigin: '50% 100%' }} animate={bounce}>
-        {picOf(lk) && !forceSvg ? (
+        {lk.animal && !forceSvg ? (
+          <AnimalDoll look={lk} />
+        ) : picOf(lk) && !forceSvg ? (
           <img src={picUrl(picOf(lk)!)} alt="" draggable={false} className="h-full w-full select-none object-contain object-bottom" />
         ) : img && !noImage ? (
           <img src={img} alt="" draggable={false} className="h-full w-full select-none object-contain" style={{ filter: 'drop-shadow(0 10px 14px rgba(31,36,48,0.18))' }} />
@@ -1119,6 +1123,7 @@ export const picOf = (look?: Look) => (PIC_ON && look?.pic && look.pic !== 'none
 export const picUrl = (pic: string) => `${BASE}doodle/${pic}.png`;
 
 export function HeadSvg({ look }: { look: Look }) {
+  if (look.animal) return <AnimalDoll look={look} only="head" viewBox={DOLL_HEAD_VIEW} />;
   const pic = picOf(look);
   if (pic)
     return (
@@ -1137,7 +1142,7 @@ export function MiniAvatar({ member, look, size = 36, ring = true }: { member: R
       style={{ width: size, height: size, background: r.soft, boxShadow: ring ? `0 0 0 2px ${r.color}` : undefined }}
     >
       <div style={{ width: size * 0.92, height: size * 0.92, marginTop: size * 0.1 }}>
-        <HeadSvg look={look ?? r.look} />
+        <HeadSvg look={withDoll(look ?? r.look, member)} />
       </div>
     </div>
   );

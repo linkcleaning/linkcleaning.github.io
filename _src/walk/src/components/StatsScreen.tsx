@@ -8,6 +8,7 @@ import { useFamily } from '../hooks/useFamily';
 import { loadSessions } from '../hooks/useTerritoryTracker';
 import { dateKey, emptyDay, formatEvent, sortedMembers, tileCounts } from '../lib/game';
 import { goalOf, Member, RoleId, roleOf } from '../lib/types';
+import StampCalendar from './StampCalendar';
 import { MiniAvatar } from './CharacterAvatar';
 import { Card, fmtDuration, fmtNum, PageTitle } from './ui';
 
@@ -144,6 +145,12 @@ export default function StatsScreen({ onViewLand }: { onViewLand: (id: RoleId) =
             );
           })}
         </div>
+      </Card>
+
+      {/* 발자국 도장 달력 */}
+      <h2 className="mt-8 text-[22px] font-extrabold text-ink">🐾 발자국 도장 달력</h2>
+      <Card className="mt-3">
+        <StampCalendar m={m} isMe={who === me} />
       </Card>
 
       {/* 이번 주 땅 요약 */}

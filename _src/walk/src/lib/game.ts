@@ -2,6 +2,7 @@
 // 땅따먹기 핵심 규칙 (로컬·Firebase 공통으로 사용하는 순수 함수)
 // ───────────────────────────────────────────────
 import { ITEM_BY_ID, isOwned, migrateLook } from './items';
+import { DEFAULT_ANIMAL, DOLL_DEFAULT, DOLL_ITEM_BY_ID } from './doll';
 import { Spot, spotPeriod } from './spots';
 import {
   FamilyEvent, Look, Member, RoleId, roleOf, ROLE_ORDER, RULES, Snapshot, Tile, WalkResult, DayStat,
@@ -35,7 +36,7 @@ export function defaultMember(id: RoleId): Member {
 export function normalizeMember(id: RoleId, raw: Partial<Member> | null | undefined): Member {
   const d = defaultMember(id);
   const m = { ...d, ...(raw ?? {}), id } as Member;
-  m.look = migrateLook({ ...d.look, ...(raw?.look ?? {}) });
+  m.look = migrateLook({ animal: DEFAULT_ANIMAL[id] ?? 'horse', ...DOLL_DEFAULT, ...d.look, ...(raw?.look ?? {}) });
   m.owned = Array.isArray(raw?.owned) ? raw!.owned : Object.values((raw?.owned as unknown as Record<string, string>) ?? {});
   m.daily = raw?.daily ?? {};
   m.coins = typeof raw?.coins === 'number' ? raw.coins : d.coins;
@@ -43,7 +44,7 @@ export function normalizeMember(id: RoleId, raw: Partial<Member> | null | undefi
 }
 
 export function pruneDaily(daily: Record<string, DayStat>) {
-  const keep = new Set(lastNDays(21));
+  const keep = new Set(lastNDays(70)); // 도장 달력용으로 10주 보관
   const out: Record<string, DayStat> = {};
   for (const k of Object.keys(daily)) if (keep.has(k)) out[k] = daily[k];
   return out;
@@ -130,9 +131,10 @@ export function computeDaily(member: Member, date: string, steps: number, meters
 
 /** 아이템 사기 (산 뒤 바로 입음) */
 export function computeBuyItem(member: Member, itemId: string): Member | null {
-  const it = ITEM_BY_ID[itemId];
+  const d = DOLL_ITEM_BY_ID[itemId];
+  const it = ITEM_BY_ID[itemId] ?? (d ? { id: d.id, cat: d.slot, price: d.price } : undefined);
   if (!it) return null;
-  const look: Look = { ...member.look, [it.cat]: it.id };
+  const look: Look = { ...member.look, [it.cat]: it.id, ...(d ? { dollAt: Date.now() } : {}) };
   if (isOwned(member.owned, it.id)) return { ...member, look };
   if (member.coins < it.price) return null;
   return { ...member, coins: member.coins - it.price, owned: [...member.owned, it.id], look };
