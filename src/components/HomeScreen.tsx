@@ -7,13 +7,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
 import type { HealthSync } from '../hooks/useWatchHealthSync';
-import { dateKey, emptyDay, formatEvent, sortedMembers, tileCounts } from '../lib/game';
+import { dateKey, emptyDay, sortedMembers, tileCounts } from '../lib/game';
 import { goalOf, RoleId, roleOf, RULES } from '../lib/types';
 import ChallengeSheet, { useChallengeReady } from './ChallengeSheet';
 import { fmtDist, useNearestSpot } from './Treasure';
 import { WalkCountCard } from './WalkCount';
 import CharacterAvatar, { MiniAvatar } from './CharacterAvatar';
 import { Card, CoinBadge, fmtKm, fmtNum, OutlineBtn, Sheet } from './ui';
+
+/** 동물 말풍선: 오늘 걸음 수에 따라 */
+function stepLine(steps: number, goal: number) {
+  if (steps <= 0) return '오늘도 같이 걸어서 땅 따먹자!';
+  if (steps >= goal) return '목표 달성! 오늘의 산책왕 최고! 👑';
+  if (steps >= 3000) return '절반 넘었어! 발자국 지도 확인해 봐~';
+  return '좋은 시작이야! 조금 더 걸어볼까?';
+}
 
 function cheerLine(steps: number, pct: number) {
   if (steps === 0) return '걸어서 우리 동네 다 칠해볼까?';
@@ -47,6 +55,7 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
   const chReady = useChallengeReady();
   const near = useNearestSpot(tracker.pos.lat, tracker.pos.lng);
   const [cheered, setCheered] = useState<RoleId | null>(null);
+  const [toast, setToast] = useState('');
 
   const today = dateKey();
   const counts = useMemo(() => (snap ? tileCounts(snap) : null), [snap]);
@@ -58,19 +67,13 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
 
   // 말풍선: 나와 관련된 최근 알림(6시간 이내) → 없으면 오늘 상태
   const recent = snap.events.find((e) => (e.target === me || e.actor === me) && Date.now() - e.at < 6 * 3600_000);
-  const bubble = recent && Date.now() - recent.at < 30 * 60_000
-    ? formatEvent(recent, me, snap.members)
-    : tracker.session.state === 'walking'
+  // 동물 말풍선: 걷는 중이면 산책 상태, 아니면 오늘 걸음 수에 따라 바뀜
+  void recent;
+  const bubble = tracker.session.state === 'walking'
       ? '같이 걷는 중이야! 발도장 쾅쾅 👣'
       : tracker.session.state === 'paused'
         ? '잠깐 멈춰있는 상태야.'
-        : recent
-          ? formatEvent(recent, me, snap.members)
-    : myDay.captured > 0
-      ? `오늘 ${myDay.captured}개 구역을 새로 점령했어!`
-      : myDay.steps > 0
-        ? `오늘 ${fmtNum(myDay.steps)}걸음 걸었어! 땅 따러 가볼까?`
-        : '안녕! 오늘도 같이 걸어서 땅 따먹자 👣';
+        : stepLine(myDay.steps, goalOf(my));
 
   // 발밑 구역 배지
   let footBadge: { text: string; color: string };
@@ -94,11 +97,38 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
     if (!backend) return;
     setCheered(id);
     await backend.cheer(me, id);
+    // 하루 1번 응원 보너스 +5코인
+    const bk = `bdj_cheer_bonus_${me}`;
+    if (localStorage.getItem(bk) !== today) {
+      localStorage.setItem(bk, today);
+      await backend.addCoins(me, 5).catch(() => undefined);
+      setToast(`💌 ${snap.members[id].name}에게 응원을 보냈어요! 오늘의 응원 보너스 +5코인`);
+    } else setToast(`💌 ${snap.members[id].name}에게 응원을 보냈어요!`);
+    setTimeout(() => setToast(''), 2200);
     setTimeout(() => setCheered(null), 1200);
   };
 
+  // 이번 주(월~일) 가족 합산 걸음
+  const weekKeys = (() => {
+    const d = new Date();
+    const dow = (d.getDay() + 6) % 7; // 월=0
+    return Array.from({ length: dow + 1 }, (_, i) => {
+      const x = new Date(d);
+      x.setDate(d.getDate() - dow + i);
+      return dateKey(x);
+    });
+  })();
+  const weekSum = sortedMembers(snap).reduce((s, m) => s + weekKeys.reduce((a, k) => a + (m.daily[k]?.steps ?? 0), 0), 0);
+  const WEEK_GOAL = 100_000;
+  const weekPct = Math.min(100, Math.round((weekSum / WEEK_GOAL) * 100));
+
   return (
     <div className="flex min-h-full flex-col bg-paper px-5 pb-6 pt-4">
+      {toast && (
+        <div className="pointer-events-none fixed inset-x-0 top-28 z-[2500] flex justify-center px-6">
+          <div className="rounded-2xl bg-ink px-4 py-3 text-center text-[14px] font-bold text-white shadow-card">{toast}</div>
+        </div>
+      )}
       {/* 상단 바 */}
       <div className="flex items-center justify-between">
         <CoinBadge coins={my.coins} />
@@ -190,6 +220,25 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
           <span className="shrink-0 text-[17px] font-black text-gold-deep">+{near.spot.coins}</span>
         </button>
       )}
+
+      {/* 가족 협동 미션: 이번 주 합산 목표 */}
+      <Card className="mt-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-[17px] font-extrabold tracking-tight text-ink">🤝 이번 주 가족 협동 미션</h3>
+          <span className="text-[12px] font-bold text-sub">월~일 · 다 같이</span>
+        </div>
+        <div className="mt-2 flex items-end justify-between">
+          <span className="text-[22px] font-black tracking-tight text-ink">
+            {fmtNum(weekSum)}
+            <span className="ml-1 text-[13px] font-bold text-sub">/ {fmtNum(WEEK_GOAL)}걸음</span>
+          </span>
+          <span className="text-[15px] font-extrabold text-mint-deep">{weekPct}%</span>
+        </div>
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-paper">
+          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#10B981,#F5A524)' }} initial={{ width: 0 }} animate={{ width: `${Math.max(2, weekPct)}%` }} transition={{ duration: 0.9 }} />
+        </div>
+        <p className="mt-1.5 text-[12px] text-sub">{weekPct >= 100 ? '🎉 이번 주 가족 미션 성공! 모두 최고예요' : `앞으로 ${fmtNum(WEEK_GOAL - weekSum)}걸음 남았어요`}</p>
+      </Card>
 
       {/* 가족 리더보드 */}
       <Card className="mt-3">

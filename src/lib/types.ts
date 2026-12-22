@@ -15,7 +15,17 @@ export interface Look {
   glasses?: string; // 안경
   neck?: string; // 목도리·가방·목걸이
   foot?: string; // 발자국 모양
-  pic?: string; // 손그림 캐릭터(d1~d15) · 'none'이면 옷 입히는 캐릭터
+  pic?: string;
+  // ── 동물 종이인형 (v23) ──
+  animal?: string; // horse·cat·bear·dog·rabbit·pig
+  dhat?: string; // 'none' = 안 씀
+  dtop?: string;
+  dbottom?: string;
+  dshoes?: string;
+  deyes?: string;
+  dbag?: string;
+  dhand?: string;
+  dollAt?: number; // 마지막으로 꾸민 시각 (폰 저장본과 맞추기) // 손그림 캐릭터(d1~d15) · 'none'이면 옷 입히는 캐릭터
 }
 
 /** 손그림 캐릭터 그림 (public/doodle/d1~d15.png) */

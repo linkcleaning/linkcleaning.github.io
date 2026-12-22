@@ -3,7 +3,7 @@
 // 하단 탭 4개: 홈 | 발자국 지도 | 기록 | MY
 // ───────────────────────────────────────────────
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AdminPanel from './components/AdminPanel';
 import ClosetScreen from './components/ClosetScreen';
 import HomeScreen from './components/HomeScreen';
@@ -24,9 +24,28 @@ import { useTerritoryTracker } from './hooks/useTerritoryTracker';
 import { useWatchHealthSync } from './hooks/useWatchHealthSync';
 import { neighborTiles } from './lib/grid';
 import { ROLE_ORDER } from './lib/types';
+import { dollKey } from './components/ClosetScreen';
 
 function Shell() {
   const { backend, me, snap } = useFamily();
+  // 미니미 꾸미기: 이 폰에 저장된 게 서버보다 최신이면 서버에 다시 올리기 (껐다 켜도 유지)
+  const dollSynced = useRef('');
+  useEffect(() => {
+    const m = snap?.members[me];
+    if (!m || !backend || dollSynced.current === me) return;
+    dollSynced.current = me;
+    try {
+      const raw = localStorage.getItem(dollKey(me));
+      if (!raw) return;
+      const local = JSON.parse(raw) as { look: Record<string, unknown>; owned: string[]; at: number };
+      if ((local.at ?? 0) > (m.look.dollAt ?? 0) + 1000) {
+        const owned = Array.from(new Set([...(m.owned ?? []), ...(local.owned ?? [])]));
+        void backend.updateMember(me, { look: { ...m.look, ...local.look }, owned });
+      }
+    } catch {
+      /* 무시 */
+    }
+  }, [snap, me, backend]);
   const [tab, setTab] = useState<TabId>('home');
   const [closet, setCloset] = useState(false);
   const [admin, setAdmin] = useState(false);

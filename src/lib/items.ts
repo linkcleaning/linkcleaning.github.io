@@ -1,3 +1,4 @@
+import { DOLL_ITEM_BY_ID } from './doll';
 // ───────────────────────────────────────────────
 // 옷장 아이템 목록 (헤어 · 상의 · 하의 · 신발 · 소품)
 // price 0 = 기본 아이템(누구나 보유), isNew = New 탭에 표시
@@ -271,4 +272,4 @@ export function migrateLook<T extends { acc?: string; hat?: string; glasses?: st
   return out;
 }
 
-export const isOwned = (owned: string[], id: string) => (ITEM_BY_ID[id]?.price ?? 1) === 0 || owned.includes(id);
+export const isOwned = (owned: string[], id: string) => (ITEM_BY_ID[id]?.price ?? DOLL_ITEM_BY_ID[id]?.price ?? 1) === 0 || owned.includes(id);
