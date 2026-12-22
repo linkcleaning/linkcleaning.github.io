@@ -25,6 +25,7 @@ import { useWatchHealthSync } from './hooks/useWatchHealthSync';
 import { neighborTiles } from './lib/grid';
 import { ROLE_ORDER } from './lib/types';
 import { dollKey } from './components/ClosetScreen';
+import WhoPicker from './components/WhoPicker';
 
 function Shell() {
   const { backend, me, snap } = useFamily();
@@ -167,6 +168,7 @@ function Shell() {
         </div>
       )}
       <BottomNav tab={tab} onChange={setTab} />
+      <WhoPicker />
       <ClosetScreen open={closet} onClose={() => setCloset(false)} />
       <AdminPanel open={admin} onClose={() => setAdmin(false)} pos={tracker.pos} />
       <LocationGuide
