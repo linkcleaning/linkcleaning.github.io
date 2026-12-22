@@ -6,11 +6,12 @@ import { ReactNode, useRef, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import type { HealthSync } from '../hooks/useWatchHealthSync';
 import { dateKey, emptyDay } from '../lib/game';
-import { RoleId, roleOf, ROLE_ORDER } from '../lib/types';
+import { goalOf, RoleId, roleOf, ROLE_ORDER } from '../lib/types';
+import { migrateLook } from '../lib/items';
 import CharacterAvatar, { MiniAvatar } from './CharacterAvatar';
 import { APP_VERSION, Coin, PageTitle, Sheet } from './ui';
 
-type Panel = null | 'name' | 'who' | 'family' | 'watch' | 'test';
+type Panel = null | 'name' | 'who' | 'family' | 'watch' | 'test' | 'goal' | 'backup';
 
 function Group({ children }: { children: ReactNode }) {
   return <div className="mt-4 overflow-hidden rounded-[24px] bg-mist">{children}</div>;
@@ -36,6 +37,7 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex
   const [code, setCode] = useState(familyId);
   const [name, setName] = useState('');
   const [saved, setSaved] = useState('');
+  const [goalIn, setGoalIn] = useState('');
   if (!snap || !backend) return null;
   const my = snap.members[me];
   const myDay = my.daily[dateKey()] ?? emptyDay();
@@ -65,6 +67,8 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex
       <Group>
         <Row icon={<Coin size={26} />} title="보유 코인" value={`${my.coins.toLocaleString()}개`} right={<span />} />
         <Row icon={<span className="text-[24px]">👣</span>} title="오늘 걸음" value={`${myDay.steps.toLocaleString()}걸음`} right={<span />} />
+        <Row icon={<span className="text-[24px]">🎯</span>} title="일일 목표 걸음 수" value={`${goalOf(my).toLocaleString()}걸음`} onClick={() => setPanel('goal')} />
+        <Row icon={<span className="text-[24px]">💾</span>} title="데이터 백업 · 복원" onClick={() => setPanel('backup')} />
       </Group>
 
       <Group>
@@ -118,6 +122,106 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex
         >
           저장
         </button>
+      </Sheet>
+
+      <Sheet open={panel === 'goal'} onClose={() => setPanel(null)} title="일일 목표 걸음 수">
+        <div className="grid grid-cols-3 gap-2">
+          {[3000, 5000, 6000, 8000, 10000, 12000].map((g) => (
+            <button
+              key={g}
+              onClick={async () => {
+                await backend.updateMember(me, { goal: g });
+                setPanel(null);
+                flash(`목표 ${g.toLocaleString()}걸음!`);
+              }}
+              className={`rounded-2xl py-4 text-[16px] font-extrabold ${goalOf(my) === g ? 'bg-ink text-white' : 'bg-mist text-ink'}`}
+            >
+              {g.toLocaleString()}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex gap-2">
+          <input value={goalIn} onChange={(e) => setGoalIn(e.target.value.replace(/[^0-9]/g, ''))} inputMode="numeric" placeholder="직접 입력 (1,000~30,000)" className="min-w-0 flex-1 rounded-2xl bg-mist px-4 py-3.5 text-[16px] outline-none focus:ring-2 focus:ring-mint" />
+          <button
+            onClick={async () => {
+              const g = Math.round(Number(goalIn) / 100) * 100;
+              if (!(g >= 1000 && g <= 30000)) return flash('1,000~30,000 사이로 적어 주세요');
+              await backend.updateMember(me, { goal: g });
+              setGoalIn('');
+              setPanel(null);
+              flash(`목표 ${g.toLocaleString()}걸음!`);
+            }}
+            className="rounded-2xl bg-ink px-5 text-[15px] font-bold text-white"
+          >
+            저장
+          </button>
+        </div>
+        <p className="mt-2 text-[12px] text-sub">홈 화면 목표 막대와 기록 화면에 바로 반영돼요.</p>
+      </Sheet>
+
+      <Sheet open={panel === 'backup'} onClose={() => setPanel(null)} title="데이터 백업 · 복원">
+        <p className="text-[13px] leading-relaxed text-sub">
+          땅·걸음·코인은 가족 서버에 저장돼서 폰을 바꿔도 그대로예요. 백업 파일에는 꾸미기·산 아이템·도감·목표와 이 폰에만 있는 산책 기록이 들어가요.
+        </p>
+        <button
+          onClick={async () => {
+            const local: Record<string, string> = {};
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i)!;
+              if (k.startsWith('bdj')) local[k] = localStorage.getItem(k) ?? '';
+            }
+            const data = { app: 'baldojang', v: 1, at: new Date().toISOString(), me, member: { look: my.look, owned: my.owned, dex: my.dex ?? {}, goal: my.goal ?? null, coins: my.coins }, local };
+            const text = JSON.stringify(data);
+            const fname = `발도장-백업-${roleOf(me).nick}-${dateKey()}.json`;
+            const file = new File([text], fname, { type: 'application/json' });
+            try {
+              if (navigator.canShare?.({ files: [file] })) {
+                await navigator.share({ files: [file], title: '발도장 백업' });
+                return flash('백업 파일을 보냈어요');
+              }
+            } catch {
+              /* 공유 취소 → 다운로드로 */
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(file);
+            a.download = fname;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            flash('백업 파일을 저장했어요');
+          }}
+          className="mt-4 w-full rounded-2xl bg-ink py-4 text-[16px] font-bold text-white"
+        >
+          백업 파일 만들기
+        </button>
+        <label className="mt-2 block w-full cursor-pointer rounded-2xl bg-mist py-4 text-center text-[16px] font-bold text-ink">
+          백업 파일로 복원하기
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (!f) return;
+              try {
+                const d = JSON.parse(await f.text());
+                if (d?.app !== 'baldojang' || !d.member) throw new Error('bad');
+                if (d.me !== me && !confirm(`${roleOf(d.me).nick}의 백업이에요. 그래도 ${roleOf(me).nick}에게 복원할까요?`)) return;
+                for (const [k, v] of Object.entries(d.local ?? {})) if (k.startsWith('bdj') && typeof v === 'string') localStorage.setItem(k, v);
+                const dex = { ...(my.dex ?? {}) };
+                for (const [k, v] of Object.entries((d.member.dex ?? {}) as Record<string, number>)) dex[k] = Math.max(dex[k] ?? 0, Number(v) || 0);
+                const owned = Array.from(new Set([...(my.owned ?? []), ...((d.member.owned ?? []) as string[])]));
+                await backend.updateMember(me, { look: migrateLook(d.member.look ?? my.look), owned, dex, ...(d.member.goal ? { goal: d.member.goal } : {}) });
+                setPanel(null);
+                flash('복원했어요! 잠시 후 새로 고칠게요');
+                setTimeout(() => location.reload(), 1200);
+              } catch {
+                flash('발도장 백업 파일이 아니에요');
+              }
+            }}
+          />
+        </label>
+        <p className="mt-2 text-[12px] text-sub">코인은 복원하지 않아요 (서버 값 그대로). 코인 조정은 관리인에게 말해 주세요.</p>
       </Sheet>
 
       <Sheet open={panel === 'who'} onClose={() => setPanel(null)} title="나는 누구?">

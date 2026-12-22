@@ -11,6 +11,9 @@ export interface Look {
   bottom: string;
   shoes: string;
   acc: string;
+  hat?: string; // 모자·머리띠
+  glasses?: string; // 안경
+  neck?: string; // 목도리·가방·목걸이
   foot?: string; // 발자국 모양
   pic?: string; // 손그림 캐릭터(d1~d15) · 'none'이면 옷 입히는 캐릭터
 }
@@ -139,7 +142,14 @@ export interface Member {
   walks?: { date: string; count: number; lastAt: number }; // 오늘의 걷기 횟수 보상
   runDay?: string; // 오늘의 첫 1km 달리기 보상 받은 날
   dex?: Record<string, number>; // 몬스터 도감: 종류 → 잡은 수
+  goal?: number; // 일일 목표 걸음 (MY에서 변경)
 }
+
+/** 이름·꾸미기·목표·백업 복원으로 바꿀 수 있는 것 (코인은 제외) */
+export type MemberPatch = { name?: string; look?: Look; goal?: number; owned?: string[]; dex?: Record<string, number> };
+
+/** 일일 목표 걸음 */
+export const goalOf = (m?: { goal?: number }) => (m?.goal && m.goal >= 1000 ? m.goal : RULES.DAILY_GOAL);
 
 export interface Tile {
   id: string;
@@ -184,7 +194,7 @@ export interface FamilyBackend {
   subscribe(cb: (s: Snapshot) => void): () => void;
   walk(me: RoleId, tileId: string, steps: number, meters: number, countDaily: boolean): Promise<WalkResult>;
   setDaily(me: RoleId, date: string, steps: number, meters: number): Promise<void>;
-  updateMember(me: RoleId, patch: { name?: string; look?: Look }): Promise<void>;
+  updateMember(me: RoleId, patch: MemberPatch): Promise<void>;
   buyItem(me: RoleId, itemId: string): Promise<boolean>;
   cheer(me: RoleId, target: RoleId): Promise<void>;
   // 관리인 전용

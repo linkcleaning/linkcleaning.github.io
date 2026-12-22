@@ -2,13 +2,13 @@
 // 홈: 코인 · 순위/옷장 · 말풍선 알림 · 3D 아바타 · 걸음/거리 · 가족 리더보드
 // ───────────────────────────────────────────────
 import { AnimatePresence, animate, motion } from 'framer-motion';
-import { Heart, MapPin, RefreshCw, Shirt, Trophy, Watch } from 'lucide-react';
+import { Heart, MapPin, RefreshCw, Shirt, Trophy, Watch, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
 import type { HealthSync } from '../hooks/useWatchHealthSync';
 import { dateKey, emptyDay, formatEvent, sortedMembers, tileCounts } from '../lib/game';
-import { RoleId, roleOf, RULES } from '../lib/types';
+import { goalOf, RoleId, roleOf, RULES } from '../lib/types';
 import ChallengeSheet, { useChallengeReady } from './ChallengeSheet';
 import { fmtDist, useNearestSpot } from './Treasure';
 import { WalkCountCard } from './WalkCount';
@@ -88,7 +88,7 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
     .map((m) => ({ m, day: m.daily[today] ?? emptyDay(), tiles: counts[m.id] }))
     .sort((a, b) => b.day.steps - a.day.steps);
 
-  const goalPct = Math.min(100, Math.round((myDay.steps / RULES.DAILY_GOAL) * 100));
+  const goalPct = Math.min(100, Math.round((myDay.steps / goalOf(my)) * 100));
 
   const cheer = async (id: RoleId) => {
     if (!backend) return;
@@ -98,7 +98,7 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
   };
 
   return (
-    <div className="flex min-h-full flex-col bg-paper px-5 pb-6 pt-3">
+    <div className="flex min-h-full flex-col bg-paper px-5 pb-6 pt-4">
       {/* 상단 바 */}
       <div className="flex items-center justify-between">
         <CoinBadge coins={my.coins} />
@@ -117,7 +117,7 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
       </div>
 
       {/* 말풍선 */}
-      <div className="mt-8 flex justify-center">
+      <div className="mt-4 flex justify-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={bubble}
@@ -135,21 +135,21 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
 
       {/* 아바타 + 발밑 배지 */}
       <div className="relative mt-4 flex flex-col items-center">
-        <div className="absolute bottom-[38px] h-10 w-44 rounded-[50%] bg-[#E9F1EE]" />
-        <CharacterAvatar member={me} look={my.look} state={tracker.isMoving || tracker.session.state === 'walking' ? 'walking' : 'idle'} size={200} shadow={false} />
-        <button onClick={onGoMap} className="mt-1 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold" style={{ color: footBadge.color, background: `${footBadge.color}14` }}>
+        <div className="absolute bottom-[36px] h-8 w-36 rounded-[50%] bg-[#E9F1EE]" />
+        <CharacterAvatar member={me} look={my.look} state={tracker.isMoving || tracker.session.state === 'walking' ? 'walking' : 'idle'} size={150} shadow={false} />
+        <button onClick={onGoMap} className="-mt-2 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold" style={{ color: footBadge.color, background: `${footBadge.color}14` }}>
           <MapPin size={14} /> {footBadge.text}
         </button>
       </div>
 
       {/* 걸음/거리 토글 + 큰 숫자 */}
-      <div className="mt-6 flex flex-col items-center">
-        <button onClick={() => setUnit(unit === 'steps' ? 'km' : 'steps')} className="flex items-center gap-1.5 rounded-2xl border-[1.5px] border-line px-4 py-2 text-[15px] font-semibold text-sub active:scale-95">
+      <div className="mt-3 flex flex-col items-center">
+        <button onClick={() => setUnit(unit === 'steps' ? 'km' : 'steps')} className="flex items-center gap-1.5 rounded-2xl border-[1.5px] border-line px-3.5 py-1.5 text-[14px] font-semibold text-sub active:scale-95">
           <RefreshCw size={15} /> {unit === 'steps' ? '걸음수' : '거리'}
         </button>
-        <div className="mt-3 flex items-end gap-2">
+        <div className="mt-2 flex items-end gap-2">
           <span className="mb-2 text-[15px] font-semibold text-sub">오늘</span>
-          <span className="text-[68px] font-black leading-none tracking-tighter text-ink">
+          <span className="text-[60px] font-black leading-none tracking-tighter text-ink">
             {unit === 'steps' ? <CountUp value={myDay.steps} /> : <CountUp value={myDay.meters / 1000} decimals={2} />}
           </span>
           <span className="mb-2 text-[20px] font-extrabold text-ink">{unit === 'steps' ? '걸음' : 'km'}</span>
@@ -160,13 +160,18 @@ export default function HomeScreen({ tracker, health, onGoMap, onCloset, onViewL
             <motion.div className="h-full rounded-full bg-mint" initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 0.8 }} />
           </div>
           <div className="mt-1.5 flex justify-between text-[12px] text-sub">
-            <span>목표 {fmtNum(RULES.DAILY_GOAL)}걸음</span>
+            <span>목표 {fmtNum(goalOf(my))}걸음</span>
             <span className="flex items-center gap-1">
               {health.usesWatchSteps && <Watch size={12} />}
               {goalPct}%
             </span>
           </div>
         </div>
+        {tracker.session.state === 'idle' && (
+          <button onClick={onStartWalk} className="mt-3 flex h-12 w-full max-w-[240px] items-center justify-center gap-2 rounded-2xl bg-mint text-[16px] font-extrabold text-white shadow-[0_10px_20px_-10px_rgba(16,185,129,0.8)] active:scale-[0.98]">
+            <Play size={18} fill="currentColor" /> 걷기 시작
+          </button>
+        )}
       </div>
 
       {/* 오늘의 걷기 횟수 */}

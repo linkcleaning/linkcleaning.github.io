@@ -5,7 +5,7 @@
 // ───────────────────────────────────────────────
 import { applyCatch, applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, makeCatchEvent, RUN_DAY_COINS, computeDaily, computeWalk, dateKey, makeCheer, normalizeMember } from './game';
 import type { Spot } from './spots';
-import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
+import { addRosterEntries, BASE_IDS, FamilyBackend, FamilyEvent, Member, MemberPatch, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, ROSTER, Snapshot, Tile, WalkResult } from './types';
 
 /** 칸 크기별로 따로 저장 (50m 칸) */
 const TILES = 'tiles50';
@@ -153,7 +153,7 @@ class SharedBackend implements FamilyBackend {
     this.emit();
   }
 
-  async updateMember(me: RoleId, patch: { name?: string; look?: Look }) {
+  async updateMember(me: RoleId, patch: MemberPatch) {
     await this.req(`members/${me}`, 'PATCH', patch);
     this.snap = { ...this.snap, members: { ...this.snap.members, [me]: { ...this.snap.members[me], ...patch } } };
     this.emit();

@@ -13,7 +13,7 @@ import {
 import { applyCatch, applyClaim, applyRunDay, applySpot, applyWalk, computeBuyItem, makeCatchEvent, computeDaily, computeWalk, defaultMember, makeCheer, normalizeMember } from './game';
 import { firebaseConfig } from './firebaseConfig';
 import type { Spot } from './spots';
-import { addRosterEntries, FamilyBackend, Look, Member, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
+import { addRosterEntries, FamilyBackend, Member, MemberPatch, removeRosterEntry, RoleId, ROLE_ORDER, RosterEntry, Snapshot, Tile, FamilyEvent, WalkResult } from './types';
 
 export async function createFirebaseBackend(familyId: string): Promise<FamilyBackend> {
   const app = getApps()[0] ?? initializeApp(firebaseConfig);
@@ -109,7 +109,7 @@ class FirebaseBackend implements FamilyBackend {
     });
   }
 
-  async updateMember(me: RoleId, patch: { name?: string; look?: Look }) {
+  async updateMember(me: RoleId, patch: MemberPatch) {
     await updateDoc(this.m(me), patch);
   }
 

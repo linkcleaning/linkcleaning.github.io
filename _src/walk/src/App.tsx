@@ -88,12 +88,12 @@ function Shell() {
   }, [tracker]);
 
   return (
-    <div className="mx-auto flex h-[100dvh] max-w-md flex-col bg-paper">
-      <main className={`safe-top relative flex-1 ${tab === 'map' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+    <div className="safe-top mx-auto flex h-[100dvh] max-w-md flex-col bg-paper">
+      <main className={`relative flex-1 ${tab === 'map' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={tab}
-            className="h-full"
+            className={tab === 'map' ? 'h-full' : 'min-h-full pb-6'}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}

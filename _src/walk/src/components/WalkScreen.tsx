@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MapContainer, Marker, Polyline, useMap } from 'react-leaflet';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
-import { dateKey, emptyDay, RUN_KM_COINS } from '../lib/game';
+import { dateKey, emptyDay, josa, RUN_KM_COINS } from '../lib/game';
 import { haversine, offsetMeters } from '../lib/grid';
 import { itemOf } from '../lib/items';
 import { pawSvg } from '../lib/paws';
@@ -268,7 +268,7 @@ function Walk({ onClose, tracker, onSpawn }: { onClose: () => void; tracker: Tra
           className="absolute inset-x-0 z-[1050] mx-auto flex w-fit items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-extrabold text-white shadow-pop"
           style={{ bottom: '220px' }}
         >
-          📷 {nearSpawn.s.kind === 'chest' ? '보물상자' : SPECIES_BY_ID[nearSpawn.s.species!].name}이(가) 근처에! 카메라로 보기
+          📷 {nearSpawn.s.kind === 'chest' ? '보물상자가' : josa(SPECIES_BY_ID[nearSpawn.s.species!].name)} 근처에! 카메라로 보기
         </button>
       )}
 

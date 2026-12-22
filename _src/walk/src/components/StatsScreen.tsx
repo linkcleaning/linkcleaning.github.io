@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import { loadSessions } from '../hooks/useTerritoryTracker';
 import { dateKey, emptyDay, formatEvent, sortedMembers, tileCounts } from '../lib/game';
-import { Member, RoleId, roleOf, RULES } from '../lib/types';
+import { goalOf, Member, RoleId, roleOf } from '../lib/types';
 import { MiniAvatar } from './CharacterAvatar';
 import { Card, fmtDuration, fmtNum, PageTitle } from './ui';
 
@@ -116,8 +116,15 @@ export default function StatsScreen({ onViewLand }: { onViewLand: (id: RoleId) =
         </div>
         {info && <p className="mt-2 rounded-xl bg-paper px-3 py-2 text-[12px] text-sub">오늘까지 지난 날들의 평균이에요. 워치 연결 시 워치 걸음 수가, 웹에서는 지도에서 걸은 걸음이 쌓여요.</p>}
 
-        {/* 막대 */}
-        <div className="mt-8 flex h-44 items-end justify-between gap-2">
+        {/* 막대 (기록이 하나도 없으면 안내) */}
+        {rows.every((r) => r.steps === 0) && (
+          <div className="mt-6 flex flex-col items-center rounded-2xl bg-paper py-5 text-center">
+            <span className="text-[30px]">👟</span>
+            <p className="mt-1 text-[16px] font-extrabold text-ink">{who === me ? '오늘 첫 산책을 시작해 보세요!' : '이번 주엔 아직 걸은 기록이 없어요'}</p>
+            <p className="mt-1 text-[13px] text-sub">걸으면 요일별 걸음 막대가 여기 쌓여요</p>
+          </div>
+        )}
+        <div className={`mt-8 flex h-44 items-end justify-between gap-2 ${rows.every((r) => r.steps === 0) ? 'hidden' : ''}`}>
           {rows.map((r, i) => {
             const isToday = r.key === today;
             const future = r.key > today;
@@ -147,7 +154,7 @@ export default function StatsScreen({ onViewLand }: { onViewLand: (id: RoleId) =
           <Mini label={who === me ? '지금 내 땅 ›' : '지금 가진 땅 ›'} value={counts[who]} unit="칸" color={color} />
         </button>
       </div>
-      <p className="mt-2 text-center text-[12px] text-sub">이번 주 {(sum.meters / 1000).toFixed(1)}km · 하루 목표 {fmtNum(RULES.DAILY_GOAL)}걸음</p>
+      <p className="mt-2 text-center text-[12px] text-sub">이번 주 {(sum.meters / 1000).toFixed(1)}km · 하루 목표 {fmtNum(goalOf(snap.members[who]))}걸음</p>
 
       {/* 달리기 기록 */}
       {runs.length > 0 && (

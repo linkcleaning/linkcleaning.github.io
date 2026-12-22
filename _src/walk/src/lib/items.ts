@@ -3,7 +3,7 @@
 // price 0 = 기본 아이템(누구나 보유), isNew = New 탭에 표시
 // 그림은 CharacterAvatar.tsx 의 style 이름으로 그려짐
 // ───────────────────────────────────────────────
-export type ItemCat = 'hair' | 'top' | 'bottom' | 'shoes' | 'acc' | 'foot';
+export type ItemCat = 'hair' | 'top' | 'bottom' | 'shoes' | 'hat' | 'glasses' | 'neck' | 'acc' | 'foot';
 
 export type Gender = 'm' | 'f' | 'u';
 
@@ -19,7 +19,7 @@ export interface Item {
   isNew?: boolean;
 }
 
-export const CAT_LABEL: Record<ItemCat, string> = { hair: '헤어', top: '상의', bottom: '하의', shoes: '신발', acc: '소품', foot: '발자국' };
+export const CAT_LABEL: Record<ItemCat, string> = { hair: '헤어', top: '상의', bottom: '하의', shoes: '신발', hat: '모자', glasses: '안경', neck: '목도리·가방', acc: '얼굴 소품', foot: '발자국' };
 
 const H = (id: string, name: string, price: number, style: string, c1: string, isNew = false): Item => ({ id, cat: 'hair', name, price, style, c1, isNew });
 const T = (id: string, name: string, price: number, style: string, c1: string, c2?: string, isNew = false): Item => ({ id, cat: 'top', name, price, style, c1, c2, isNew });
@@ -221,10 +221,54 @@ const MORE: Item[] = [
 ];
 
 ITEMS.push(...MORE);
+
+// 새 아이템 (v22): 제주 감귤 모자 · 밀짚모자 · 하트 안경 · 크로스백 · 노랑 목도리
+ITEMS.push(
+  { id: 'a_gyul', cat: 'acc', name: '제주 감귤 모자', price: 80, style: 'gyul', c1: '#FF9F1C', c2: '#3E9B5C', isNew: true },
+  { id: 'a_straw', cat: 'acc', name: '밀짚모자', price: 60, style: 'straw', c1: '#F2D27A', c2: '#C0392B', isNew: true },
+  { id: 'a_heartglass', cat: 'acc', name: '하트 선글라스', price: 100, style: 'heartglass', c1: '#E9468F', isNew: true },
+  { id: 'a_bag', cat: 'acc', name: '크로스백', price: 70, style: 'bag', c1: '#8D5A3B', c2: '#5B3A26', isNew: true },
+  { id: 'a_muffler', cat: 'acc', name: '노랑 목도리', price: 40, style: 'scarf', c1: '#F6C343', c2: '#E59A1B', isNew: true },
+);
+
+// 소품을 칸별로 나누기 → 모자·안경·목도리를 동시에 착용
+const HAT_STYLES = ['leaf', 'bucket', 'cap', 'band', 'flame', 'bow', 'crown', 'chef', 'beanie', 'flower', 'earmuff', 'headphones', 'cat', 'santahat', 'halo', 'fedora', 'ribbonband', 'pearlband', 'beret', 'hairpin', 'gyul', 'straw'];
+const GLASS_STYLES = ['glasses', 'sunglasses', 'squareglasses', 'heartglass'];
+const NECK_STYLES = ['bowtie', 'necklace', 'scarf', 'bag'];
+for (const it of ITEMS) {
+  if (it.cat !== 'acc') continue;
+  if (HAT_STYLES.includes(it.style)) it.cat = 'hat';
+  else if (GLASS_STYLES.includes(it.style)) it.cat = 'glasses';
+  else if (NECK_STYLES.includes(it.style)) it.cat = 'neck';
+}
+// 칸마다 '안 쓰기'를 맨 앞에 (기본값)
+ITEMS.unshift(
+  { id: 'x_hat_none', cat: 'hat', name: '안 쓰기', price: 0, style: 'none', c1: '#FFFFFF' },
+  { id: 'x_glasses_none', cat: 'glasses', name: '안 쓰기', price: 0, style: 'none', c1: '#FFFFFF' },
+  { id: 'x_neck_none', cat: 'neck', name: '안 하기', price: 0, style: 'none', c1: '#FFFFFF' },
+);
+// 가격: 걷기 보상(+20·+30·+50)으로 모을 수 있게 20~150코인
+for (const it of ITEMS) if (it.price > 0) it.price = Math.min(150, Math.max(20, Math.round((it.price * 0.45) / 5) * 5));
 for (const it of ITEMS) if (!it.g) it.g = GENDER[it.id] ?? 'u';
 
 export const GENDER_LABEL: Record<Gender, string> = { m: '남자', f: '여자', u: '공용' };
 
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 export const itemOf = (id: string | undefined, cat: ItemCat): Item => (id && ITEM_BY_ID[id]?.cat === cat ? ITEM_BY_ID[id] : ITEMS.find((i) => i.cat === cat && i.price === 0)!);
+export const NONE_OF: Partial<Record<ItemCat, string>> = { hat: 'x_hat_none', glasses: 'x_glasses_none', neck: 'x_neck_none', acc: 'a_none' };
+
+/** 예전 '소품' 한 칸 데이터 → 모자·안경·목도리 칸으로 옮기기 (가족 데이터 그대로 유지) */
+export function migrateLook<T extends { acc?: string; hat?: string; glasses?: string; neck?: string }>(look: T): T {
+  const out = { ...look };
+  const a = out.acc ? ITEM_BY_ID[out.acc] : undefined;
+  if (a && a.cat !== 'acc' && (a.cat === 'hat' || a.cat === 'glasses' || a.cat === 'neck')) {
+    if (!out[a.cat] || out[a.cat] === NONE_OF[a.cat]) out[a.cat] = a.id;
+    out.acc = 'a_none';
+  }
+  out.hat = out.hat ?? 'x_hat_none';
+  out.glasses = out.glasses ?? 'x_glasses_none';
+  out.neck = out.neck ?? 'x_neck_none';
+  return out;
+}
+
 export const isOwned = (owned: string[], id: string) => (ITEM_BY_ID[id]?.price ?? 1) === 0 || owned.includes(id);

@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Circle, MapContainer, Marker, Rectangle, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useFamily } from '../hooks/useFamily';
 import type { Tracker } from '../hooks/useTerritoryTracker';
-import { sortedMembers, spotClaimed, tileCounts } from '../lib/game';
+import { josa, sortedMembers, spotClaimed, tileCounts } from '../lib/game';
 import type { Spot } from '../lib/spots';
 import { spotIcon, useAllSpots } from './Treasure';
 import { SpawnLayer, useSpawns } from './Dex';
@@ -118,6 +118,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, 
       <MapContainer center={[tracker.pos.lat, tracker.pos.lng]} zoom={17} minZoom={7} maxZoom={19} zoomControl={false} attributionControl className="h-full w-full">
         <BaseTiles />
         <ViewWatcher onChange={onView} onDrag={() => setFollow(false)} />
+        <ZoomScale />
         <Follow lat={tracker.pos.lat} lng={tracker.pos.lng} follow={follow && !focus} />
         {focus && <FocusFit snap={snap} focus={focus} />}
         <SpotLayer snap={snap} me={me} />
@@ -193,7 +194,7 @@ export default function TerritoryMapScreen({ tracker, focus, setFocus, onGuide, 
           className="absolute inset-x-0 z-[1050] mx-auto flex w-fit items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-extrabold text-white shadow-pop"
           style={{ bottom: '170px' }}
         >
-          📷 {nearSpawn.s.kind === 'chest' ? '보물상자' : SPECIES_BY_ID[nearSpawn.s.species!].name}이(가) 근처에! 카메라로 보기
+          📷 {nearSpawn.s.kind === 'chest' ? '보물상자가' : josa(SPECIES_BY_ID[nearSpawn.s.species!].name)} 근처에! 카메라로 보기
         </button>
       )}
 
@@ -520,4 +521,22 @@ function Joystick({ onMove }: { onMove: (dx: number, dy: number) => void }) {
       />
     </div>
   );
+}
+
+/** 지도 줌에 맞춰 아이콘 크기 조절 → 멀리 보면 작게 (겹침 줄이기) */
+export function ZoomScale() {
+  const map = useMap();
+  useEffect(() => {
+    const apply = () => {
+      const z = map.getZoom();
+      const s = z >= 18 ? 1 : z >= 17 ? 0.9 : z >= 16 ? 0.75 : z >= 15 ? 0.6 : 0.5;
+      map.getContainer().style.setProperty('--bdj-s', String(s));
+    };
+    apply();
+    map.on('zoomend', apply);
+    return () => {
+      map.off('zoomend', apply);
+    };
+  }, [map]);
+  return null;
 }
