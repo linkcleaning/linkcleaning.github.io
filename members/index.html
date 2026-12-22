@@ -23,9 +23,10 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script src="/v.js" data-v="v2" defer></script>
+<script src="/v.js" data-v="v3" defer></script>
 <style>
   html, body { background:#0B2A31; }
+  body { word-break: keep-all; overflow-wrap: break-word; }
   body { font-family:'IBM Plex Sans KR',system-ui,sans-serif; color:#fff; -webkit-tap-highlight-color:transparent; -webkit-font-smoothing:antialiased;
     background: radial-gradient(120% 50% at 100% 0%, rgba(240,138,60,.18), transparent 60%), radial-gradient(90% 40% at 0% 8%, rgba(17,96,109,.6), transparent 70%), #0B2A31; min-height:100dvh; }
   .mono { font-family:'JetBrains Mono',ui-monospace,monospace; }
@@ -133,31 +134,35 @@
 /* ============ 혜택 문구 (여기만 바꾸면 전체에 반영) ============ */
 /* 등급 (발급기와 같은 내용) */
 const TIERS = {
-  s: { name: '실버', en: 'SILVER', when: '첫 이용 회원', grad: ['#F1F4F6', '#BAC5CB', '#7C8A93'], glow: 'rgba(255,255,255,.55)', arc: '#6DBE45', accent: '#3E4C53', ink: '#1C2A30', sub: 'rgba(28,42,48,.75)', chip: '#C9D3D6',
+  s: { name: '실버', en: 'SILVER', when: '첫 이용 회원', grad: ['#F1F4F6', '#BAC5CB', '#7C8A93'], glow: 'rgba(255,255,255,.55)', arc: '#6DBE45', accent: '#3E4C53', ink: '#1C2A30', sub: 'rgba(28,42,48,.75)', tag: '#1C2A30', tagA: .85, chip: '#C9D3D6',
        page: ['#26343A', 'rgba(201,211,214,.20)', 'rgba(110,130,140,.45)'],
        perks: [
          { ico: '☕', bg: '#F08A3C', t: '후기 쓰면 스타벅스 1잔', d: '청소 후 네이버 플레이스에 후기를 남겨주시면 커피를 보내드려요.' },
          { ico: '💌', bg: '#6DBE45', t: '지인 소개하면 스타벅스 1잔', d: '소개 코드로 지인이 계약하면 소개해주신 분께 드려요.' },
-         { ico: '🔁', bg: '#2F8C9B', t: '다시 부를 땐 회원 우선 상담', d: '회원번호만 말씀하시면 지난 작업 내용을 바로 확인하고 상담해 드려요.' } ] },
-  g: { name: '골드', en: 'GOLD', when: '2회 이상 이용 또는 지인 소개 1건 계약', grad: ['#F3CF77', '#C08A2E', '#6A450F'], glow: 'rgba(255,240,200,.5)', arc: '#FFF1C9', accent: '#FFF1C9', ink: '#FFFFFF', sub: 'rgba(255,255,255,.88)', chip: '#F3CF77',
+         { ico: '🔁', bg: '#2F8C9B', t: '다시 부를 땐 회원 우선 상담', d: '회원번호만 말씀하시면 지난 작업 내용을 바로 확인하고 상담해 드려요.' } ],
+       cond: '혜택은 재이용 시 1회 적용' },
+  g: { name: '골드', en: 'GOLD', when: '2회 이상 이용 또는 지인 소개 1건 계약', grad: ['#F3CF77', '#C08A2E', '#6A450F'], glow: 'rgba(255,240,200,.5)', arc: '#FFF1C9', accent: '#FFF1C9', ink: '#FFFFFF', sub: 'rgba(255,255,255,.88)', tag: '#FFF6DE', tagA: .95, chip: '#F3CF77',
        page: ['#2B1F0C', 'rgba(243,207,119,.22)', 'rgba(150,100,30,.45)'],
        perks: [
          { ico: '🌿', bg: '#4E9F3D', t: '오존 살균 탈취 1곳 무료', d: '다음 청소 때 원하시는 공간 한 곳을 오존으로 살균·탈취해 드려요.' },
          { ico: '☕', bg: '#F08A3C', t: '지인 소개 보상 스타벅스 2잔', d: '소개 코드로 지인이 계약하면 커피 2잔을 드려요.' },
-         { ico: '✨', bg: '#B8913F', t: '실버 혜택 모두 포함', d: '후기 커피, 회원 우선 상담도 그대로 받으세요.' } ] },
+         { ico: '✨', bg: '#B8913F', t: '실버 혜택 모두 포함', d: '후기 커피, 회원 우선 상담도 그대로 받으세요.' } ],
+       cond: '오존 살균은 재이용 시 1회 적용' },
   v: { name: 'VIP', en: 'VIP', when: '3회 이상 이용 또는 지인 소개 2건 계약', grad: ['#3A3A3A', '#161616', '#000000'], glow: 'rgba(229,192,123,.32)', arc: '#E5C07B', accent: '#E5C07B', ink: '#F4E3BC', sub: 'rgba(229,192,123,.88)', chip: '#E5C07B',
        page: ['#0B0B0B', 'rgba(229,192,123,.16)', 'rgba(60,60,60,.6)'],
        perks: [
          { ico: '💎', bg: '#B8913F', t: '청소 비용 5% 할인', d: 'VIP 회원은 모든 청소를 5% 할인해 드려요.' },
          { ico: '📅', bg: '#3A3A3A', t: '원하는 날짜 우선 배정', d: '이사·입주 날짜가 겹쳐도 VIP 일정부터 잡아드려요.' },
-         { ico: '✨', bg: '#6A450F', t: '골드 혜택 모두 포함', d: '오존 살균 1곳 무료, 소개 커피 2잔, 후기 커피까지 그대로.' } ] },
+         { ico: '✨', bg: '#6A450F', t: '골드 혜택 모두 포함', d: '오존 살균 1곳 무료, 소개 커피 2잔, 후기 커피까지 그대로.' } ],
+       cond: '할인·우선 배정은 재이용 때마다 적용' },
   f: { name: '패밀리 VIP', en: 'FAMILY', when: '링크클린 가족 전용', family: true, grad: ['#7A2A3C', '#4A1424', '#1A0509'], glow: 'rgba(242,194,168,.38)', arc: '#F2C2A8', accent: '#F2C2A8', ink: '#FFF4EE', sub: 'rgba(242,194,168,.92)', chip: '#F2C2A8',
        page: ['#1C0A10', 'rgba(242,194,168,.20)', 'rgba(122,42,60,.55)'],
        perks: [
          { ico: '✈️', bg: '#B5651D', t: '가족 행사·여행 참가 자격', d: '링크클린이 여는 가족 모임·행사와 여행에 함께하실 수 있어요.' },
          { ico: '💝', bg: '#7A2A3C', t: '가족 특별가', d: '링크클린 가족에게는 언제나 특별한 가격으로 해드려요.' },
          { ico: '📅', bg: '#4A1424', t: '언제든 최우선 일정', d: '바쁜 시즌에도 가족 일정부터 먼저 잡아요.' },
-         { ico: '💎', bg: '#B8913F', t: 'VIP 혜택 모두 포함', d: '5% 할인 이상의 혜택, 오존 살균 무료, 소개 커피까지.' } ] }
+         { ico: '💎', bg: '#B8913F', t: 'VIP 혜택 모두 포함', d: '5% 할인 이상의 혜택, 오존 살균 무료, 소개 커피까지.' } ],
+       cond: '행사·여행 일정은 따로 안내' }
 };
 const SERVICES = ['🏠 입주·이사청소', '🏢 사무실·상가', '🏗️ 준공청소', '🪟 유리창·외벽', '🗑️ 쓰레기집·특수청소', '📦 유품정리·폐기물', '🌿 오존 살균 탈취', '🏘️ 타운하우스 관리'];
 
@@ -229,7 +234,7 @@ function drawCard(cv, nm, no, tk) {
   x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = .8; x.beginPath(); x.moveTo(20, 94); x.lineTo(52, 94); x.moveTo(36, 82); x.lineTo(36, 106); x.stroke();
   if (no) { x.fillStyle = T.ink; x.font = "500 14.5px 'JetBrains Mono', monospace"; x.fillText(g4(no), 20, H - 34); }
   if (nm) { x.fillStyle = T.sub; x.font = "600 11.5px 'IBM Plex Sans KR', sans-serif"; x.fillText(`${nm} 님`, 20, H - 16); }
-  x.save(); x.globalAlpha = .55; x.fillStyle = T.sub; x.font = "500 6.5px 'IBM Plex Sans KR', sans-serif"; x.textAlign = 'right';
+  x.save(); x.globalAlpha = T.tagA || .55; x.fillStyle = T.tag || T.sub; x.font = "500 6.5px 'IBM Plex Sans KR', sans-serif"; x.textAlign = 'right';
   x.fillText(T.family ? 'LINKCLEAN FAMILY · SINCE 2016' : '제주 청소 전문 · SINCE 2016', W - 18, H - 13); x.restore();
   const gl = x.createLinearGradient(0, 0, 0, H * .55); gl.addColorStop(0, 'rgba(255,255,255,.16)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H * .55);
 }
@@ -296,7 +301,7 @@ if (valid(num)) {
   let tries = 0;
   const poll = () => check().then(ok => { if (!ok && ++tries < 16) setTimeout(poll, 15000); }).catch(() => { if (++tries < 16) setTimeout(poll, 15000); });
   poll();
-  $('#benefits').innerHTML = T.perks.map(b => `<div class="benefit"><div class="ico" style="background:${b.bg}">${b.ico}</div><div><div class="font-bold text-[15px]">${esc(b.t)}</div><div class="text-[13px] text-white/60 mt-0.5 leading-relaxed">${esc(b.d)}</div></div></div>`).join('');
+  $('#benefits').innerHTML = T.perks.map(b => `<div class="benefit"><div class="ico" style="background:${b.bg}">${b.ico}</div><div><div class="font-bold text-[15px]">${esc(b.t)}</div><div class="text-[13px] text-white/60 mt-0.5 leading-relaxed">${esc(b.d)}</div></div></div>`).join('') + (T.cond ? `<p class="text-[12.5px] text-white/50 px-1 pt-1">⏱ 적용 조건: ${esc(T.cond)}</p>` : '');
   $('#shareRef').onclick = async () => {
     const url = `https://linkcleaning.github.io/m/?r${BigInt(num).toString(36)}${name ? '.' + b64url(mask(name)) : ''}`;
     const text = `제주에서 청소 업체 찾으면 링크클린 추천해요! 예약할 때 소개 코드 ${g4(num)} 말하면 돼요.`;
