@@ -750,7 +750,7 @@
 
 <script>
 'use strict';
-const APP_VER = 'v34';
+const APP_VER = 'v35';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -910,7 +910,7 @@ function renderLibrary() {
       <div class="flex gap-3.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2">${list.map(b => `
         <button class="book w-[104px] flex-none" data-id="${b.id}">${coverHTML(b, { badge: false })}
           <div class="text-[12.5px] font-bold mt-2 leading-tight">${esc(b.volLabel || (b.vol ? b.vol + '호' : b.title))}</div>
-          <div class="text-[11px] text-mute mt-0.5">${statusOf(b) === 'unread' ? '새 호' : statusOf(b) === 'done' ? '다 읽음' : pctText(b.progress)}</div>
+          <div class="text-[11px] text-mute mt-0.5">${statusOf(b) === 'unread' ? (b.source === 'manual' ? '안 읽음' : '새 호') : statusOf(b) === 'done' ? '다 읽음' : pctText(b.progress)}</div>
         </button>`).join('')}</div></div>`;
   }).join('');
 
@@ -1649,6 +1649,68 @@ async function syncMagazines() {
     if (added.length) { renderLibrary(); toast(`${idx.series} ${added.length > 1 ? added.length + '권이' : added[0] + '가'} 서재에 들어왔어요`, 3200); }
   } catch (e) { console.warn('magazine', e); }
   finally { syncMagazines.running = false; }
+}
+
+
+/* ---------- 링크클린 포켓 매뉴얼 — manual/pocket.json 글을 앱 안에서 EPUB으로 엮어 시리즈로 꽂기 ---------- */
+function manualHtml(text) {   // • 목록, 1. 번호, [소제목], 들여쓴 하위 항목을 문단 구조로
+  const lines = String(text || '').split('\n'); let out = '', list = null, sub = null;
+  const close = () => { if (sub) { out += '</ul></li>'; sub = null; } if (list) { out += `</${list}>`; list = null; } };
+  for (const raw of lines) {
+    const l = raw.replace(/\s+$/, ''); if (!l.trim()) { close(); continue; }
+    let m;
+    if ((m = l.match(/^\s*\[(.+)\]\s*$/))) { close(); out += `<h3>${XE(m[1])}</h3>`; continue; }
+    if ((m = l.match(/^\s{2,}(?:-|\d+\))\s*(.+)$/)) && list) { if (!sub) { out = out.replace(/<\/li>$/, ''); out += '<ul class="sub">'; sub = true; } out += `<li>${XE(m[1])}</li>`; continue; }
+    if ((m = l.match(/^\s*[•·]\s*(.+)$/))) { if (sub) { out += '</ul></li>'; sub = null; } if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } const kv = m[1].match(/^([^:]{2,34}):\s*(.+)$/); out += `<li>${kv ? `<b>${XE(kv[1])}</b> · ${XE(kv[2])}` : XE(m[1])}</li>`; continue; }
+    if ((m = l.match(/^\s*(\d+)\.\s*(.+)$/))) { if (sub) { out += '</ul></li>'; sub = null; } if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += `<li>${XE(m[2])}</li>`; continue; }
+    close(); out += `<p>${XE(l.trim())}</p>`;
+  }
+  close(); return out;
+}
+async function manualCover(v, series) {
+  try { await Promise.all([document.fonts.load('48px "Black Han Sans"'), document.fonts.load('700 30px "IBM Plex Sans KR"')]); } catch {}
+  const W = 600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const tones = ['#0E5A60', '#7A3B1E', '#2E3A45', '#3F5D2E'], bg = tones[(v.volume - 1) % tones.length];
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, 0, 38, H);
+  g.fillStyle = '#F2994A'; g.fillRect(70, 96, 64, 8);
+  g.fillStyle = 'rgba(255,255,255,.78)'; g.font = '700 26px "IBM Plex Sans KR", sans-serif'; g.fillText(series, 70, 80);
+  g.fillStyle = '#fff'; g.font = '210px "Black Han Sans", sans-serif'; g.fillText(String(v.volume), 62, 330);
+  g.font = '700 26px "IBM Plex Sans KR", sans-serif'; g.fillStyle = '#F2994A'; g.fillText(v.category || '', 74, 392);
+  const title = String(v.title).replace(/^제\d+권\.\s*/, ''); g.fillStyle = '#fff'; g.font = '700 44px "IBM Plex Sans KR", sans-serif';
+  const words = title.split(' '); let line = '', y = 470; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > W - 140) { g.fillText(line, 70, y); y += 60; line = w; } else line = t; } if (line) g.fillText(line, 70, y);
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '400 23px "IBM Plex Sans KR", sans-serif';
+  const sum = String(v.summary || ''); let sl = '', sy = y + 70; for (const ch of sum) { if (g.measureText(sl + ch).width > W - 140) { g.fillText(sl, 70, sy); sy += 36; sl = ch; if (sy > H - 120) break; } else sl += ch; } if (sl && sy <= H - 120) g.fillText(sl, 70, sy);
+  g.fillStyle = '#fff'; g.font = '700 26px "IBM Plex Sans KR", sans-serif'; g.fillText('LINK CLEAN', 70, H - 64);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+}
+const MANUAL_CSS = 'body{line-height:1.8;margin:0 .3em}h2{font-size:1.3em;line-height:1.4;margin:.4em 0 1em;padding-bottom:.4em;border-bottom:2px solid #F2994A}h3{font-size:1.05em;margin:1.4em 0 .4em;color:#0E5A60}p{margin:0 0 .9em}ul,ol{padding-left:1.3em;margin:0 0 1em}li{margin:.45em 0}ul.sub{margin:.3em 0 .2em;padding-left:1.1em;list-style:circle}b{color:#0E5A60}.lead{font-size:.95em;opacity:.8;margin-bottom:1.6em}.cat{display:inline-block;font-size:.8em;font-weight:bold;color:#D9792A;margin-bottom:.4em}';
+async function syncManuals() {
+  if (syncManuals.running || navigator.onLine === false) return; syncManuals.running = true;
+  try {
+    const idx = await fetch('manual/pocket.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    if (!idx || !idx.volumes) return;
+    const added = [];
+    for (const v of idx.volumes) {
+      const gid = 'manual:' + v.id, have = books.find(b => b.gid === gid);
+      if (have && (have.rev || 1) === (v.rev || 1)) continue;
+      const front = { title: '이 책은', html: `<span class="cat">${XE(v.category || '')}</span><p class="lead">${XE(v.summary || '')}</p><ol>${(v.chapters || []).map(c => `<li>${XE(c.title)}</li>`).join('')}</ol>` };
+      const chapters = [front].concat((v.chapters || []).map(c => ({ title: c.title, html: manualHtml(c.content) })));
+      const buf = await makeEpub({ title: v.title, author: idx.publisher || '링크클린', lang: 'ko', id: v.id + '-r' + (v.rev || 1), source: idx.series, css: MANUAL_CSS }, chapters);
+      const cover = await manualCover(v, idx.series).catch(() => null);
+      const label = `제${v.volume}권 · ${v.category || ''}`;
+      if (have) {   // 내용을 고쳐 올렸으면 파일만 바꾸고 읽던 기록은 처음부터
+        await DB.put('files', { id: have.id, data: buf }); Object.assign(have, { title: v.title, description: v.summary, volLabel: label, rev: v.rev || 1, size: buf.byteLength, cfi: null, progress: 0, locations: null });
+        if (cover) have.cover = cover; await DB.put('books', have); setCover(have); continue;
+      }
+      const b = { id: uid(), title: v.title, author: idx.publisher || '링크클린', publisher: idx.publisher || '링크클린', description: v.summary || '', series: idx.series, vol: v.volume, volLabel: label,
+        source: 'manual', gid, rev: v.rev || 1, hasFile: true, fileName: v.id + '.epub', size: buf.byteLength, added: Date.now() - v.volume, lastRead: 0, progress: 0, cfi: null, bookmarks: [] };
+      if (cover) b.cover = cover;
+      await DB.put('files', { id: b.id, data: buf }); await DB.put('books', b); books.push(b); setCover(b); added.push(b);
+    }
+    if (added.length) { renderLibrary(); toast(`${idx.series} ${added.length}권이 서재에 들어왔어요`, 3200); }
+  } catch (e) { console.warn('manual', e); }
+  finally { syncManuals.running = false; }
 }
 
 /* ---------- 받은 글로 EPUB 만들기 (중계 서버 없이 앱 안에서) ---------- */
@@ -3935,6 +3997,7 @@ let loadedResolve; const loaded = new Promise(r => loadedResolve = r);
   if ((S.koPack | 0) < KO_PACK_VER && navigator.onLine !== false) setTimeout(() => installKoPack(true).catch(() => {}), 2500);
   else setTimeout(() => backfillCovers().catch(() => {}), 2500);
   setTimeout(() => syncMagazines(), 1200);
+  setTimeout(() => syncManuals(), 2200);
   setTimeout(() => standPrefetch(), 3500);
   renderLibrary();
   loadedResolve();
