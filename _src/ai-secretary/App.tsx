@@ -4070,7 +4070,8 @@ function Section({ id, label, children, right }: { id: string; label: string; ch
 function UrgentLines({ status, today }: { status: AgentStatus | null; today: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const st = status?.date === today ? status.items || {} : {};
-  const rows = Object.entries(st).filter(([, v]) => v && v.done === false);
+  /* 12/24 대표님: 긴급 배너엔 대표님이 직접 승인·눌러야 하는 것만 — 내부 환경 오류(클라우드 근무 등)는 내부 기록으로 */
+  const rows = Object.entries(st).filter(([, v]) => v && v.done === false && /^\[긴급\]/.test(String(v.note || '')) && !/클라우드 근무/.test(String(v.note || '')));
   if (!rows.length) return null;
   return (
     <div className="urg">
@@ -4204,7 +4205,7 @@ function InboxCard({ status, bids, grants, dayRep, agent, placeNews, ek, today }
     .forEach((b) => rows.push({ icon: '⏰', text: '공고 마감 D-' + daysBetween(today, b.deadline!), sub: b.title, go: 'sec-money', hot: true }));
   return (
     <section className={`${card} border-cw/40`}>
-      <SectionTitle icon={ClipboardList} title="🔔 오늘 알림" right={<span className="text-[11px] font-bold text-slate-400">{rows.length ? rows.length + '건' : ''}</span>} />
+      <SectionTitle icon={ClipboardList} title="🔔 오늘 알림" />
       {rows.length === 0 ? (
         <p className="text-sm text-slate-400">새 알림이 없어요. 비서실이 다 잘 돌고 있어요 👍</p>
       ) : (
@@ -4446,14 +4447,14 @@ function CarryBox({ today }: { today: string }) {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
-  const items = (c && c.for && c.for <= today ? c.items || [] : []).filter((x) => x.state !== 'done' && (x.state as string) !== 'paused');
+  const items = (c && c.for && c.for <= today ? c.items || [] : []).filter((x) => x.state !== 'done' && !['paused', 'draft', 'closed'].includes(x.state as string) && !(x as { decide?: string }).decide);
   const daysOf = (d?: string) => (d ? Math.round((Date.parse(today) - Date.parse(d)) / 86400000) + 1 : 0);
   if (!items.length) return null;
   const done = items.filter((x) => x.state === 'done').length;
   return (
     <div className="carry">
       <p className="cr-head">
-        📌 못 한 일 — 끝날 때까지 매일 먼저 처리 <b>{done}</b>/{items.length}
+        📌 비서실이 처리 중인 밀린 일{done ? '' : ''}
       </p>
       <ul className="cr-list">
         {items.map((x, i) => (
@@ -4585,7 +4586,7 @@ function SecretaryWork({ status, agent, today }: { status: AgentStatus | null; a
     <CarryBox today={today} />
     {fails.length > 0 && (
       <div className="fail-sum">
-        <p className="fs-head">⚠️ 오늘 못 한 일 {fails.length}개 — 아래 빨간 칸에 이유와 조치가 있어요</p>
+        <p className="fs-head">🔧 내부 기록 · 비서실이 다시 할 일 (대표님 할 일 아님)</p>
         {yours.length > 0 ? (
           <ul className="fs-list">{yours.map((y, i) => <li key={i}>🙋 <b>{y.startsWith('(선택)') ? '해 두면 좋은 일' : '대표님 할 일'}</b> · {y.replace('(선택) ', '')}</li>)}</ul>
         ) : (
@@ -4675,7 +4676,7 @@ function AgentCard({
           블로그는 어사이드가 네이버 임시저장에, 스레드는 비서실이 직접 올려요.
         </p>
         <p className="mb-2 mt-4 text-xs font-bold text-slate-300">
-          비서들이 한 일 <b className="text-emerald-300">{secDone}</b>/{jobs.length}
+          오늘 끝난 일 <b className="text-emerald-300">{secDone}</b>
         </p>
         <SecretaryWork status={status} agent={agent} today={today} />
       </section>
@@ -4711,7 +4712,7 @@ function AgentCard({
       {a.headline && <p className="mb-4 rounded-2xl bg-cw/10 p-3 text-[15px] font-semibold leading-relaxed text-amber-50">{a.headline}</p>}
 
       <p className="mb-2 text-xs font-bold text-slate-300">
-        <span className="text-amber-200">비서실</span> · 오늘 비서들이 하는 일 <b className="text-emerald-300">{secDone}</b>/{jobs.length}
+        <span className="text-amber-200">비서실</span> · 오늘 끝난 일 <b className="text-emerald-300">{secDone}</b>
       </p>
       <div className="mb-4">
         <SecretaryWork status={status} agent={agent} today={today} />
@@ -5974,19 +5975,21 @@ function SettingsModal({
  *  - 플레이스 소식: [승인] = 허브 placeok 승인(다음 날 08:00 어사이드가 올림)
  *  - 그 밖(서랍 블로그·저녁 보고 승인 요청·회의 확인·사진함 재승인): 허브 /decide 에 기록 → PC 근무가 읽어 처리
  * ========================================================= */
-type KjItem = { id: string; kind: 'place' | 'blog' | 'day' | 'meet' | 'photo'; tag: string; title: string; place?: 'jeju' | 'seogwipo' | 'ek'; body?: string; photos?: string[]; link?: string };
+type KjItem = { id: string; kind: 'place' | 'blog' | 'day' | 'meet' | 'photo' | 'carry'; tag: string; title: string; place?: 'jeju' | 'seogwipo' | 'ek'; body?: string; photos?: string[]; link?: string };
 type KjDec = { id: string; decision: 'ok' | 'hold'; at?: string; done?: boolean };
 function useKyeol({ today, placeNews, ek, dayRep, status, hubPin, toast }: { today: string; placeNews: PlaceNewsData | null; ek: EkData | null; dayRep: DayReport | null; status: AgentStatus | null; hubPin: string; toast: (m: string) => void }) {
   const [dec, setDec] = useState<KjDec[]>([]);
   const [pok, setPok] = useState<PlaceOkItem[]>([]);
   const [drawer, setDrawer] = useState<{ id: string; title: string }[]>([]);
   const [meets, setMeets] = useState<MeetingItem[]>([]);
+  const [carryAsk, setCarryAsk] = useState<{ key: string; title: string; since?: string }[]>([]);
   const [busy, setBusy] = useState('');
   const load = useCallback(() => {
     fetch(`${HUB_BASE}/decide?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => setDec(Array.isArray(j.items) ? j.items : [])).catch(() => {});
     fetch(`${HUB_BASE}/placeok?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => setPok(Array.isArray(j.items) ? j.items : [])).catch(() => {});
     fetch('./data/draft-queue.json?' + Date.now()).then((r) => r.json()).then((d) => setDrawer(((d && d.items) || []).filter((x: any) => x && x.status === 'drawer').map((x: any) => ({ id: String(x.id), title: String(x.title || '') })))).catch(() => {});
     fetchAgentJson<{ items?: MeetingItem[] }>('meetings.json').then((d) => setMeets(d && Array.isArray(d.items) ? d.items.slice(0, 10) : []));
+    fetchAgentJson<CarryData>('carry.json').then((d) => setCarryAsk(((d && d.items) || []).filter((x) => (x as { decide?: string }).decide === 'keep-drop' && x.state !== 'done').map((x) => ({ key: String(x.key || x.title), title: String((x as { ask?: string }).ask || x.title), since: x.since }))));
   }, []);
   useEffect(() => { load(); const h = () => { if (!document.hidden) load(); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, [load, today]);
   const items: KjItem[] = [];
@@ -5996,6 +5999,7 @@ function useKyeol({ today, placeNews, ek, dayRep, status, hubPin, toast }: { tod
   if (ek?.place && recent(ek.date)) items.push({ id: `ek-${ek.date}`, kind: 'place', tag: '플레이스 · 이케이클린', title: ek.place.title, place: 'ek', body: ek.place.body, photos: [] });
   const ps = status?.date === today ? status.items?.photobox : undefined;
   if (ps && ps.done === false) items.push({ id: `photo-${today}`, kind: 'photo', tag: '긴급 · 데스크톱 앱에서', title: '사진함 폴더 재승인 — 다 하셨으면 [승인]' });
+  carryAsk.forEach((c) => items.push({ id: `carry-${c.key}`, kind: 'carry', tag: '밀린 일 정리' + (c.since ? ' · ' + (daysBetween(c.since, today) + 1) + '일째' : '') + ' · 계속 유지 / 즉시 삭제', title: c.title }));
   drawer.forEach((d) => items.push({ id: `blog-${d.id}`, kind: 'blog', tag: '블로그 발행 · 서랍 글', title: d.title, link: './post.html?id=' + encodeURIComponent(d.id) }));
   if (dayRep?.date === today) (dayRep.approvals || []).forEach((x, i) => items.push({ id: `day-${today}-${i + 1}`, kind: 'day', tag: '저녁 보고 승인 요청', title: String(x).replace(/^\s*\d+[.)]\s*/, '') }));
   meets.filter((m) => m.date && recent(m.date)).forEach((m) => (m.approvals || []).forEach((a, k) => items.push({ id: `meet-${m.id || m.date}-${k + 1}`, kind: 'meet', tag: '회의 결론 확인 · ' + (m.title || '').slice(0, 18), title: String(a) })));
@@ -6025,7 +6029,7 @@ function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
   const [showDone, setShowDone] = useState(false);
   const todo = kj.items.filter((it) => !kj.state(it));
   const done = kj.items.filter((it) => kj.state(it));
-  const lab = (s: string) => (s === 'ok' ? '✅ 승인함' : s === 'posted' ? '✓ 올라감' : '⏸ 보류함');
+  const lab = (s: string, k?: string) => (k === 'carry' ? (s === 'ok' ? '계속 유지' : '즉시 삭제') : s === 'ok' ? '✅ 승인함' : s === 'posted' ? '✓ 올라감' : '⏸ 보류함');
   return (
     <div className="kj">
       <div className="kj-head">
@@ -6038,8 +6042,8 @@ function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
           <p className="kj-title">{it.title}</p>
           {it.link && <a href={it.link} className="kj-link">글 미리보기 ›</a>}
           <div className="kj-btns">
-            <button disabled={kj.busy === it.id} className="kj-ok" onClick={() => kj.decide(it, 'ok')}>{kj.busy === it.id ? '…' : '승인'}</button>
-            <button disabled={kj.busy === it.id} className="kj-hold" onClick={() => kj.decide(it, 'hold')}>보류</button>
+            <button disabled={kj.busy === it.id} className="kj-ok" onClick={() => kj.decide(it, 'ok')}>{kj.busy === it.id ? '…' : it.kind === 'carry' ? '계속 유지' : '승인'}</button>
+            <button disabled={kj.busy === it.id} className="kj-hold" onClick={() => kj.decide(it, 'hold')}>{it.kind === 'carry' ? '즉시 삭제' : '보류'}</button>
           </div>
         </div>
       ))}
@@ -6048,7 +6052,7 @@ function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
       )}
       {showDone && done.map((it) => (
         <div key={it.id} className="kj-item is-done">
-          <p className="kj-tag">{it.tag} · {lab(kj.state(it))}</p>
+          <p className="kj-tag">{it.tag} · {lab(kj.state(it), it.kind)}</p>
           <p className="kj-title">{it.title}</p>
           {kj.state(it) !== 'posted' && <button className="kj-undo" disabled={kj.busy === it.id} onClick={() => kj.decide(it, 'undo')}>되돌리기</button>}
         </div>
@@ -6144,6 +6148,9 @@ export default function App() {
   const secJobs = secJobsFor(today);
   const secDone = secJobs.filter((jb) => secJobState(jb, agentStatus, agent, today) === 'done').length;
   const secPct = secJobs.length ? Math.round((secDone / secJobs.length) * 100) : 0;
+  const [carryN, setCarryN] = useState(0);
+  useEffect(() => { fetchAgentJson<CarryData>('carry.json').then((d) => setCarryN(((d && d.for && d.for <= today && d.items) || []).filter((x) => x.state !== 'done' && !['paused', 'draft', 'closed'].includes(x.state as string) && !(x as { decide?: string }).decide).length)); }, [today]);
+  const secRemain = Math.max(0, secJobs.length - secDone) + carryN;
   const _t0 = new Date(); _t0.setHours(0, 0, 0, 0);
   const callsTodayList = (hub?.calls?.events ?? []).filter((c) => hubTime(c.t) >= _t0.getTime());
   const callsToday = callsTodayList.filter((c) => c.k !== '발신').length;
@@ -6622,7 +6629,7 @@ export default function App() {
             ? '좋은 오후입니다'
             : '오늘 하루도 수고 많으셨습니다';
   const subLine =
-    secPct === 100 ? '오늘 비서실 업무를 모두 마쳤습니다.' : `비서실이 오늘 ${secJobs.length}건 중 ${secDone}건을 처리했습니다.`;
+    secPct === 100 ? '오늘 비서실 업무를 모두 마쳤습니다.' : `오늘 끝난 일 ${secDone}건, 남은 일은 대표님 ${kj.pending}건 · 비서실 ${secRemain}건이에요.`;
 
   const remaining = progress.total - progress.done;
 
@@ -6684,15 +6691,12 @@ export default function App() {
               />
             </svg>
             <button onClick={() => window.scrollTo({ top: 520, behavior: 'smooth' })} className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-[13px] font-bold text-[#6B6E76]">비서실 오늘 업무</span>
-              <span className="lux-ink font-num text-[56px] font-black leading-[60px] tracking-tighter tabular-nums">
-                {secDone}
-                <span className="text-[26px] text-[#B0B3BA]">/{secJobs.length}</span>
-              </span>
-              <span className="mt-1 rounded-full bg-cw-soft px-2.5 py-0.5 text-[12px] font-extrabold">{secPct === 100 ? '오늘 업무 끝 🎉' : `${secPct}% 완료`}</span>
+              <span className="text-[13px] font-bold text-[#6B6E76]">① 오늘 끝난 일</span>
+              <span className="lux-ink font-num text-[56px] font-black leading-[60px] tracking-tighter tabular-nums">{secDone}</span>
+              <span className="mt-1 rounded-full bg-cw-soft px-2.5 py-0.5 text-[12px] font-extrabold">② 남은 일 대표 {kj.pending} · 비서실 {secRemain}</span>
             </button>
             {/* 떠 있는 버블 */}
-            {secJobs.length - secDone > 0 && (
+            {false && (
               <button
                 onClick={() => window.scrollTo({ top: 520, behavior: 'smooth' })}
                 className="absolute -left-3 top-6 grid h-[58px] w-[58px] place-items-center rounded-full bg-white text-center shadow-[0_4px_12px_rgba(0,0,0,0.12)] active:scale-95"
@@ -6707,7 +6711,7 @@ export default function App() {
             )}
             <button
               onClick={() => setTab('sales')}
-              className="absolute -left-4 bottom-6 grid h-[58px] w-[58px] place-items-center rounded-full bg-[#191919] text-center shadow-[0_4px_12px_rgba(0,0,0,0.18)] active:scale-95"
+              className="absolute -left-4 top-6 grid h-[58px] w-[58px] place-items-center rounded-full bg-[#191919] text-center shadow-[0_4px_12px_rgba(0,0,0,0.18)] active:scale-95"
               style={{ animation: 'aisec-float 3.3s ease-in-out infinite 1.2s' }}
             >
               <span className="text-[10px] font-bold leading-3 text-white/70">
