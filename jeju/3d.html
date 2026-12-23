@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>제주 3D 지형</title>
+<!-- 브이월드 3D: 등록한 도메인(linkcleaning.github.io)에서만 작동. 페이지를 읽는 도중에 붙여야 해서 head에 둠 -->
+<script type="text/javascript" src="https://map.vworld.kr/js/webglMapInit.js.do?version=2.0&apiKey=30C5A050-3672-40B6-866B-578F2A6C7811"></script>
+<style>
+  html, body, #vmap { margin:0; width:100%; height:100%; overflow:hidden; background:#0b1a1a; }
+  #err { display:none; position:fixed; inset:0; place-items:center; color:#fff; font:600 15px/1.6 sans-serif; text-align:center; padding:24px; }
+</style>
+</head>
+<body>
+<div id="vmap"></div><div id="err"></div>
+<script>
+  function fail(m) { var e = document.getElementById("err"); e.style.display = "grid"; e.innerHTML = m; parent.postMessage("3d-fail", "*"); }
+  window.addEventListener("load", function () {
+    try {
+      if (!window.vw) return fail("3D 지도를 불러오지 못했어요.");
+      var q = new URLSearchParams(location.search);
+      var lat = +q.get("lat"), lng = +q.get("lng"), elev = +q.get("elev") || 0;
+      var up = +q.get("up") || 800, head = +q.get("h") || 0, pitch = +q.get("p") || 30;
+      // 목표 지점을 화면 가운데 두고 비스듬히 내려다보도록 카메라 위치 계산
+      var d = up / Math.tan(pitch * Math.PI / 180), r = head * Math.PI / 180;
+      var camLat = lat - d * Math.cos(r) / 111000;
+      var camLng = lng - d * Math.sin(r) / (111000 * Math.cos(lat * Math.PI / 180));
+      var pos = new vw.CameraPosition(new vw.CoordZ(camLng, camLat, elev + up), new vw.Direction(head, -pitch, 0));
+      var opt = new vw.MapOptions(vw.BasemapType.GRAPHIC, "", vw.DensityType.FULL, vw.DensityType.BASIC, false, pos, pos);
+      new vw.Map("vmap", opt);
+      parent.postMessage("3d-ok", "*");
+    } catch (e) { fail("3D 지도 오류: " + e.message); }
+  });
+</script>
+</body>
+</html>
