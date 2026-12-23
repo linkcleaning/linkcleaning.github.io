@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>제주 지도 2D·3D 테스트 (브이월드)</title>
+<meta name="theme-color" content="#0f4c81">
+<script>
+/* =========================================================
+   브이월드 인증키 — 브이월드에 등록한 도메인에서만 작동해요.
+   ========================================================= */
+var VWORLD_KEY = "30C5A050-3672-40B6-866B-578F2A6C7811";
+
+/* 같은 파일을 3D 전용 화면으로 다시 여는 구조예요.
+   ?mode=3d 로 열리면(버튼을 눌렀을 때만) 브이월드 3D 스크립트를 읽어요.
+   브이월드 3D 스크립트는 페이지를 읽는 도중에만 붙일 수 있어서 이렇게 해요. */
+var IS3D = /[?&]mode=3d/.test(location.search);
+if (IS3D) {
+  document.write('<script src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=' + VWORLD_KEY + '"><\/script>');
+}
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#0f172a;--sub:#64748b;--sea:#0f4c81;--teal:#0e7c7b;--orange:#f08a24}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:var(--ink);background:#0b1220}
+body.m3d{background:#000}
+header{position:fixed;top:0;left:0;right:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;background:linear-gradient(180deg,rgba(10,32,64,.92),rgba(10,32,64,.75));color:#fff;backdrop-filter:blur(8px)}
+header h1{font-size:16px;font-weight:900;letter-spacing:-.2px}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.chips button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:12.5px;font-weight:800;padding:8px 2px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips button.on{background:#fff;color:var(--sea);border-color:#fff}
+#stage{position:fixed;inset:0}
+#map2d,#frame3d{position:absolute;inset:0;width:100%;height:100%;border:0}
+#frame3d{display:none;background:#000}
+.toggle{position:fixed;z-index:1100;right:12px;top:calc(env(safe-area-inset-top) + 104px);border:0;font:inherit;font-size:14px;font-weight:900;padding:11px 15px;border-radius:14px;background:var(--orange);color:#fff;box-shadow:0 6px 18px rgba(240,138,36,.45)}
+.toggle.is3d{background:#fff;color:var(--sea);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.toggle:disabled{opacity:.6}
+.note{position:fixed;z-index:1100;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 156px);background:rgba(255,255,255,.95);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.note b{display:block;margin-bottom:2px}
+.note[hidden]{display:none}
+.loading{position:fixed;z-index:1050;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:14px;font-weight:800;background:rgba(5,15,30,.55);pointer-events:none}
+.loading[hidden]{display:none}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.credit{position:fixed;z-index:1100;left:0;right:0;bottom:0;padding:4px 10px calc(env(safe-area-inset-bottom) + 4px);text-align:center;font-size:10.5px;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none}
+.ver{position:fixed;z-index:1100;left:6px;bottom:calc(env(safe-area-inset-bottom) + 3px);font-size:9px;color:rgba(255,255,255,.45);pointer-events:none}
+.leaflet-control-attribution{display:none}
+.pin{width:18px;height:18px;border-radius:50%;background:var(--orange);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+/* 3D 전용 화면 */
+#map3d{position:fixed;inset:0;width:100%;height:100%}
+</style>
+</head>
+<body>
+<script>if (IS3D) document.body.className = "m3d";</script>
+
+<!-- ===================== 2D 화면 (기본) ===================== -->
+<div id="app2d">
+  <header>
+    <h1>🗺️ 제주 지도 · 2D/3D 테스트</h1>
+    <div class="chips" id="chips"></div>
+  </header>
+  <div id="stage">
+    <div id="map2d"></div>
+    <iframe id="frame3d" title="브이월드 3D 지도" allow="fullscreen"></iframe>
+  </div>
+  <button class="toggle" id="toggle">🏙️ 3D로 보기</button>
+  <div class="loading" id="loading" hidden><div class="spin"></div><span>3D 지도를 불러오는 중…</span></div>
+  <div class="note" id="note" hidden></div>
+  <div class="credit">© 브이월드(국토교통부)</div>
+  <div class="ver">v1</div>
+</div>
+
+<!-- ===================== 3D 전용 화면 (iframe 안) ===================== -->
+<div id="map3d" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* 권역 (3D 카메라: 위치 남쪽 상공에서 북쪽을 비스듬히 내려다봄) */
+var REGIONS = [
+  { id:"north", name:"북부·제주시", lat:33.5122, lon:126.5276, zoom:15, h:900,  tilt:-35 },
+  { id:"east",  name:"동부·성산",   lat:33.4581, lon:126.9425, zoom:15, h:900,  tilt:-30 },
+  { id:"south", name:"남부·서귀포", lat:33.2465, lon:126.5600, zoom:15, h:900,  tilt:-35 },
+  { id:"west",  name:"서부·협재",   lat:33.3942, lon:126.2392, zoom:15, h:800,  tilt:-30 },
+  { id:"halla", name:"한라산",      lat:33.3617, lon:126.5292, zoom:13, h:4200, tilt:-25 }
+];
+function q(k){ var m = new RegExp("[?&]"+k+"=([^&]+)").exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
+function byId(id){ return REGIONS.filter(function(r){ return r.id===id; })[0] || REGIONS[0]; }
+/* 바라볼 지점에서 카메라를 얼마나 남쪽에 둘지 계산 */
+function camFor(r){
+  var t = Math.abs(r.tilt) * Math.PI / 180;
+  var back = r.h / Math.tan(t);                // 수평 거리(m)
+  return { lon:r.lon, lat:r.lat - back / 111000, alt:r.h };
+}
+
+/* =========================================================
+   3D 모드 (iframe 안에서만 실행)
+   ========================================================= */
+if (IS3D) {
+  document.getElementById("app2d").remove();
+  document.getElementById("map3d").hidden = false;
+  (function(){
+    function tell(msg){ try{ parent.postMessage(msg, location.origin); }catch(e){} }
+    if (!window.vw) { tell({ t:"vw-fail" }); return; }
+    var r = byId(q("r") || "north"), c = camFor(r);
+    try {
+      var map = new vw.Map();
+      map.setOption({
+        mapId: "vmap",
+        initPosition: new vw.CameraPosition(new vw.CoordZ(c.lon, c.lat, c.alt), new vw.Direction(0, r.tilt, 0)),
+        logo: true,
+        navigation: false
+      });
+      map.setMapId("map3d");
+      map.start();
+      tell({ t:"vw-ready" });
+    } catch (e) { tell({ t:"vw-fail", m:String(e && e.message || e) }); return; }
+
+    /* 3D를 연 채로 권역을 바꾸면 카메라만 날아가요 (다시 읽지 않음) */
+    window.addEventListener("message", function(ev){
+      if (ev.origin !== location.origin || !ev.data || ev.data.t !== "fly") return;
+      var r2 = byId(ev.data.r), c2 = camFor(r2);
+      try {
+        ws3d.viewer.camera.flyTo({
+          destination: Cesium.Cartesian3.fromDegrees(c2.lon, c2.lat, c2.alt),
+          orientation: { heading: 0, pitch: Cesium.Math.toRadians(r2.tilt), roll: 0 },
+          duration: 2
+        });
+      } catch (e) { location.replace(location.pathname + "?mode=3d&r=" + r2.id); }
+    });
+  })();
+}
+
+/* =========================================================
+   2D 모드 (처음 열리는 기본 화면)
+   ========================================================= */
+else {
+  var cur = REGIONS[0], is3d = false, readyTimer = null;
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* 가벼운 2D 지도: 브이월드 기본 지도 타일 (Leaflet) */
+  var map2 = L.map("map2d", { zoomControl:false, attributionControl:false, preferCanvas:true })
+    .setView([cur.lat, cur.lon], cur.zoom);
+  var tiles = L.tileLayer("https://api.vworld.kr/req/wmts/1.0.0/" + VWORLD_KEY + "/Base/{z}/{y}/{x}.png",
+    { minZoom:7, maxZoom:19, maxNativeZoom:19, detectRetina:false });
+  var tileErr = 0;
+  tiles.on("tileerror", function(){
+    if (++tileErr === 6) showNote("2D 지도 그림이 안 나와요", "인증키에 등록된 도메인 주소에서 열었는지 확인해 주세요. (다른 주소나 내 컴퓨터 파일로 열면 브이월드가 막아요)");
+  });
+  tiles.addTo(map2);
+  var pin = L.marker([cur.lat, cur.lon], { icon: L.divIcon({ className:"", html:'<div class="pin"></div>', iconSize:[18,18], iconAnchor:[9,9] }) }).addTo(map2);
+
+  /* 권역 버튼 */
+  $("chips").innerHTML = REGIONS.map(function(r){
+    return '<button data-r="'+r.id+'"'+(r===cur?' class="on"':'')+'>'+r.name+'</button>';
+  }).join("");
+  $("chips").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    cur = byId(b.dataset.r);
+    [].forEach.call($("chips").children, function(x){ x.classList.toggle("on", x===b); });
+    map2.flyTo([cur.lat, cur.lon], cur.zoom, { duration:0.8 });
+    pin.setLatLng([cur.lat, cur.lon]);
+    if (is3d) $("frame3d").contentWindow.postMessage({ t:"fly", r:cur.id }, location.origin);
+  });
+
+  /* [3D로 보기] ↔ [2D로 보기] */
+  $("toggle").addEventListener("click", function(){ is3d ? close3d() : open3d(); });
+
+  function open3d(){
+    is3d = true; hideNote();
+    $("toggle").textContent = "🗺️ 2D로 보기"; $("toggle").classList.add("is3d");
+    $("loading").hidden = false;
+    var f = $("frame3d");
+    f.src = location.pathname + "?mode=3d&r=" + cur.id;
+    f.style.display = "block";
+    clearTimeout(readyTimer);
+    readyTimer = setTimeout(function(){
+      if (!$("loading").hidden) { $("loading").hidden = true;
+        showNote("3D 지도가 늦게 뜨고 있어요", "인터넷이 느리면 시간이 걸릴 수 있어요. 계속 검은 화면이면 [2D로 보기]를 눌러 주세요."); }
+    }, 20000);
+  }
+  function close3d(){
+    is3d = false; clearTimeout(readyTimer);
+    $("toggle").textContent = "🏙️ 3D로 보기"; $("toggle").classList.remove("is3d");
+    $("loading").hidden = true; hideNote();
+    var f = $("frame3d");
+    f.style.display = "none";
+    f.src = "about:blank";          /* 3D를 완전히 꺼서 휴대폰 메모리·배터리를 돌려줘요 */
+    map2.invalidateSize();
+  }
+
+  window.addEventListener("message", function(ev){
+    if (ev.origin !== location.origin || !ev.data) return;
+    if (ev.data.t === "vw-ready") { clearTimeout(readyTimer); setTimeout(function(){ $("loading").hidden = true; }, 1200); }
+    if (ev.data.t === "vw-fail") {
+      clearTimeout(readyTimer); $("loading").hidden = true;
+      showNote("3D 지도를 열지 못했어요", "브이월드 인증키에 등록된 도메인 주소에서 열었는지 확인해 주세요." + (ev.data.m ? " (" + ev.data.m + ")" : ""));
+    }
+  });
+
+  function showNote(t, s){ $("note").innerHTML = "<b>"+t+"</b>"+s; $("note").hidden = false; }
+  function hideNote(){ $("note").hidden = true; }
+}
+</script>
+</body>
+</html>
