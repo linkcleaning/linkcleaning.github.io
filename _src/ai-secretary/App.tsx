@@ -5975,34 +5975,34 @@ function SettingsModal({
  *  - 플레이스 소식: [승인] = 허브 placeok 승인(다음 날 08:00 어사이드가 올림)
  *  - 그 밖(서랍 블로그·저녁 보고 승인 요청·회의 확인·사진함 재승인): 허브 /decide 에 기록 → PC 근무가 읽어 처리
  * ========================================================= */
-type KjItem = { id: string; kind: 'place' | 'blog' | 'day' | 'meet' | 'photo' | 'carry'; tag: string; title: string; place?: 'jeju' | 'seogwipo' | 'ek'; body?: string; photos?: string[]; link?: string };
+type KjItem = { id: string; kind: 'place' | 'blog' | 'day' | 'meet' | 'photo' | 'carry'; tag: string; title: string; place?: 'jeju' | 'seogwipo' | 'ek'; body?: string; photos?: string[]; link?: string; clip?: string; info?: { k: string; v: string | string[] }[] };
 type KjDec = { id: string; decision: 'ok' | 'hold'; at?: string; done?: boolean };
 function useKyeol({ today, placeNews, ek, dayRep, status, hubPin, toast }: { today: string; placeNews: PlaceNewsData | null; ek: EkData | null; dayRep: DayReport | null; status: AgentStatus | null; hubPin: string; toast: (m: string) => void }) {
   const [dec, setDec] = useState<KjDec[]>([]);
   const [pok, setPok] = useState<PlaceOkItem[]>([]);
   const [drawer, setDrawer] = useState<{ id: string; title: string }[]>([]);
   const [meets, setMeets] = useState<MeetingItem[]>([]);
-  const [carryAsk, setCarryAsk] = useState<{ key: string; title: string; since?: string }[]>([]);
+  const [carryAsk, setCarryAsk] = useState<{ key: string; title: string; since?: string; info: { k: string; v: string | string[] }[] }[]>([]);
   const [busy, setBusy] = useState('');
   const load = useCallback(() => {
     fetch(`${HUB_BASE}/decide?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => setDec(Array.isArray(j.items) ? j.items : [])).catch(() => {});
     fetch(`${HUB_BASE}/placeok?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => setPok(Array.isArray(j.items) ? j.items : [])).catch(() => {});
     fetch('./data/draft-queue.json?' + Date.now()).then((r) => r.json()).then((d) => setDrawer(((d && d.items) || []).filter((x: any) => x && x.status === 'drawer').map((x: any) => ({ id: String(x.id), title: String(x.title || '') })))).catch(() => {});
     fetchAgentJson<{ items?: MeetingItem[] }>('meetings.json').then((d) => setMeets(d && Array.isArray(d.items) ? d.items.slice(0, 10) : []));
-    fetchAgentJson<CarryData>('carry.json').then((d) => setCarryAsk(((d && d.items) || []).filter((x) => (x as { decide?: string }).decide === 'keep-drop' && x.state !== 'done').map((x) => ({ key: String(x.key || x.title), title: String((x as { ask?: string }).ask || x.title), since: x.since }))));
+    fetchAgentJson<CarryData>('carry.json').then((d) => setCarryAsk(((d && d.items) || []).filter((x) => (x as { decide?: string }).decide === 'keep-drop' && x.state !== 'done').map((x) => { const y = x as unknown as Record<string, unknown>; const t = (v: unknown) => (typeof v === 'string' && v.trim() ? v : ''); return { key: String(x.key || x.title), title: String((x as { ask?: string }).ask || x.title), since: x.since, info: [{ k: '원래 할 일', v: t(y.title) }, { k: '왜 밀렸나', v: t(y.why) }, { k: '비서실이 하는 일', v: t(y.act) }, { k: '지금까지 결과', v: t(y.result) }, { k: '대표님 할 일', v: t(y.you) }, { k: '시도', v: y.tries ? String(y.tries) + '번' : '' }].filter((r) => r.v) }; })));
   }, []);
   useEffect(() => { load(); const h = () => { if (!document.hidden) load(); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, [load, today]);
   const items: KjItem[] = [];
   const recent = (d?: string) => !!d && d <= today && daysBetween(d, today) <= 3;
   const pn = placeNews?.items?.[0];
-  if (pn && recent(pn.date)) items.push({ id: `pn-${pn.date}-${pn.place || 'jeju'}`, kind: 'place', tag: pn.place === 'seogwipo' ? '플레이스 · 링크클린 서귀포점' : '플레이스 · 링크클린 제주시점', title: pn.title, place: pn.place === 'seogwipo' ? 'seogwipo' : 'jeju', body: pn.body, photos: Array.isArray(pn.photos) ? pn.photos : [] });
+  if (pn && recent(pn.date)) items.push({ id: `pn-${pn.date}-${pn.place || 'jeju'}`, kind: 'place', tag: pn.place === 'seogwipo' ? '플레이스 · 링크클린 서귀포점' : '플레이스 · 링크클린 제주시점', title: pn.title, place: pn.place === 'seogwipo' ? 'seogwipo' : 'jeju', body: pn.body, photos: Array.isArray(pn.photos) ? pn.photos : [], clip: pn.clip });
   if (ek?.place && recent(ek.date)) items.push({ id: `ek-${ek.date}`, kind: 'place', tag: '플레이스 · 이케이클린', title: ek.place.title, place: 'ek', body: ek.place.body, photos: [] });
   const ps = status?.date === today ? status.items?.photobox : undefined;
-  if (ps && ps.done === false) items.push({ id: `photo-${today}`, kind: 'photo', tag: '긴급 · 데스크톱 앱에서', title: '사진함 폴더 재승인 — 다 하셨으면 [승인]' });
-  carryAsk.forEach((c) => items.push({ id: `carry-${c.key}`, kind: 'carry', tag: '밀린 일 정리' + (c.since ? ' · ' + (daysBetween(c.since, today) + 1) + '일째' : '') + ' · 계속 유지 / 즉시 삭제', title: c.title }));
+  if (ps && ps.done === false) items.push({ id: `photo-${today}`, kind: 'photo', tag: '긴급 · 데스크톱 앱에서', title: '사진함 폴더 재승인 — 다 하셨으면 [승인]', info: [{ k: '할 일', v: 'PC의 Claude 데스크톱 앱에서 사진함 폴더 접근을 다시 허락해 주세요. 끝나면 여기서 [승인]만 누르시면 돼요.' }, { k: '상태', v: String((ps as { note?: string }).note || '') }].filter((r) => r.v) });
+  carryAsk.forEach((c) => items.push({ id: `carry-${c.key}`, kind: 'carry', tag: '밀린 일 정리' + (c.since ? ' · ' + (daysBetween(c.since, today) + 1) + '일째' : '') + ' · 계속 유지 / 즉시 삭제', title: c.title, info: c.info }));
   drawer.forEach((d) => items.push({ id: `blog-${d.id}`, kind: 'blog', tag: '블로그 발행 · 서랍 글', title: d.title, link: './post.html?id=' + encodeURIComponent(d.id) }));
-  if (dayRep?.date === today) (dayRep.approvals || []).forEach((x, i) => items.push({ id: `day-${today}-${i + 1}`, kind: 'day', tag: '저녁 보고 승인 요청', title: String(x).replace(/^\s*\d+[.)]\s*/, '') }));
-  meets.filter((m) => m.date && recent(m.date)).forEach((m) => (m.approvals || []).forEach((a, k) => items.push({ id: `meet-${m.id || m.date}-${k + 1}`, kind: 'meet', tag: '회의 결론 확인 · ' + (m.title || '').slice(0, 18), title: String(a) })));
+  if (dayRep?.date === today) (dayRep.approvals || []).forEach((x, i) => items.push({ id: `day-${today}-${i + 1}`, kind: 'day', tag: '저녁 보고 승인 요청', title: String(x).replace(/^\s*\d+[.)]\s*/, ''), info: [{ k: '요청 전문', v: String(x) }, { k: '오늘 저녁 보고 요약', v: dayRep.headline || '' }, { k: '오늘 끝난 일', v: dayRep.done || [] }, { k: '내일 준비', v: dayRep.tomorrow || [] }].filter((r) => (Array.isArray(r.v) ? r.v.length : r.v)) }));
+  meets.filter((m) => m.date && recent(m.date)).forEach((m) => (m.approvals || []).forEach((a, k) => items.push({ id: `meet-${m.id || m.date}-${k + 1}`, kind: 'meet', tag: '회의 결론 확인 · ' + (m.title || '').slice(0, 18), title: String(a), info: [{ k: '회의', v: (m.title || '') + (m.date ? ' (' + m.date.slice(5).replace('-', '/') + ')' : '') }, { k: '요청', v: m.request || '' }, { k: '논의', v: m.discussion || [] }, { k: '결론', v: m.conclusion || '' }, { k: '할 일', v: (m.actions || []).map((q) => (q.who ? q.who + ': ' : '') + q.what + (q.when ? ' (' + q.when + ')' : '')) }].filter((r) => (Array.isArray(r.v) ? r.v.length : r.v)) })));
   const state = (it: KjItem): 'ok' | 'hold' | 'posted' | '' => {
     if (it.kind === 'place') { const p = pok.find((x) => x.id === it.id); if (p?.status === 'posted') return 'posted'; if (p?.status === 'approved') return 'ok'; }
     const d = dec.find((x) => x.id === it.id); return d ? d.decision : '';
@@ -6025,6 +6025,32 @@ function useKyeol({ today, placeNews, ek, dayRep, status, hubPin, toast }: { tod
   return { items, state, pending, decide, busy, reload: load };
 }
 
+function KjDetail({ it }: { it: KjItem }) {
+  const [open, setOpen] = useState(false);
+  const has = !!(it.body || (it.photos && it.photos.length) || it.clip || (it.info && it.info.length));
+  if (it.link && !has) return <a href={it.link} className="kj-more">📄 글 전체 미리보기 (사진 포함) ›</a>;
+  if (!has) return null;
+  return (
+    <div className="kj-detail">
+      <button className="kj-more" onClick={() => setOpen(!open)}>{open ? '내용 접기 ▴' : '📄 내용 보기 ▾'}</button>
+      {open && (
+        <div className="kj-box">
+          {it.body && <p className="kj-body">{it.body}</p>}
+          {it.photos && it.photos.length > 0 && <Thumbs list={it.photos} />}
+          {it.clip && <a href={it.clip} target="_blank" rel="noreferrer" className="kj-link">🎬 영상 미리보기 ›</a>}
+          {(it.info || []).map((r, i) => (
+            <div key={i} className="kj-row">
+              <p className="kj-k">{r.k}</p>
+              {Array.isArray(r.v) ? <ul className="kj-ul">{r.v.map((t, j) => <li key={j}>{t}</li>)}</ul> : <p className="kj-v">{r.v}</p>}
+            </div>
+          ))}
+          {it.link && <a href={it.link} className="kj-link">📄 글 전체 미리보기 ›</a>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
   const [showDone, setShowDone] = useState(false);
   const todo = kj.items.filter((it) => !kj.state(it));
@@ -6040,7 +6066,7 @@ function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
         <div key={it.id} className={'kj-item' + (it.kind === 'photo' ? ' is-hot' : '')}>
           <p className="kj-tag">{it.tag}</p>
           <p className="kj-title">{it.title}</p>
-          {it.link && <a href={it.link} className="kj-link">글 미리보기 ›</a>}
+          <KjDetail it={it} />
           <div className="kj-btns">
             <button disabled={kj.busy === it.id} className="kj-ok" onClick={() => kj.decide(it, 'ok')}>{kj.busy === it.id ? '…' : it.kind === 'carry' ? '계속 유지' : '승인'}</button>
             <button disabled={kj.busy === it.id} className="kj-hold" onClick={() => kj.decide(it, 'hold')}>{it.kind === 'carry' ? '즉시 삭제' : '보류'}</button>
