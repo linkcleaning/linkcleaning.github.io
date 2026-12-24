@@ -6,7 +6,7 @@ import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, s
 import { Confirm } from './common';
 import { ICar, IDownload, IPlus, IUpload } from './icons';
 
-export const APP_VERSION = 'v8';
+export const APP_VERSION = 'v9';
 
 export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void }) {
   const cons = consumables(v, ledger.maint);
@@ -115,7 +115,7 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledg
           데이터 백업·복원 <small>폰 바꿀 때·캐시 지울 때</small>
         </div>
         <p className="sub" style={{ marginTop: 0, marginBottom: 10 }}>
-          기록은 이 폰 브라우저 안에만 있어요. 폰을 바꾸거나 사파리 기록을 지우면 사라지니, 가끔 백업 파일을 카톡 '나에게'나 드라이브에 보관해 두세요.
+          기록은 이 폰 안에만 있어요. 아이폰은 홈 화면의 차계부 아이콘을 지우면 기록도 함께 지워져요. 아이콘을 지우거나 폰을 바꾸기 전에는 꼭 [데이터 백업]을 눌러 카톡 '나에게'나 드라이브에 보관해 두세요.
         </p>
         <div className="kv" style={{ borderTop: 0, paddingTop: 0 }}>
           <span>지금 저장된 기록</span>
