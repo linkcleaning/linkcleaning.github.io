@@ -68,7 +68,7 @@ header h1{font-size:16px;font-weight:900;letter-spacing:-.2px}
   <div class="loading" id="loading" hidden><div class="spin"></div><span>3D 지도를 불러오는 중…</span></div>
   <div class="note" id="note" hidden></div>
   <div class="credit">© 브이월드(국토교통부)</div>
-  <div class="ver">v1</div>
+  <div class="ver">v2</div>
 </div>
 
 <!-- ===================== 3D 전용 화면 (iframe 안) ===================== -->
@@ -82,7 +82,7 @@ var REGIONS = [
   { id:"east",  name:"동부·성산",   lat:33.4581, lon:126.9425, zoom:15, h:900,  tilt:-30 },
   { id:"south", name:"남부·서귀포", lat:33.2465, lon:126.5600, zoom:15, h:900,  tilt:-35 },
   { id:"west",  name:"서부·협재",   lat:33.3942, lon:126.2392, zoom:15, h:800,  tilt:-30 },
-  { id:"halla", name:"한라산",      lat:33.3617, lon:126.5292, zoom:13, h:4200, tilt:-25 }
+  { id:"halla", name:"한라산",      lat:33.3617, lon:126.5292, zoom:13, h:2300, tilt:-42, ground:1900 }
 ];
 function q(k){ var m = new RegExp("[?&]"+k+"=([^&]+)").exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
 function byId(id){ return REGIONS.filter(function(r){ return r.id===id; })[0] || REGIONS[0]; }
@@ -90,7 +90,7 @@ function byId(id){ return REGIONS.filter(function(r){ return r.id===id; })[0] ||
 function camFor(r){
   var t = Math.abs(r.tilt) * Math.PI / 180;
   var back = r.h / Math.tan(t);                // 수평 거리(m)
-  return { lon:r.lon, lat:r.lat - back / 111000, alt:r.h };
+  return { lon:r.lon, lat:r.lat - back / 111000, alt:r.h + (r.ground||0) };  /* 산은 땅 높이만큼 더 올림 */
 }
 
 /* =========================================================
@@ -113,6 +113,19 @@ if (IS3D) {
       });
       map.setMapId("map3d");
       map.start();
+      /* 휴대폰 가볍게: 화면 해상도를 낮추고, 먼 땅은 덜 자세히 불러와요 */
+      try {
+        var V = ws3d.viewer, sc = V.scene, mobile = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
+        if (mobile) {
+          V.resolutionScale = Math.min(1, 1.25 / (window.devicePixelRatio || 1));
+          sc.globe.maximumScreenSpaceError = 4;
+          sc.globe.tileCacheSize = 60;
+          sc.fog.enabled = true; sc.fog.density = 0.0006;
+          sc.fxaa = false;
+        }
+        /* 휴대폰이 3D 그리기를 멈추면(메모리 부족) 알려서 다시 열 수 있게 */
+        V.canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); tell({ t:"vw-lost" }); }, false);
+      } catch (e) {}
       tell({ t:"vw-ready" });
     } catch (e) { tell({ t:"vw-fail", m:String(e && e.message || e) }); return; }
 
@@ -192,6 +205,9 @@ else {
   window.addEventListener("message", function(ev){
     if (ev.origin !== location.origin || !ev.data) return;
     if (ev.data.t === "vw-ready") { clearTimeout(readyTimer); setTimeout(function(){ $("loading").hidden = true; }, 1200); }
+    if (ev.data.t === "vw-lost") {
+      showNote("휴대폰 메모리가 부족해 3D가 멈췄어요", "[2D로 보기]를 눌렀다가 다시 [3D로 보기]를 눌러 주세요. 다른 앱을 몇 개 닫으면 더 잘 떠요.");
+    }
     if (ev.data.t === "vw-fail") {
       clearTimeout(readyTimer); $("loading").hidden = true;
       showNote("3D 지도를 열지 못했어요", "브이월드 인증키에 등록된 도메인 주소에서 열었는지 확인해 주세요." + (ev.data.m ? " (" + ev.data.m + ")" : ""));
