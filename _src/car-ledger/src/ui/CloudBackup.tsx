@@ -32,12 +32,12 @@ export function CloudBackupCard({ toast, onRestore }: { toast: (m: string) => vo
   const code = getCode();
   const [busy, setBusy] = useState(false);
   const sendCode = async () => {
-    const text = `스마트차계부 복구 코드: ${code}\n폰을 바꾸거나 앱을 지웠다 다시 깔면, 첫 화면의 [복구 코드로 되살리기]에 이 코드를 넣으세요.\nhttps://linkcleaning.github.io/car-ledger/`;
+    const text = code; // 코드만 (붙여넣을 때 다른 글씨가 섞이지 않게)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const nav = navigator as any;
     try {
       if (nav.share) {
-        await nav.share({ title: '스마트차계부 복구 코드', text });
+        await nav.share({ text });
         return;
       }
     } catch (e) {
@@ -45,7 +45,7 @@ export function CloudBackupCard({ toast, onRestore }: { toast: (m: string) => vo
     }
     try {
       await navigator.clipboard.writeText(text);
-      toast('복구 코드를 복사했어요. 카톡 나에게 붙여넣어 두세요');
+      toast('복구 코드만 복사했어요. 카톡 나에게 붙여넣어 두세요');
     } catch {
       toast(`복구 코드: ${code}`);
     }
