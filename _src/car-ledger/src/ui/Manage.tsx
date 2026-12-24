@@ -7,7 +7,7 @@ import { Confirm } from './common';
 import { ICar, IDownload, IPlus, IUpload } from './icons';
 import { CloudBackupCard } from './CloudBackup';
 
-export const APP_VERSION = 'v10';
+export const APP_VERSION = 'v11';
 
 export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestore }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void; onRestore: () => void }) {
   const cons = consumables(v, ledger.maint);

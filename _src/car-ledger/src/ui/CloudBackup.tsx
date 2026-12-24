@@ -99,17 +99,40 @@ export function RestoreSheet({ onClose, hasData }: { onClose: () => void; hasDat
   const [found, setFound] = useState<Awaited<ReturnType<typeof fetchBackup>> | null>(null);
   const [ask, setAsk] = useState(false);
   const code = normalizeCode(input);
-  const look = async () => {
-    if (!CODE_RE.test(code)) return setErr('코드는 CAR-XXXX-XXXX-XXXX 모양이에요');
+  const look = async (c = code) => {
+    if (!CODE_RE.test(c)) return setErr('코드는 CAR-XXXX-XXXX-XXXX 모양이에요');
     setBusy(true);
     setErr('');
     try {
-      setFound(await fetchBackup(code));
+      setFound(await fetchBackup(c));
     } catch (e) {
       setFound(null);
       setErr((e as Error).message);
     } finally {
       setBusy(false);
+    }
+  };
+  const onInput = (v: string) => {
+    setFound(null);
+    setErr('');
+    const c = normalizeCode(v);
+    // 카톡 문장을 통째로 붙여넣으면 코드만 남기고 바로 찾기
+    if (c && v.length > c.length + 2) {
+      setInput(c);
+      void look(c);
+    } else setInput(v);
+  };
+  const paste = async () => {
+    try {
+      const t = await navigator.clipboard.readText();
+      onInput(t);
+      const c = normalizeCode(t);
+      if (c) {
+        setInput(c);
+        void look(c);
+      } else setErr('복사한 글에서 CAR- 코드를 찾지 못했어요');
+    } catch {
+      setErr('붙여넣기를 못 했어요. 칸을 길게 눌러 붙여넣어 주세요');
     }
   };
   const apply = () => {
@@ -118,17 +141,32 @@ export function RestoreSheet({ onClose, hasData }: { onClose: () => void; hasDat
     location.reload();
   };
   return (
-    <Sheet title="복구 코드로 되살리기" sub="카톡 '나에게'에 보내 둔 CAR- 로 시작하는 코드" onClose={onClose}>
+    <Sheet
+      title="복구 코드로 되살리기"
+      sub="카톡 '나에게'에 보내 둔 CAR- 로 시작하는 코드"
+      onClose={onClose}
+      foot={
+        found ? (
+          <button className="btn primary" onClick={() => (hasData ? setAsk(true) : apply())}>
+            이 기록으로 되살리기
+          </button>
+        ) : (
+          <button className="btn primary" disabled={busy || !input.trim()} onClick={() => void look()}>
+            {busy ? '찾는 중…' : '백업 찾기'}
+          </button>
+        )
+      }
+    >
       <label className="field">
         <span>복구 코드</span>
-        <input value={input} onChange={(e) => { setInput(e.target.value); setFound(null); setErr(''); }} placeholder="CAR-XXXX-XXXX-XXXX" autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
+        <input value={input} onChange={(e) => onInput(e.target.value)} placeholder="CAR-XXXX-XXXX-XXXX" autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
       </label>
+      <button type="button" className="btn ghost" onClick={paste}>
+        복사한 코드 붙여넣기
+      </button>
+      <p className="hint">카톡에서 코드 문장을 통째로 복사해 와도 돼요. 코드만 골라서 바로 찾아요.</p>
       {err && <p className="hint warn">{err}</p>}
-      {!found ? (
-        <button className="btn primary" disabled={busy || !input.trim()} onClick={look}>
-          {busy ? '찾는 중…' : '백업 찾기'}
-        </button>
-      ) : (
+      {found && (
         <div className="card">
           <span className="label">찾은 백업 · {found.at}</span>
           <div style={{ fontSize: 15, fontWeight: 600, margin: '6px 0 10px' }}>
@@ -137,9 +175,6 @@ export function RestoreSheet({ onClose, hasData }: { onClose: () => void; hasDat
           <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 10 }}>
             {found.data.vehicles.map((v) => v.name).join(', ')}
           </div>
-          <button className="btn primary" style={{ width: '100%' }} onClick={() => (hasData ? setAsk(true) : apply())}>
-            이 기록으로 되살리기
-          </button>
         </div>
       )}
       {ask && (

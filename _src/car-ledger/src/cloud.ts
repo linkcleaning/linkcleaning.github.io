@@ -12,8 +12,12 @@ const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 헷갈리는 0·O·1·I 뺌
 
 export const CODE_RE = /^CAR-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
+/** 카톡에서 문장째 붙여넣어도 그 안의 CAR-XXXX-XXXX-XXXX 만 골라냄 */
 export function normalizeCode(s: string) {
-  const raw = s.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^CAR/, '');
+  const up = s.toUpperCase();
+  const m = /CAR[\s\-–—_.:]*([A-Z0-9]{4})[\s\-–—_.]*([A-Z0-9]{4})[\s\-–—_.]*([A-Z0-9]{4})(?![A-Z0-9])/.exec(up);
+  if (m) return `CAR-${m[1]}-${m[2]}-${m[3]}`;
+  const raw = up.replace(/[^A-Z0-9]/g, '').replace(/^CAR/, '');
   if (raw.length !== 12) return '';
   return `CAR-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
 }
