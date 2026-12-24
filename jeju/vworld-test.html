@@ -68,7 +68,7 @@ header h1{font-size:16px;font-weight:900;letter-spacing:-.2px}
   <div class="loading" id="loading" hidden><div class="spin"></div><span>3D 지도를 불러오는 중…</span></div>
   <div class="note" id="note" hidden></div>
   <div class="credit">© 브이월드(국토교통부)</div>
-  <div class="ver">v2</div>
+  <div class="ver">v3</div>
 </div>
 
 <!-- ===================== 3D 전용 화면 (iframe 안) ===================== -->
@@ -113,6 +113,11 @@ if (IS3D) {
       });
       map.setMapId("map3d");
       map.start();
+      /* 브이월드 시작 위치는 높이·각도가 조금 달라져서, 카메라를 직접 정확히 놓아요 */
+      var place = function(){ try { ws3d.viewer.camera.setView({
+        destination: Cesium.Cartesian3.fromDegrees(c.lon, c.lat, c.alt),
+        orientation: { heading: 0, pitch: Cesium.Math.toRadians(r.tilt), roll: 0 } }); } catch (e) {} };
+      place(); setTimeout(place, 600); setTimeout(place, 1800);
       /* 휴대폰 가볍게: 화면 해상도를 낮추고, 먼 땅은 덜 자세히 불러와요 */
       try {
         var V = ws3d.viewer, sc = V.scene, mobile = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
