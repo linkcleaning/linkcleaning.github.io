@@ -207,10 +207,23 @@ def check_queue(path, ids=None):
         E = check(x.get('title', ''), x.get('body', ''), kind='ek' if 'ekclean' in (x.get('blog') or '') else 'linkclean', keyword=x.get('keyword'))
         ph = [p.get('url', p) if isinstance(p, dict) else p for p in (x.get('photos') or [])]
         if not ph: E.append('그림 없음')
+        # 🧾 대표님 12/24 '현장 후기 글 틀'(STANDARD 2-1): 12/25 글부터 링크클린·이케이클린 현장 글
+        _tpl = x['id'][:10] >= '2026-12-25' and (x.get('kind') or 'site') == 'site' and ('linkcleaning' in (x.get('blog') or '') or 'ekclean' in (x.get('blog') or ''))
+        if _tpl:
+            _t = x.get('title', '').strip()
+            E = [e for e in E if not (e.startswith('제목 ') and '25자 안쪽' in e and len(_t) <= 40)]  # 이 틀은 40자까지
+            if '실제 작업 후기' not in _t or not _re_mod.search(r'\([^)]*·[^)]*\)\s*$', _t):
+                E.append('제목이 현장 후기 틀이 아님 — "[동] [서비스] [평수/대상] 실제 작업 후기 (소요시간·범위)" (대표님 12/24, STANDARD 2-1)')
+            _h = [l for l in (x.get('body') or '').split('\n') if l.startswith(('## ', '### '))][:2]
+            if len(_h) < 2 or not all(_re_mod.search(r'Q\.\s*\S.*[?？]\s*$', h) for h in _h):
+                E.append('첫 소제목 2개가 "Q. 손님 질문?" 이 아님 — 대표님 12/24 현장 후기 틀(바로 아래 첫 줄에 핵심 답 1~2줄)')
+            _num = [p for p in ph if 'photobox/' in str(p)]
+            if _num: E.append(f'숫자 파일명 사진 {len(_num)}장 — tools/ko_photo_names.py 로 한글 파일명 붙이기(대표님 12/24 "한글 파일명")')
+            if len([p for p in ph if 'blogphotos/' in str(p)]) < 3: E.append('한글 파일명 현장 실사진 3장 미만 — 대표님 12/24 "사진을 찾아서라도 해결"(STANDARD 2-1 찾는 순서)')
         if x['id'][:10] >= '2026-12-19':  # 📐 STANDARD 2·3번(2027-06까지 고정)
             _real = [p for p in ph if not _re_mod.search(r'thumb|card|brand_style|endcard|cover', str(p))]
             _ek = 'ekclean' in (x.get('blog') or '')
-            _site = [p for p in _real if 'photobox/' in str(p)]
+            _site = [p for p in _real if 'photobox/' in str(p) or 'blogphotos/' in str(p)]  # 12/24 한글 파일명 사본도 현장 실사진
             _minp, _minc, _maxc = (10, 1500, 2000) if _ek else (15, 1800, 2500)
             _chars = len(_re_mod.sub(r'\s', '', _re_mod.sub(r'\[[^\]]*\]|[#|!=✔📞💬📋😮🤔🧽✨-]', '', x.get('body', ''))))
             if (x.get('kind') or 'site') == 'site' and len(_site) < _minp: E.append(f'현장 실사진 {len(_site)}장 — 네이버 상위 70편 기준 {"이케이클린 10~20장" if _ek else "링크클린 15~25장"}(naver-patterns.json, 대표님 12/19)')
@@ -229,7 +242,7 @@ def check_queue(path, ids=None):
         if x.get('status') == 'hold' and x.get('publish'): E.append('보류(hold) 글인데 publish:true — 보류 글은 발행기가 집어 가면 안 됨(12/21 대표님)')
         if 'linkcleaning' in (x.get('blog') or '') and x['id'][:10] >= '2026-12-15':
             tb = x.get('title', '') + '\n' + x.get('body', '')
-            if not _re.match(r'\s*(제주|서귀포|애월|조천|구좌|한림|한경|대정|안덕|남원|표선|성산|중문)', x.get('title', '')): E.append('링크클린 제목이 지역(제주·서귀포 등)으로 시작하지 않음 — 12/14 지역+업종 키워드')
+            if not _re.match(r'\s*(제주|서귀포|애월|조천|구좌|한림|한경|대정|안덕|남원|표선|성산|중문|\S+[동읍면리]\s)', x.get('title', '')): E.append('링크클린 제목이 지역(제주·서귀포 등)으로 시작하지 않음 — 12/14 지역+업종 키워드')
             if '064-763-4545' not in tb or '톡톡' not in tb or '견적' not in tb: E.append('링크클린 유도형 ④(견적 기준 + 064-763-4545 + 톡톡 상담) 빠짐 — 12/14')
             if _re.search(r'셀프', x.get('title', '')): E.append('링크클린 블로그에 셀프 청소법 제목 — 12/14부터 유도형만')
             if _re.search(r'관공서|공공기관|급식실|청사|주민센터|기업\s?사무실', x.get('title', '')): E.append('관공서·공공기관·기업 건은 이케이클린 블로그로 — 12/14 채널 분리')
