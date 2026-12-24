@@ -6,7 +6,7 @@ import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, s
 import { Confirm } from './common';
 import { ICar, IDownload, IPlus, IUpload } from './icons';
 
-export const APP_VERSION = 'v7';
+export const APP_VERSION = 'v8';
 
 export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void }) {
   const cons = consumables(v, ledger.maint);

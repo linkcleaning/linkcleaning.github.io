@@ -84,7 +84,7 @@ export default function App() {
       <div className="app">
         <header className="top">
           <div className="brandmark">
-            <img src="./icon.svg?v=2" alt="" />
+            <img src="./app-logo-v8.png" alt="" />
             <b>
               <em>스마트</em>차계부
             </b>
@@ -99,7 +99,7 @@ export default function App() {
 
         {!v ? (
           <div className="card welcome">
-            <img src="./icon.svg?v=2" alt="" />
+            <img src="./app-logo-v8.png" alt="" />
             <h1>내 차를 먼저 등록해요</h1>
             <p>차 이름과 유종, 지금 계기판 누적거리만 넣으면 바로 시작해요.</p>
             <button className="btn primary" style={{ width: '100%' }} onClick={() => setOpen({ t: 'vehicle' })}>
