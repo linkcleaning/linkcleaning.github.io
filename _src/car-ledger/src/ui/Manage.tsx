@@ -5,10 +5,11 @@ import { consumables, fmt } from '../calc';
 import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, shareOrDownload, type Backup } from '../backup';
 import { Confirm } from './common';
 import { ICar, IDownload, IPlus, IUpload } from './icons';
+import { CloudBackupCard } from './CloudBackup';
 
-export const APP_VERSION = 'v9';
+export const APP_VERSION = 'v10';
 
-export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void }) {
+export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestore }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void; onRestore: () => void }) {
   const cons = consumables(v, ledger.maint);
   const fileRef = useRef<HTMLInputElement>(null);
   const [incoming, setIncoming] = useState<Backup | null>(null);
@@ -110,12 +111,14 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast }: { ledg
         <p className="hint" style={{ padding: '8px 0 0' }}>정비 기록에 항목을 고르면 그날부터 다시 계산돼요. 주기는 일반 승용차 권장 기준이에요.</p>
       </div>
 
+      <CloudBackupCard toast={toast} onRestore={onRestore} />
+
       <div className="card wide" id="backup">
         <div className="card-title">
-          데이터 백업·복원 <small>폰 바꿀 때·캐시 지울 때</small>
+          파일로 백업·복원 <small>직접 보관하고 싶을 때</small>
         </div>
         <p className="sub" style={{ marginTop: 0, marginBottom: 10 }}>
-          기록은 이 폰 안에만 있어요. 아이폰은 홈 화면의 차계부 아이콘을 지우면 기록도 함께 지워져요. 아이콘을 지우거나 폰을 바꾸기 전에는 꼭 [데이터 백업]을 눌러 카톡 '나에게'나 드라이브에 보관해 두세요.
+          아이폰은 홈 화면의 차계부 아이콘을 지우면 이 폰의 기록도 지워져요. 자동 백업이 서버에 보관하고 있지만, 파일로도 따로 갖고 싶으면 [데이터 백업]을 눌러 드라이브에 보관하세요.
         </p>
         <div className="kv" style={{ borderTop: 0, paddingTop: 0 }}>
           <span>지금 저장된 기록</span>

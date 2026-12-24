@@ -9,6 +9,8 @@ import { Manage } from './ui/Manage';
 import { FuelSheet } from './ui/FuelSheet';
 import { MaintSheet, OtherSheet, VehicleSheet } from './ui/OtherSheets';
 import { Sheet } from './ui/common';
+import { RestoreSheet } from './ui/CloudBackup';
+import { backupNow, scheduleBackup } from './cloud';
 import { ICar, IChart, IDown, IFuel, IHome, IList, IPlus, IReceipt, IWrench } from './ui/icons';
 
 type Tab = 'home' | 'records' | 'stats' | 'manage';
@@ -18,6 +20,7 @@ type Open =
   | { t: 'other'; e?: OtherExpenseLog }
   | { t: 'vehicle'; e?: Vehicle }
   | { t: 'cars' }
+  | { t: 'restore' }
   | null;
 
 const TABS: { id: Tab; label: string; Icon: typeof IHome }[] = [
@@ -72,6 +75,16 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 자동 백업: 기록이 바뀌면 4초 뒤, 앱을 내릴 때 한 번 더
+  useEffect(() => {
+    scheduleBackup();
+  }, [ledger.vehicles, ledger.fuel, ledger.maint, ledger.other]);
+  useEffect(() => {
+    const onHide = () => document.visibilityState === 'hidden' && void backupNow();
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+
   const close = useCallback(() => setOpen(null), []);
   const saved = useCallback((m: string) => {
     setOpen(null);
@@ -105,6 +118,10 @@ export default function App() {
             <button className="btn primary" style={{ width: '100%' }} onClick={() => setOpen({ t: 'vehicle' })}>
               내 차 등록하기
             </button>
+            <button className="btn ghost" style={{ width: '100%', marginTop: 8, background: 'var(--surface-100)' }} onClick={() => setOpen({ t: 'restore' })}>
+              복구 코드로 되살리기
+            </button>
+            <p className="hint" style={{ marginTop: 8 }}>앱을 지웠다 다시 깔았거나 폰을 바꿨다면, 카톡에 보내 둔 복구 코드로 기록을 되살릴 수 있어요.</p>
           </div>
         ) : (
           <>
@@ -117,7 +134,7 @@ export default function App() {
             {tab === 'home' && <Home ledger={ledger} v={v} onOpen={openEntry} goRecords={() => setTab('records')} goManage={() => setTab('manage')} editVehicle={() => setOpen({ t: 'vehicle', e: v })} />}
             {tab === 'records' && <Records ledger={ledger} v={v} onOpen={openEntry} />}
             {tab === 'stats' && <Stats ledger={ledger} v={v} />}
-            {tab === 'manage' && <Manage ledger={ledger} v={v} onEditVehicle={(x) => setOpen({ t: 'vehicle', e: x })} onAddVehicle={() => setOpen({ t: 'vehicle' })} toast={setMsg} />}
+            {tab === 'manage' && <Manage ledger={ledger} v={v} onEditVehicle={(x) => setOpen({ t: 'vehicle', e: x })} onAddVehicle={() => setOpen({ t: 'vehicle' })} toast={setMsg} onRestore={() => setOpen({ t: 'restore' })} />}
           </>
         )}
       </div>
@@ -152,6 +169,7 @@ export default function App() {
       {open?.t === 'fuel' && v && <FuelSheet ledger={ledger} vehicle={v} editing={open.e} onClose={close} onSaved={saved} />}
       {open?.t === 'maint' && v && <MaintSheet ledger={ledger} vehicle={v} editing={open.e} onClose={close} onSaved={saved} />}
       {open?.t === 'other' && v && <OtherSheet ledger={ledger} vehicle={v} editing={open.e} onClose={close} onSaved={saved} />}
+      {open?.t === 'restore' && <RestoreSheet onClose={close} hasData={ledger.vehicles.length > 0} />}
       {open?.t === 'vehicle' && <VehicleSheet ledger={ledger} editing={open.e} onClose={close} onSaved={saved} />}
       {open?.t === 'cars' && (
         <Sheet title="차량 고르기" onClose={close}>
