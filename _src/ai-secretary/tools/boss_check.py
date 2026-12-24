@@ -237,6 +237,14 @@ def check_queue(path, ids=None):
             cc = x.get('crossCheck') or {}
             if not (cc.get('gemini') and cc.get('chatgpt') and len(cc.get('sources') or []) >= 2):
                 E.append('이사·입주·준공 순서·범위 글인데 crossCheck(제미나이·챗GPT 협의 + 다른 사이트 2곳) 없음 — 12/12 20:23')
+        if x['id'][:10] >= '2026-12-25' and ('linkcleaning' in (x.get('blog') or '') or 'ekclean' in (x.get('blog') or '')):
+            # 🤖 12/25 대표님 "네이버도 AI에 잡히게": AI 브리핑은 문단만 떼어 인용 → Q 바로 아래 첫 줄(답)에 업체 이름
+            _brand = '이케이클린' if 'ekclean' in (x.get('blog') or '') else '링크클린'
+            _L = (x.get('body') or '').split('\n')
+            for _i, _l in enumerate(_L):
+                if _l.startswith(('## ', '### ')) and _re_mod.search(r'Q\.', _l):
+                    _ans = next((a for a in _L[_i+1:_i+8] if a.strip() and not a.startswith(('[', '#'))), '')
+                    if _brand not in _ans: E.append(f'Q 아래 첫 줄 답에 "{_brand}" 이름 없음 — 12/25 네이버 AI 브리핑은 그 문단만 인용({_l[:24]})')
         E += title_plan(x, x['id'][:10])
         E += history_check(x, d['items'], _pb)
         if x.get('status') == 'hold' and x.get('publish'): E.append('보류(hold) 글인데 publish:true — 보류 글은 발행기가 집어 가면 안 됨(12/21 대표님)')
