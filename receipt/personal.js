@@ -13,11 +13,24 @@ const blank = () => ({ id:null, mode:'sched', date:today(),
   // 일정 안내
   honor:'사모님', dates:[], stime:'', swork:'', smemo:'',
   // 견적
-  customer:'', work:'', amount:'', vat:'in', incl:'', workDate:'', when:'', memo:'' });
+  customer:'', work:'', amount:'', vat:'none', incl:'', workDate:'', when:'', memo:'',
+  greet:'인연을 맺어주셔서 감사드립니다', deposit:'100000', acctId:'', arrive:'8시30분경', askAddr:true });
 let pq = Object.assign(blank(), LS.get('rc_pq_draft', null) || {});
 if(!Array.isArray(pq.dates)) pq.dates = [];
 const VAT_TXT = { in:'부가세 포함', out:'부가세 별도', none:'' };
 const HONORS = ['사모님', '사장님', '고객님', '선생님'];
+
+/* 계약금 받는 토스뱅크 계좌 — 링크클린 계좌 목록에 한 번만 넣어 둠 (설정에서 지우면 다시 안 생김) */
+(function(){
+  const lc = profiles.find(p => p.id === 'linkclean');
+  if(!lc || LS.get('rc_toss_added', false)) return;
+  lc.accounts = lc.accounts || [];
+  if(!lc.accounts.some(a => (a.account || '').replace(/\D/g,'') === '100016263066'))
+    lc.accounts.unshift({ id:'a_toss', bank:'토스뱅크', account:'1000-1626-3066', holder:'한승우' });
+  LS.set('rc_profiles', profiles); LS.set('rc_toss_added', true);
+})();
+const accts = () => prof().accounts || [];
+const curAcct = () => accts().find(a => a.id === pq.acctId) || accts().find(a => /토스/.test(a.bank)) || accts()[0] || null;
 
 /* ---------- 화면 ---------- */
 const sec = document.createElement('section'); sec.id = 'tab-personal'; sec.className = 'hidden';
@@ -49,20 +62,25 @@ sec.innerHTML = `
   <!-- ② 견적 -->
   <div id="p_quote">
     <div class="card">
-      <h2>개인 손님 견적</h2>
-      <div class="mb"><label>작업 내용</label><input id="p_work" list="presetList" placeholder="예) 주방 후드 청소"></div>
-      <div class="mb"><label>금액</label><input id="p_amount" inputmode="numeric" placeholder="예) 700,000"></div>
+      <h2>견적 · 계약 안내</h2>
+      <p class="hint" style="margin:-4px 0 12px">대표님이 보내시던 문자 그대로 — 날짜·비용·계약금·계좌·도착 시간이 들어갑니다.</p>
+      <div class="mb"><label>현장 이름 <small style="color:var(--sub);font-weight:500">(사진에 크게, 선택)</small></label><input id="p_work" placeholder="예) 아라아이파크"></div>
+      <div class="row mb">
+        <div><label>청소하는 날</label><input id="p_workDate" type="date"></div>
+        <div><label>도착 시간</label><input id="p_arrive" placeholder="예) 8시30분경"></div>
+      </div>
+      <div class="mb"><label>청소 비용</label><input id="p_amount" inputmode="numeric" placeholder="예) 700,000"></div>
       <div class="kor" id="p_kor" style="margin:-4px 0 10px"></div>
-      <div class="seg mb" id="p_vatSeg"><button data-v="in">부가세 포함</button><button data-v="out">부가세 별도</button><button data-v="none">표시 안 함</button></div>
-      <div class="mb"><label>손님 이름 <small style="color:var(--sub);font-weight:500">(선택)</small></label><input id="p_customer" placeholder="예) 김민지"></div>
+      <div class="seg mb" id="p_vatSeg"><button data-v="none">부가세 표시 안 함</button><button data-v="in">부가세 포함</button><button data-v="out">부가세 별도</button></div>
+      <div class="mb"><label>계약금 <small style="color:var(--sub);font-weight:500">(비우면 계약금·계좌 안 나옴)</small></label><input id="p_deposit" inputmode="numeric" placeholder="예) 100,000"></div>
+      <div class="mb"><label>입금 계좌 <small style="color:var(--sub);font-weight:500">(설정에서 추가·삭제)</small></label><select id="p_acct"></select></div>
+      <label class="chk mb" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="p_askAddr" style="width:auto"> "정확한 주소를 남겨주세요" 넣기</label>
     </div>
     <div class="card">
       <h2>더 적을 것 <small style="color:var(--sub);font-weight:500;font-size:12px">(모두 선택 — 비우면 안 나옴)</small></h2>
-      <div class="mb"><label>포함 내용 (한 줄에 하나씩)</label><textarea id="p_incl" rows="3" placeholder="필터 분리 세척&#10;후드 안쪽 기름때 제거"></textarea></div>
-      <div class="row mb">
-        <div><label>작업 날짜</label><input id="p_workDate" type="date"></div>
-        <div><label>시간</label><input id="p_when" placeholder="예) 오전 9시"></div>
-      </div>
+      <div class="mb"><label>인사말</label><input id="p_greet" placeholder="인연을 맺어주셔서 감사드립니다"></div>
+      <div class="mb"><label>청소 내용 (한 줄에 하나씩)</label><textarea id="p_incl" rows="2" placeholder="이사청소"></textarea></div>
+      <div class="mb"><label>손님 이름</label><input id="p_customer" placeholder="예) 김민지"></div>
       <div><label>한 줄 메모</label><input id="p_memo" placeholder="예) 추가 비용 없습니다"></div>
     </div>
   </div>
@@ -84,7 +102,10 @@ function datesShort(){
   let prevM = null;
   return pq.dates.map(d => { const x = new Date(d + 'T00:00'), m = x.getMonth()+1; const s = (m === prevM ? '' : `${m}월 `) + `${x.getDate()}일`; prevM = m; return s; }).join(', ');
 }
-const whenTxt = () => [mdw(pq.workDate), (pq.when || '').trim()].filter(Boolean).join(' ');
+const whenTxt = () => mdw(pq.workDate);
+// 문자용 날짜: "26년 8월10일/월" (대표님 문자 그대로)
+const ymdw = d => { if(!d) return ''; const x = new Date(d + 'T00:00'); return `${String(x.getFullYear()).slice(2)}년 ${x.getMonth()+1}월${x.getDate()}일/${WD[x.getDay()]}`; };
+const acctLine = a => a ? `${a.account} ${a.bank}` : '';
 const lines = () => (pq.incl || '').split('\n').map(s => s.trim().replace(/^[-✔·•]\s*/, '')).filter(Boolean);
 const ymd = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
 
@@ -92,15 +113,19 @@ const ymd = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-$
 function bind(){
   E$('#p_honor').value = pq.honor; E$('#p_stime').value = pq.stime; E$('#p_swork').value = pq.swork; E$('#p_smemo').value = pq.smemo;
   E$('#p_work').value = pq.work; E$('#p_customer').value = pq.customer; E$('#p_incl').value = pq.incl;
-  E$('#p_when').value = pq.when; E$('#p_memo').value = pq.memo; E$('#p_workDate').value = pq.workDate || '';
+  E$('#p_arrive').value = pq.arrive || ''; E$('#p_greet').value = pq.greet || ''; E$('#p_askAddr').checked = pq.askAddr !== false;
+  E$('#p_deposit').value = num(pq.deposit) ? won(num(pq.deposit)) : ''; E$('#p_memo').value = pq.memo; E$('#p_workDate').value = pq.workDate || '';
   E$('#p_amount').value = pq.amount ? won(num(pq.amount)) : '';
   if(!E$('#p_dateIn').value) E$('#p_dateIn').value = today();
   changed();
 }
 [['p_honor','honor'],['p_stime','stime'],['p_swork','swork'],['p_smemo','smemo'],
- ['p_work','work'],['p_customer','customer'],['p_incl','incl'],['p_when','when'],['p_memo','memo'],['p_workDate','workDate']].forEach(([id,k]) =>
+ ['p_work','work'],['p_customer','customer'],['p_incl','incl'],['p_arrive','arrive'],['p_greet','greet'],['p_memo','memo'],['p_workDate','workDate']].forEach(([id,k]) =>
   E$('#'+id).addEventListener('input', e => { pq[k] = e.target.value; changed(); }));
 E$('#p_amount').addEventListener('input', e => { const n = num(e.target.value); e.target.value = n ? won(n) : ''; pq.amount = n ? String(n) : ''; changed(); });
+E$('#p_deposit').addEventListener('input', e => { const n = num(e.target.value); e.target.value = n ? won(n) : ''; pq.deposit = n ? String(n) : ''; changed(); });
+E$('#p_acct').addEventListener('change', e => { pq.acctId = e.target.value; changed(); });
+E$('#p_askAddr').addEventListener('change', e => { pq.askAddr = e.target.checked; changed(); });
 document.querySelectorAll('#p_vatSeg button').forEach(b => b.onclick = () => { pq.vat = b.dataset.v; changed(); });
 document.querySelectorAll('#p_modeSeg button').forEach(b => b.onclick = () => { pq.mode = b.dataset.v; changed(); window.scrollTo(0,0); });
 document.querySelectorAll('#p_honorChips button').forEach(b => b.onclick = () => { pq.honor = b.dataset.h; E$('#p_honor').value = pq.honor; changed(); });
@@ -143,18 +168,25 @@ function cardHTML(){
       ${pq.smemo.trim() ? `<div class="pc-memo">${esc(pq.smemo.trim())}</div>` : ''}
       ${foot}`;
   }
-  const vat = VAT_TXT[pq.vat] || '';
+  const vat = VAT_TXT[pq.vat] || '', dep = num(pq.deposit), ac = curAcct(), arr = (pq.arrive || '').trim();
   return `
     <div class="pc-top"><div><div class="pc-co">${esc(p.name)}</div><div class="pc-tag">견적 안내</div></div>${ch}</div>
     ${pq.customer.trim() ? `<div class="pc-to">${esc(pq.customer.trim())} 님</div>` : ''}
-    <div class="pc-work">${esc(pq.work || '작업 내용')}</div>
-    ${whenTxt() ? `<div class="pc-date"><span>📅 작업 날짜</span><b>${esc(whenTxt())}</b></div>` : ''}
-    <div class="pc-amt"><small>견적 금액</small><b>${num(pq.amount) ? won(num(pq.amount)) : '0'}<i>원</i></b>${vat ? `<span>${vat}</span>` : ''}</div>
+    ${pq.work.trim() ? `<div class="pc-work">${esc(pq.work.trim())}</div>` : ''}
+    ${pq.workDate ? `<div class="pc-date"><span>📅 청소하는 날</span><b>${mdw(pq.workDate)}${arr ? `<br><small>${esc(arr)} 도착</small>` : ''}</b></div>` : ''}
+    <div class="pc-amt"><small>청소 비용</small><b>${num(pq.amount) ? won(num(pq.amount)) : '0'}<i>원</i></b>${vat ? `<span>${vat}</span>` : ''}</div>
+    ${dep ? `<div class="pc-dep"><div><small>계약금</small><b>${won(dep)}<i>원</i></b></div>${ac ? `<p>${esc(ac.bank)} <b>${esc(ac.account)}</b><br>예금주 ${esc(ac.holder)}</p>` : ''}</div>` : ''}
     ${lines().length ? `<ul class="pc-list">${lines().map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
     ${pq.memo.trim() ? `<div class="pc-memo">${esc(pq.memo.trim())}</div>` : ''}
+    ${pq.askAddr !== false ? `<div class="pc-memo">📍 정확한 주소를 남겨주세요</div>` : ''}
     ${foot}`;
 }
-function render(){ E$('#p_card').innerHTML = cardHTML(); }
+function render(){
+  const sel = E$('#p_acct'), c = curAcct();
+  sel.innerHTML = accts().length ? accts().map(a => `<option value="${a.id}">${esc(a.bank)} ${esc(a.account)} (${esc(a.holder)})</option>`).join('') : '<option value="">설정에서 계좌를 추가해 주세요</option>';
+  if(c) sel.value = c.id;
+  E$('#p_card').innerHTML = cardHTML();
+}
 K.onRerender(render);
 
 async function cardPNG(){
@@ -178,14 +210,21 @@ function msg(){
     if(pq.smemo.trim()) L.push(pq.smemo.trim());
     return L.join('\n');
   }
-  const vat = VAT_TXT[pq.vat];
-  const L = [`안녕하세요, ${p.name}입니다 😊`, `${pq.customer.trim() ? pq.customer.trim() + '님, ' : ''}문의 주신 ${pq.work.trim()} 견적 안내드립니다.`, ''];
-  L.push(`■ 작업 : ${pq.work.trim()}`);
-  L.push(`■ 금액 : ${won(num(pq.amount))}원${vat ? ` (${vat})` : ''}`);
-  if(lines().length){ L.push(''); L.push('✔ 포함 내용'); lines().forEach(s => L.push(`- ${s}`)); }
-  if(whenTxt()) L.push('', `■ 작업 날짜 : ${whenTxt()}`);
-  if(pq.memo.trim()) L.push(whenTxt() ? pq.memo.trim() : '\n' + pq.memo.trim());
-  L.push('', whenTxt() ? '위 날짜로 진행해도 괜찮으신지 확인 부탁드립니다.' : '원하시는 날짜 알려 주시면 일정 바로 잡아 드리겠습니다.', '감사합니다.', `${p.name}${p.tel ? ' ' + p.tel : ''}`);
+  // 대표님이 보내던 계약 안내 문자 그대로
+  const vat = VAT_TXT[pq.vat], dep = num(pq.deposit), ac = curAcct(), arr = (pq.arrive || '').trim();
+  const L = [`"${p.name}" 입니다.`];
+  if((pq.greet || '').trim()) L.push(pq.greet.trim());
+  if(pq.customer.trim()) L.push(`${pq.customer.trim()}님`);
+  if(pq.workDate) L.push(`청소하는 날 : ${ymdw(pq.workDate)}`);
+  if(lines().length) L.push(`청소 내용 : ${lines().join(', ')}`);
+  L.push(`청소 비용 : ${won(num(pq.amount))}원${vat ? ` (${vat})` : ''}`);
+  if(dep){
+    L.push(`계약금 : ${won(dep)}원`);
+    if(ac){ L.push(acctLine(ac)); L.push(`예금주 ${ac.holder}입니다`); }
+  }
+  if(arr) L.push(`당일날 ${arr}에 도착합니다`);
+  if(pq.memo.trim()) L.push(pq.memo.trim());
+  if(pq.askAddr !== false) L.push('정확한 주소를 남겨주세요');
   return L.join('\n');
 }
 
@@ -193,19 +232,19 @@ function msg(){
 const hist = K.makeHistory({ key:'rc_pq_history', title:'손님안내 기록 (일정·개인견적)',
   line: h => h.mode !== 'quote'
     ? ({ t: `[일정] ${h.honor || ''}`, s: `${h.date} · ${(h.dates || []).map(mdw).join(', ')}`, m: 0 })
-    : ({ t: h.customer || '(손님 이름 없음)', s: `${h.date} · ${h.work}`, m: num(h.amount) }),
+    : ({ t: h.customer || '(손님 이름 없음)', s: `${h.date} · ${h.work || ''} ${h.workDate ? mdw(h.workDate) : ''}`, m: num(h.amount) }),
   onOpen: d => { pq = Object.assign(blank(), d); bind(); showTab('personal'); } });
 const valid = () => {
   if(pq.mode !== 'quote'){ if(!pq.dates.length){ toast('작업 날짜를 하나 이상 추가해 주세요'); return false; } return true; }
-  if(!pq.work.trim() || !num(pq.amount)){ toast('작업 내용과 금액을 입력해 주세요'); return false; } return true;
+  if(!num(pq.amount)){ toast('청소 비용을 입력해 주세요'); return false; } return true;
 };
 const file = () => pq.mode !== 'quote'
   ? `일정안내_${(pq.dates[0]||'').replace(/-/g,'')}.png`
-  : `견적_${(pq.date||'').replace(/-/g,'')}_${K.safeName(pq.customer || pq.work)}.png`;
+  : `견적_${(pq.workDate||pq.date||'').replace(/-/g,'')}_${K.safeName(pq.work || pq.customer || '손님')}.png`;
 const q = a => bar.querySelector(`[data-a=${a}]`);
 q('png').onclick   = e => valid() && K.busy(e.target, async () => { hist.save(pq); K.dl(await cardPNG(), file()); });
 q('share').onclick = e => valid() && K.busy(e.target, async () => { hist.save(pq); await K.share(await cardPNG(), file(), 'image/png', msg()); });   // 사진 + 글 함께
-q('msg').onclick   = () => valid() && K.openMsg({ title: pq.mode !== 'quote' ? '📅 일정 안내 보내기' : '💬 개인 견적 보내기', styles:false, build: msg, image: cardPNG, imageName: file() });
+q('msg').onclick   = () => valid() && K.openMsg({ title: pq.mode !== 'quote' ? '📅 일정 안내 보내기' : '💰 견적·계약 안내 보내기', styles:false, build: msg, image: cardPNG, imageName: file() });
 q('new').onclick   = () => { if(confirm('새로 작성할까요?')) { const m = pq.mode, h = pq.honor; pq = blank(); pq.mode = m; pq.honor = h; bind(); window.scrollTo(0,0); } };
 
 K.addTab('personal', sec, bar, () => { pq.date = today(); bind(); });
