@@ -321,7 +321,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 </main>
 
 
-<script src="/v.js" data-v="v22" defer></script>
+<script src="/v.js" data-v="v23" defer></script>
 <script>
 "use strict";
 
@@ -415,6 +415,7 @@ var LINKS = {
   kma:     "https://www.weather.go.kr/w/index.do",
   airport: "https://www.airport.co.kr/jeju/index.do",
   ferry:   "https://island.theksa.co.kr/",
+  jport:   "https://island.theksa.co.kr/page/bbsCtt?bbs_id=notice_terminal",   /* 한국해운조합 터미널 운항안내: 매일 "제주항 여객선 운항 안내" 공지 */
   halla:   "https://visithalla.jeju.go.kr/",
   hallaNP: "https://www.jeju.go.kr/hallasan/index.htm"
 };
@@ -495,6 +496,7 @@ ko:{
   },
   tr:{
     airport:["제주공항 운항 정보","출발·도착 지연·결항"],
+    jport:["제주항 여객선 운항","목포·완도·부산 등 오늘 출항·결항 공지 (한국해운조합)"],
     udo:["우도 도항선","성산항 ↔ 우도 배편 운항 여부"],
     marado:["마라도·가파도 여객선","모슬포·송악산항 배편 운항 여부"],
     road:["도로 교통·통제","제주 교통정보센터 CCTV·통제 현황"],
@@ -545,6 +547,7 @@ en:{
   },
   tr:{
     airport:["Jeju Airport flights","Delays & cancellations"],
+    jport:["Jeju Port ferries","Today's mainland departures & cancellations (Korean)"],
     udo:["Udo ferry","Seongsan Port ↔ Udo service"],
     marado:["Marado · Gapado ferry","Moseulpo / Songaksan service"],
     road:["Roads & closures","Jeju Traffic Center CCTV & closures"],
@@ -595,6 +598,7 @@ ja:{
   },
   tr:{
     airport:["済州空港 運航情報","遅延・欠航"],
+    jport:["済州港 フェリー運航","本土行き本日の出航・欠航案内（韓国語）"],
     udo:["牛島 渡航船","城山港 ↔ 牛島 運航状況"],
     marado:["馬羅島・加波島 旅客船","摹瑟浦・松岳山港 運航状況"],
     road:["道路交通・規制","済州交通情報センター CCTV・規制"],
@@ -645,6 +649,7 @@ zh:{
   },
   tr:{
     airport:["济州机场航班","延误·取消"],
+    jport:["济州港客轮运行","今日开往内陆的出港·停航公告（韩语）"],
     udo:["牛岛渡轮","城山港 ↔ 牛岛 运航"],
     marado:["马罗岛·加波岛客船","摹瑟浦·松岳山港 运航"],
     road:["道路交通·管制","济州交通信息中心 监控·管制"],
@@ -1104,10 +1109,10 @@ function ferryStatus(d){ if(!d||d.wind==null) return "check"; var w=effWind(d); 
 function hallaStatus(d){ if(!d) return "check"; if(wmo(d.code).g==="snow"||(d.temp!=null&&d.temp<=0)||d.wind>=14) return "bad"; if(d.wind>=9||isWet(d)) return "caution"; return "check"; }
 function renderTraffic(){
   var t=T(), id=state.sel, d=state.data[id], list=[];
-  if(id==="north"){ list.push({k:"airport",i:"✈️",u:LINKS.airport,s:"go"}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
-  if(id==="east"){ list.push({k:"udo",i:"⛴️",u:LINKS.ferry,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
-  if(id==="south"){ list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); list.push({k:"airport",i:"✈️",u:LINKS.airport,s:"go"}); }
-  if(id==="west"){ list.push({k:"marado",i:"⛴️",u:LINKS.ferry,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
+  if(id==="north"){ list.push({k:"airport",i:"✈️",u:LINKS.airport,s:"go"}); list.push({k:"jport",i:"🚢",u:LINKS.jport,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); }
+  if(id==="east"){ list.push({k:"udo",i:"⛴️",u:LINKS.ferry,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); list.push({k:"jport",i:"🚢",u:LINKS.jport,s:"go"}); }
+  if(id==="south"){ list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); list.push({k:"airport",i:"✈️",u:LINKS.airport,s:"go"}); list.push({k:"jport",i:"🚢",u:LINKS.jport,s:"go"}); }
+  if(id==="west"){ list.push({k:"marado",i:"⛴️",u:LINKS.ferry,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); list.push({k:"jport",i:"🚢",u:LINKS.jport,s:"go"}); }
   if(id==="halla"){ list.push({k:"hallaEntry",i:"🥾",u:LINKS.halla,s:hallaStatus(d)}); list.push({k:"hallaRoad",i:"🧊",u:LINKS.its,s:hallaStatus(d)}); }
   $("tTraffic").textContent=t.tTraffic;
   var bd=BUS_DEST[id], bn=bd.name[state.lang]||bd.name.ko;
@@ -1170,7 +1175,7 @@ document.addEventListener("DOMContentLoaded",init);
 <script>
 /* 이모티콘을 예쁜 3D 그림으로 바꾸기 (Microsoft Fluent Emoji 3D, MIT 라이선스 · ./e3/ 폴더) */
 (function(){
-  var MAP={"🕒": "e00.webp", "🏔️": "e01.webp", "🌧️": "e02.webp", "🌤️": "e03.webp", "🟢": "e04.webp", "🟡": "e05.webp", "🔴": "e06.webp", "⚪": "e07.webp", "📷": "e08.webp", "🧭": "e09.webp", "🚥": "e10.webp", "📍": "e11.webp", "🗺️": "e12.webp", "📡": "e13.webp", "🚦": "e14.webp", "🥾": "e15.webp", "🚌": "e16.webp", "💧": "e17.webp", "❔": "e18.webp", "☁️": "e19.webp", "🌦️": "e20.webp", "🌨️": "e21.webp", "💨": "e22.webp", "☔": "e23.webp", "🌡️": "e24.webp", "✈️": "e25.webp", "⛴️": "e26.webp", "🪨": "e27.webp", "🐴": "e28.webp", "🚗": "e29.webp", "🏛️": "e30.webp", "🕹️": "e31.webp", "🛍️": "e32.webp", "🌋": "e33.webp", "🏖️": "e34.webp", "☕": "e35.webp", "🎨": "e36.webp", "🐠": "e37.webp", "🤿": "e38.webp", "🛶": "e39.webp", "🌊": "e40.webp", "🖼️": "e41.webp", "🍊": "e42.webp", "🌺": "e43.webp", "🏝️": "e44.webp", "🌀": "e45.webp", "🍵": "e46.webp", "🚀": "e47.webp", "🏯": "e48.webp", "🌿": "e49.webp", "🗿": "e50.webp", "🏺": "e51.webp", "🌳": "e52.webp", "🌙": "e53.webp", "☀️": "e54.webp", "🌫️": "e55.webp", "⛈️": "e56.webp", "❄": "e57.webp", "🌪️": "e58.webp", "🍃": "e59.webp", "😌": "e60.webp", "❄️": "e61.webp", "🧤": "e62.webp", "🧶": "e63.webp", "🧥": "e64.webp", "👕": "e65.webp", "🧴": "e66.webp", "⛰️": "e67.webp", "📹": "e68.webp", "🛰️": "e69.webp", "🧊": "e70.webp", "🚏": "e71.webp", "😷": "e72.webp", "🕶️": "e73.webp", "🏔": "e01.webp", "🌧": "e02.webp", "🌤": "e03.webp", "🗺": "e12.webp", "☁": "e19.webp", "🌦": "e20.webp", "🌨": "e21.webp", "🌡": "e24.webp", "✈": "e25.webp", "⛴": "e26.webp", "🏛": "e30.webp", "🕹": "e31.webp", "🛍": "e32.webp", "🏖": "e34.webp", "🖼": "e41.webp", "🏝": "e44.webp", "☀": "e54.webp", "🌫": "e55.webp", "⛈": "e56.webp", "🌪": "e58.webp", "⛰": "e67.webp", "🛰": "e69.webp", "🕶": "e73.webp"};
+  var MAP={"🕒": "e00.webp", "🏔️": "e01.webp", "🌧️": "e02.webp", "🌤️": "e03.webp", "🟢": "e04.webp", "🟡": "e05.webp", "🔴": "e06.webp", "⚪": "e07.webp", "📷": "e08.webp", "🧭": "e09.webp", "🚥": "e10.webp", "📍": "e11.webp", "🗺️": "e12.webp", "📡": "e13.webp", "🚦": "e14.webp", "🥾": "e15.webp", "🚌": "e16.webp", "💧": "e17.webp", "❔": "e18.webp", "☁️": "e19.webp", "🌦️": "e20.webp", "🌨️": "e21.webp", "💨": "e22.webp", "☔": "e23.webp", "🌡️": "e24.webp", "✈️": "e25.webp", "⛴️": "e26.webp", "🪨": "e27.webp", "🐴": "e28.webp", "🚗": "e29.webp", "🏛️": "e30.webp", "🕹️": "e31.webp", "🛍️": "e32.webp", "🌋": "e33.webp", "🏖️": "e34.webp", "☕": "e35.webp", "🎨": "e36.webp", "🐠": "e37.webp", "🤿": "e38.webp", "🛶": "e39.webp", "🌊": "e40.webp", "🖼️": "e41.webp", "🍊": "e42.webp", "🌺": "e43.webp", "🏝️": "e44.webp", "🌀": "e45.webp", "🍵": "e46.webp", "🚀": "e47.webp", "🏯": "e48.webp", "🌿": "e49.webp", "🗿": "e50.webp", "🏺": "e51.webp", "🌳": "e52.webp", "🌙": "e53.webp", "☀️": "e54.webp", "🌫️": "e55.webp", "⛈️": "e56.webp", "❄": "e57.webp", "🌪️": "e58.webp", "🍃": "e59.webp", "😌": "e60.webp", "❄️": "e61.webp", "🧤": "e62.webp", "🧶": "e63.webp", "🧥": "e64.webp", "👕": "e65.webp", "🧴": "e66.webp", "⛰️": "e67.webp", "📹": "e68.webp", "🛰️": "e69.webp", "🧊": "e70.webp", "🚏": "e71.webp", "😷": "e72.webp", "🕶️": "e73.webp", "🏔": "e01.webp", "🌧": "e02.webp", "🌤": "e03.webp", "🗺": "e12.webp", "☁": "e19.webp", "🌦": "e20.webp", "🌨": "e21.webp", "🌡": "e24.webp", "✈": "e25.webp", "⛴": "e26.webp", "🏛": "e30.webp", "🕹": "e31.webp", "🛍": "e32.webp", "🏖": "e34.webp", "🖼": "e41.webp", "🏝": "e44.webp", "☀": "e54.webp", "🌫": "e55.webp", "⛈": "e56.webp", "🌪": "e58.webp", "⛰": "e67.webp", "🛰": "e69.webp", "🕶": "e73.webp","🚢":"e74.webp"};
   var keys=Object.keys(MAP).sort(function(a,b){return b.length-a.length;});
   var re=new RegExp("("+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).join("|")+")","g");
   var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,TITLE:1,CANVAS:1,SVG:1,svg:1};
