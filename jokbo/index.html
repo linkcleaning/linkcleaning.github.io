@@ -94,7 +94,8 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
   .ngap{font-size:.6rem;color:#B91C1C;font-weight:700}
   .ntog{margin-top:4px;min-width:1.6rem;height:1.4rem;border-radius:999px;background:#FAF8F5;border:1.5px solid #C9BBA5;color:#6B6358;font-size:.72rem;font-weight:700;padding:0 .35rem;position:relative;z-index:1}
   /* 세로 계보도 */
-  .itree ul{margin-left:.9rem;border-left:2px solid #E5DDD0;padding-left:.7rem}
+  .itree ul{margin-left:.9rem;border-left:1.5px solid #EEE7DB;padding-left:.75rem}
+  .itree ul.dl{border-left:2px solid #1E3A8A55}
   .itree li{list-style:none;margin:.35rem 0}
   .itree>ul{margin-left:0;border:0;padding-left:0}
   .irow{display:flex;align-items:center;gap:.4rem}
@@ -115,7 +116,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     #lineList .pho,#lineList .pho-ph{width:2.6rem;height:2.6rem;font-size:1.1rem}
     .rel{font-size:.74rem;padding:.25rem .45rem;max-width:6.2rem}
     #lineList .relative.pl-14{padding-left:3.3rem}
-    .itree ul{margin-left:.55rem;padding-left:.4rem}
+    .itree ul{margin-left:.6rem;padding-left:.45rem}
     .itree li{margin:.25rem 0}
     .itog{width:1.45rem;height:1.45rem}
     .icard{padding:.4rem .5rem;gap:.35rem;min-width:0}
@@ -131,6 +132,36 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
   }
   @keyframes up{from{transform:translateY(24px);opacity:0}}
   .tab{display:none}.tab.on{display:block}
+  body{word-break:keep-all;overflow-wrap:break-word}
+  .ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none}
+  .btn .ic{width:1.2em;height:1.2em}
+  .card h2.font-serif{display:flex;align-items:center;gap:.45rem}
+  .card h2.font-serif::before{content:'';width:4px;height:1.05em;border-radius:2px;background:#C9A24B;flex:none}
+  .card h2.font-serif.nobar::before{display:none}
+  /* 가문 카드 */
+  .clan{position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(160deg,#16213E 0%,#0E162B 70%);color:#F6EEDC;border:1px solid #C9A24B66;box-shadow:0 10px 24px -14px rgba(14,22,43,.7)}
+  .clan::after{content:'韓';position:absolute;right:-.5rem;bottom:-2.6rem;font-family:"Noto Serif KR",serif;font-weight:900;font-size:9rem;color:rgba(201,162,75,.09);line-height:1;pointer-events:none}
+  .clan .gold{color:#E3C77E}
+  .clan .chain{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .35rem;font-family:"Noto Serif KR",serif}
+  .clan .chain b{font-weight:700}
+  .clan .chain i{font-style:normal;color:#C9A24B99;font-size:.8rem}
+  .clan .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+  .clan .stat>div{background:rgba(255,255,255,.06);border:1px solid rgba(201,162,75,.25);border-radius:10px;padding:.45rem .3rem;text-align:center}
+  .clan .stat b{display:block;font-family:"Noto Serif KR",serif;font-size:1.25rem;color:#F6EEDC;line-height:1.2}
+  .clan .stat span{font-size:.7rem;color:#CFC3A8}
+  .clan .cbtn{background:rgba(255,255,255,.08);border:1px solid rgba(201,162,75,.4);color:#F6EEDC;border-radius:10px;padding:.5rem .4rem;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;gap:.3rem}
+  .clan .cbtn.pri{background:#C9A24B;color:#0E162B;border-color:#C9A24B}
+  /* 인물 아이콘(사진 없음) */
+  .pho-ph.noh{color:#C4B8A3}.pho-ph.noh .ic{width:1.6rem;height:1.6rem}
+  /* 계보도 상단 슬림 */
+  .seg.slim{padding:2px;gap:2px;border-radius:10px}.seg.slim>button{min-height:2.1rem;font-size:.84rem;border-radius:8px}
+  .chip{min-height:2.1rem;border-radius:10px;font-weight:700;font-size:.84rem;padding:0 .6rem;display:inline-flex;align-items:center;gap:.25rem;border:1.5px solid #1E3A8A33;color:#1E3A8A;background:#fff;white-space:nowrap}
+  .chip.pri{background:#1E3A8A;color:#fff;border-color:#1E3A8A}
+  .icard .nyr{font-size:.72rem;color:#8A8174;white-space:nowrap}
+  .icard.far .font-serif{color:#6B6358}
+  /* 맨 위 버튼 */
+  #topBtn{bottom:calc(5.4rem + env(safe-area-inset-bottom));opacity:.82;transition:opacity .2s,transform .2s}
+  #topBtn.away{opacity:0;transform:translateY(8px);pointer-events:none}
   pre.memo{white-space:pre-wrap;font-family:inherit}
   ::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:#D8CDBB;border-radius:9px}
 </style>
@@ -152,48 +183,52 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     </div>
   </div>
   <div id="newsBanner" class="hidden max-w-3xl mx-auto px-4 pb-2"><div class="rounded-xl border border-[#C9A24B] bg-[#FBF5E6] px-3 py-2 text-[.88rem]">
-    <div class="flex items-center gap-2"><b class="flex-1 text-[#6B4E12]">📜 족보 새 소식</b><button class="fbtn !w-8 !h-8 text-sm" onclick="closeNews()" aria-label="닫기">✕</button></div>
+    <div class="flex items-center gap-2"><b class="flex-1 text-[#6B4E12]"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg> 족보 새 소식</b><button class="fbtn !w-8 !h-8 text-sm" onclick="closeNews()" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <ul id="newsList" class="mt-1 list-disc pl-5 text-ink leading-6"></ul></div></div>
   <div id="bkBanner" class="hidden max-w-3xl mx-auto px-4 pb-2"><div class="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[.85rem]">
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
-    <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기">✕</button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v24</span>
+    <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v25</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
 
   <!-- ① 나의 직계 -->
   <section id="tab-line" class="tab on">
-    <div class="card p-4 mb-4 flex items-center gap-4">
-      <div class="flex-1">
-        <div class="text-xs font-bold text-muk">나의 직계 혈통</div>
-        <div class="font-serif text-xl font-bold mt-0.5" id="lineTitle">-</div>
-        <div class="text-sm text-muk mt-1" id="lineStat">-</div>
+    <div class="clan p-4 mb-4">
+      <div class="flex items-center gap-3">
+        <div class="hbadge flex-none !w-12 !h-12 !text-2xl">韓</div>
+        <div class="min-w-0">
+          <div class="text-[.72rem] tracking-widest gold font-bold">淸州韓氏 · 청주한씨</div>
+          <div class="font-serif text-[1.3rem] font-bold leading-snug" id="lineTitle">-</div>
+        </div>
       </div>
-      <div class="flex flex-col gap-1.5"><button class="btn btn-p text-sm" onclick="pickMeModal(false)">본인 바꾸기</button><button class="btn btn-s text-sm edit-only" onclick="openEdit(null)">+ 인물</button><button class="btn btn-s text-sm noprint" onclick="window.print()">인쇄·PDF</button></div>
+      <div class="chain mt-3 text-[.92rem]" id="clanChain"></div>
+      <div class="stat mt-3" id="clanStat"></div>
+      <div class="text-[.78rem] text-[#CFC3A8] mt-2" id="lineStat"></div>
+      <div class="grid grid-cols-3 gap-2 mt-3 relative z-[1]"><button class="cbtn pri" onclick="pickMeModal(false)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg> 본인 바꾸기</button><button class="cbtn edit-only" onclick="openEdit(null)">＋ 인물</button><button class="cbtn noprint" onclick="window.print()">인쇄·PDF</button></div>
     </div>
     <div id="lineList" class="relative"></div>
   </section>
 
   <!-- ② 전체 계보도 -->
   <section id="tab-tree" class="tab">
-    <div class="grid grid-cols-2 gap-2 mb-2">
-      <div class="seg"><button id="modeH" onclick="setTreeMode('h')">가로</button><button id="modeV" onclick="setTreeMode('v')">세로</button></div>
-      <div class="seg"><button id="sc8" onclick="setScope('8')">8대</button><button id="sc10" onclick="setScope('10')">10대</button><button id="scall" onclick="setScope('all')">전체</button></div>
+    <div class="flex gap-1.5 mb-2 items-center">
+      <div class="seg slim flex-[2]"><button id="modeH" onclick="setTreeMode('h')">가로</button><button id="modeV" onclick="setTreeMode('v')">세로</button></div>
+      <div class="seg slim flex-[3]"><button id="sc8" onclick="setScope('8')">8대</button><button id="sc10" onclick="setScope('10')">10대</button><button id="scall" onclick="setScope('all')">전체</button></div>
+      <button class="chip pri" onclick="focusPerson(S.meId)">나</button>
     </div>
-    <div class="grid grid-cols-3 gap-2 mb-2">
-      <button class="tbtn btn-s" onclick="expandAll()">모두 펼치기</button>
-      <button class="tbtn btn-s" onclick="onlyDirect()">직계만</button>
-      <button class="tbtn btn-p" onclick="focusPerson(S.meId)">나 찾기</button>
-    </div>
-    <div id="zoomBox" class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-2">
-      <button class="tbtn btn-s text-xl" onclick="zoom(-1)" aria-label="축소">－ 작게</button>
-      <span id="zoomVal" class="text-sm font-bold text-muk w-14 text-center">100%</span>
-      <button class="tbtn btn-s text-xl" onclick="zoom(1)" aria-label="확대">＋ 크게</button>
-    </div>
-    <p class="text-xs text-muk mb-2">인물을 누르면 상세 정보·수정·자손 추가를 할 수 있습니다. <span class="text-seal font-bold">붉은 글자</span>는 항렬자입니다.</p>
-    <div id="treeWrap" onscroll="updTop()" class="card overflow-auto" style="max-height:max(340px,calc(100dvh - 330px))">
+    <details class="acc mb-2 rounded-xl border border-line bg-white px-3 py-1" id="treeOpt">
+      <summary class="text-sm font-bold text-muk">보기 옵션 <span class="acc-h">펼치기 · 직계만 · 크기</span></summary>
+      <div class="flex flex-wrap gap-1.5 py-2">
+        <button class="chip" onclick="expandAll()">모두 펼치기</button>
+        <button class="chip" onclick="onlyDirect()">직계만</button>
+        <span id="zoomBox" class="inline-flex items-center gap-1"><button class="chip" onclick="zoom(-1)" aria-label="축소">－</button><span id="zoomVal" class="text-xs font-bold text-muk w-10 text-center">100%</span><button class="chip" onclick="zoom(1)" aria-label="확대">＋</button></span>
+      </div>
+      <p class="text-xs text-muk pb-2">인물을 누르면 상세 정보가 열립니다. <span class="text-seal font-bold">붉은 글자</span>는 항렬자, <span class="text-jjok font-bold">남색 선</span>은 나의 직계입니다.</p>
+    </details>
+    <div id="treeWrap" onscroll="updTop()" class="card overflow-auto" style="max-height:max(380px,calc(100dvh - 235px))">
       <div id="treeBox"></div>
     </div>
   </section>
@@ -216,7 +251,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
       <p class="text-xs text-muk mb-3">두 사람을 고르면 공통 조상을 찾아 촌수와 호칭을 알려 드립니다.</p>
       <div class="grid grid-cols-[1fr_auto_1fr] gap-2 items-end">
         <div><span class="lbl">기준 (A)</span><select id="selA" class="inp" onchange="renderChon()"></select></div>
-        <button class="fbtn mb-1" onclick="swapAB()" title="바꾸기">⇄</button>
+        <button class="fbtn mb-1" onclick="swapAB()" title="바꾸기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
         <div><span class="lbl">상대 (B)</span><select id="selB" class="inp" onchange="renderChon()"></select></div>
       </div>
       <div id="chonOut" class="mt-4"></div>
@@ -225,14 +260,31 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
 
   <!-- ④ 데이터 관리 -->
   <section id="tab-data" class="tab space-y-4">
+    <div class="rounded-2xl border border-[#C9A24B66] bg-[#FBF5E6] px-4 py-3 text-[.92rem] leading-relaxed text-[#5B4512] flex gap-2.5"><svg class="ic !w-5 !h-5 mt-0.5 text-[#A8822F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 10 4-1.7 7-5.6 7-10V6z"/></svg><span id="dataIntro">족보는 <b>이 휴대폰</b>에 저장되고, 관리자가 고친 내용만 <b>공용 족보</b>로 올라가 친척분들께 전해집니다.</span></div>
+    <div class="card p-4" id="bkCard">
+      <h2 class="font-serif font-bold text-lg">백업 · 복원</h2>
+      <p class="text-sm text-muk mt-1" id="bkDesc">공용 족보와 따로, 날짜별 사본을 인터넷에 보관합니다. 휴대폰을 바꿔도 되살릴 수 있어요.</p>
+      <div class="my-3 rounded-xl bg-paper border border-line px-3 py-2.5 text-[.95rem]"><span class="text-muk">마지막 백업</span> <b id="bkLast" class="ml-1">-</b><div class="text-xs text-muk mt-0.5" id="saveInfo"></div></div>
+      <div class="grid grid-cols-1 gap-2">
+        <button class="btn btn-p !py-3.5 text-lg" onclick="cloudBackup()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 11.5 3.3 3.3 0 0 0 7 18z"/><path d="M12 16v-5m-2.2 2.2L12 11l2.2 2.2"/></svg> 지금 백업하기</button>
+        <button class="btn btn-s !py-3" onclick="cloudRestoreList()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> 백업에서 되살리기</button>
+      </div>
+      <details class="mt-3 text-sm"><summary class="text-muk cursor-pointer">다른 방법 (파일·카톡으로 보관)</summary>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+        <button class="btn btn-s !py-2.5" onclick="exportJSON()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg> 백업 파일 내려받기</button>
+        <button class="btn btn-s !py-2.5" onclick="copyBackup()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg> 백업 내용 복사 (카톡 나에게)</button>
+        <label class="btn btn-s !py-2.5 cursor-pointer sm:col-span-2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5m-4 4 4-4 4 4M5 20h14"/></svg> 백업 파일로 되살리기<input type="file" accept=".json,application/json,text/plain" class="hidden" onchange="importFile(this)"></label>
+      </div>
+      <p class="text-xs text-muk mt-2">복사한 백업은 아래 「일괄 가져오기」에서 <b>JSON</b>·<b>전체 바꾸기</b>를 고르고 붙여 넣으면 되살아납니다.</p></details>
+    </div>
     <div class="card p-4" id="syncCard">
-      <h2 class="font-serif font-bold text-lg">함께 보는 공용 족보</h2>
-      <p class="text-sm text-muk mt-1">친척분들은 앱을 열 때마다 공용 족보의 최신 내용을 자동으로 받아 봅니다.</p>
+      <h2 class="font-serif font-bold text-lg">공용 족보</h2>
+      <p class="text-sm text-muk mt-1">친척분들은 앱을 열 때마다 최신 내용을 자동으로 받습니다.</p>
       <div class="my-3 rounded-xl bg-paper border border-line px-3 py-2.5 text-[.95rem]"><span class="text-muk">공용 족보 최신</span> <b id="syncLast" class="ml-1">-</b><div class="text-xs text-muk mt-0.5" id="syncMode"></div></div>
       <details class="acc rounded-xl border border-line px-3 py-2" id="adminBox">
-        <summary class="font-bold">🔑 수정 권한 (관리자) <span class="acc-h">누르면 열림</span></summary>
+        <summary class="font-bold"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M13.5 9.5l2 2"/></svg> 수정 권한 (관리자) <span class="acc-h">누르면 열림</span></summary>
         <div id="adminOn" class="hidden mt-2">
-          <p class="text-sm">✅ 이 휴대폰은 <b>관리자</b>입니다. 고친 내용은 자동으로 공용 족보에 올라가고, 친척분들께는 1~2분 뒤 보입니다.</p>
+          <p class="text-sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg> 이 휴대폰은 <b>관리자</b>입니다. 고친 내용은 1~2분 뒤 친척분들께 보입니다.</p>
           <div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-p !py-2.5" onclick="pushShared(true)">지금 올리기</button><button class="btn btn-r !py-2.5" onclick="adminLogout()">관리자 해제</button></div>
         </div>
         <div id="adminOff" class="mt-2">
@@ -244,28 +296,12 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     </div>
 
     <div class="card p-4 edit-only" id="reqCard">
-      <h2 class="font-serif font-bold text-lg">📥 친척 요청 적용</h2>
+      <h2 class="font-serif font-bold text-lg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13l2.5 8v6H3v-6z"/></svg> 친척 요청 적용</h2>
       <p class="text-sm text-muk mt-1">친척분이 카톡·문자로 보낸 「족보 수정 요청」 글을 통째로 복사해 붙여 넣으세요. 바뀌는 내용을 보여 드리고, 승인하면 반영됩니다.</p>
       <textarea id="reqIn" rows="4" class="inp mt-2 text-sm" placeholder="[청주한씨 족보 수정 요청] … JOKBO-REQ:… 전체 붙여 넣기"></textarea>
-      <div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-s !py-2.5" onclick="pasteReq()">📋 붙여 넣기</button><button class="btn btn-p !py-2.5" onclick="checkReq()">요청 확인</button></div>
+      <div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-s !py-2.5" onclick="pasteReq()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg> 붙여 넣기</button><button class="btn btn-p !py-2.5" onclick="checkReq()">요청 확인</button></div>
     </div>
 
-    <div class="card p-4" id="bkCard">
-      <h2 class="font-serif font-bold text-lg">백업 · 복원</h2>
-      <p class="text-sm text-muk mt-1" id="bkDesc">버튼 한 번이면 인터넷 저장소에 오늘 날짜로 백업됩니다. 휴대폰을 바꿔도 되살릴 수 있어요.</p>
-      <div class="my-3 rounded-xl bg-paper border border-line px-3 py-2.5 text-[.95rem]"><span class="text-muk">마지막 백업</span> <b id="bkLast" class="ml-1">-</b><div class="text-xs text-muk mt-0.5" id="saveInfo"></div></div>
-      <div class="grid grid-cols-1 gap-2">
-        <button class="btn btn-p !py-3.5 text-lg" onclick="cloudBackup()">☁️ 지금 백업하기</button>
-        <button class="btn btn-s !py-3" onclick="cloudRestoreList()">↩ 백업에서 되살리기</button>
-      </div>
-      <details class="mt-3 text-sm"><summary class="text-muk cursor-pointer">다른 방법 (파일·카톡으로 보관)</summary>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-        <button class="btn btn-s !py-2.5" onclick="exportJSON()">⬇ 백업 파일 내려받기</button>
-        <button class="btn btn-s !py-2.5" onclick="copyBackup()">📋 백업 내용 복사 (카톡 나에게)</button>
-        <label class="btn btn-s !py-2.5 cursor-pointer sm:col-span-2">⬆ 백업 파일로 되살리기<input type="file" accept=".json,application/json,text/plain" class="hidden" onchange="importFile(this)"></label>
-      </div>
-      <p class="text-xs text-muk mt-2">복사한 백업은 아래 「일괄 가져오기」에서 <b>JSON</b>·<b>전체 바꾸기</b>를 고르고 붙여 넣으면 되살아납니다.</p></details>
-    </div>
 
     <details class="card p-4 acc">
       <summary class="font-serif font-bold text-lg">일괄 가져오기 <span class="acc-h">누르면 열림</span></summary>
@@ -299,11 +335,11 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
 
     <div class="card p-4">
       <h2 class="font-serif font-bold text-lg">홈 화면에 추가하는 방법</h2>
-      <p id="instDone" class="hidden mt-2 rounded-xl bg-green-50 border border-green-200 px-3 py-2 font-bold text-green-800">✅ 이미 홈 화면에 앱으로 설치되어 있어요.</p>
-      <button id="installBtn" class="hidden btn btn-p w-full !py-3 mt-3 text-base" onclick="doInstall()">📲 앱 설치</button>
+      <p id="instDone" class="hidden mt-2 rounded-xl bg-green-50 border border-green-200 px-3 py-2 font-bold text-green-800"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg> 이미 홈 화면에 앱으로 설치되어 있어요.</p>
+      <button id="installBtn" class="hidden btn btn-p w-full !py-3 mt-3 text-base" onclick="doInstall()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg> 앱 설치</button>
       <div class="mt-3 grid gap-2">
         <div class="rounded-xl border border-line px-3 py-2.5"><b>아이폰</b><ol class="list-decimal pl-5 text-[.95rem] leading-7 mt-1"><li>사파리로 이 주소를 엽니다</li><li>아래쪽 <b>공유 버튼</b>(네모에 위 화살표)을 누릅니다</li><li><b>홈 화면에 추가</b> → <b>추가</b></li></ol></div>
-        <div class="rounded-xl border border-line px-3 py-2.5"><b>갤럭시 · 안드로이드</b><ol class="list-decimal pl-5 text-[.95rem] leading-7 mt-1"><li>크롬으로 이 주소를 엽니다</li><li>위 <b>📲 앱 설치</b> 버튼이 보이면 누릅니다</li><li>안 보이면 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b></li></ol></div>
+        <div class="rounded-xl border border-line px-3 py-2.5"><b>갤럭시 · 안드로이드</b><ol class="list-decimal pl-5 text-[.95rem] leading-7 mt-1"><li>크롬으로 이 주소를 엽니다</li><li>위 <b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg> 앱 설치</b> 버튼이 보이면 누릅니다</li><li>안 보이면 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b></li></ol></div>
       </div>
       <p class="text-xs text-muk mt-2">한 번 열어 두면 인터넷이 없어도 열립니다.</p>
     </div>
@@ -333,7 +369,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <div id="modalBody" class="sheet pointer-events-auto bg-hanji w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl overflow-y-auto overscroll-contain px-4 pt-3 pb-4 sm:p-5 safe-b shadow-2xl" style="max-height:calc(100dvh - env(safe-area-inset-top) - 16px)"></div>
   </div>
 </div>
-<button id="topBtn" onclick="goTop()" class="fixed right-4 bottom-24 z-40 hidden w-12 h-12 rounded-full bg-jjok text-white shadow-lg font-bold text-lg leading-none flex-col items-center justify-center" style="padding-bottom:2px">↑<span class="block text-[10px] font-bold -mt-0.5">맨 위</span></button>
+<button id="topBtn" onclick="goTop()" class="fixed right-3 z-40 hidden w-10 h-10 rounded-full bg-jjok text-white shadow-md items-center justify-center" aria-label="맨 위로"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
 <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] bg-ink text-white text-sm font-bold px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity"></div>
 
 <script>
@@ -422,9 +458,15 @@ function renderAll(){
 function renderLine(){
   const me=P(S.meId);
   const list=S.people.filter(p=>p.isMyDirectLine).sort((a,b)=>a.generation-b.generation||birthNum(a)-birthNum(b));
-  $('#lineTitle').innerHTML=me?`${esc(me.branch)} <span class="text-seal">${me.generation}세</span> ${nameHTML(me)}`:'"나"를 지정해 주세요';
+  $('#lineTitle').innerHTML=me?`${esc(me.branch)} <span class="gold">${me.generation}세</span> ${esc(me.name)}`:'"나"를 지정해 주세요';
   const gens=[...new Set(list.map(p=>p.generation))];
-  $('#lineStat').textContent=list.length?`시조부터 ${gens.length}개 세대 · ${list.length}명 기록 · 전체 ${S.people.length}명`:'계보도에서 내 카드를 눌러 「나로 지정」을 하면 직계가 정리됩니다.';
+  const top=list[0],br=me?list.find(p=>p.branch&&p.branch===me.branch&&p.generation<me.generation):null;
+  const ch=[];if(top)ch.push(`<b>${esc(top.generation)}세 ${esc(top.name)}</b> <span class="text-[.75rem] opacity-70">시조</span>`);
+  if(br&&br!==top)ch.push(`<b>${esc(br.generation)}세 ${esc(br.name)}</b> <span class="text-[.75rem] opacity-70">${esc(me.branch)}</span>`);
+  if(me&&me!==top)ch.push(`<b class="gold">${esc(me.generation)}세 ${esc(me.name)}</b> <span class="text-[.75rem] opacity-70">나</span>`);
+  $('#clanChain').innerHTML=ch.join('<i>›</i>');
+  $('#clanStat').innerHTML=me?`<div><b>${me.generation}</b><span>세(世)</span></div><div><b>${list.length}</b><span>직계 기록</span></div><div><b>${S.people.length}</b><span>족보 인원</span></div>`:'';
+  $('#lineStat').textContent=list.length?`시조부터 ${gens.length}개 세대가 기록되어 있습니다.`:'계보도에서 내 카드를 눌러 「나로 지정」을 하면 직계가 정리됩니다.';
   if(!list.length){$('#lineList').innerHTML='';return;}
   let html='<div class="tl-line"></div>',prev=null;
   gens.forEach(g=>{
@@ -446,7 +488,7 @@ const TTI=['원숭이','닭','개','돼지','쥐','소','호랑이','토끼','�
 function isAlive(p){return !/졸|卒|돌아가/.test(p.memo)&&!p.gil;}
 function ageText(p){const m=String(p.birthYear).match(/(\d{4})/);if(!m)return '';const y=+m[1];if(y<1900)return '';const t=TTI[y%12]+'띠';if(!isAlive(p))return t;const now=new Date();let age=now.getFullYear()-y;const md=String(p.birthYear).match(/(\d{1,2})월\s*(\d{1,2})일/);if(md&&(now.getMonth()+1<+md[1]||(now.getMonth()+1==+md[1]&&now.getDate()<+md[2])))age--;return `만 ${age}세 · ${t}`;}
 function relLabel(p){if(!S.meId)return '';if(p.id===S.meId)return '나';const r=relTo(S.meId,p.id);return r?r.title.replace(/\s*\(.*\)$/,''):'';}
-function photoHTML(p,cls){return p.photo?`<img src="${p.photo}" class="${cls||'pho'}" alt="">`:`<div class="${cls?cls+'-ph':'pho-ph'}">${esc((p.hanja||p.name).slice(-2,-1)||'韓')}</div>`;}
+function photoHTML(p,cls){if(p.photo)return `<img src="${p.photo}" class="${cls||'pho'}" alt="">`;const h=(p.hanja||'').replace(/^韓/,'');return h?`<div class="${cls?cls+'-ph':'pho-ph'}">${esc(h.slice(0,1))}</div>`:`<div class="${cls?cls+'-ph':'pho-ph'} noh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg></div>`;}
 function lineCard(p){
   const isMe=p.id===S.meId, low=S.meId&&p.generation>(P(S.meId)||{}).generation;
   const rl=relLabel(p), ag=ageText(p);
@@ -458,11 +500,12 @@ function lineCard(p){
           <span class="font-serif text-[1.35rem] leading-tight font-bold">${nameHTML(p)}</span>
           <span class="font-serif text-muk">${esc(p.hanja)}</span>
         </div>
-        <div class="text-[.83rem] text-muk mt-0.5 truncate">${[p.birthYear?esc(p.birthYear):'',ag?esc(ag):'',p.courtesyName?esc(p.courtesyName):''].filter(Boolean).join(' · ')||'&nbsp;'}</div>
+        ${p.birthYear?`<div class="text-[.85rem] text-ink/80 mt-0.5">${esc(p.birthYear)}${p.birthCal==='음'?' <span class="ctag">음</span>':''}</div>`:''}
+        ${(ag||p.courtesyName)?`<div class="text-[.8rem] text-muk">${[ag?esc(ag):'',p.courtesyName?esc(p.courtesyName):''].filter(Boolean).join(' · ')}</div>`:''}
       </div>
       ${rl?`<span class="rel ${isMe?'me':low?'low':''}">${esc(rl)}</span>`:''}
     </div>
-    ${p.memo&&!isMe?`<div class="text-[.88rem] text-ink/80 mt-2 line-clamp-2 leading-snug">${esc(p.memo.split('\n')[0])}</div>`:''}
+    ${p.memo&&!isMe&&p.memo.trim()!==rl?`<div class="text-[.88rem] text-ink/80 mt-2 line-clamp-2 leading-snug">${esc(p.memo.split('\n')[0])}</div>`:''}
     ${(p.hangryeol||p.gil)?`<div class="flex gap-1.5 mt-2 flex-wrap">${p.hangryeol?`<span class="badge b-dl">항렬 <b class="text-seal">${esc(p.hangryeol)}</b></span>`:''}${p.gil?`<span class="badge b-dl">기일 ${esc(p.gil)}</span>`:''}</div>`:''}
   </button>`;
 }
@@ -497,19 +540,21 @@ function oNode(p){
     ${kids.length?`<button class="ntog" onclick="toggleNode('${p.id}')">${col?'＋'+kids.length:'−'}</button>`:''}
   </div>${kids.length&&!col?`<ul>${kids.map(oNode).join('')}</ul>`:''}</li>`;
 }
+function birthYr(p){const m=String(p.birthYear||'').match(/(1[89]\d\d|20\d\d)/);return m?m[1]:'';}
+function farCls(p){if(!S.meId||p.isMyDirectLine)return '';const r=relTo(S.meId,p.id);return r&&r.chon>=7?' far':'';}
 function iNode(p){
   const kids=kidsIn(p),col=collapsed.has(p.id);
   const pa=P(p.parentId),gap=pa&&p.generation-pa.generation>1?`<div class="ngap ml-9">⋮ ${p.generation-pa.generation-1}대 생략</div>`:'';
   const sc=scopeInfo(),upBtn=sc&&sc.root.id===p.id&&P(p.parentId)?`<button class="btn btn-p !py-1.5 text-sm mb-2 w-full" onclick="goUp()">▲ 윗대로 (${P(p.parentId).generation}세 ${esc(P(p.parentId).name)})</button>`:'';
   return `<li>${upBtn}${gap}<div class="irow">
     ${kids.length?`<button class="itog" onclick="toggleNode('${p.id}')">${col?'▸':'▾'}</button>`:'<span class="w-[1.7rem] flex-none"></span>'}
-    <button class="icard${nodeCls(p)}" id="n-${p.id}" onclick="openPerson('${p.id}')">
+    <button class="icard${nodeCls(p)}${farCls(p)}" id="n-${p.id}" onclick="openPerson('${p.id}')">
       <span class="ngen flex-none">${p.generation}세</span>
-      <span class="font-serif font-bold whitespace-nowrap">${nameHTML(p)}</span>
+      <span class="font-serif font-bold whitespace-nowrap">${nameHTML(p)}</span>${birthYr(p)?`<span class="nyr">${birthYr(p)}</span>`:''}
       <span class="ihanja font-serif text-sm text-muk whitespace-nowrap">${esc(p.hanja)}</span>
       <span class="ml-auto text-xs text-jjok font-bold text-right">${scope==='all'?esc(p.branch):kinHTML(p)}${col&&kids.length?` · 자손 ${kids.length}`:''}</span>
     </button></div>
-    ${kids.length&&!col?`<ul>${kids.map(iNode).join('')}</ul>`:''}</li>`;
+    ${kids.length&&!col?`<ul class="${p.isMyDirectLine?'dl':''}">${kids.map(iNode).join('')}</ul>`:''}</li>`;
 }
 function renderTree(){
   $('#modeH').className=treeMode==='h'?'on':'';
@@ -546,14 +591,14 @@ function openPerson(id){
           <span class="badge b-br">${p.generation}세</span>${p.branch?`<span class="badge b-br">${esc(p.branch)}</span>`:''}${isMe?'<span class="badge b-me">나</span>':''}${p.isMyDirectLine&&!isMe?'<span class="badge b-dl">나의 직계</span>':''}
         </div>
       </div>
-      <button class="fbtn flex-none" onclick="closeModal()">✕</button>
+      <button class="fbtn flex-none" onclick="closeModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     ${!isMe&&S.meId?`<div class="mt-3 rounded-xl bg-jjok text-white px-4 py-3 flex items-center justify-between"><span class="text-sm opacity-80">나(${esc(shortName(P(S.meId)))})와의 관계</span><b class="font-serif text-lg">${esc(kinText(p))}</b></div>`:''}
     <dl class="mt-3 card px-4 py-1">
       ${row('자 · 호',esc(p.courtesyName))}
       ${row('생년',p.birthYear?esc(p.birthYear)+calTag(p.birthCal||'양')+(ageText(p)?` <span class="text-muk text-sm">(${esc(ageText(p))})</span>`:''):'')}
       ${row('기일',p.gil?esc(p.gil)+calTag(gilCalOf(p)):'')}
-      ${row('묘소',p.grave?`${esc(p.grave)}<div class="flex gap-2 mt-2"><a class="btn btn-s !py-1.5 text-sm" target="_blank" rel="noopener" href="https://map.kakao.com/?q=${encodeURIComponent(p.grave)}">📍 카카오맵</a><a class="btn btn-s !py-1.5 text-sm" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(p.grave)}">📍 네이버지도</a></div>`:'')}
+      ${row('묘소',p.grave?`${esc(p.grave)}<div class="flex gap-2 mt-2"><a class="btn btn-s !py-1.5 text-sm" target="_blank" rel="noopener" href="https://map.kakao.com/?q=${encodeURIComponent(p.grave)}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg> 카카오맵</a><a class="btn btn-s !py-1.5 text-sm" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(p.grave)}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg> 네이버지도</a></div>`:'')}
       ${row('성별',p.gender==='F'?'여':'남')}
       ${row('항렬자',p.hangryeol?`<b class="text-seal font-serif text-lg">${esc(p.hangryeol)}</b>`:'')}
       ${row('배우자',esc(p.spouses.join(', ')))}
@@ -562,16 +607,16 @@ function openPerson(id){
       ${row('행적·묘소',p.memo?`<pre class="memo">${esc(p.memo)}</pre>`:'')}
     </dl>
     <div class="grid grid-cols-2 gap-2 mt-4">
-      ${canEdit()?`<button class="btn btn-p" onclick="openEdit('${id}')">✎ 수정</button>
+      ${canEdit()?`<button class="btn btn-p" onclick="openEdit('${id}')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> 수정</button>
       <button class="btn btn-p" onclick="openEdit(null,'${id}')">＋ 자손 추가</button>`:''}
       <button class="btn btn-s" onclick="focusPerson('${id}')">계보도에서 보기</button>
       <button class="btn btn-s" onclick="chonWithMe('${id}')">나와의 촌수</button>
-      ${canEdit()?`<label class="btn btn-s cursor-pointer">📷 사진 ${p.photo?'바꾸기':'넣기'}<input type="file" accept="image/*" class="hidden" onchange="setPhoto('${id}',this)"></label>`:''}
+      ${canEdit()?`<label class="btn btn-s cursor-pointer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> 사진 ${p.photo?'바꾸기':'넣기'}<input type="file" accept="image/*" class="hidden" onchange="setPhoto('${id}',this)"></label>`:''}
       <button class="btn btn-s" onclick="sharePerson('${id}')">공유·복사</button>
       ${isMe?'<span></span>':`<button class="btn btn-s" onclick="setMe('${id}')">나로 지정</button>`}
       ${canEdit()?`<button class="btn btn-r" onclick="delPerson('${id}')">삭제</button>`:''}
     </div>
-    ${canEdit()?'':`<div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-p" onclick="openReq('${id}')">✏️ 수정 요청</button><button class="btn btn-p" onclick="openReq(null,'${id}')">＋ 자녀 추가 요청</button></div>
+    ${canEdit()?'':`<div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-p" onclick="openReq('${id}')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> 수정 요청</button><button class="btn btn-p" onclick="openReq(null,'${id}')">＋ 자녀 추가 요청</button></div>
     <p class="text-xs text-muk mt-2 text-center">고친 내용은 카톡·문자로 족보 관리자께 보내지고, 관리자가 승인하면 모두에게 반영됩니다.</p>`}`);
 }
 function shrinkPhoto(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sz=200,sc=Math.max(sz/im.width,sz/im.height);c.width=c.height=sz;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sz,sz);x.drawImage(im,(sz-im.width*sc)/2,(sz-im.height*sc)/2,im.width*sc,im.height*sc);cb(c.toDataURL('image/jpeg',.8));};im.onerror=()=>toast('사진을 읽지 못했습니다');im.src=r.result;};r.readAsDataURL(file);}
@@ -586,7 +631,7 @@ function sameNameCount(p){return S.people.filter(x=>x.name===p.name).length;}
 function kinText(p){if(!S.meId)return '';const r=relTo(S.meId,p.id);return r?(r.chon?r.chon+'촌 · ':'')+r.title:'';}
 function pickMeModal(first){
   if(first)savePref({picked:1}); // 한 번 보여 주면 다시 안 띄움 (바깥을 눌러 닫아도)
-  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">이 족보에서 본인을 찾아 주세요</h3>${first?'':'<button class="fbtn" onclick="closeModal()">✕</button>'}</div>
+  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">이 족보에서 본인을 찾아 주세요</h3>${first?'':'<button class="fbtn" onclick="closeModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'}</div>
   <p class="text-sm text-muk mb-3">본인 이름을 누르면 「나의 직계」와 촌수가 모두 본인 기준으로 바뀝니다. 이 휴대폰에만 적용됩니다.</p>
   <input id="pq" class="inp mb-2" placeholder="이름으로 찾기 (예: 승주)" oninput="renderPick()">
   <div id="plist" class="space-y-1.5 max-h-[50vh] overflow-y-auto"></div>
@@ -621,7 +666,7 @@ function openEdit(id,parentId){
   const banned=new Set(isNew?[]:[id,...descendants(id).map(x=>x.id)]);
   const opts=S.people.filter(x=>!banned.has(x.id)).sort((a,b)=>a.generation-b.generation).map(x=>`<option value="${x.id}" ${x.id===d.parentId?'selected':''}>${x.generation}세 ${esc(x.name)} ${esc(x.branch)}</option>`).join('');
   modal(`
-    <div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">${reqMode?(isNew?`${esc(pa?pa.name:'')} 자녀 추가 요청`:`${esc(p.name)} 수정 요청`):isNew?(pa?`${esc(pa.name)}의 자손 추가`:'새 인물 추가'):'인물 수정'}</h3><button class="fbtn" onclick="${isNew&&pa?`openPerson('${pa.id}')`:(isNew?'closeModal()':`openPerson('${id}')`)}">✕</button></div>
+    <div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">${reqMode?(isNew?`${esc(pa?pa.name:'')} 자녀 추가 요청`:`${esc(p.name)} 수정 요청`):isNew?(pa?`${esc(pa.name)}의 자손 추가`:'새 인물 추가'):'인물 수정'}</h3><button class="fbtn" onclick="${isNew&&pa?`openPerson('${pa.id}')`:(isNew?'closeModal()':`openPerson('${id}')`)}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <form id="ef" class="grid grid-cols-2 gap-3" onsubmit="submitEdit(event,${isNew?'null':`'${id}'`})">
       <div><span class="lbl">세수 *</span><input name="generation" type="number" min="1" class="inp" value="${d.generation}" required></div>
       <div><span class="lbl">파명</span><input name="branch" class="inp" value="${esc(d.branch)}" placeholder="예: 문정공파"></div>
@@ -634,7 +679,7 @@ function openEdit(id,parentId){
       <div class="col-span-2"><span class="lbl flex items-center justify-between">기일 (제삿날) <div class="cal">${['양','음'].map(c=>`<label><input type="radio" name="gilCal" value="${c}" ${(d.gilCal||'음')===c?'checked':''}><span>${c}력</span></label>`).join('')}</div></span><input name="gil" class="inp" value="${esc(d.gil||'')}" placeholder="예: 8월 3일"></div>
       <div class="col-span-2"><span class="lbl">묘소 주소 (지도 연결용)</span><input name="grave" class="inp" value="${esc(d.grave||'')}" placeholder="예: 인천 서구 마전로 172-30"></div>
       <div class="col-span-2"><span class="lbl">사진 (선택)</span><div class="flex items-center gap-3"><img id="efPhotoPrev" src="${d.photo||''}" class="w-14 h-14 rounded-full object-cover border border-line ${d.photo?'':'hidden'}" alt=""><input type="hidden" name="photo" value="${d.photo||''}">
-        <label class="btn btn-s cursor-pointer text-sm">📷 사진 고르기<input type="file" accept="image/*" class="hidden" onchange="pickFormPhoto(this)"></label>
+        <label class="btn btn-s cursor-pointer text-sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> 사진 고르기<input type="file" accept="image/*" class="hidden" onchange="pickFormPhoto(this)"></label>
         <button type="button" class="btn btn-s text-sm ${d.photo?'':'hidden'}" id="efPhotoDel" onclick="clearFormPhoto()">지우기</button></div></div>
       <div class="col-span-2"><span class="lbl">배우자 (본관·성씨, 쉼표로 구분)</span><input name="spouses" class="inp" value="${esc(d.spouses.join(', '))}" placeholder="예: 밀양박씨"></div>
       <div class="col-span-2"><span class="lbl">부(父)</span><select name="parentId" class="inp"><option value="">(최상위 · 부모 없음)</option>${opts}</select></div>
@@ -691,14 +736,14 @@ function renderAnn(){
   const md=t=>{const m=String(t).match(/(\d{1,2})월\s*(\d{1,2})일/);return m?[+m[1],+m[2]]:null;};
   S.people.forEach(p=>{
     const by=String(p.birthYear).match(/(\d{4})/),bm=md(p.birthYear);
-    if(bm&&isAlive(p)){const cal=p.birthCal||'양',d=nextDate(bm[0],bm[1],cal,today);if(d)out.push({p,days:Math.round((d-today)/864e5),cal,txt:`${cal==='음'?'음력 ':''}${bm[0]}월 ${bm[1]}일 생일${by?` (만 ${d.getFullYear()-+by[1]}세)`:''}`+(cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'생일'});}
+    if(bm&&isAlive(p)){const cal=p.birthCal||'양',d=nextDate(bm[0],bm[1],cal,today);if(d)out.push({p,days:Math.round((d-today)/864e5),cal,txt:`${cal==='음'?'음력 ':''}${bm[0]}월 ${bm[1]}일 생일${by?` · ${d.getFullYear()-+by[1]}번째 생일`:''}`+(cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'생일'});}
     if(p.gil){const gm=md(p.gil),cal=gilCalOf(p);const d=gm?nextDate(gm[0],gm[1],cal,today):null;out.push({p,days:d?Math.round((d-today)/864e5):9999,cal,txt:`기일 ${esc(p.gil).replace(/음력|양력/g,'').trim()}`+(d&&cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'기일'});}
   });
   out.sort((a,b)=>a.days-b.days);
   const lbl=o=>o.days===9999?'기일':o.days===0?'오늘':'D-'+o.days;
   $('#annList').innerHTML=out.length?out.slice(0,annAll?40:4).map(o=>`<button class="w-full flex items-center gap-3 py-2 border-b border-line last:border-0 text-left" onclick="openPerson('${o.p.id}')">
     <span class="rel ${o.k==='기일'?'low':o.days<=7?'me':''} min-w-[3.6rem] text-center">${lbl(o)}</span>
-    <span class="flex-1 min-w-0"><b class="font-serif">${esc(o.p.name)}</b> <span class="text-xs text-muk">${esc(relLabel(o.p))}</span><br><span class="text-sm text-muk">${o.k==='기일'?'🕯 ':'🎂 '}${o.txt}</span> <span class="ctag">${o.cal==='음'?'음':'양'}</span></span></button>`).join('')+(out.length>4?`<button class="btn btn-s w-full mt-2 !py-2 text-sm" onclick="annAll=!annAll;renderAnn()">${annAll?'접기':'더 보기 ('+(out.length-4)+'명)'}</button>`:''):'<p class="text-sm text-muk">아직 날짜가 적힌 분이 없습니다. 인물 수정에서 생년월일·기일을 넣어 주세요.</p>';
+    <span class="flex-1 min-w-0"><b class="font-serif">${esc(o.p.name)}</b> <span class="text-xs text-muk">${esc(relLabel(o.p))}</span><br><span class="text-sm text-muk">${o.k==='기일'?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11h4v9h-4z"/><path d="M12 8c-1.2-1-1.2-2.4 0-4.5 1.2 2.1 1.2 3.5 0 4.5z"/><path d="M7.5 20h9"/></svg> ':'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16v-7H4z"/><path d="M4 16.5c2.6 1.2 4-.8 5.3.2s2.7 1 4 0 2.7-1 4 0 1.7.6 2.7.2"/><path d="M12 13V9.5M12 6.5v.01"/></svg> '}${o.txt}</span> <span class="ctag">${o.cal==='음'?'음':'양'}</span></span></button>`).join('')+(out.length>4?`<button class="btn btn-s w-full mt-2 !py-2 text-sm" onclick="annAll=!annAll;renderAnn()">${annAll?'접기':'더 보기 ('+(out.length-4)+'명)'}</button>`:''):'<p class="text-sm text-muk">아직 날짜가 적힌 분이 없습니다. 인물 수정에서 생년월일·기일을 넣어 주세요.</p>';
 }
 function renderHang(){
   const by={};S.people.forEach(p=>{if(p.generation<28||/○/.test(p.name)||p.gender==='F')return;(by[p.generation]=by[p.generation]||[]).push(p);});
@@ -793,7 +838,7 @@ function updBk(){const p=getPref(),el=$('#bkBanner');if(!el)return;const now=Dat
   const old=!p.lastBackup||daysAgo(p.lastBackup)>=7;
   const dismissed=p.bkDismiss&&new Date(p.bkDismiss)>now;
   const show=edited&&old&&!dismissed;el.classList.toggle('hidden',!show);
-  if(show)$('#bkMsg').textContent=p.lastBackup?`💾 마지막 백업이 ${daysAgo(p.lastBackup)}일 전이에요. 백업해 두세요`:'💾 아직 백업한 적이 없어요. 한 번 백업해 두세요';}
+  if(show)$('#bkMsg').textContent=p.lastBackup?`마지막 백업이 ${daysAgo(p.lastBackup)}일 전이에요. 백업해 두세요`:'아직 백업한 적이 없어요. 한 번 백업해 두세요';}
 function dismissBk(){savePref({bkDismiss:new Date(Date.now()+864e5).toISOString()});updBk();}
 function goBackup(){showTab('data');setTimeout(()=>$('#bkCard').scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function exportJSON(){
@@ -802,7 +847,7 @@ function exportJSON(){
   const d=new Date();a.download=`청주한씨족보_백업_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);markBackup();toast('백업 파일을 내려받았습니다');
 }
-// ☁️ 한 번에 백업: 관리자는 인터넷 저장소(jokbo/backups/날짜.json)에 저장
+// 한 번에 백업: 관리자는 인터넷 저장소(jokbo/backups/날짜.json)에 저장
 const BKDIR='jokbo/backups';
 function ghHead(){return {Authorization:'Bearer '+token(),Accept:'application/vnd.github+json'};}
 function dstamp(d){return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;}
@@ -816,7 +861,7 @@ async function cloudBackup(){
     const body={message:`족보 백업 ${dstamp(new Date())} (${S.people.length}명)`,content:b64(backupText()),branch:'main'};if(sha)body.sha=sha;
     const r=await fetch(url,{method:'PUT',headers:{...ghHead(),'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error(r.status===401||r.status===403?'열쇠(토큰)를 확인해 주세요':'저장 실패 '+r.status);
-    markBackup();toast(`☁️ 백업 완료 · ${S.people.length}명`);
+    markBackup();toast(`백업 완료 · ${S.people.length}명`);
   }catch(e){toast('백업하지 못했어요: '+e.message);}
   bkBusy=false;
 }
@@ -824,8 +869,8 @@ async function cloudRestoreList(){
   try{
     const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${BKDIR}?ref=main&t=${Date.now()}`,{headers:isAdmin()?ghHead():{Accept:'application/vnd.github+json'},cache:'no-store'});
     const list=r.ok?(await r.json()).filter(x=>/\.json$/.test(x.name)).sort((a,b)=>b.name.localeCompare(a.name)).slice(0,12):[];
-    const btns=list.map(x=>{const n=x.name.slice(0,8);return `<button class="btn btn-s w-full !py-3 !justify-start" onclick="cloudRestore('${x.name}')">📅 ${n.slice(0,4)}년 ${+n.slice(4,6)}월 ${+n.slice(6,8)}일 백업</button>`;}).join('');
-    modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">백업에서 되살리기</h3><button class="fbtn" onclick="closeModal()">✕</button></div><p class="text-sm text-muk mb-3">되살릴 날짜를 고르세요. 지금 휴대폰의 족보가 그 날 내용으로 바뀝니다.</p><div class="grid gap-2">${btns||'<p class="text-muk">아직 인터넷 백업이 없어요.</p>'}<button class="btn btn-s w-full !py-3" onclick="closeModal();useSharedNow()">🌐 공용 족보 최신 내용으로</button></div>`);
+    const btns=list.map(x=>{const n=x.name.slice(0,8);return `<button class="btn btn-s w-full !py-3 !justify-start" onclick="cloudRestore('${x.name}')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg> ${n.slice(0,4)}년 ${+n.slice(4,6)}월 ${+n.slice(6,8)}일 백업</button>`;}).join('');
+    modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">백업에서 되살리기</h3><button class="fbtn" onclick="closeModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="text-sm text-muk mb-3">되살릴 날짜를 고르세요. 지금 휴대폰의 족보가 그 날 내용으로 바뀝니다.</p><div class="grid gap-2">${btns||'<p class="text-muk">아직 인터넷 백업이 없어요.</p>'}<button class="btn btn-s w-full !py-3" onclick="closeModal();useSharedNow()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> 공용 족보 최신 내용으로</button></div>`);
   }catch(e){toast('백업 목록을 불러오지 못했어요');}
 }
 async function cloudRestore(name){
@@ -889,10 +934,10 @@ function applyImport(){
   else res.forEach(x=>{const i=S.people.findIndex(p=>p.id===x.p.id);i>=0?S.people[i]=x.p:S.people.push(x.p);});
   recomputeDirect();save();collapsed.clear();$('#impText').value='';$('#impPrev').innerHTML='';impCache=null;renderAll();toast(`${res.length}명을 가져왔습니다`);
 }
-function resetSample(){modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1 text-seal">초기화 확인</h3><button class="fbtn" onclick="closeModal()">✕</button></div>
+function resetSample(){modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1 text-seal">초기화 확인</h3><button class="fbtn" onclick="closeModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p class="text-[1.05rem] leading-relaxed mt-1">정말 <b>모든 데이터를 삭제</b>하고 기본 자료로 되돌리시겠습니까?</p>
   <p class="text-sm text-muk mt-2">직접 넣은 인물·사진·수정한 내용이 모두 지워지고 되돌릴 수 없습니다. 먼저 백업해 두세요.</p>
-  <button class="btn btn-s w-full mt-3" onclick="closeModal();cloudBackup()">☁️ 먼저 백업하기</button>
+  <button class="btn btn-s w-full mt-3" onclick="closeModal();cloudBackup()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 11.5 3.3 3.3 0 0 0 7 18z"/><path d="M12 16v-5m-2.2 2.2L12 11l2.2 2.2"/></svg> 먼저 백업하기</button>
   <div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-s !py-3" onclick="closeModal()">취소</button><button class="btn !py-3 bg-seal text-white" onclick="resetDo()">초기화 실행</button></div>`);}
 function resetDo(){closeModal();collapsed.clear();useSample();renderAll();toast('기본 자료로 초기화했습니다');}
 
@@ -975,7 +1020,7 @@ async function adminLogin(){
 function pullAfterLogin(){renderSync();}
 function adminLogout(){const s=shared();delete s.token;try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}toast('관리자를 해제했어요');renderAll();}
 function renderSync(){const el=$('#syncLast');if(!el)return;const sh=shared();el.textContent=sh.syncedAt?fmtDT(sh.syncedAt):'아직 받지 않음';
-  $('#syncMode').textContent=isAdmin()?'이 휴대폰: 관리자 (고치면 자동으로 올라감)':'이 휴대폰: 보기 전용 · 고칠 내용은 관리자에게 알려 주세요';
+  $('#syncMode').textContent=isAdmin()?'이 휴대폰: 관리자 · 고친 내용이 공용 족보에 자동 반영':'이 휴대폰: 보기 전용 · 고칠 내용은 관리자에게 알려 주세요';
   $('#adminOn').classList.toggle('hidden',!isAdmin());$('#adminOff').classList.toggle('hidden',isAdmin());}
 
 
@@ -1001,13 +1046,13 @@ function makeRequest(id,data,note){
   const noPhoto=chg.photo?{...r,chg:{...chg}}:null;if(noPhoto)delete noPhoto.chg.photo;
   const smsText=noPhoto?head.replace('· 사진: (새 사진)\n','')+'(사진은 카톡으로 따로 보내 주세요)\n'+'JOKBO-REQ:'+encReq(noPhoto):full;
   window._req={full,smsText};
-  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">요청을 보내 주세요</h3><button class="fbtn" onclick="closeModal()">✕</button></div>
+  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">요청을 보내 주세요</h3><button class="fbtn" onclick="closeModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rounded-xl bg-paper border border-line p-3 text-[.92rem] leading-6 whitespace-pre-line">${esc(head.split('\n\n')[0])}</div>
     <p class="text-sm text-muk mt-2">아래 버튼을 눌러 족보 관리자(대표님)께 보내 주세요. 관리자가 승인하면 모두의 족보에 반영됩니다.</p>
     <div class="grid gap-2 mt-3">
-      <button class="btn btn-p !py-3 text-base" onclick="sendReq('share')">💬 카카오톡으로 보내기</button>
-      <button class="btn btn-p !py-3 text-base" onclick="sendReq('sms')">✉️ 문자로 보내기</button>
-      <button class="btn btn-s !py-2.5" onclick="sendReq('copy')">📋 내용 복사하기</button>
+      <button class="btn btn-p !py-3 text-base" onclick="sendReq('share')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> 카카오톡으로 보내기</button>
+      <button class="btn btn-p !py-3 text-base" onclick="sendReq('sms')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> 문자로 보내기</button>
+      <button class="btn btn-s !py-2.5" onclick="sendReq('copy')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg> 내용 복사하기</button>
     </div>${chg.photo?'<p class="text-xs text-muk mt-2">사진이 들어 있어 문자로는 사진이 빠집니다. 사진까지 보내려면 카카오톡을 써 주세요.</p>':''}`);
 }
 async function sendReq(how){const q=window._req;if(!q)return;
@@ -1020,9 +1065,9 @@ function checkReq(){const r=decReq($('#reqIn').value);if(!r||!r.chg){toast('요�
 function showReqApprove(r){window._pending=r;const cur=r.kind==='edit'?P(r.id):null;
   if(r.kind==='edit'&&!cur){toast('요청한 분을 족보에서 찾을 수 없어요');return;}
   const rows=Object.entries(r.chg).map(([k,v])=>`<div class="py-2 border-b border-line last:border-0"><div class="text-xs text-muk">${RF[k]||k}</div>${k==='photo'&&v?`<img src="${v}" class="w-16 h-16 rounded-full object-cover mt-1">`:`<div>${cur?`<span class="text-muk line-through mr-1">${esc(fv(k,cur[k]))}</span>→ `:''}<b>${esc(fv(k,v))}</b></div>`}</div>`).join('');
-  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">친척 수정 요청</h3><button class="fbtn" onclick="closeModal()">✕</button></div>
+  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">친척 수정 요청</h3><button class="fbtn" onclick="closeModal()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p class="text-sm"><b>${esc(r.from)}</b>님이 ${fmtDT(r.at)}에 보낸 요청 · 대상: <b>${esc(cur?cur.name:(r.chg.name||'새 인물'))}</b>${r.kind==='add'?' (새로 추가)':''}</p>
-    ${r.note?`<p class="mt-2 rounded-lg bg-paper border border-line px-3 py-2 text-sm">💬 ${esc(r.note)}</p>`:''}
+    ${r.note?`<p class="mt-2 rounded-lg bg-paper border border-line px-3 py-2 text-sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> ${esc(r.note)}</p>`:''}
     <div class="card px-4 py-1 mt-3">${rows||'<p class="py-2 text-sm text-muk">바꿀 내용 없음 (한마디만 있음)</p>'}</div>
     <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn btn-s !py-3" onclick="closeModal()">보류</button><button class="btn btn-p !py-3" onclick="applyReq()">승인 · 반영</button></div>`);}
 function applyReq(){const r=window._pending;if(!r)return;if(!canEdit())return needAdmin();
@@ -1043,7 +1088,8 @@ function setupPWA(){if('serviceWorker' in navigator&&location.protocol==='https:
 
 function scrollToMe(smooth){setTimeout(()=>{const el=document.getElementById('line-me');if(el){const y=el.getBoundingClientRect().top+window.scrollY-window.innerHeight*0.32;window.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'});}},60);}
 function goTop(){window.scrollTo({top:0,behavior:'smooth'});const w=$('#treeWrap');if(curTab==='tree'&&w){const sc=scopeInfo();const rt=sc?sc.root:roots()[0];if(rt)centerOn(rt.id,true);else w.scrollTo({top:0});}}
-function updTop(){const w=$('#treeWrap');const show=window.scrollY>300||(curTab==='tree'&&w&&w.scrollTop>150);const b=$('#topBtn');b.classList.toggle('hidden',!show);b.classList.toggle('flex',show);}
+let topIdle=null;function updTop(){const w=$('#treeWrap');const show=window.scrollY>700||(curTab==='tree'&&w&&w.scrollTop>400);const b=$('#topBtn');b.classList.toggle('hidden',!show);b.classList.toggle('flex',show);
+  b.classList.add('away');clearTimeout(topIdle);if(show)topIdle=setTimeout(()=>b.classList.remove('away'),450);} // 스크롤하는 동안은 숨고, 멈추면 나타남
 window.addEventListener('scroll',updTop,{passive:true});
 /* ================= 시작 ================= */
 load();
