@@ -189,7 +189,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v26</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v27</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -441,6 +441,7 @@ function showTab(t){
   window.scrollTo({top:0});
   renderAll();
   if(t==='line')scrollToMe(false);
+  setTimeout(updTop,60);
 }
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
@@ -737,7 +738,7 @@ function renderAnn(){
   const md=t=>{const m=String(t).match(/(\d{1,2})월\s*(\d{1,2})일/);return m?[+m[1],+m[2]]:null;};
   S.people.forEach(p=>{
     const by=String(p.birthYear).match(/(\d{4})/),bm=md(p.birthYear);
-    if(bm&&isAlive(p)){const cal=p.birthCal||'양',d=nextDate(bm[0],bm[1],cal,today);if(d)out.push({p,days:Math.round((d-today)/864e5),cal,txt:`${cal==='음'?'음력 ':''}${bm[0]}월 ${bm[1]}일 생일${by?` · ${d.getFullYear()-+by[1]}번째 생일`:''}`+(cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'생일'});}
+    if(bm&&isAlive(p)){const cal=p.birthCal||'양',d=nextDate(bm[0],bm[1],cal,today);if(d)out.push({p,days:Math.round((d-today)/864e5),cal,txt:`${cal==='음'?'음력 ':''}${bm[0]}월 ${bm[1]}일 ${by?` · ${d.getFullYear()-+by[1]}번째 생일`:'생일'}`+(cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'생일'});}
     if(p.gil){const gm=md(p.gil),cal=gilCalOf(p);const d=gm?nextDate(gm[0],gm[1],cal,today):null;out.push({p,days:d?Math.round((d-today)/864e5):9999,cal,txt:`기일 ${esc(p.gil).replace(/음력|양력/g,'').trim()}`+(d&&cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'기일'});}
   });
   out.sort((a,b)=>a.days-b.days);
