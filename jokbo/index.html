@@ -158,7 +158,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기">✕</button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v22</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v23</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -241,6 +241,13 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
           <button class="btn btn-p w-full mt-2 !py-2.5" onclick="adminLogin()">확인하고 관리자 되기</button>
         </div>
       </details>
+    </div>
+
+    <div class="card p-4 edit-only" id="reqCard">
+      <h2 class="font-serif font-bold text-lg">📥 친척 요청 적용</h2>
+      <p class="text-sm text-muk mt-1">친척분이 카톡·문자로 보낸 「족보 수정 요청」 글을 통째로 복사해 붙여 넣으세요. 바뀌는 내용을 보여 드리고, 승인하면 반영됩니다.</p>
+      <textarea id="reqIn" rows="4" class="inp mt-2 text-sm" placeholder="[청주한씨 족보 수정 요청] … JOKBO-REQ:… 전체 붙여 넣기"></textarea>
+      <div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-s !py-2.5" onclick="pasteReq()">📋 붙여 넣기</button><button class="btn btn-p !py-2.5" onclick="checkReq()">요청 확인</button></div>
     </div>
 
     <div class="card p-4" id="bkCard">
@@ -519,7 +526,7 @@ function focusPerson(id){
 
 /* ================= 상세 / 수정 모달 ================= */
 function modal(html){$('#modalBody').innerHTML=html;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';}
-function closeModal(){$('#modal').classList.add('hidden');document.body.style.overflow='';}
+function closeModal(){reqMode=false;$('#modal').classList.add('hidden');document.body.style.overflow='';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function row(k,v){return v?`<div class="flex gap-3 py-2 border-b border-line last:border-0"><dt class="w-20 flex-none text-sm font-bold text-muk">${k}</dt><dd class="flex-1 text-[.95rem]">${v}</dd></div>`:''}
 function openPerson(id){
@@ -559,7 +566,8 @@ function openPerson(id){
       ${isMe?'<span></span>':`<button class="btn btn-s" onclick="setMe('${id}')">나로 지정</button>`}
       ${canEdit()?`<button class="btn btn-r" onclick="delPerson('${id}')">삭제</button>`:''}
     </div>
-    ${canEdit()?'':'<p class="text-xs text-muk mt-3 text-center">보기 전용입니다. 고칠 내용은 족보 관리자에게 알려 주세요.</p>'}`);
+    ${canEdit()?'':`<div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-p" onclick="openReq('${id}')">✏️ 수정 요청</button><button class="btn btn-p" onclick="openReq(null,'${id}')">＋ 자녀 추가 요청</button></div>
+    <p class="text-xs text-muk mt-2 text-center">고친 내용은 카톡·문자로 족보 관리자께 보내지고, 관리자가 승인하면 모두에게 반영됩니다.</p>`}`);
 }
 function shrinkPhoto(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sz=200,sc=Math.max(sz/im.width,sz/im.height);c.width=c.height=sz;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sz,sz);x.drawImage(im,(sz-im.width*sc)/2,(sz-im.height*sc)/2,im.width*sc,im.height*sc);cb(c.toDataURL('image/jpeg',.8));};im.onerror=()=>toast('사진을 읽지 못했습니다');im.src=r.result;};r.readAsDataURL(file);}
 function pickFormPhoto(inp){const f=inp.files[0];if(!f)return;shrinkPhoto(f,u=>{const fm=$('#ef');fm.elements.photo.value=u;const pv=$('#efPhotoPrev');pv.src=u;pv.classList.remove('hidden');$('#efPhotoDel').classList.remove('hidden');});}
@@ -599,14 +607,16 @@ function delPerson(id){
   if(rm.has(S.meId))S.meId=null;
   save();closeModal();renderAll();
 }
+let reqMode=false;
+function openReq(id,parentId){reqMode=true;openEdit(id,parentId);}
 function openEdit(id,parentId){
-  if(!canEdit())return needAdmin();
+  if(!canEdit()&&!reqMode)return needAdmin();
   const isNew=!id, p=isNew?null:P(id), pa=P(isNew?parentId:p.parentId);
   const d=p||{photo:'',gil:'',grave:'',birthCal:'',gilCal:'',generation:pa?pa.generation+1:1,branch:pa?pa.branch:'',name:'한',hanja:'韓',courtesyName:'',birthYear:'',gender:'M',spouses:[],memo:'',parentId:pa?pa.id:null,hangryeol:'',isMyDirectLine:false};
   const banned=new Set(isNew?[]:[id,...descendants(id).map(x=>x.id)]);
   const opts=S.people.filter(x=>!banned.has(x.id)).sort((a,b)=>a.generation-b.generation).map(x=>`<option value="${x.id}" ${x.id===d.parentId?'selected':''}>${x.generation}세 ${esc(x.name)} ${esc(x.branch)}</option>`).join('');
   modal(`
-    <div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">${isNew?(pa?`${esc(pa.name)}의 자손 추가`:'새 인물 추가'):'인물 수정'}</h3><button class="fbtn" onclick="${isNew&&pa?`openPerson('${pa.id}')`:(isNew?'closeModal()':`openPerson('${id}')`)}">✕</button></div>
+    <div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">${reqMode?(isNew?`${esc(pa?pa.name:'')} 자녀 추가 요청`:`${esc(p.name)} 수정 요청`):isNew?(pa?`${esc(pa.name)}의 자손 추가`:'새 인물 추가'):'인물 수정'}</h3><button class="fbtn" onclick="${isNew&&pa?`openPerson('${pa.id}')`:(isNew?'closeModal()':`openPerson('${id}')`)}">✕</button></div>
     <form id="ef" class="grid grid-cols-2 gap-3" onsubmit="submitEdit(event,${isNew?'null':`'${id}'`})">
       <div><span class="lbl">세수 *</span><input name="generation" type="number" min="1" class="inp" value="${d.generation}" required></div>
       <div><span class="lbl">파명</span><input name="branch" class="inp" value="${esc(d.branch)}" placeholder="예: 문정공파"></div>
@@ -625,7 +635,8 @@ function openEdit(id,parentId){
       <div class="col-span-2"><span class="lbl">부(父)</span><select name="parentId" class="inp"><option value="">(최상위 · 부모 없음)</option>${opts}</select></div>
       <div class="col-span-2"><span class="lbl">행적 · 관직 · 묘소</span><textarea name="memo" rows="3" class="inp">${esc(d.memo)}</textarea></div>
       <label class="col-span-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="isMyDirectLine" ${d.isMyDirectLine?'checked':''}> 나의 직계 조상·자손으로 표시</label>
-      <div class="col-span-2 mfoot"><button class="btn btn-p w-full !py-3 text-base">${isNew?'추가하기':'저장하기'}</button></div>
+      ${reqMode?`<div class="col-span-2"><span class="lbl">관리자께 한마디 (선택)</span><textarea name="reqNote" rows="2" class="inp" placeholder="예: 결혼해서 배우자를 넣었어요"></textarea></div>`:''}
+      <div class="col-span-2 mfoot"><button class="btn btn-p w-full !py-3 text-base">${reqMode?'다 고쳤어요 · 요청 보내기':isNew?'추가하기':'저장하기'}</button></div>
     </form>`);
 }
 function submitEdit(e,id){
@@ -633,6 +644,7 @@ function submitEdit(e,id){
   const f=new FormData(e.target),o=Object.fromEntries(f.entries());
   o.isMyDirectLine=f.has('isMyDirectLine');
   const data=norm({...o,id:id||uid()});
+  if(reqMode){reqMode=false;return makeRequest(id,data,(o.reqNote||'').trim());}
 
   if(!data.name.trim()){toast('이름을 입력해 주세요');return;}
   if(id){const i=S.people.findIndex(p=>p.id===id);S.people[i]=data;}
@@ -928,6 +940,60 @@ function renderSync(){const el=$('#syncLast');if(!el)return;const sh=shared();el
   $('#syncMode').textContent=isAdmin()?'이 휴대폰: 관리자 (고치면 자동으로 올라감)':'이 휴대폰: 보기 전용 · 고칠 내용은 관리자에게 알려 주세요';
   $('#adminOn').classList.toggle('hidden',!isAdmin());$('#adminOff').classList.toggle('hidden',isAdmin());}
 
+
+/* ================= 친척 수정 요청 (카톡·문자 → 관리자 승인) ================= */
+const RF={name:'이름',hanja:'한자',generation:'세수',branch:'파명',gender:'성별',hangryeol:'항렬자',courtesyName:'자·호',birthYear:'생년월일',birthCal:'생년 음/양',gil:'기일',gilCal:'기일 음/양',spouses:'배우자',grave:'묘소',memo:'행적',photo:'사진',parentId:'부(父)'};
+function fv(k,v){if(k==='photo')return v?'(새 사진)':'(사진 지움)';if(k==='spouses')return (v||[]).join(', ')||'(없음)';if(k==='gender')return v==='F'?'여':'남';if(k==='parentId'){const p=P(v);return p?`${p.generation}세 ${p.name}`:'(없음)';}return String(v||'')||'(비움)';}
+function encReq(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
+function decReq(t){const m=String(t).match(/JOKBO-REQ:([A-Za-z0-9+/=]+)/)||String(t).match(/^([A-Za-z0-9+/=]{20,})$/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))));}catch(e){return null;}}
+function makeRequest(id,data,note){
+  const keys=Object.keys(RF);let chg={};
+  if(id){const cur=P(id);keys.forEach(k=>{const a=JSON.stringify(cur[k]??''),b=JSON.stringify(data[k]??'');if(a!==b)chg[k]=data[k];});}
+  else{keys.forEach(k=>{if(data[k]!==undefined&&data[k]!==''&&!(Array.isArray(data[k])&&!data[k].length))chg[k]=data[k];});}
+  const base=id?P(id):{};
+  if('birthCal' in chg&&(!data.birthYear||((base.birthCal||'')===''&&chg.birthCal==='양')))delete chg.birthCal; // 기본값은 요청에서 뺌
+  if('gilCal' in chg&&(!data.gil||((base.gilCal||'')===''&&chg.gilCal==='음')))delete chg.gilCal;
+  if(!Object.keys(chg).length&&!note){toast('바뀐 내용이 없어요');return;}
+  const from=(P(S.meId)||{}).name||'친척';
+  const r={v:1,kind:id?'edit':'add',id:id||data.id,from,at:new Date().toISOString(),note,chg};
+  const target=id?P(id).name:(data.name+' (새로 추가)');
+  const lines=Object.entries(chg).map(([k,v])=>`· ${RF[k]}: ${fv(k,v)}`);
+  const head=`[청주한씨 족보 수정 요청]\n보낸 분: ${from}\n대상: ${target}\n${lines.join('\n')}${note?`\n한마디: ${note}`:''}\n\n▼ 관리자님: 아래 글 전체를 복사해 족보 앱 → 데이터 관리 → 「친척 요청 적용」에 붙여 넣으세요.\n`;
+  const full=head+'JOKBO-REQ:'+encReq(r);
+  const noPhoto=chg.photo?{...r,chg:{...chg}}:null;if(noPhoto)delete noPhoto.chg.photo;
+  const smsText=noPhoto?head.replace('· 사진: (새 사진)\n','')+'(사진은 카톡으로 따로 보내 주세요)\n'+'JOKBO-REQ:'+encReq(noPhoto):full;
+  window._req={full,smsText};
+  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">요청을 보내 주세요</h3><button class="fbtn" onclick="closeModal()">✕</button></div>
+    <div class="rounded-xl bg-paper border border-line p-3 text-[.92rem] leading-6 whitespace-pre-line">${esc(head.split('\n\n')[0])}</div>
+    <p class="text-sm text-muk mt-2">아래 버튼을 눌러 족보 관리자(대표님)께 보내 주세요. 관리자가 승인하면 모두의 족보에 반영됩니다.</p>
+    <div class="grid gap-2 mt-3">
+      <button class="btn btn-p !py-3 text-base" onclick="sendReq('share')">💬 카카오톡으로 보내기</button>
+      <button class="btn btn-p !py-3 text-base" onclick="sendReq('sms')">✉️ 문자로 보내기</button>
+      <button class="btn btn-s !py-2.5" onclick="sendReq('copy')">📋 내용 복사하기</button>
+    </div>${chg.photo?'<p class="text-xs text-muk mt-2">사진이 들어 있어 문자로는 사진이 빠집니다. 사진까지 보내려면 카카오톡을 써 주세요.</p>':''}`);
+}
+async function sendReq(how){const q=window._req;if(!q)return;
+  if(how==='share'){if(navigator.share){try{await navigator.share({text:q.full});toast('보냈어요. 관리자가 승인하면 반영돼요');}catch(e){}}else{await copyText(q.full);toast('복사했어요. 카카오톡 대화방에 붙여 넣어 보내 주세요');}return;}
+  if(how==='sms'){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);location.href=(ios?'sms:&body=':'sms:?body=')+encodeURIComponent(q.smsText);return;}
+  await copyText(q.full);toast('복사했어요. 카톡·문자에 붙여 넣어 보내 주세요');}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e2){}ta.remove();return true;}}
+async function pasteReq(){try{$('#reqIn').value=await navigator.clipboard.readText();checkReq();}catch(e){toast('직접 길게 눌러 붙여 넣어 주세요');}}
+function checkReq(){const r=decReq($('#reqIn').value);if(!r||!r.chg){toast('요청 글을 찾지 못했어요. 받은 글 전체를 붙여 넣어 주세요');return;}showReqApprove(r);}
+function showReqApprove(r){window._pending=r;const cur=r.kind==='edit'?P(r.id):null;
+  if(r.kind==='edit'&&!cur){toast('요청한 분을 족보에서 찾을 수 없어요');return;}
+  const rows=Object.entries(r.chg).map(([k,v])=>`<div class="py-2 border-b border-line last:border-0"><div class="text-xs text-muk">${RF[k]||k}</div>${k==='photo'&&v?`<img src="${v}" class="w-16 h-16 rounded-full object-cover mt-1">`:`<div>${cur?`<span class="text-muk line-through mr-1">${esc(fv(k,cur[k]))}</span>→ `:''}<b>${esc(fv(k,v))}</b></div>`}</div>`).join('');
+  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">친척 수정 요청</h3><button class="fbtn" onclick="closeModal()">✕</button></div>
+    <p class="text-sm"><b>${esc(r.from)}</b>님이 ${fmtDT(r.at)}에 보낸 요청 · 대상: <b>${esc(cur?cur.name:(r.chg.name||'새 인물'))}</b>${r.kind==='add'?' (새로 추가)':''}</p>
+    ${r.note?`<p class="mt-2 rounded-lg bg-paper border border-line px-3 py-2 text-sm">💬 ${esc(r.note)}</p>`:''}
+    <div class="card px-4 py-1 mt-3">${rows||'<p class="py-2 text-sm text-muk">바꿀 내용 없음 (한마디만 있음)</p>'}</div>
+    <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn btn-s !py-3" onclick="closeModal()">보류</button><button class="btn btn-p !py-3" onclick="applyReq()">승인 · 반영</button></div>`);}
+function applyReq(){const r=window._pending;if(!r)return;if(!canEdit())return needAdmin();
+  if(r.kind==='edit'){const p=P(r.id);if(!p)return toast('대상을 찾을 수 없어요');Object.assign(p,norm({...p,...r.chg}));}
+  else{const d=norm({...r.chg,id:P(r.id)?uid():r.id});if(!P(d.parentId))return toast('부모를 족보에서 찾을 수 없어요');S.people.push(d);collapsed.delete(d.parentId);}
+  recomputeDirect();save();closeModal();renderAll();const el=$('#reqIn');if(el)el.value='';
+  toast(isAdmin()?'반영했어요. 공용 족보에 자동으로 올라가요':'반영했어요');window._pending=null;}
+function openReqFromHash(){if(!location.hash.startsWith('#req='))return;const r=decReq(decodeURIComponent(location.hash.slice(5)));history.replaceState(null,'',location.pathname);if(r&&canEdit())showReqApprove(r);}
+
 /* ================= PWA: 설치 · 오프라인 ================= */
 let deferredInstall=null;
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
@@ -952,6 +1018,7 @@ scrollToMe(false);
 if(firstRun&&!pref.picked)setTimeout(()=>pickMeModal(true),500); // 처음 한 번만
 setupPWA();
 updBk();
+openReqFromHash();
 pullShared();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullShared();});
 </script>
