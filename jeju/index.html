@@ -85,7 +85,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 16px 6px;color:var(
 main{padding:0 16px calc(28px + var(--safe-b))}
 
 /* ===== 캐릭터 + 기온 (한 줄, 컴팩트) ===== */
-.hero2{display:flex;align-items:flex-end;gap:10px;padding:2px 2px 0}
+.hero2{display:flex;align-items:flex-end;gap:24px;padding:2px 2px 0}
 .cat{width:min(31vw,132px);flex:none;aspect-ratio:396/520;position:relative}
 .cat .body{position:absolute;inset:0;transform-origin:50% 95%;animation:bob 3.6s ease-in-out infinite}
 .cat img{width:100%;height:100%;object-fit:contain;display:block;
@@ -243,6 +243,8 @@ body.booting .top,body.booting main{visibility:hidden}
 .v3d.ready .ld{display:none}
 .v3d .src{position:absolute;left:0;right:0;bottom:calc(4px + env(safe-area-inset-bottom));text-align:center;font-size:10.5px;color:#2b3b3a;pointer-events:none}
 .v3d .src span{background:rgba(255,255,255,.8);padding:2px 8px;border-radius:6px}
+.totop{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:1200;width:48px;height:48px;border:0;border-radius:50%;background:rgba(15,76,129,.9);color:#fff;font-size:22px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
 </style>
 </head>
 <body class="booting sky-clear">
@@ -310,7 +312,7 @@ body.booting .top,body.booting main{visibility:hidden}
 
 <div class="v3d" id="v3d"><iframe id="v3dFrame" title="3D"></iframe><div class="ld" id="v3dLd"></div><button class="back" id="v3dBack" type="button"></button><div class="src"><span>© 브이월드(국토교통부)</span></div></div>
 
-<script src="/v.js" data-v="v16" defer></script>
+<script src="/v.js" data-v="v17" defer></script>
 <script>
 "use strict";
 
@@ -1056,6 +1058,14 @@ function init(){
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&state.at&&Date.now()-state.at>10*60*1000) fetchWeather(); });
 }
 document.addEventListener("DOMContentLoaded",init);
+</script>
+<button class="totop" id="toTop" aria-label="맨 위로">↑</button>
+<script>
+(function(){ var b=document.getElementById("toTop"); if(!b) return;
+  function chk(){ b.classList.toggle("show", (window.scrollY||document.documentElement.scrollTop) > 500); }
+  window.addEventListener("scroll", chk, {passive:true}); chk();
+  b.addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
+})();
 </script>
 </body>
 </html>
