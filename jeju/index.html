@@ -323,7 +323,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 </main>
 
 
-<script src="/v.js" data-v="v26" defer></script>
+<script src="/v.js" data-v="v27" defer></script>
 <script>
 "use strict";
 
@@ -919,12 +919,14 @@ function drawRain(cv, fi){
   });
 }
 var WLAYER={ sat:{o:"satellite",p:"satellite"}, radar:{o:"radar",p:"radar"}, wind:{o:"wind",p:"ecmwf"} };
-var WVIEW={ lat:33.36, lon:126.55, z:9 };   /* 제주도 전체가 가운데 꽉 차게 고정 */
+/* 권역마다 그 지역을 확대해서 고정 (한라산은 산 부근만) */
+var WVIEWS={ north:{lat:33.47,lon:126.52,z:10}, east:{lat:33.43,lon:126.84,z:10}, south:{lat:33.29,lon:126.55,z:10},
+             west:{lat:33.35,lon:126.29,z:10}, halla:{lat:33.37,lon:126.53,z:11} };
 function renderRainBox(box){
   /* Windy 지도(무료 퍼가기): 실제 위성 구름 · 실제 비 레이더 · 바람 흐름 — 탭을 눌렀을 때만 불러와요 */
-  var t=T(), r=REGIONS.filter(function(x){return x.id===state.sel;})[0], ly=state.wl||"radar", L=WLAYER[ly];
+  var t=T(), ly=state.wl||"radar", L=WLAYER[ly], WV=WVIEWS[state.sel]||WVIEWS.north;
   var src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=m%2Fs"+
-    "&zoom="+WVIEW.z+"&overlay="+L.o+"&product="+L.p+"&level=surface&lat="+WVIEW.lat+"&lon="+WVIEW.lon;
+    "&zoom="+WV.z+"&overlay="+L.o+"&product="+L.p+"&level=surface&lat="+WV.lat+"&lon="+WV.lon;
   box.classList.add("tall");
   box.innerHTML='<div class="wsw">'+[["sat",t.wSat],["radar",t.wRadar],["wind",t.wWind]].map(function(x){
       return '<button type="button" data-w="'+x[0]+'" class="'+(x[0]===ly?"on":"")+'">'+esc(x[1])+'</button>'; }).join("")+'</div>'+
