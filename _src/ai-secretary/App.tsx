@@ -5999,7 +5999,7 @@ function useKyeol({ today, placeNews, ek, dayRep, status, hubPin, toast }: { tod
   if (ek?.place && recent(ek.date)) items.push({ id: `ek-${ek.date}`, kind: 'place', tag: '플레이스 · 이케이클린', title: ek.place.title, place: 'ek', body: ek.place.body, photos: [] });
   const ps = status?.date === today ? status.items?.photobox : undefined;
   if (ps && ps.done === false) items.push({ id: `photo-${today}`, kind: 'photo', tag: '긴급 · 데스크톱 앱에서', title: '사진함 폴더 재승인 — 다 하셨으면 [승인]', info: [{ k: '할 일', v: 'PC의 Claude 데스크톱 앱에서 사진함 폴더 접근을 다시 허락해 주세요. 끝나면 여기서 [승인]만 누르시면 돼요.' }, { k: '상태', v: String((ps as { note?: string }).note || '') }].filter((r) => r.v) });
-  carryAsk.forEach((c) => items.push({ id: `carry-${c.key}`, kind: 'carry', tag: '밀린 일 정리' + (c.since ? ' · ' + (daysBetween(c.since, today) + 1) + '일째' : '') + ' · 계속 유지 / 즉시 삭제', title: c.title, info: c.info }));
+  carryAsk.forEach((c) => items.push({ id: `carry-${c.key}`, kind: 'carry', tag: '밀린 일 정리' + (c.since ? ' · ' + (daysBetween(c.since, today) + 1) + '일째' : '') + ' · 진행 / 그만', title: c.title, info: c.info }));
   drawer.forEach((d) => items.push({ id: `blog-${d.id}`, kind: 'blog', tag: '블로그 발행 · 서랍 글', title: d.title, link: './post.html?id=' + encodeURIComponent(d.id) }));
   if (dayRep?.date === today) (dayRep.approvals || []).forEach((x, i) => items.push({ id: `day-${today}-${i + 1}`, kind: 'day', tag: '저녁 보고 승인 요청', title: String(x).replace(/^\s*\d+[.)]\s*/, ''), info: [{ k: '요청 전문', v: String(x) }, { k: '오늘 저녁 보고 요약', v: dayRep.headline || '' }, { k: '오늘 끝난 일', v: dayRep.done || [] }, { k: '내일 준비', v: dayRep.tomorrow || [] }].filter((r) => (Array.isArray(r.v) ? r.v.length : r.v)) }));
   meets.filter((m) => m.date && recent(m.date)).forEach((m) => (m.approvals || []).forEach((a, k) => items.push({ id: `meet-${m.id || m.date}-${k + 1}`, kind: 'meet', tag: '회의 결론 확인 · ' + (m.title || '').slice(0, 18), title: String(a), info: [{ k: '회의', v: (m.title || '') + (m.date ? ' (' + m.date.slice(5).replace('-', '/') + ')' : '') }, { k: '요청', v: m.request || '' }, { k: '논의', v: m.discussion || [] }, { k: '결론', v: m.conclusion || '' }, { k: '할 일', v: (m.actions || []).map((q) => (q.who ? q.who + ': ' : '') + q.what + (q.when ? ' (' + q.when + ')' : '')) }].filter((r) => (Array.isArray(r.v) ? r.v.length : r.v)) })));
@@ -6019,7 +6019,7 @@ function useKyeol({ today, placeNews, ek, dayRep, status, hubPin, toast }: { tod
       if (it.kind === 'place' && d === 'ok') { const j = await post(`${HUB_BASE}/placeok`, { approve: { id: it.id, place: it.place, title: it.title, body: it.body, photos: it.photos || [] } }); setPok(j.items || []); }
       else if (it.kind === 'place' && d === 'undo' && state(it) === 'ok') { const j = await post(`${HUB_BASE}/placeok`, { cancel: it.id }); setPok(j.items || []); }
       if (!(it.kind === 'place' && d === 'ok')) { const j = await post(`${HUB_BASE}/decide`, d === 'undo' ? { id: it.id, undo: true } : { id: it.id, kind: it.kind, title: it.title, decision: d }); setDec(j.items || []); }
-      toast(d === 'ok' ? '승인했어요.' : d === 'hold' ? '보류했어요.' : '되돌렸어요.');
+      toast(it.kind === 'carry' && d !== 'undo' ? (d === 'ok' ? '진행으로 정했어요. 다음 근무가 맨 먼저 처리해요.' : '그만하기로 했어요. 목록에서 지울게요.') : d === 'ok' ? '승인했어요.' : d === 'hold' ? '보류했어요.' : '되돌렸어요.');
     } catch (e) { toast('보내지 못했어요: ' + String((e as Error).message || e)); } finally { setBusy(''); }
   };
   return { items, state, pending, decide, busy, reload: load };
@@ -6055,7 +6055,7 @@ function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
   const [showDone, setShowDone] = useState(false);
   const todo = kj.items.filter((it) => !kj.state(it));
   const done = kj.items.filter((it) => kj.state(it));
-  const lab = (s: string, k?: string) => (k === 'carry' ? (s === 'ok' ? '계속 유지' : '즉시 삭제') : s === 'ok' ? '✅ 승인함' : s === 'posted' ? '✓ 올라감' : '⏸ 보류함');
+  const lab = (s: string, k?: string) => (k === 'carry' ? (s === 'ok' ? '▶ 진행하기로 함' : '🗑 그만하기로 함') : s === 'ok' ? '✅ 승인함' : s === 'posted' ? '✓ 올라감' : '⏸ 보류함');
   return (
     <div className="kj">
       <div className="kj-head">
@@ -6068,8 +6068,8 @@ function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
           <p className="kj-title">{it.title}</p>
           <KjDetail it={it} />
           <div className="kj-btns">
-            <button disabled={kj.busy === it.id} className="kj-ok" onClick={() => kj.decide(it, 'ok')}>{kj.busy === it.id ? '…' : it.kind === 'carry' ? '계속 유지' : '승인'}</button>
-            <button disabled={kj.busy === it.id} className="kj-hold" onClick={() => kj.decide(it, 'hold')}>{it.kind === 'carry' ? '즉시 삭제' : '보류'}</button>
+            <button disabled={kj.busy === it.id} className="kj-ok" onClick={() => kj.decide(it, 'ok')}>{kj.busy === it.id ? '…' : it.kind === 'carry' ? '▶ 진행' : '승인'}</button>
+            <button disabled={kj.busy === it.id} className="kj-hold" onClick={() => kj.decide(it, 'hold')}>{it.kind === 'carry' ? '🗑 그만' : '보류'}</button>
           </div>
         </div>
       ))}
@@ -6083,7 +6083,7 @@ function ApproveTab({ kj }: { kj: ReturnType<typeof useKyeol> }) {
           {kj.state(it) !== 'posted' && <button className="kj-undo" disabled={kj.busy === it.id} onClick={() => kj.decide(it, 'undo')}>되돌리기</button>}
         </div>
       ))}
-      <p className="kj-foot">승인·보류는 허브에 바로 저장되고, 비서실 PC 근무가 읽어서 처리해요. 플레이스 소식은 다음 날 아침 8시에 어사이드가 올려요.</p>
+      <p className="kj-foot">밀린 일: ▶ 진행 = 비서실이 맨 먼저 다시 처리(대표님 할 일이 있으면 아침 보고 맨 위에), 🗑 그만 = 목록에서 지움, 안 누르면 그대로 남아 있어요. 승인·보류는 허브에 바로 저장되고, 비서실 PC 근무가 읽어서 처리해요. 플레이스 소식은 다음 날 아침 8시에 어사이드가 올려요.</p>
     </div>
   );
 }
