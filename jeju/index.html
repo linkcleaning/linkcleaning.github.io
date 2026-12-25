@@ -125,7 +125,7 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .bubble small{display:block;font-size:12.5px;font-weight:600;color:var(--fg-sub);margin-top:2px}
 
 /* ===== 3. 지표 알약 4개: 바람(강조) | 체감 | 강수 | 습도 ===== */
-.pills{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;margin:10px 0 12px}
+.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 12px}
 .pl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 4px;border-radius:999px;
   background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:var(--fg);text-align:center;line-height:1.15}
 .pl small{font-size:10.5px;font-weight:700;color:var(--fg-sub)}
@@ -133,6 +133,8 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .pl b em{font-style:normal;font-size:10.5px;font-weight:700;opacity:.8;margin-left:1px}
 .pl.wind{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
 .pl.wind.alert{background:#fb923c;border-color:#fdba74;color:#fff}
+.pl.warn{background:rgba(251,146,60,.35);border-color:rgba(253,186,116,.7)}
+.pl.pm.g0{background:rgba(56,189,248,.28)} .pl.pm.g1{background:rgba(74,222,128,.25)} .pl.pm.g2{background:rgba(251,146,60,.45)} .pl.pm.g3{background:rgba(239,68,68,.55)}
 .pl.wind.alert small{color:rgba(255,255,255,.9)}
 .pl.wind.storm{background:#f97316;box-shadow:0 0 0 3px rgba(251,146,60,.35)}
 
@@ -258,6 +260,8 @@ body.booting .top,body.booting main{visibility:hidden}
 .v3d .src span{background:rgba(255,255,255,.8);padding:2px 8px;border-radius:6px}
 .totop{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:1200;width:48px;height:48px;border:0;border-radius:50%;background:rgba(15,76,129,.9);color:#fff;font-size:22px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .totop.show{opacity:1;transform:none;pointer-events:auto}
+img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;display:inline-block;margin:0 .02em}
+.chip .ci img.e3,.hi img.e3,#nIcon img.e3{width:1.25em;height:1.25em}
 </style>
 </head>
 <body class="booting sky-clear">
@@ -327,7 +331,7 @@ body.booting .top,body.booting main{visibility:hidden}
 
 <div class="v3d" id="v3d"><iframe id="v3dFrame" title="3D"></iframe><div class="ld" id="v3dLd"></div><button class="back" id="v3dBack" type="button"></button><div class="src"><span>© 브이월드(국토교통부)</span></div></div>
 
-<script src="/v.js" data-v="v18" defer></script>
+<script src="/v.js" data-v="v19" defer></script>
 <script>
 "use strict";
 
@@ -480,7 +484,7 @@ ko:{
   wx:{clear:"맑음",partly:"구름 조금",cloudy:"흐림",fog:"안개",drizzle:"이슬비",rain:"비",snow:"눈",shower:"소나기",thunder:"뇌우",unknown:"정보 없음"},
   feels:"체감", wind:"바람", hum:"습도",
   st:{g:"🟢 여행 좋음",y:"🟡 강풍 주의",r:"🔴 비·통제 주의",n:"⚪ 확인 중"},
-  mSky:"📷 지금 하늘", mRain:"🌧️ 비구름 지도", mLive:"▶ 라이브", rNow:"지금", rH:function(n){return "+"+n+"시간";}, rLeg:["구름","약한 비","비","강한 비"], rNote:"예보 모델 기준 · 1시간 간격 · 앞으로 6시간", rLoad:"비구름 지도를 불러오는 중…", skyCredit:"Windy 공개 웹캠 · 몇 분마다 새 사진", nowTitle:"나우제주 실시간 CCTV 더 보기", nowSub:"누르면 나우제주 화면이 열려요. 다 보시면 완료(앱) 또는 뒤로(사파리)를 눌러 돌아오세요", camOff:"지금은 영상이 나오지 않아요", camOffSub:"한라산 CCTV는 밤이나 점검 때 꺼질 수 있어요. 아래 공식 페이지에서 확인해 주세요", camOfficial:"제주도 공식 한라산 CCTV", ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
+  uvL:"자외선", pmL:"미세먼지", uvG:["낮음","보통","높음","매우높음","위험"], pmG:["좋음","보통","나쁨","매우나쁨"], mSky:"📷 지금 하늘", mRain:"🌧️ 비구름 지도", mLive:"▶ 라이브", rNow:"지금", rH:function(n){return "+"+n+"시간";}, rLeg:["구름","약한 비","비","강한 비"], rNote:"예보 모델 기준 · 1시간 간격 · 앞으로 6시간", rLoad:"비구름 지도를 불러오는 중…", skyCredit:"Windy 공개 웹캠 · 몇 분마다 새 사진", nowTitle:"나우제주 실시간 CCTV 더 보기", nowSub:"누르면 나우제주 화면이 열려요. 다 보시면 완료(앱) 또는 뒤로(사파리)를 눌러 돌아오세요", camOff:"지금은 영상이 나오지 않아요", camOffSub:"한라산 CCTV는 밤이나 점검 때 꺼질 수 있어요. 아래 공식 페이지에서 확인해 주세요", camOfficial:"제주도 공식 한라산 CCTV", ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
   camEmpty:"아래 나우제주 버튼으로 실시간 화면을 볼 수 있어요", camEmptySub:"앱 안 라이브 영상은 준비 중이에요.", photo:"공개 웹캠 · 몇 분마다 새 화면",
   tGuide:"🧭 지금 이곳 한 줄 가이드", tHours:"🕒 앞으로 6시간", tTraffic:"🚥 교통·통제 바로가기", tSpots:"📍 지금 날씨에 맞는 추천",
   sun:"맑을 때", indoor:"실내", now:"지금", map:"지도 보기",
@@ -530,7 +534,7 @@ en:{
   wx:{clear:"Clear",partly:"Partly cloudy",cloudy:"Cloudy",fog:"Fog",drizzle:"Drizzle",rain:"Rain",snow:"Snow",shower:"Showers",thunder:"Thunderstorm",unknown:"No data"},
   feels:"Feels", wind:"Wind", hum:"Humidity",
   st:{g:"🟢 Good to go",y:"🟡 Windy",r:"🔴 Rain / closures",n:"⚪ Checking"},
-  mSky:"📷 Sky now", mRain:"🌧️ Rain map", mLive:"▶ Live", rNow:"Now", rH:function(n){return "+"+n+"h";}, rLeg:["Cloud","Light rain","Rain","Heavy"], rNote:"Forecast model · hourly · next 6 hours", rLoad:"Loading rain map…", skyCredit:"Windy public webcam · new photo every few min", nowTitle:"More live cams (NowJeju)", nowSub:"Opens the NowJeju page (Korean). Tap Done or Back to return", camOff:"The camera is offline right now", camOffSub:"Hallasan cameras can go off at night or during maintenance. Check the official page below", camOfficial:"Official Hallasan CCTV", ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
+  uvL:"UV", pmL:"Fine dust", uvG:["Low","Moderate","High","Very high","Extreme"], pmG:["Good","Moderate","Bad","Very bad"], mSky:"📷 Sky now", mRain:"🌧️ Rain map", mLive:"▶ Live", rNow:"Now", rH:function(n){return "+"+n+"h";}, rLeg:["Cloud","Light rain","Rain","Heavy"], rNote:"Forecast model · hourly · next 6 hours", rLoad:"Loading rain map…", skyCredit:"Windy public webcam · new photo every few min", nowTitle:"More live cams (NowJeju)", nowSub:"Opens the NowJeju page (Korean). Tap Done or Back to return", camOff:"The camera is offline right now", camOffSub:"Hallasan cameras can go off at night or during maintenance. Check the official page below", camOfficial:"Official Hallasan CCTV", ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
   camEmpty:"Tap a NowJeju button below to watch live", camEmptySub:"In-app live video for this zone is coming soon.", photo:"Public webcam · refreshes every few min",
   tGuide:"🧭 Quick guide for here", tHours:"🕒 Next 6 hours", tTraffic:"🚥 Transport & closures", tSpots:"📍 Picks for this weather",
   sun:"Sunny", indoor:"Indoor", now:"Now", map:"Map",
@@ -580,7 +584,7 @@ ja:{
   wx:{clear:"晴れ",partly:"晴れ時々くもり",cloudy:"くもり",fog:"霧",drizzle:"霧雨",rain:"雨",snow:"雪",shower:"にわか雨",thunder:"雷雨",unknown:"データなし"},
   feels:"体感", wind:"風", hum:"湿度",
   st:{g:"🟢 観光日和",y:"🟡 強風注意",r:"🔴 雨・規制注意",n:"⚪ 確認中"},
-  mSky:"📷 今の空", mRain:"🌧️ 雨雲マップ", mLive:"▶ ライブ", rNow:"今", rH:function(n){return "+"+n+"時間";}, rLeg:["雲","弱い雨","雨","強い雨"], rNote:"予報モデル・1時間ごと・6時間先まで", rLoad:"雨雲マップを読み込み中…", skyCredit:"Windy公開ウェブカメラ・数分ごとに更新", nowTitle:"ナウ済州のライブCCTVをもっと見る", nowSub:"ナウ済州（韓国語）のページが開きます。完了または戻るで戻れます", camOff:"現在、映像が出ていません", camOffSub:"漢拏山のカメラは夜間や点検中に止まることがあります。下の公式ページでご確認ください", camOfficial:"済州道 公式 漢拏山CCTV", ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
+  uvL:"紫外線", pmL:"PM", uvG:["弱い","中程度","強い","非常に強い","極端"], pmG:["良い","普通","悪い","非常に悪い"], mSky:"📷 今の空", mRain:"🌧️ 雨雲マップ", mLive:"▶ ライブ", rNow:"今", rH:function(n){return "+"+n+"時間";}, rLeg:["雲","弱い雨","雨","強い雨"], rNote:"予報モデル・1時間ごと・6時間先まで", rLoad:"雨雲マップを読み込み中…", skyCredit:"Windy公開ウェブカメラ・数分ごとに更新", nowTitle:"ナウ済州のライブCCTVをもっと見る", nowSub:"ナウ済州（韓国語）のページが開きます。完了または戻るで戻れます", camOff:"現在、映像が出ていません", camOffSub:"漢拏山のカメラは夜間や点検中に止まることがあります。下の公式ページでご確認ください", camOfficial:"済州道 公式 漢拏山CCTV", ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
   camEmpty:"下のナウ済州ボタンでライブ映像が見られます", camEmptySub:"アプリ内のライブ映像は準備中です。", photo:"公開ウェブカメラ・数分ごとに更新",
   tGuide:"🧭 ここのひとことガイド", tHours:"🕒 今後6時間", tTraffic:"🚥 交通・規制", tSpots:"📍 今の天気のおすすめ",
   sun:"晴れの日", indoor:"屋内", now:"今", map:"地図",
@@ -630,7 +634,7 @@ zh:{
   wx:{clear:"晴",partly:"少云",cloudy:"阴",fog:"雾",drizzle:"毛毛雨",rain:"雨",snow:"雪",shower:"阵雨",thunder:"雷雨",unknown:"暂无数据"},
   feels:"体感", wind:"风", hum:"湿度",
   st:{g:"🟢 适合出行",y:"🟡 注意大风",r:"🔴 雨·管制注意",n:"⚪ 确认中"},
-  mSky:"📷 此刻天空", mRain:"🌧️ 雨云地图", mLive:"▶ 直播", rNow:"现在", rH:function(n){return "+"+n+"小时";}, rLeg:["云","小雨","雨","大雨"], rNote:"预报模型·每小时·未来6小时", rLoad:"正在加载雨云地图…", skyCredit:"Windy公开摄像头·每隔几分钟更新", nowTitle:"更多实时监控（NowJeju）", nowSub:"将打开NowJeju页面（韩语），点击完成或返回即可回来", camOff:"当前暂无画面", camOffSub:"汉拿山摄像头在夜间或维护时可能关闭，请查看下方官方页面", camOfficial:"济州道官方汉拿山监控", ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
+  uvL:"紫外线", pmL:"细颗粒物", uvG:["低","中等","高","很高","极高"], pmG:["优","良","差","很差"], mSky:"📷 此刻天空", mRain:"🌧️ 雨云地图", mLive:"▶ 直播", rNow:"现在", rH:function(n){return "+"+n+"小时";}, rLeg:["云","小雨","雨","大雨"], rNote:"预报模型·每小时·未来6小时", rLoad:"正在加载雨云地图…", skyCredit:"Windy公开摄像头·每隔几分钟更新", nowTitle:"更多实时监控（NowJeju）", nowSub:"将打开NowJeju页面（韩语），点击完成或返回即可回来", camOff:"当前暂无画面", camOffSub:"汉拿山摄像头在夜间或维护时可能关闭，请查看下方官方页面", camOfficial:"济州道官方汉拿山监控", ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
   camEmpty:"点击下方NowJeju按钮即可观看直播", camEmptySub:"应用内直播准备中。", photo:"公开摄像头·每隔几分钟更新",
   tGuide:"🧭 本区域一句话指南", tHours:"🕒 未来6小时", tTraffic:"🚥 交通·管制", tSpots:"📍 适合当前天气的推荐",
   sun:"晴天", indoor:"室内", now:"现在", map:"地图",
@@ -741,7 +745,7 @@ function fetchWeather(){
   var url="https://api.open-meteo.com/v1/forecast?latitude="+REGIONS.map(function(r){return r.lat;}).join(",")+
     "&longitude="+REGIONS.map(function(r){return r.lon;}).join(",")+
     "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day"+
-    "&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m,is_day"+
+    "&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m,is_day,uv_index"+
     "&daily=temperature_2m_max,temperature_2m_min&past_days=1&forecast_days=2"+
     "&wind_speed_unit=ms&timezone=Asia%2FSeoul";
   var ctrl=("AbortController" in window)?new AbortController():null;
@@ -763,19 +767,41 @@ function fetchWeather(){
     })
     .then(function(){ render(false); finishBoot(); });
 }
+/* 미세먼지 (Open-Meteo 대기질, 무료·키 없음) — 환경부 등급 기준 */
+var AIR={at:0,busy:false,d:{}};
+function fetchAir(){
+  if(AIR.busy||(AIR.at&&Date.now()-AIR.at<30*60*1000)) return;
+  AIR.busy=true;
+  fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+REGIONS.map(function(r){return r.lat;}).join(",")+
+    "&longitude="+REGIONS.map(function(r){return r.lon;}).join(",")+"&current=pm10,pm2_5&timezone=Asia%2FSeoul")
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ var arr=Array.isArray(j)?j:[j];
+      REGIONS.forEach(function(r,i){ var c=(arr[i]&&arr[i].current)||{}; AIR.d[r.id]={pm10:c.pm10, pm25:c.pm2_5}; });
+      AIR.at=Date.now(); render(false); })
+    .catch(function(){})
+    .then(function(){ AIR.busy=false; });
+}
+function pmGrade(a){                 /* 0 좋음 1 보통 2 나쁨 3 매우나쁨 */
+  if(!a||(a.pm10==null&&a.pm25==null)) return null;
+  var g10=a.pm10==null?0:a.pm10<=30?0:a.pm10<=80?1:a.pm10<=150?2:3;
+  var g25=a.pm25==null?0:a.pm25<=15?0:a.pm25<=35?1:a.pm25<=75?2:3;
+  return Math.max(g10,g25);
+}
+function uvGrade(u){ if(u==null) return null; return u<3?0:u<6?1:u<8?2:u<11?3:4; }   /* 낮음·보통·높음·매우높음·위험 */
 function parseOne(j){
   var c=j.current||{}, h=j.hourly||{}, dl=j.daily||{}, hours=[], yest=null, pop=null;
   if(h.time&&c.time){
     var cur=c.time.slice(0,13), idx=h.time.findIndex(function(t){return t.slice(0,13)===cur;}); if(idx<0) idx=0;
     if(idx>=24&&h.temperature_2m[idx-24]!=null) yest=h.temperature_2m[idx-24];
     if(h.precipitation_probability) pop=h.precipitation_probability[idx];
+    if(h.uv_index) var uv=h.uv_index[idx];
     /* 날씨돌처럼 지금 + 3시간 간격 4칸 */
     [0,3,6,9,12].forEach(function(o){ var k=idx+o; if(k<h.time.length) hours.push({t:h.time[k].slice(11,13), temp:h.temperature_2m[k], code:h.weather_code[k], day:h.is_day?h.is_day[k]:1}); });
   }
   var tmax=null,tmin=null;
   if(dl.time&&c.time){ var di=dl.time.indexOf(c.time.slice(0,10)); if(di>=0){ tmax=dl.temperature_2m_max[di]; tmin=dl.temperature_2m_min[di]; } }
   return {temp:c.temperature_2m, feels:c.apparent_temperature, hum:c.relative_humidity_2m, precip:c.precipitation||0, pop:pop, code:c.weather_code,
-    wind:c.wind_speed_10m, gust:c.wind_gusts_10m, day:c.is_day, hours:hours, yest:yest, tmax:tmax, tmin:tmin};
+    wind:c.wind_speed_10m, gust:c.wind_gusts_10m, day:c.is_day, uv:(typeof uv==="number"?uv:null), hours:hours, yest:yest, tmax:tmax, tmin:tmin};
 }
 
 /* =========================================================
@@ -1053,7 +1079,9 @@ function renderGlass(){
     '<div class="'+wc+'"><small>💨 '+esc(t.wind)+'</small><b>'+fW(d&&d.wind)+'<em>m/s</em></b></div>'+
     '<div class="pl"><small>🌡️ '+esc(t.feels)+'</small><b>'+fT(d&&d.feels)+'°</b></div>'+
     '<div class="pl"><small>☔ '+esc(t.precip)+'</small><b>'+(d&&d.pop!=null?d.pop:"--")+'<em>%</em></b></div>'+
-    '<div class="pl"><small>💧 '+esc(t.hum)+'</small><b>'+(d&&d.hum!=null?Math.round(d.hum):"--")+'<em>%</em></b></div>';
+    '<div class="pl"><small>💧 '+esc(t.hum)+'</small><b>'+(d&&d.hum!=null?Math.round(d.hum):"--")+'<em>%</em></b></div>'+
+    (function(){ var ug=uvGrade(d&&d.uv), u=d&&d.uv; return '<div class="pl'+(ug>=2?" warn":"")+'"><small>🕶️ '+esc(t.uvL)+'</small><b>'+(u!=null?Math.round(u):"--")+'<em>'+(ug!=null?esc(t.uvG[ug]):"")+'</em></b></div>'; })()+
+    (function(){ var a=AIR.d[state.sel], g=pmGrade(a), v=a&&a.pm10!=null?Math.round(a.pm10):null; return '<div class="pl pm'+(g!=null?" g"+g:"")+'"><small>😷 '+esc(t.pmL)+'</small><b>'+(g!=null?esc(t.pmG[g]):"--")+'<em>'+(v!=null?v+"㎍":"")+'</em></b></div>'; })();
 }
 
 var HLS_JS="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js", hlsInst=null;
@@ -1169,7 +1197,7 @@ function renderFoot(){
   var t=T(), s="";
   if(state.at){ var dt=new Date(state.at); s=t.updated+" "+String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0")+(state.fromCache?" "+t.cached:"")+" · "; }
   $("foot").innerHTML=esc(s)+'Weather <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="'+LINKS.kma+'" target="_blank" rel="noopener">KMA</a><button id="refreshBtn">↻ '+esc(t.refresh)+'</button>';
-  $("refreshBtn").onclick=function(){ fetchWeather(); fetchLive(); };
+  $("refreshBtn").onclick=function(){ fetchWeather(); fetchLive(); AIR.at=0; fetchAir(); };
 }
 
 function select(id){
@@ -1197,12 +1225,40 @@ function init(){
   window.addEventListener("scroll",function(){ $("top").classList.toggle("scrolled", window.scrollY>40); },{passive:true});
   render(true);
   fetchWeather();
-  fetchLive(); fetchRain();
+  fetchLive(); fetchRain(); fetchAir();
   setTimeout(finishBoot,12000);
-  setInterval(function(){ if(!document.hidden){ fetchWeather(); fetchLive(); } },10*60*1000);
+  setInterval(function(){ if(!document.hidden){ fetchWeather(); fetchLive(); fetchAir(); } },10*60*1000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&state.at&&Date.now()-state.at>10*60*1000) fetchWeather(); });
 }
 document.addEventListener("DOMContentLoaded",init);
+</script>
+<script>
+/* 이모티콘을 예쁜 3D 그림으로 바꾸기 (Microsoft Fluent Emoji 3D, MIT 라이선스 · ./e3/ 폴더) */
+(function(){
+  var MAP={"🕒": "e00.webp", "🏔️": "e01.webp", "🌧️": "e02.webp", "🌤️": "e03.webp", "🟢": "e04.webp", "🟡": "e05.webp", "🔴": "e06.webp", "⚪": "e07.webp", "📷": "e08.webp", "🧭": "e09.webp", "🚥": "e10.webp", "📍": "e11.webp", "🗺️": "e12.webp", "📡": "e13.webp", "🚦": "e14.webp", "🥾": "e15.webp", "🚌": "e16.webp", "💧": "e17.webp", "❔": "e18.webp", "☁️": "e19.webp", "🌦️": "e20.webp", "🌨️": "e21.webp", "💨": "e22.webp", "☔": "e23.webp", "🌡️": "e24.webp", "✈️": "e25.webp", "⛴️": "e26.webp", "🪨": "e27.webp", "🐴": "e28.webp", "🚗": "e29.webp", "🏛️": "e30.webp", "🕹️": "e31.webp", "🛍️": "e32.webp", "🌋": "e33.webp", "🏖️": "e34.webp", "☕": "e35.webp", "🎨": "e36.webp", "🐠": "e37.webp", "🤿": "e38.webp", "🛶": "e39.webp", "🌊": "e40.webp", "🖼️": "e41.webp", "🍊": "e42.webp", "🌺": "e43.webp", "🏝️": "e44.webp", "🌀": "e45.webp", "🍵": "e46.webp", "🚀": "e47.webp", "🏯": "e48.webp", "🌿": "e49.webp", "🗿": "e50.webp", "🏺": "e51.webp", "🌳": "e52.webp", "🌙": "e53.webp", "☀️": "e54.webp", "🌫️": "e55.webp", "⛈️": "e56.webp", "❄": "e57.webp", "🌪️": "e58.webp", "🍃": "e59.webp", "😌": "e60.webp", "❄️": "e61.webp", "🧤": "e62.webp", "🧶": "e63.webp", "🧥": "e64.webp", "👕": "e65.webp", "🧴": "e66.webp", "⛰️": "e67.webp", "📹": "e68.webp", "🛰️": "e69.webp", "🧊": "e70.webp", "🚏": "e71.webp", "😷": "e72.webp", "🕶️": "e73.webp", "🏔": "e01.webp", "🌧": "e02.webp", "🌤": "e03.webp", "🗺": "e12.webp", "☁": "e19.webp", "🌦": "e20.webp", "🌨": "e21.webp", "🌡": "e24.webp", "✈": "e25.webp", "⛴": "e26.webp", "🏛": "e30.webp", "🕹": "e31.webp", "🛍": "e32.webp", "🏖": "e34.webp", "🖼": "e41.webp", "🏝": "e44.webp", "☀": "e54.webp", "🌫": "e55.webp", "⛈": "e56.webp", "🌪": "e58.webp", "⛰": "e67.webp", "🛰": "e69.webp", "🕶": "e73.webp"};
+  var keys=Object.keys(MAP).sort(function(a,b){return b.length-a.length;});
+  var re=new RegExp("("+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).join("|")+")","g");
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,TITLE:1,CANVAS:1,SVG:1,svg:1};
+  function swap(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      var p=n.parentNode; if(!p||SKIP[p.nodeName]||(p.closest&&p.closest("[data-noe3]"))) return NodeFilter.FILTER_REJECT;
+      re.lastIndex=0; return re.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP; }});
+    var list=[],n; while((n=w.nextNode())) list.push(n);
+    list.forEach(function(t){
+      var frag=document.createDocumentFragment(), s=t.nodeValue, last=0, m; re.lastIndex=0;
+      while((m=re.exec(s))){ if(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));
+        var im=document.createElement("img"); im.className="e3"; im.alt=m[0]; im.draggable=false; im.decoding="async"; im.src="./e3/"+MAP[m[0]];
+        im.onerror=function(){ this.replaceWith(document.createTextNode(this.alt)); };
+        frag.appendChild(im); last=re.lastIndex; }
+      if(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+      t.parentNode.replaceChild(frag,t);
+    });
+  }
+  var busy=false;
+  new MutationObserver(function(){ if(busy) return; busy=true; requestAnimationFrame(function(){ swap(document.body); busy=false; }); })
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+  swap(document.body);
+})();
 </script>
 <button class="totop" id="toTop" aria-label="맨 위로">↑</button>
 <script>
