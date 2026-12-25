@@ -163,6 +163,19 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .camtabs::-webkit-scrollbar{display:none}
 .camtabs button{flex:none;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;background:#f1f5f9;color:var(--sub)}
 .camtabs button.on{background:var(--ink);color:#fff}
+.mtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:10px 14px 4px}
+.mtabs button{font:inherit;font-size:12.5px;font-weight:900;padding:8px 4px;border-radius:12px;background:#eef4fa;color:var(--sub);border:1px solid #dbe7f3;white-space:nowrap}
+.mtabs button.on{background:#0f4c81;color:#fff;border-color:#0f4c81}
+.player canvas.rain{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(0deg,rgba(3,12,28,.78),rgba(3,12,28,0));color:#fff;font-size:11px;font-weight:800}
+.rbar button{border:0;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:12px;flex:none}
+.rbar input{flex:1;accent-color:#f59e0b}
+.rbar .rt{min-width:52px;text-align:right}
+.rleg{position:absolute;top:8px;right:8px;z-index:2;display:flex;gap:6px;font-size:10px;font-weight:800;color:#fff;background:rgba(3,12,28,.55);padding:4px 7px;border-radius:8px}
+.rleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.rnote{font-size:10.5px;color:var(--sub);padding:2px 16px 0;text-align:right}
+.skycr{position:absolute;right:8px;bottom:6px;z-index:2;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
+.skycr a{color:#fff;text-decoration:underline}
 .minis{display:flex;justify-content:flex-end;gap:6px;padding:8px 12px 10px}
 .minis a{font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;background:#f1f5f9;color:var(--sub);white-space:nowrap}
 .minis a.yt{color:#dc2626}
@@ -290,7 +303,9 @@ body.booting .top,body.booting main{visibility:hidden}
   <section class="card">
     <div class="ch" id="tCctv"></div>
     <div id="camTabs"></div>
+    <div id="mTabs"></div>
     <div class="player" id="player"></div>
+    <div class="rnote" id="rNote"></div>
     <div class="minis" id="camLinks"></div>
     <div class="nowc" id="nowCams"></div>
   </section>
@@ -312,7 +327,7 @@ body.booting .top,body.booting main{visibility:hidden}
 
 <div class="v3d" id="v3d"><iframe id="v3dFrame" title="3D"></iframe><div class="ld" id="v3dLd"></div><button class="back" id="v3dBack" type="button"></button><div class="src"><span>© 브이월드(국토교통부)</span></div></div>
 
-<script src="/v.js" data-v="v17" defer></script>
+<script src="/v.js" data-v="v18" defer></script>
 <script>
 "use strict";
 
@@ -465,7 +480,7 @@ ko:{
   wx:{clear:"맑음",partly:"구름 조금",cloudy:"흐림",fog:"안개",drizzle:"이슬비",rain:"비",snow:"눈",shower:"소나기",thunder:"뇌우",unknown:"정보 없음"},
   feels:"체감", wind:"바람", hum:"습도",
   st:{g:"🟢 여행 좋음",y:"🟡 강풍 주의",r:"🔴 비·통제 주의",n:"⚪ 확인 중"},
-  nowTitle:"나우제주 실시간 CCTV 더 보기", nowSub:"누르면 나우제주 화면이 열려요. 다 보시면 완료(앱) 또는 뒤로(사파리)를 눌러 돌아오세요", camOff:"지금은 영상이 나오지 않아요", camOffSub:"한라산 CCTV는 밤이나 점검 때 꺼질 수 있어요. 아래 공식 페이지에서 확인해 주세요", camOfficial:"제주도 공식 한라산 CCTV", ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
+  mSky:"📷 지금 하늘", mRain:"🌧️ 비구름 지도", mLive:"▶ 라이브", rNow:"지금", rH:function(n){return "+"+n+"시간";}, rLeg:["구름","약한 비","비","강한 비"], rNote:"예보 모델 기준 · 1시간 간격 · 앞으로 6시간", rLoad:"비구름 지도를 불러오는 중…", skyCredit:"Windy 공개 웹캠 · 몇 분마다 새 사진", nowTitle:"나우제주 실시간 CCTV 더 보기", nowSub:"누르면 나우제주 화면이 열려요. 다 보시면 완료(앱) 또는 뒤로(사파리)를 눌러 돌아오세요", camOff:"지금은 영상이 나오지 않아요", camOffSub:"한라산 CCTV는 밤이나 점검 때 꺼질 수 있어요. 아래 공식 페이지에서 확인해 주세요", camOfficial:"제주도 공식 한라산 CCTV", ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
   camEmpty:"아래 나우제주 버튼으로 실시간 화면을 볼 수 있어요", camEmptySub:"앱 안 라이브 영상은 준비 중이에요.", photo:"공개 웹캠 · 몇 분마다 새 화면",
   tGuide:"🧭 지금 이곳 한 줄 가이드", tHours:"🕒 앞으로 6시간", tTraffic:"🚥 교통·통제 바로가기", tSpots:"📍 지금 날씨에 맞는 추천",
   sun:"맑을 때", indoor:"실내", now:"지금", map:"지도 보기",
@@ -515,7 +530,7 @@ en:{
   wx:{clear:"Clear",partly:"Partly cloudy",cloudy:"Cloudy",fog:"Fog",drizzle:"Drizzle",rain:"Rain",snow:"Snow",shower:"Showers",thunder:"Thunderstorm",unknown:"No data"},
   feels:"Feels", wind:"Wind", hum:"Humidity",
   st:{g:"🟢 Good to go",y:"🟡 Windy",r:"🔴 Rain / closures",n:"⚪ Checking"},
-  nowTitle:"More live cams (NowJeju)", nowSub:"Opens the NowJeju page (Korean). Tap Done or Back to return", camOff:"The camera is offline right now", camOffSub:"Hallasan cameras can go off at night or during maintenance. Check the official page below", camOfficial:"Official Hallasan CCTV", ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
+  mSky:"📷 Sky now", mRain:"🌧️ Rain map", mLive:"▶ Live", rNow:"Now", rH:function(n){return "+"+n+"h";}, rLeg:["Cloud","Light rain","Rain","Heavy"], rNote:"Forecast model · hourly · next 6 hours", rLoad:"Loading rain map…", skyCredit:"Windy public webcam · new photo every few min", nowTitle:"More live cams (NowJeju)", nowSub:"Opens the NowJeju page (Korean). Tap Done or Back to return", camOff:"The camera is offline right now", camOffSub:"Hallasan cameras can go off at night or during maintenance. Check the official page below", camOfficial:"Official Hallasan CCTV", ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
   camEmpty:"Tap a NowJeju button below to watch live", camEmptySub:"In-app live video for this zone is coming soon.", photo:"Public webcam · refreshes every few min",
   tGuide:"🧭 Quick guide for here", tHours:"🕒 Next 6 hours", tTraffic:"🚥 Transport & closures", tSpots:"📍 Picks for this weather",
   sun:"Sunny", indoor:"Indoor", now:"Now", map:"Map",
@@ -565,7 +580,7 @@ ja:{
   wx:{clear:"晴れ",partly:"晴れ時々くもり",cloudy:"くもり",fog:"霧",drizzle:"霧雨",rain:"雨",snow:"雪",shower:"にわか雨",thunder:"雷雨",unknown:"データなし"},
   feels:"体感", wind:"風", hum:"湿度",
   st:{g:"🟢 観光日和",y:"🟡 強風注意",r:"🔴 雨・規制注意",n:"⚪ 確認中"},
-  nowTitle:"ナウ済州のライブCCTVをもっと見る", nowSub:"ナウ済州（韓国語）のページが開きます。完了または戻るで戻れます", camOff:"現在、映像が出ていません", camOffSub:"漢拏山のカメラは夜間や点検中に止まることがあります。下の公式ページでご確認ください", camOfficial:"済州道 公式 漢拏山CCTV", ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
+  mSky:"📷 今の空", mRain:"🌧️ 雨雲マップ", mLive:"▶ ライブ", rNow:"今", rH:function(n){return "+"+n+"時間";}, rLeg:["雲","弱い雨","雨","強い雨"], rNote:"予報モデル・1時間ごと・6時間先まで", rLoad:"雨雲マップを読み込み中…", skyCredit:"Windy公開ウェブカメラ・数分ごとに更新", nowTitle:"ナウ済州のライブCCTVをもっと見る", nowSub:"ナウ済州（韓国語）のページが開きます。完了または戻るで戻れます", camOff:"現在、映像が出ていません", camOffSub:"漢拏山のカメラは夜間や点検中に止まることがあります。下の公式ページでご確認ください", camOfficial:"済州道 公式 漢拏山CCTV", ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
   camEmpty:"下のナウ済州ボタンでライブ映像が見られます", camEmptySub:"アプリ内のライブ映像は準備中です。", photo:"公開ウェブカメラ・数分ごとに更新",
   tGuide:"🧭 ここのひとことガイド", tHours:"🕒 今後6時間", tTraffic:"🚥 交通・規制", tSpots:"📍 今の天気のおすすめ",
   sun:"晴れの日", indoor:"屋内", now:"今", map:"地図",
@@ -615,7 +630,7 @@ zh:{
   wx:{clear:"晴",partly:"少云",cloudy:"阴",fog:"雾",drizzle:"毛毛雨",rain:"雨",snow:"雪",shower:"阵雨",thunder:"雷雨",unknown:"暂无数据"},
   feels:"体感", wind:"风", hum:"湿度",
   st:{g:"🟢 适合出行",y:"🟡 注意大风",r:"🔴 雨·管制注意",n:"⚪ 确认中"},
-  nowTitle:"更多实时监控（NowJeju）", nowSub:"将打开NowJeju页面（韩语），点击完成或返回即可回来", camOff:"当前暂无画面", camOffSub:"汉拿山摄像头在夜间或维护时可能关闭，请查看下方官方页面", camOfficial:"济州道官方汉拿山监控", ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
+  mSky:"📷 此刻天空", mRain:"🌧️ 雨云地图", mLive:"▶ 直播", rNow:"现在", rH:function(n){return "+"+n+"小时";}, rLeg:["云","小雨","雨","大雨"], rNote:"预报模型·每小时·未来6小时", rLoad:"正在加载雨云地图…", skyCredit:"Windy公开摄像头·每隔几分钟更新", nowTitle:"更多实时监控（NowJeju）", nowSub:"将打开NowJeju页面（韩语），点击完成或返回即可回来", camOff:"当前暂无画面", camOffSub:"汉拿山摄像头在夜间或维护时可能关闭，请查看下方官方页面", camOfficial:"济州道官方汉拿山监控", ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
   camEmpty:"点击下方NowJeju按钮即可观看直播", camEmptySub:"应用内直播准备中。", photo:"公开摄像头·每隔几分钟更新",
   tGuide:"🧭 本区域一句话指南", tHours:"🕒 未来6小时", tTraffic:"🚥 交通·管制", tSpots:"📍 适合当前天气的推荐",
   sun:"晴天", indoor:"室内", now:"现在", map:"地图",
@@ -660,17 +675,17 @@ zh:{
 
 /* 날씨돌식 화면에 새로 쓰는 문구 */
 var I18N_V7 = {
-  ko:{ busTo:function(n){ return n+"까지 버스로"; }, busSub:function(a){ return a+" 길찾기가 열리면 🚌 버스 칸을 눌러 주세요"; }, busLive:["근처 정류장 실시간 도착","카카오맵에서 정류장을 누르면 버스별 도착 시간이 나와요"], route:"버스 길찾기", app:"카카오맵", yestTip:function(d){ return d===0?"어제랑 기온이 비슷해요.":"어제보다 "+Math.abs(d)+"° "+(d>0?"따뜻해요.":"쌀쌀해요."); }, lo:"최저", hi:"최고", precip:"강수", tCctv:"📹 실시간 CCTV", hNow:"지금", hUnit:"시", tHours:"🕒 시간대별 예보" },
-  en:{ busTo:function(n){ return "Bus to "+n; }, busSub:function(a){ return "Public transit directions from your location in "+a; }, busLive:["Live bus arrivals at the stop","Opens Kakao Map (Korean) — tap the stop to see minutes until each bus"], route:"Bus route", app:"Google Maps", yestTip:function(d){ return d===0?"About the same as yesterday.":Math.abs(d)+"° "+(d>0?"warmer":"cooler")+" than yesterday."; }, lo:"Low", hi:"High", precip:"Rain", tCctv:"📹 Live CCTV", hNow:"Now", hUnit:"", tHours:"🕒 Hourly forecast" },
-  ja:{ busTo:function(n){ return n+"までバスで"; }, busSub:function(a){ return a+"で現在地から公共交通ルート検索"; }, busLive:["停留所のリアルタイム到着","カカオマップ（韓国語）で停留所を押すとバスごとの到着時間が出ます"], route:"バスで行く", app:"Google マップ", yestTip:function(d){ return d===0?"昨日とほぼ同じ気温です。":"昨日より"+Math.abs(d)+"° "+(d>0?"暖かいです。":"肌寒いです。"); }, lo:"最低", hi:"最高", precip:"降水", tCctv:"📹 ライブCCTV", hNow:"今", hUnit:"時", tHours:"🕒 時間ごとの予報" },
-  zh:{ busTo:function(n){ return "坐公交去"+n; }, busSub:function(a){ return "在"+a+"中从当前位置查询公共交通路线"; }, busLive:["车站实时到站","打开Kakao地图（韩语），点击车站即可看到每路公交到站时间"], route:"公交路线", app:"Google 地图", yestTip:function(d){ return d===0?"气温和昨天差不多。":"比昨天"+(d>0?"暖和":"冷")+Math.abs(d)+"°。"; }, lo:"最低", hi:"最高", precip:"降水", tCctv:"📹 实时监控", hNow:"现在", hUnit:"时", tHours:"🕒 逐时预报" }
+  ko:{ busTo:function(n){ return n+"까지 버스로"; }, busSub:function(a){ return a+" 길찾기가 열리면 🚌 버스 칸을 눌러 주세요"; }, busLive:["근처 정류장 실시간 도착","카카오맵에서 정류장을 누르면 버스별 도착 시간이 나와요"], route:"버스 길찾기", app:"카카오맵", yestTip:function(d){ return d===0?"어제랑 기온이 비슷해요.":"어제보다 "+Math.abs(d)+"° "+(d>0?"따뜻해요.":"쌀쌀해요."); }, lo:"최저", hi:"최고", precip:"강수", tCctv:"🌤️ 지금 제주 하늘", hNow:"지금", hUnit:"시", tHours:"🕒 시간대별 예보" },
+  en:{ busTo:function(n){ return "Bus to "+n; }, busSub:function(a){ return "Public transit directions from your location in "+a; }, busLive:["Live bus arrivals at the stop","Opens Kakao Map (Korean) — tap the stop to see minutes until each bus"], route:"Bus route", app:"Google Maps", yestTip:function(d){ return d===0?"About the same as yesterday.":Math.abs(d)+"° "+(d>0?"warmer":"cooler")+" than yesterday."; }, lo:"Low", hi:"High", precip:"Rain", tCctv:"🌤️ Jeju sky now", hNow:"Now", hUnit:"", tHours:"🕒 Hourly forecast" },
+  ja:{ busTo:function(n){ return n+"までバスで"; }, busSub:function(a){ return a+"で現在地から公共交通ルート検索"; }, busLive:["停留所のリアルタイム到着","カカオマップ（韓国語）で停留所を押すとバスごとの到着時間が出ます"], route:"バスで行く", app:"Google マップ", yestTip:function(d){ return d===0?"昨日とほぼ同じ気温です。":"昨日より"+Math.abs(d)+"° "+(d>0?"暖かいです。":"肌寒いです。"); }, lo:"最低", hi:"最高", precip:"降水", tCctv:"🌤️ 今の済州の空", hNow:"今", hUnit:"時", tHours:"🕒 時間ごとの予報" },
+  zh:{ busTo:function(n){ return "坐公交去"+n; }, busSub:function(a){ return "在"+a+"中从当前位置查询公共交通路线"; }, busLive:["车站实时到站","打开Kakao地图（韩语），点击车站即可看到每路公交到站时间"], route:"公交路线", app:"Google 地图", yestTip:function(d){ return d===0?"气温和昨天差不多。":"比昨天"+(d>0?"暖和":"冷")+Math.abs(d)+"°。"; }, lo:"最低", hi:"最高", precip:"降水", tCctv:"🌤️ 此刻济州天空", hNow:"现在", hUnit:"时", tHours:"🕒 逐时预报" }
 };
 Object.keys(I18N_V7).forEach(function(l){ Object.keys(I18N_V7[l]).forEach(function(k){ I18N[l][k]=I18N_V7[l][k]; }); });
 
 /* =========================================================
    상태 & 유틸
    ========================================================= */
-var state = { lang:"ko", sel:"north", data:{}, at:null, fromCache:false, failed:false, camIdx:{} };
+var state = { lang:"ko", sel:"north", data:{}, at:null, fromCache:false, failed:false, camIdx:{}, media:{} };
 function T(){ return I18N[state.lang]; }
 function $(id){ return document.getElementById(id); }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
@@ -783,10 +798,120 @@ function fetchLive(){
         return {title:w.title||"", img:im.preview||im.thumbnail||"", region:(typeof loc.latitude==="number")?nearestRegion(loc.latitude,loc.longitude):null};
       }).filter(function(c){return c.img&&c.region;});
       LIVE.at=Date.now();
-      if(!camsFor(state.sel).some(function(c){return c.youtubeId;})) renderPlayer();
+      if(curMedia(state.sel)!=="live") renderPlayer();
     })
     .catch(function(){})
     .then(function(){ LIVE.busy=false; });
+}
+
+/* =========================================================
+   🌧️ 비구름 지도 — Open-Meteo 예보 격자(무료, 키 없음)로 제주 위 비·구름을 1시간 단위로 그림
+   ========================================================= */
+var RAIN = { at:0, busy:false, frames:null, lats:null, lons:null, timer:null, k:0 };
+var RB = { lat0:33.10, lat1:33.66 };            /* 지도 위아래 범위 */
+var JEJU_COAST = [[33.30,126.16],[33.35,126.19],[33.39,126.24],[33.43,126.27],[33.46,126.31],[33.49,126.40],[33.515,126.48],[33.52,126.53],[33.535,126.60],[33.545,126.66],[33.56,126.73],[33.555,126.78],[33.535,126.84],[33.52,126.88],[33.49,126.92],[33.46,126.94],[33.43,126.93],[33.39,126.89],[33.33,126.84],[33.30,126.79],[33.28,126.72],[33.27,126.65],[33.245,126.57],[33.24,126.49],[33.235,126.41],[33.23,126.34],[33.21,126.27],[33.20,126.25],[33.23,126.20],[33.27,126.17]];
+function rainGrid(){
+  var lats=[], lons=[], la, lo;
+  for(la=33.14; la<=33.63; la+=0.07) lats.push(+la.toFixed(3));      /* 8줄 */
+  for(lo=126.06; lo<=127.02; lo+=0.08) lons.push(+lo.toFixed(3));    /* 13칸 */
+  return {lats:lats, lons:lons};
+}
+function fetchRain(){
+  if(RAIN.busy || (RAIN.frames && Date.now()-RAIN.at < 25*60*1000)) return;
+  try{ var c=JSON.parse(localStorage.getItem("jlw_rain1")||"null"); if(c && Date.now()-c.at < 25*60*1000){ RAIN.frames=c.frames; RAIN.lats=c.lats; RAIN.lons=c.lons; RAIN.at=c.at; return; } }catch(e){}
+  var g=rainGrid(), qa=[], qo=[];
+  g.lats.forEach(function(a){ g.lons.forEach(function(o){ qa.push(a); qo.push(o); }); });
+  RAIN.busy=true;
+  fetch("https://api.open-meteo.com/v1/forecast?latitude="+qa.join(",")+"&longitude="+qo.join(",")+"&hourly=precipitation,cloud_cover,temperature_2m&forecast_hours=7&timezone=Asia%2FSeoul")
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      var arr=Array.isArray(j)?j:[j], n=arr[0].hourly.time.length, frames=[];
+      for(var h=0;h<n;h++){
+        frames.push({ t:arr[0].hourly.time[h].slice(11,13),
+          p:arr.map(function(x){ return x.hourly.precipitation[h]||0; }),
+          c:arr.map(function(x){ return x.hourly.cloud_cover[h]||0; }),
+          s:arr.map(function(x){ var tt=x.hourly.temperature_2m[h]; return (tt!=null && tt<=1)?1:0; }) });
+      }
+      RAIN.frames=frames; RAIN.lats=g.lats; RAIN.lons=g.lons; RAIN.at=Date.now();
+      try{ localStorage.setItem("jlw_rain1", JSON.stringify({at:RAIN.at, frames:frames, lats:g.lats, lons:g.lons})); }catch(e){}
+      if(curMedia(state.sel)==="rain") renderPlayer();
+    })
+    .catch(function(){})
+    .then(function(){ RAIN.busy=false; });
+}
+var RSTOP=[[0.1,[125,195,255,0]],[0.5,[125,195,255,.5]],[2,[40,125,255,.7]],[6,[35,60,215,.82]],[12,[175,45,220,.88]]];
+function rainColor(mm, snow){            /* 끊김 없이 부드럽게 변하는 색 */
+  if(mm < 0.1) return null;
+  if(snow){ var a0=Math.min(.9,.25+mm*.4); return [240,248,255,a0]; }
+  for(var i=1;i<RSTOP.length;i++){ if(mm<=RSTOP[i][0]){ var A=RSTOP[i-1],B=RSTOP[i],k=(mm-A[0])/(B[0]-A[0]);
+    return [0,1,2,3].map(function(j){ return A[1][j]+(B[1][j]-A[1][j])*k; }); } }
+  return RSTOP[RSTOP.length-1][1];
+}
+function drawRain(cv, fi){
+  var f=RAIN.frames[fi], W=cv.width, H=cv.height, x=cv.getContext("2d");
+  var latSpan=RB.lat1-RB.lat0, lonSpan=latSpan*(W/H)/Math.cos(33.38*Math.PI/180), lon0=126.55-lonSpan/2;
+  function px(lon){ return (lon-lon0)/lonSpan*W; } function py(lat){ return (RB.lat1-lat)/latSpan*H; }
+  /* 바다 */
+  var g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0b3a63"); g.addColorStop(1,"#0a2744"); x.fillStyle=g; x.fillRect(0,0,W,H);
+  /* 섬 */
+  x.beginPath(); JEJU_COAST.forEach(function(p,i){ var X=px(p[1]),Y=py(p[0]); i?x.lineTo(X,Y):x.moveTo(X,Y); }); x.closePath();
+  var gi=x.createRadialGradient(px(126.53),py(33.36),2,px(126.53),py(33.36),W*0.32); gi.addColorStop(0,"#6f8f5a"); gi.addColorStop(1,"#3f6b45");
+  x.fillStyle=gi; x.fill();
+  /* 구름·비: 작은 캔버스에 격자를 보간해 그린 뒤 부드럽게 확대 */
+  var LW=180, LH=Math.round(180*H/W), off=document.createElement("canvas"); off.width=LW; off.height=LH;
+  var ox=off.getContext("2d"), img=ox.createImageData(LW,LH), la=RAIN.lats, lo=RAIN.lons, nl=lo.length;
+  function val(arr,lat,lon){
+    var fi2=(lat-la[0])/(la[1]-la[0]), fj=(lon-lo[0])/(lo[1]-lo[0]);
+    fi2=Math.max(0,Math.min(la.length-1.001,fi2)); fj=Math.max(0,Math.min(nl-1.001,fj));
+    var i0=Math.floor(fi2), j0=Math.floor(fj), di=fi2-i0, dj=fj-j0, k=i0*nl+j0;
+    return arr[k]*(1-di)*(1-dj)+arr[k+1]*(1-di)*dj+arr[k+nl]*di*(1-dj)+arr[k+nl+1]*di*dj;
+  }
+  for(var yy=0;yy<LH;yy++){ for(var xx=0;xx<LW;xx++){
+    var lat=RB.lat1-(yy+.5)/LH*latSpan, lon=lon0+(xx+.5)/LW*lonSpan, o=(yy*LW+xx)*4;
+    var cc=val(f.c,lat,lon)/100, mm=val(f.p,lat,lon), sv=val(f.s,lat,lon), c1=rainColor(mm,false), c2=sv>0?rainColor(mm,true):null,
+        col=c1&&c2?c1.map(function(v,j){ return v+(c2[j]-v)*sv; }):c1;
+    var r=255,gg=255,b=255,a=Math.max(0,cc-.15)*0.62;
+    if(col){ var ca=col[3], tot=ca+a*(1-ca); if(tot>0){ r=(col[0]*ca+255*a*(1-ca))/tot; gg=(col[1]*ca+255*a*(1-ca))/tot; b=(col[2]*ca+255*a*(1-ca))/tot; } a=tot; }
+    img.data[o]=r; img.data[o+1]=gg; img.data[o+2]=b; img.data[o+3]=Math.round(a*255);
+  }}
+  ox.putImageData(img,0,0); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high"; x.drawImage(off,0,0,W,H);
+  /* 해안선 */
+  x.beginPath(); JEJU_COAST.forEach(function(p,i){ var X=px(p[1]),Y=py(p[0]); i?x.lineTo(X,Y):x.moveTo(X,Y); }); x.closePath();
+  x.strokeStyle="rgba(255,255,255,.55)"; x.lineWidth=Math.max(1,W/400); x.stroke();
+  /* 권역 표시 */
+  var dpr=W/(cv.clientWidth||W), t=T();
+  REGIONS.forEach(function(rg){
+    var X=px(rg.lon), Y=py(rg.lat), on=rg.id===state.sel, rr=(on?6:4)*dpr;
+    x.beginPath(); x.arc(X,Y,rr,0,Math.PI*2); x.fillStyle=on?"#f59e0b":"#fff"; x.fill();
+    x.lineWidth=2*dpr; x.strokeStyle="rgba(0,0,0,.35)"; x.stroke();
+    x.font="800 "+Math.round((on?12:10.5)*dpr)+"px -apple-system,'Apple SD Gothic Neo',sans-serif"; x.textAlign="center";
+    var lab=t.regions[rg.id]; x.lineWidth=3*dpr; x.strokeStyle="rgba(3,12,28,.75)"; x.strokeText(lab,X,Y-rr-4*dpr); x.fillStyle="#fff"; x.fillText(lab,X,Y-rr-4*dpr);
+  });
+}
+function renderRainBox(box){
+  var t=T();
+  if(!RAIN.frames){ box.innerHTML='<div class="empty"><span style="font-size:30px">🌧️</span><b>'+esc(t.rLoad)+'</b></div>'; fetchRain(); return; }
+  var n=RAIN.frames.length, lg=t.rLeg;
+  box.innerHTML='<canvas class="rain"></canvas>'+
+    '<div class="rleg"><span><i style="background:rgba(255,255,255,.8)"></i>'+esc(lg[0])+'</span><span><i style="background:#7dc3ff"></i>'+esc(lg[1])+'</span><span><i style="background:#287dff"></i>'+esc(lg[2])+'</span><span><i style="background:#af2ddc"></i>'+esc(lg[3])+'</span></div>'+
+    '<div class="rbar"><button type="button" id="rPlay">⏸</button><input type="range" id="rSl" min="0" max="'+(n-1)+'" value="0"><span class="rt" id="rTm"></span></div>';
+  var cv=box.querySelector("canvas"), dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round((box.clientWidth||360)*dpr); cv.height=Math.round((box.clientHeight||203)*dpr);
+  var sl=$("rSl"), tm=$("rTm"), pb=$("rPlay"), key=box.getAttribute("data-k");
+  function show(i){ RAIN.k=i; sl.value=i; drawRain(cv,i); tm.textContent=(i===0?t.rNow:t.rH(i))+" · "+RAIN.frames[i].t+"시"; }
+  function stop(){ clearInterval(RAIN.timer); RAIN.timer=null; pb.textContent="▶"; }
+  function play(){ stop(); pb.textContent="⏸"; RAIN.timer=setInterval(function(){
+    if(!document.body.contains(cv)) return clearInterval(RAIN.timer);
+    show((RAIN.k+1)%n); }, 1100); }
+  sl.oninput=function(){ stop(); show(+sl.value); };
+  pb.onclick=function(){ RAIN.timer?stop():play(); };
+  clearInterval(RAIN.timer); show(0); play();
+}
+function curMedia(id){
+  var hasSky=LIVE.list.some(function(c){return c.region===id;}), hasLive=camsFor(id).some(function(c){return c.youtubeId;});
+  var m=state.media[id];
+  if(m==="sky"&&hasSky) return "sky"; if(m==="live"&&hasLive) return "live"; if(m==="rain") return "rain";
+  return hasSky ? "sky" : "rain";              /* 기본: 하늘 사진이 있으면 사진, 없으면 비구름 지도 */
 }
 
 /* =========================================================
@@ -947,7 +1072,25 @@ function playHls(v,url,fail){
   if(window.Hls) go(); else { var sc=document.createElement("script"); sc.src=HLS_JS; sc.onload=go; sc.onerror=bad; document.head.appendChild(sc); }
 }
 function renderPlayer(){
-  var t=T(), id=state.sel, cams=camsFor(id), playable=cams.filter(function(c){return c.youtubeId||c.hls;});
+  var t=T(), id=state.sel, box=$("player"), mode=curMedia(id);
+  var hasSky=LIVE.list.some(function(c){return c.region===id;}), hasLive=camsFor(id).some(function(c){return c.youtubeId;});
+  var tabs=[]; if(hasSky) tabs.push(["sky",t.mSky]); tabs.push(["rain",t.mRain]); if(hasLive) tabs.push(["live",t.mLive]);
+  $("mTabs").innerHTML = '<div class="mtabs">'+tabs.map(function(x){ return '<button type="button" data-m="'+x[0]+'" class="'+(x[0]===mode?"on":"")+'">'+esc(x[1])+'</button>'; }).join("")+'</div>';
+  $("mTabs").querySelectorAll("[data-m]").forEach(function(b){ b.onclick=function(){ state.media[id]=b.getAttribute("data-m"); renderPlayer(); }; });
+  if(RAIN.timer && mode!=="rain"){ clearInterval(RAIN.timer); RAIN.timer=null; }
+  box.setAttribute("data-k",id+"|"+state.lang+"|"+mode);
+  $("rNote").textContent = mode==="rain" ? t.rNote : "";
+  if(mode==="rain"){ $("camTabs").innerHTML=""; renderRainBox(box); renderCamExtras(t,id,null); return; }
+  if(mode==="sky"){
+    $("camTabs").innerHTML="";
+    var ph=LIVE.list.filter(function(c){return c.region===id;})[0];
+    box.innerHTML='<span class="live"><i></i>'+esc(t.mSky.replace(/^\S+\s/,""))+' · '+esc(ph.title.split(":").pop().trim())+'</span><img src="'+esc(ph.img)+'" alt="'+esc(ph.title)+'"><span class="skycr">'+esc(t.skyCredit)+' · <a href="https://www.windy.com/webcams" target="_blank" rel="noopener">windy.com</a></span>';
+    renderCamExtras(t,id,null); return;
+  }
+  renderLive(t,id,box);
+}
+function renderLive(t,id,box){
+  var cams=camsFor(id), playable=cams.filter(function(c){return c.youtubeId||c.hls;});
   var idx=Math.min(state.camIdx[id]||0,Math.max(0,cams.length-1)), cam=cams[idx], box=$("player");
   $("camTabs").innerHTML = playable.length>1 ? '<div class="camtabs">'+cams.map(function(c,i){ return (c.youtubeId||c.hls)?'<button data-ci="'+i+'" class="'+(i===idx?"on":"")+'">'+esc(c.name[state.lang]||c.name.ko)+'</button>':""; }).join("")+'</div>' : "";
   $("camTabs").querySelectorAll("[data-ci]").forEach(function(b){ b.onclick=function(){ state.camIdx[id]=+b.getAttribute("data-ci"); renderPlayer(); }; });
@@ -969,11 +1112,13 @@ function renderPlayer(){
     else box.innerHTML='<div class="empty"><span style="font-size:30px">📹</span><b>'+esc(t.camEmpty)+'</b><small>'+esc(t.camEmptySub)+'</small></div>';
     links='<a class="yt" href="https://www.youtube.com/results?search_query='+encodeURIComponent((cam&&cam.search)||"제주 라이브")+'&sp=EgJAAQ%253D%253D" target="_blank" rel="noopener">▶ '+esc(t.ytSearch)+'</a>';
   }
-  links+='<a href="'+LINKS[HUB[id]]+'" target="_blank" rel="noopener">🛰️ '+esc(t.hub)+'</a>';
+  renderCamExtras(t,id,links);
+}
+function renderCamExtras(t,id,links){
+  links=(links||"")+'<a href="'+LINKS[HUB[id]]+'" target="_blank" rel="noopener">🛰️ '+esc(t.hub)+'</a>';
   $("camLinks").innerHTML=links;
   var nc=NOW_CAMS[id]||[], li={ko:1,en:2,ja:3,zh:4}[state.lang]||1;
   $("nowCams").innerHTML = nc.length ? '<div class="nowh">📡 '+esc(t.nowTitle)+'</div><div class="nowl">'+nc.map(function(c){ return '<a href="'+NOWJEJU+c[0]+'" target="_self">'+esc(c[li])+'</a>'; }).join("")+'</div><small class="nows">'+esc(t.nowSub)+'</small>' : "";
-  box.setAttribute("data-k",id+"|"+state.lang);
 }
 
 function renderGuide(){
@@ -1052,7 +1197,7 @@ function init(){
   window.addEventListener("scroll",function(){ $("top").classList.toggle("scrolled", window.scrollY>40); },{passive:true});
   render(true);
   fetchWeather();
-  fetchLive();
+  fetchLive(); fetchRain();
   setTimeout(finishBoot,12000);
   setInterval(function(){ if(!document.hidden){ fetchWeather(); fetchLive(); } },10*60*1000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&state.at&&Date.now()-state.at>10*60*1000) fetchWeather(); });
