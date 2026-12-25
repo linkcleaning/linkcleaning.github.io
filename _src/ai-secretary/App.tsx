@@ -6618,6 +6618,10 @@ export default function App() {
       setTab('health');
     } else if (action === 'health') {
       setTab('health');
+    } else if (action === 'approve') {
+      setTab('approve'); // 12/25 아침 브리핑 위젯 '결재 대기' 누르면 결재함으로
+    } else if (action === 'brief') {
+      setTab('brief');
     } else if (action === 'mirror') {
       doneRoutine('r1', ['거울'], '출근 거울샷');
     } else if (action === 'blog') {
