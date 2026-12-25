@@ -189,7 +189,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v25</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v26</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -207,7 +207,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
       <div class="chain mt-3 text-[.92rem]" id="clanChain"></div>
       <div class="stat mt-3" id="clanStat"></div>
       <div class="text-[.78rem] text-[#CFC3A8] mt-2" id="lineStat"></div>
-      <div class="grid grid-cols-3 gap-2 mt-3 relative z-[1]"><button class="cbtn pri" onclick="pickMeModal(false)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg> 본인 바꾸기</button><button class="cbtn edit-only" onclick="openEdit(null)">＋ 인물</button><button class="cbtn noprint" onclick="window.print()">인쇄·PDF</button></div>
+      <div class="flex gap-2 mt-3 relative z-[1] [&>*]:flex-1 [&>*]:whitespace-nowrap"><button class="cbtn pri" onclick="pickMeModal(false)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg> 본인 바꾸기</button><button class="cbtn edit-only" onclick="openEdit(null)">＋ 인물</button><button class="cbtn noprint" onclick="window.print()">인쇄·PDF</button></div>
     </div>
     <div id="lineList" class="relative"></div>
   </section>
@@ -466,7 +466,7 @@ function renderLine(){
   if(me&&me!==top)ch.push(`<b class="gold">${esc(me.generation)}세 ${esc(me.name)}</b> <span class="text-[.75rem] opacity-70">나</span>`);
   $('#clanChain').innerHTML=ch.join('<i>›</i>');
   $('#clanStat').innerHTML=me?`<div><b>${me.generation}</b><span>세(世)</span></div><div><b>${list.length}</b><span>직계 기록</span></div><div><b>${S.people.length}</b><span>족보 인원</span></div>`:'';
-  $('#lineStat').textContent=list.length?`시조부터 ${gens.length}개 세대가 기록되어 있습니다.`:'계보도에서 내 카드를 눌러 「나로 지정」을 하면 직계가 정리됩니다.';
+  $('#lineStat').textContent=list.length?`1세 시조부터 ${gens[gens.length-1]}세까지, 직계 ${gens.length}개 세대가 기록되어 있습니다.`:'계보도에서 내 카드를 눌러 「나로 지정」을 하면 직계가 정리됩니다.';
   if(!list.length){$('#lineList').innerHTML='';return;}
   let html='<div class="tl-line"></div>',prev=null;
   gens.forEach(g=>{
@@ -540,6 +540,7 @@ function oNode(p){
     ${kids.length?`<button class="ntog" onclick="toggleNode('${p.id}')">${col?'＋'+kids.length:'−'}</button>`:''}
   </div>${kids.length&&!col?`<ul>${kids.map(oNode).join('')}</ul>`:''}</li>`;
 }
+function kinTxt(p){if(!S.meId)return '';const r=relTo(S.meId,p.id);return r?esc((r.chon?r.chon+'촌 ':'')+r.title):'';}
 function birthYr(p){const m=String(p.birthYear||'').match(/(1[89]\d\d|20\d\d)/);return m?m[1]:'';}
 function farCls(p){if(!S.meId||p.isMyDirectLine)return '';const r=relTo(S.meId,p.id);return r&&r.chon>=7?' far':'';}
 function iNode(p){
@@ -550,9 +551,9 @@ function iNode(p){
     ${kids.length?`<button class="itog" onclick="toggleNode('${p.id}')">${col?'▸':'▾'}</button>`:'<span class="w-[1.7rem] flex-none"></span>'}
     <button class="icard${nodeCls(p)}${farCls(p)}" id="n-${p.id}" onclick="openPerson('${p.id}')">
       <span class="ngen flex-none">${p.generation}세</span>
-      <span class="font-serif font-bold whitespace-nowrap">${nameHTML(p)}</span>${birthYr(p)?`<span class="nyr">${birthYr(p)}</span>`:''}
-      <span class="ihanja font-serif text-sm text-muk whitespace-nowrap">${esc(p.hanja)}</span>
-      <span class="ml-auto text-xs text-jjok font-bold text-right">${scope==='all'?esc(p.branch):kinHTML(p)}${col&&kids.length?` · 자손 ${kids.length}`:''}</span>
+      <span class="flex-1 min-w-0 leading-tight"><span class="font-serif font-bold whitespace-nowrap">${nameHTML(p)}</span> <span class="ihanja font-serif text-sm text-muk whitespace-nowrap">${esc(p.hanja)}</span>
+        ${(()=>{const sub=[birthYr(p),scope==='all'?esc(p.branch):kinTxt(p),col&&kids.length?`자손 ${kids.length}`:''].filter(Boolean);return sub.length?`<span class="block text-[.72rem] mt-0.5">${sub.map((t,i)=>`<span class="${i===0&&birthYr(p)?'text-muk':'text-seal font-bold'}">${t}</span>`).join('<span class="text-muk"> · </span>')}</span>`:'';})()}
+      </span>
     </button></div>
     ${kids.length&&!col?`<ul class="${p.isMyDirectLine?'dl':''}">${kids.map(iNode).join('')}</ul>`:''}</li>`;
 }
