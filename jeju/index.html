@@ -172,6 +172,7 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .mtabs button.on{background:#0f4c81;color:#fff;border-color:#0f4c81}
 .player.tall{aspect-ratio:4/3.4}
 .player iframe.wmap{position:absolute;left:0;right:0;bottom:0;top:40px;width:100%;height:calc(100% - 40px);border:0}
+.wlock{position:absolute;left:0;right:0;top:40px;bottom:78px;z-index:1;background:transparent}   /* 지도 고정: 손가락으로 밀려도 안 움직이게(아래 ▶ 재생 막대는 그대로 누를 수 있음) */
 .wsw{position:absolute;top:0;left:0;right:0;height:40px;display:flex;gap:6px;align-items:center;padding:0 8px;background:#0b1220;z-index:2}
 .wsw button{flex:1;font:inherit;font-size:12px;font-weight:900;padding:6px 2px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cbd5e1;white-space:nowrap}
 .wsw button.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
@@ -321,7 +322,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 </main>
 
 
-<script src="/v.js" data-v="v23" defer></script>
+<script src="/v.js" data-v="v24" defer></script>
 <script>
 "use strict";
 
@@ -909,16 +910,17 @@ function drawRain(cv, fi){
     var lab=t.regions[rg.id]; x.lineWidth=3*dpr; x.strokeStyle="rgba(3,12,28,.75)"; x.strokeText(lab,X,Y-rr-4*dpr); x.fillStyle="#fff"; x.fillText(lab,X,Y-rr-4*dpr);
   });
 }
-var WLAYER={ sat:{o:"satellite",p:"satellite",z:7}, radar:{o:"radar",p:"radar",z:8}, wind:{o:"wind",p:"ecmwf",z:8} };
+var WLAYER={ sat:{o:"satellite",p:"satellite"}, radar:{o:"radar",p:"radar"}, wind:{o:"wind",p:"ecmwf"} };
+var WVIEW={ lat:33.36, lon:126.55, z:9 };   /* 제주도 전체가 가운데 꽉 차게 고정 */
 function renderRainBox(box){
   /* Windy 지도(무료 퍼가기): 실제 위성 구름 · 실제 비 레이더 · 바람 흐름 — 탭을 눌렀을 때만 불러와요 */
   var t=T(), r=REGIONS.filter(function(x){return x.id===state.sel;})[0], ly=state.wl||"radar", L=WLAYER[ly];
   var src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=m%2Fs"+
-    "&zoom="+L.z+"&overlay="+L.o+"&product="+L.p+"&level=surface&lat="+r.lat+"&lon="+r.lon+(ly==="sat"?"":"&marker=true");
+    "&zoom="+WVIEW.z+"&overlay="+L.o+"&product="+L.p+"&level=surface&lat="+WVIEW.lat+"&lon="+WVIEW.lon;
   box.classList.add("tall");
   box.innerHTML='<div class="wsw">'+[["sat",t.wSat],["radar",t.wRadar],["wind",t.wWind]].map(function(x){
       return '<button type="button" data-w="'+x[0]+'" class="'+(x[0]===ly?"on":"")+'">'+esc(x[1])+'</button>'; }).join("")+'</div>'+
-    '<iframe class="wmap" src="'+src+'" title="Windy" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    '<iframe class="wmap" src="'+src+'" title="Windy" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="wlock" aria-hidden="true"></div>';
   box.querySelectorAll("[data-w]").forEach(function(b){ b.onclick=function(){ state.wl=b.getAttribute("data-w"); renderPlayer(); }; });
 }
 function curMedia(id){
