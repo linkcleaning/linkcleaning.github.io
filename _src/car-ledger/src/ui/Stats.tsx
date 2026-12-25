@@ -3,6 +3,39 @@ import type { Ledger } from '../store';
 import { MAINT_LABEL, type Vehicle } from '../types';
 import { officialCheck, addMonths, effUnit, fmt, monthSum, thisYm, unitOf, wonShort, ymLabel } from '../calc';
 import { useVehicleData } from './Views';
+import { TripReport } from './Trips';
+import type { TripLog } from '../types';
+
+export function Stats({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v: Vehicle; onOpenTrip: (t: TripLog) => void; toast: (m: string) => void }) {
+  const [mode, setModeState] = useState<'cost' | 'trip'>(() => {
+    try {
+      return localStorage.getItem('scl-stats-mode') === 'trip' ? 'trip' : 'cost';
+    } catch {
+      return 'cost';
+    }
+  });
+  const setMode = (m: 'cost' | 'trip') => {
+    setModeState(m);
+    try {
+      localStorage.setItem('scl-stats-mode', m);
+    } catch {
+      /* 무시 */
+    }
+  };
+  return (
+    <>
+      <div className="seg wide2" style={{ marginBottom: 8 }}>
+        <button className={mode === 'cost' ? 'on' : ''} onClick={() => setMode('cost')}>
+          지출 통계
+        </button>
+        <button className={mode === 'trip' ? 'on' : ''} onClick={() => setMode('trip')}>
+          운행 보고서
+        </button>
+      </div>
+      {mode === 'cost' ? <CostStats ledger={ledger} v={v} /> : <TripReport ledger={ledger} v={v} onOpenTrip={onOpenTrip} toast={toast} />}
+    </>
+  );
+}
 
 const W = 320;
 
@@ -88,7 +121,7 @@ function LineChart({ pts, refValue, digits = 1, label }: { pts: { x: string; y: 
   );
 }
 
-export function Stats({ ledger, v }: { ledger: Ledger; v: Vehicle }) {
+function CostStats({ ledger, v }: { ledger: Ledger; v: Vehicle }) {
   const d = useVehicleData(ledger, v)!;
   const [span, setSpan] = useState<6 | 12>(6);
   const now = thisYm();

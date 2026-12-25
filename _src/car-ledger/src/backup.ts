@@ -1,5 +1,5 @@
 import { KEYS } from './store';
-import { FUEL_LABEL, MAINT_LABEL, OTHER_LABEL, type FuelLog, type MaintenanceLog, type OtherExpenseLog, type Vehicle } from './types';
+import { FUEL_LABEL, MAINT_LABEL, OTHER_LABEL, type FuelLog, type MaintenanceLog, type OtherExpenseLog, type TripLog, type Vehicle } from './types';
 import { todayStr } from './calc';
 
 export interface Backup {
@@ -10,6 +10,7 @@ export interface Backup {
   fuelLogs: FuelLog[];
   maintenanceLogs: MaintenanceLog[];
   otherExpenseLogs: OtherExpenseLog[];
+  tripLogs?: TripLog[];
 }
 
 const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
@@ -26,6 +27,7 @@ export function buildBackup(): Backup {
     app: 'smart-car-ledger', version: 4, exportedAt: new Date().toISOString(),
     vehicles: arr(get(KEYS.vehicles)), fuelLogs: arr(get(KEYS.fuel)),
     maintenanceLogs: arr(get(KEYS.maint)), otherExpenseLogs: arr(get(KEYS.other)),
+    tripLogs: arr(get(KEYS.trips)),
   };
 }
 
@@ -59,6 +61,7 @@ export function parseBackup(text: string): Backup {
     fuelLogs: pick('fuelLogs', 'fuel', KEYS.fuel),
     maintenanceLogs: pick('maintenanceLogs', 'maintenance', KEYS.maint),
     otherExpenseLogs: pick('otherExpenseLogs', 'other', KEYS.other),
+    tripLogs: pick('tripLogs', KEYS.trips),
   };
   if (!b.vehicles.length && !b.fuelLogs.length && !b.maintenanceLogs.length) throw new Error('파일 안에 차계부 기록이 없어요.');
   return b;
@@ -76,6 +79,7 @@ export function applyBackup(b: Backup, mode: 'replace' | 'merge') {
   localStorage.setItem(KEYS.fuel, JSON.stringify(pick(cur.fuelLogs, b.fuelLogs)));
   localStorage.setItem(KEYS.maint, JSON.stringify(pick(cur.maintenanceLogs, b.maintenanceLogs)));
   localStorage.setItem(KEYS.other, JSON.stringify(pick(cur.otherExpenseLogs, b.otherExpenseLogs)));
+  localStorage.setItem(KEYS.trips, JSON.stringify(pick(cur.tripLogs ?? [], b.tripLogs ?? [])));
   if (mode === 'replace') localStorage.removeItem(KEYS.selected);
 }
 

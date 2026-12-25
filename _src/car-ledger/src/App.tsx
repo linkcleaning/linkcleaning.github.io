@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLedger } from './store';
-import type { Entry, FuelLog, MaintenanceLog, OtherExpenseLog, Vehicle } from './types';
+import type { Entry, FuelLog, MaintenanceLog, OtherExpenseLog, TripLog, Vehicle } from './types';
+import { TripSheet } from './ui/Trips';
 import { FUEL_LABEL } from './types';
 import { fmt, officialCheck } from './calc';
 import { Home, Records } from './ui/Views';
@@ -21,6 +22,7 @@ type Open =
   | { t: 'vehicle'; e?: Vehicle }
   | { t: 'cars' }
   | { t: 'restore' }
+  | { t: 'trip'; e?: TripLog }
   | null;
 
 const TABS: { id: Tab; label: string; Icon: typeof IHome }[] = [
@@ -78,7 +80,7 @@ export default function App() {
   // 자동 백업: 기록이 바뀌면 4초 뒤, 앱을 내릴 때 한 번 더
   useEffect(() => {
     scheduleBackup();
-  }, [ledger.vehicles, ledger.fuel, ledger.maint, ledger.other]);
+  }, [ledger.vehicles, ledger.fuel, ledger.maint, ledger.other, ledger.trips]);
   useEffect(() => {
     const onHide = () => document.visibilityState === 'hidden' && void backupNow();
     document.addEventListener('visibilitychange', onHide);
@@ -131,9 +133,9 @@ export default function App() {
                 <span className="row-main">예시 기록이 섞여 있어요. 관리에서 한 번에 지울 수 있어요.</span>
               </button>
             )}
-            {tab === 'home' && <Home ledger={ledger} v={v} onOpen={openEntry} goRecords={() => setTab('records')} goManage={() => setTab('manage')} editVehicle={() => setOpen({ t: 'vehicle', e: v })} />}
-            {tab === 'records' && <Records ledger={ledger} v={v} onOpen={openEntry} />}
-            {tab === 'stats' && <Stats ledger={ledger} v={v} />}
+            {tab === 'home' && <Home ledger={ledger} v={v} onOpen={openEntry} goRecords={() => setTab('records')} goManage={() => setTab('manage')} goReport={() => { try { localStorage.setItem('scl-stats-mode', 'trip'); } catch { /* 무시 */ } setTab('stats'); }} editVehicle={() => setOpen({ t: 'vehicle', e: v })} />}
+            {tab === 'records' && <Records ledger={ledger} v={v} onOpen={openEntry} onOpenTrip={(t) => setOpen({ t: 'trip', e: t })} />}
+            {tab === 'stats' && <Stats ledger={ledger} v={v} onOpenTrip={(t) => setOpen({ t: 'trip', e: t })} toast={setMsg} />}
             {tab === 'manage' && <Manage ledger={ledger} v={v} onEditVehicle={(x) => setOpen({ t: 'vehicle', e: x })} onAddVehicle={() => setOpen({ t: 'vehicle' })} toast={setMsg} onRestore={() => setOpen({ t: 'restore' })} />}
           </>
         )}
@@ -144,6 +146,14 @@ export default function App() {
           <div className="quick-in">
             <button className="main" onClick={() => setOpen({ t: 'fuel' })}>
               <IFuel size={19} /> 주유 기록
+            </button>
+            <button className="side" onClick={() => setOpen({ t: 'trip' })} aria-label="운행 기록">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="6" cy="18" r="2.5" />
+                <circle cx="18" cy="6" r="2.5" />
+                <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+              </svg>
+              운행
             </button>
             <button className="side" onClick={() => setOpen({ t: 'maint' })} aria-label="정비 기록">
               <IWrench size={17} /> 정비
@@ -169,6 +179,7 @@ export default function App() {
       {open?.t === 'fuel' && v && <FuelSheet ledger={ledger} vehicle={v} editing={open.e} onClose={close} onSaved={saved} />}
       {open?.t === 'maint' && v && <MaintSheet ledger={ledger} vehicle={v} editing={open.e} onClose={close} onSaved={saved} />}
       {open?.t === 'other' && v && <OtherSheet ledger={ledger} vehicle={v} editing={open.e} onClose={close} onSaved={saved} />}
+      {open?.t === 'trip' && v && <TripSheet ledger={ledger} vehicle={v} editing={open.e} onClose={close} onSaved={saved} />}
       {open?.t === 'restore' && <RestoreSheet onClose={close} hasData={ledger.vehicles.length > 0} />}
       {open?.t === 'vehicle' && <VehicleSheet ledger={ledger} editing={open.e} onClose={close} onSaved={saved} />}
       {open?.t === 'cars' && (

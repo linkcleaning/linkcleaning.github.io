@@ -68,7 +68,7 @@ export async function backupNow(): Promise<BackupStatus> {
   if (!data) return lastStatus();
   const code = getCode();
   if (!code) return lastStatus();
-  const body = JSON.stringify({ code, data: { vehicles: data.vehicles, fuelLogs: data.fuelLogs, maintenanceLogs: data.maintenanceLogs, otherExpenseLogs: data.otherExpenseLogs } });
+  const body = JSON.stringify({ code, data: { vehicles: data.vehicles, fuelLogs: data.fuelLogs, maintenanceLogs: data.maintenanceLogs, otherExpenseLogs: data.otherExpenseLogs, tripLogs: data.tripLogs ?? [] } });
   if (body === lastSent) return lastStatus();
   try {
     const r = await fetch(BACKUP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 });
@@ -95,7 +95,7 @@ export async function fetchBackup(code: string) {
   const r = await fetch(`${BACKUP_URL}?code=${encodeURIComponent(code)}`);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || '불러오지 못했어요. 인터넷을 확인해 주세요.');
-  return j as { at: string; counts: { vehicles: number; fuel: number; maint: number; other: number }; data: Omit<Backup, 'app' | 'version' | 'exportedAt'> };
+  return j as { at: string; counts: { vehicles: number; fuel: number; maint: number; other: number; trips?: number }; data: Omit<Backup, 'app' | 'version' | 'exportedAt'> };
 }
 
 /** 서버 백업으로 이 폰 기록을 바꾸고, 앞으로도 같은 코드로 백업 */

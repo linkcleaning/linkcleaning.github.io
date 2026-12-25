@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { Ledger } from '../store';
-import { MAINT_LABEL, OTHER_LABEL, type Entry, type Vehicle } from '../types';
+import { MAINT_LABEL, OTHER_LABEL, PURPOSE_LABEL, type Entry, type TripLog, type Vehicle } from '../types';
+import { TripRow, unclassified } from './Trips';
 import {
   addMonths, consumables, officialCheck, daysBetween, effUnit, entriesOf, fmt, fuelSegments, monthSum, thisYm, todayStr, unitOf, weekday, wonShort, ymLabel, ymOf,
 } from '../calc';
-import { IKindIcon, ILeft, IRight } from './icons';
+import { IKindIcon, ILeft, IRight, IX } from './icons';
 
 export type Kind = Entry['kind'];
 
@@ -56,7 +57,23 @@ export function EntryRow({ e, v, onOpen }: { e: Entry; v: Vehicle; onOpen: (e: E
 }
 
 /* ───────────────── 홈 ───────────────── */
-export function Home({ ledger, v, onOpen, goRecords, goManage, editVehicle }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; goRecords: () => void; goManage: () => void; editVehicle: () => void }) {
+export function upcoming(v: Vehicle) {
+  const today = todayStr();
+  const out: { label: string; date: string; days: number; note?: string }[] = [];
+  if (v.inspectionDate) out.push({ label: '자동차 정기검사', date: v.inspectionDate, days: daysBetween(today, v.inspectionDate), note: '검사 유효기간 끝나는 날 앞뒤 31일 안에 받아요' });
+  if (v.insuranceDate) out.push({ label: '자동차보험 만기', date: v.insuranceDate, days: daysBetween(today, v.insuranceDate), note: '만기 전에 갱신 견적 비교' });
+  const y = Number(today.slice(0, 4));
+  const m = Number(today.slice(5, 7));
+  // 자동차세 정기분: 6월·12월
+  const taxMonth = m <= 6 ? 6 : 12;
+  const taxDate = `${y}-${String(taxMonth).padStart(2, '0')}-30`;
+  const dt = daysBetween(today, taxDate);
+  if (dt <= 45) out.push({ label: `${taxMonth}월 자동차세 (정기분)`, date: taxDate, days: dt, note: '위택스·스마트위택스에서 납부' });
+  if (m === 1) out.push({ label: '자동차세 연납 신청 달', date: `${y}-01-31`, days: daysBetween(today, `${y}-01-31`), note: '1월에 한 번에 내면 할인 [할인율 확인]' });
+  return out.filter((x) => x.days >= -30).sort((a, b) => a.days - b.days);
+}
+
+export function Home({ ledger, v, onOpen, goRecords, goManage, goReport, editVehicle }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; goRecords: () => void; goManage: () => void; goReport: () => void; editVehicle: () => void }) {
   const d = useVehicleData(ledger, v)!;
   const ym = thisYm();
   const cur = monthSum(ym, d.entries, d.seg.segments);
@@ -71,10 +88,14 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, editVehicle }: { 
   const hasCons = cons.some((c) => c.hasRecord);
   const diff = cur.total - prev.total;
   const m = Number(ym.slice(5));
+  const review = unclassified(ledger, v);
+  const mt = ledger.trips.filter((t) => t.vehicleId === v.id && ymOf(t.date) === ym);
+  const tripMonth = { work: mt.filter((t) => t.purpose === 'business' || t.purpose === 'commute').reduce((a, t) => a + t.km, 0), total: mt.reduce((a, t) => a + t.km, 0) };
+  const sched = upcoming(v);
 
   return (
     <div className="grid">
-      <div className="hero">
+      <div className={`hero${v.photo ? ' has-photo' : ''}`} style={v.photo ? { backgroundImage: `url(${v.photo})` } : undefined}>
         <span className="label">{m}월 차량비</span>
         <div className="num-hero">
           {fmt(cur.total)}
@@ -167,6 +188,47 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, editVehicle }: { 
         </div>
       </button>
 
+      <button className="card tap wide" onClick={goReport}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <div style={{ minWidth: 0 }}>
+            <span className="label">{m}월 운행 · 업무용</span>
+            <div className="num-card">
+              {fmt(tripMonth.work)}
+              <span className="unit">km</span>
+              <span className="unit" style={{ marginLeft: 8 }}>/ 전체 {fmt(tripMonth.total)}km</span>
+            </div>
+            <div className="sub">
+              {review.km ? (
+                <span className="state">
+                  <i className="dot soon" />
+                  분류 안 된 주행 {fmt(review.km)}km · 눌러서 분류하기
+                </span>
+              ) : (
+                '운행 보고서 · 국세청 운행기록부로 내보내기'
+              )}
+            </div>
+          </div>
+          <IRight size={18} />
+        </div>
+      </button>
+
+      {sched.length > 0 && (
+        <div className="card wide">
+          <div className="card-title">다가오는 일정</div>
+          {sched.map((s) => (
+            <div key={s.label} className="dday">
+              <b style={{ color: s.days <= 7 ? 'var(--accent)' : undefined }}>{s.days === 0 ? 'D-DAY' : s.days > 0 ? `D-${s.days}` : `D+${-s.days}`}</b>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 14.5 }}>{s.label}</div>
+                <div className="row-sub">
+                  {s.date.slice(5).replace('-', '/')} · {s.note}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="card wide" style={{ paddingBottom: 6 }}>
         <div className="card-title">
           최근 기록
@@ -189,135 +251,242 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, editVehicle }: { 
 }
 
 /* ───────────────── 기록 ───────────────── */
-export function Records({ ledger, v, onOpen }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void }) {
+type RecKind = Kind | 'trip' | 'all';
+const KIND_COLOR: Record<string, string> = { fuel: 'var(--brand)', maint: 'var(--accent)', other: 'var(--other)', trip: 'var(--leaf)' };
+
+function Ring({ kinds }: { kinds: string[] }) {
+  if (!kinds.length) return null;
+  const r = 15.5;
+  const c = 2 * Math.PI * r;
+  const seg = c / kinds.length;
+  return (
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      {kinds.map((k, i) => (
+        <circle key={k} cx="18" cy="18" r={r} fill="none" stroke={KIND_COLOR[k]} strokeWidth="2.6" strokeDasharray={`${seg - (kinds.length > 1 ? 2 : 0)} ${c}`} strokeDashoffset={-seg * i} transform="rotate(-90 18 18)" strokeLinecap="round" />
+      ))}
+    </svg>
+  );
+}
+
+export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; onOpenTrip: (t: TripLog) => void }) {
   const d = useVehicleData(ledger, v)!;
   const [ym, setYm] = useState(thisYm());
-  const [kind, setKind] = useState<Kind | 'all'>('all');
+  const [kind, setKind] = useState<RecKind>('all');
+  const [view, setViewState] = useState<'list' | 'cal'>(() => {
+    try {
+      return localStorage.getItem('scl-rec-view') === 'cal' ? 'cal' : 'list';
+    } catch {
+      return 'list';
+    }
+  });
+  const setView = (x: 'list' | 'cal') => {
+    setViewState(x);
+    setDay('');
+    try {
+      localStorage.setItem('scl-rec-view', x);
+    } catch {
+      /* 무시 */
+    }
+  };
+  const [q, setQ] = useState('');
+  const [day, setDay] = useState('');
   const sum = monthSum(ym, d.entries, d.seg.segments);
-  const monthEntries = d.entries.filter((e) => ymOf(e.date) === ym);
-  const shown = kind === 'all' ? monthEntries : monthEntries.filter((e) => e.kind === kind);
-  const firstYm = d.entries.length ? ymOf(d.entries[d.entries.length - 1].date) : thisYm();
+  const trips = ledger.trips.filter((t) => t.vehicleId === v.id);
+  const query = q.trim().toLowerCase();
+  const textOf = (e: Entry) =>
+    (e.kind === 'fuel' ? `${e.log.stationName} ${e.log.stationLocation} ${e.log.memo ?? ''}` : e.kind === 'maint' ? `${e.log.itemName} ${MAINT_LABEL[e.log.category]} ${e.log.shopName} ${e.log.memo ?? ''}` : `${OTHER_LABEL[e.log.category]} ${e.log.memo ?? ''}`).toLowerCase();
+  const tripText = (t: TripLog) => `${t.from ?? ''} ${t.to ?? ''} ${t.memo ?? ''} ${t.purpose ? PURPOSE_LABEL[t.purpose] : '미분류'}`.toLowerCase();
+
+  // 검색 중이면 모든 달에서, 아니면 이 달만
+  const inScope = (date: string) => (query ? true : ymOf(date) === ym) && (!day || date === day);
+  const monthEntries = d.entries.filter((e) => inScope(e.date) && (!query || textOf(e).includes(query)));
+  const monthTrips = trips.filter((t) => inScope(t.date) && (!query || tripText(t).includes(query)));
+  type Item = { date: string; key: string; cost: number; km: number; node: React.ReactNode };
+  const items: Item[] = [
+    ...(kind === 'all' || kind === 'fuel' || kind === 'maint' || kind === 'other'
+      ? monthEntries.filter((e) => kind === 'all' || e.kind === kind).map((e) => ({ date: e.date, key: e.log.id, cost: e.cost, km: 0, node: <EntryRow key={e.log.id} e={e} v={v} onOpen={onOpen} /> }))
+      : []),
+    ...(kind === 'all' || kind === 'trip' ? monthTrips.map((t) => ({ date: t.date, key: t.id, cost: 0, km: t.km, node: <TripRow key={t.id} t={t} onOpen={onOpenTrip} /> })) : []),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  const firstYm = [...d.entries.map((e) => e.date), ...trips.map((t) => t.date)].sort()[0]?.slice(0, 7) ?? thisYm();
   const [y, m] = ym.split('-').map(Number);
   const days = new Date(y, m, 0).getDate();
-  const byDay = new Map<number, Set<Kind>>();
-  monthEntries.forEach((e) => {
-    const day = Number(e.date.slice(8, 10));
-    if (!byDay.has(day)) byDay.set(day, new Set());
-    byDay.get(day)!.add(e.kind);
-  });
+  const byDay = new Map<number, Set<string>>();
+  const add = (date: string, k: string) => {
+    if (ymOf(date) !== ym) return;
+    const dd = Number(date.slice(8, 10));
+    if (!byDay.has(dd)) byDay.set(dd, new Set());
+    byDay.get(dd)!.add(k);
+  };
+  d.entries.forEach((e) => add(e.date, e.kind));
+  trips.forEach((t) => add(t.date, 'trip'));
   const today = todayStr();
+  const tripKm = trips.filter((t) => ymOf(t.date) === ym).reduce((a, t) => a + t.km, 0);
 
-  const groups: { date: string; items: Entry[] }[] = [];
-  shown.forEach((e) => {
+  const groups: { date: string; items: Item[] }[] = [];
+  items.forEach((it) => {
     const g = groups[groups.length - 1];
-    if (g && g.date === e.date) g.items.push(e);
-    else groups.push({ date: e.date, items: [e] });
+    if (g && g.date === it.date) g.items.push(it);
+    else groups.push({ date: it.date, items: [it] });
   });
 
-  const jump = (day: number) => {
-    const el = document.getElementById(`day-${ym}-${String(day).padStart(2, '0')}`);
+  const jump = (dd: number) => {
+    const el = document.getElementById(`day-${ym}-${String(dd).padStart(2, '0')}`);
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7; // 월요일 시작
 
   return (
     <div>
-      <div className="monthbar">
-        <button onClick={() => setYm(addMonths(ym, -1))} disabled={ym <= firstYm} aria-label="지난달">
-          <ILeft />
-        </button>
-        <b>{ymLabel(ym)}</b>
-        <button onClick={() => setYm(addMonths(ym, 1))} disabled={ym >= thisYm()} aria-label="다음 달">
-          <IRight />
-        </button>
-      </div>
-
-      <div className="card" style={{ marginBottom: 8 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <span className="label">이 달 합계</span>
-          <div className="num-card" style={{ marginTop: 0 }}>
-            {fmt(sum.total)}
-            <span className="unit">원</span>
-          </div>
-        </div>
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(3,1fr)', marginTop: 10, gap: 6 }}>
-          {([
-            ['fuel', '주유', sum.fuelCount, '회', sum.fuelCost],
-            ['maint', '정비', sum.maintCount, '건', sum.maintCost],
-            ['other', '기타', sum.otherCount, '건', sum.otherCost],
-          ] as const).map(([k, label, n, u, cost]) => (
-            <button key={k} onClick={() => setKind(kind === k ? 'all' : k)} style={{ background: kind === k ? 'var(--brand-tint)' : 'var(--surface-100)', borderRadius: 12, padding: '9px 10px', textAlign: 'left' }}>
-              <span className="label">{label}</span>
-              <div className="num" style={{ fontSize: 22, lineHeight: '26px' }}>
-                {n}
-                <span className="unit">{u}</span>
-              </div>
-              <div className="sub" style={{ marginTop: 0 }}>{wonShort(cost)}원</div>
-            </button>
-          ))}
-        </div>
-        {sum.fuelCount > 0 && (
-          <div className="sub" style={{ marginTop: 10 }}>
-            {[`${fmt(sum.volume, 1)}${unitOf(v)}`, sum.avgUnitPrice ? `평균 ${fmt(sum.avgUnitPrice)}원/${unitOf(v)}` : '', sum.avgEff ? `실연비 ${fmt(sum.avgEff, 1)}${effUnit(v)}` : '', sum.distance ? `${fmt(sum.distance)}km` : '']
-              .filter(Boolean)
-              .join(' · ')}
-          </div>
-        )}
-        <div className="strip" aria-label="날짜별 기록">
-          {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
-            const ks = byDay.get(day);
-            const date = `${ym}-${String(day).padStart(2, '0')}`;
-            if (day > days) return <span key={day} />;
-            return (
-              <button key={day} className={`strip-day${date === today ? ' today' : ''}`} onClick={() => ks && jump(day)} aria-label={`${day}일`}>
-                <i>{day % 5 === 0 || day === 1 ? day : '·'}</i>
-                {ks && [...ks].map((k) => <span key={k} className={`pip ${k}`} />)}
-              </button>
-            );
-          })}
-        </div>
-        <div className="legend">
-          <span>
-            <i className="pip fuel" /> 주유
-          </span>
-          <span>
-            <i className="pip maint" /> 정비
-          </span>
-          <span>
-            <i className="pip other" /> 기타
-          </span>
-        </div>
-      </div>
-
-      <div className="chips hscroll" style={{ marginBottom: 4 }}>
-        {(['all', 'fuel', 'maint', 'other'] as const).map((k) => (
-          <button key={k} className={`chip${kind === k ? ' on' : ''}`} onClick={() => setKind(k)}>
-            {{ all: '전체', fuel: '주유', maint: '정비', other: '기타' }[k]}
-            <span className="cnt">{k === 'all' ? monthEntries.length : monthEntries.filter((e) => e.kind === k).length}</span>
+      <div className="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ color: 'var(--muted)' }}>
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="주유소·정비소·장소·메모 찾기" aria-label="기록 찾기" />
+        {q && (
+          <button onClick={() => setQ('')} aria-label="지우기" style={{ color: 'var(--muted)' }}>
+            <IX size={16} />
           </button>
-        ))}
+        )}
       </div>
 
-      {groups.length === 0 && <div className="card empty">{ymLabel(ym, false)} 기록이 없어요.</div>}
-      {groups.map((g) => (
-        <div key={g.date} id={`day-${g.date}`} style={{ scrollMarginTop: 12 }}>
-          <div className="daybar">
-            <span>
-              <b>
-                {Number(g.date.slice(5, 7))}월 {Number(g.date.slice(8))}일
-              </b>{' '}
-              {weekday(g.date)}요일
-            </span>
-            <span>{fmt(g.items.reduce((a, e) => a + e.cost, 0))}원</span>
+      {!query && (
+        <>
+          <div className="monthbar">
+            <button onClick={() => { setYm(addMonths(ym, -1)); setDay(''); }} disabled={ym <= firstYm} aria-label="지난달">
+              <ILeft />
+            </button>
+            <b>{ymLabel(ym)}</b>
+            <button onClick={() => { setYm(addMonths(ym, 1)); setDay(''); }} disabled={ym >= thisYm()} aria-label="다음 달">
+              <IRight />
+            </button>
           </div>
-          <div className="card" style={{ padding: '2px 14px' }}>
-            <div className="rows">
-              {g.items.map((e) => (
-                <EntryRow key={e.log.id} e={e} v={v} onOpen={onOpen} />
+
+          <div className="card" style={{ marginBottom: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <div>
+                <span className="label">이 달 합계</span>
+                <div className="num-card" style={{ marginTop: 0 }}>
+                  {fmt(sum.total)}
+                  <span className="unit">원</span>
+                </div>
+              </div>
+              <div className="seg">
+                <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>
+                  한 줄
+                </button>
+                <button className={view === 'cal' ? 'on' : ''} onClick={() => setView('cal')}>
+                  달력
+                </button>
+              </div>
+            </div>
+            <div className="grid" style={{ gridTemplateColumns: 'repeat(4,1fr)', marginTop: 10, gap: 6 }}>
+              {([
+                ['fuel', '주유', sum.fuelCount, '회', `${wonShort(sum.fuelCost)}원`],
+                ['maint', '정비', sum.maintCount, '건', `${wonShort(sum.maintCost)}원`],
+                ['other', '기타', sum.otherCount, '건', `${wonShort(sum.otherCost)}원`],
+                ['trip', '운행', trips.filter((t) => ymOf(t.date) === ym).length, '건', `${fmt(tripKm)}km`],
+              ] as const).map(([k, label, n, u, sub]) => (
+                <button key={k} onClick={() => setKind(kind === k ? 'all' : k)} style={{ background: kind === k ? 'var(--brand-tint)' : 'var(--surface-100)', borderRadius: 12, padding: '8px 8px', textAlign: 'left', minWidth: 0 }}>
+                  <span className="label">{label}</span>
+                  <div className="num" style={{ fontSize: 20, lineHeight: '24px' }}>
+                    {n}
+                    <span className="unit">{u}</span>
+                  </div>
+                  <div className="sub" style={{ marginTop: 0, fontSize: 11.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</div>
+                </button>
+              ))}
+            </div>
+            {sum.fuelCount > 0 && (
+              <div className="sub" style={{ marginTop: 10 }}>
+                {[`${fmt(sum.volume, 1)}${unitOf(v)}`, sum.avgUnitPrice ? `평균 ${fmt(sum.avgUnitPrice)}원/${unitOf(v)}` : '', sum.avgEff ? `실연비 ${fmt(sum.avgEff, 1)}${effUnit(v)}` : '', sum.distance ? `${fmt(sum.distance)}km` : '']
+                  .filter(Boolean)
+                  .join(' · ')}
+              </div>
+            )}
+            {view === 'list' ? (
+              <div className="strip" aria-label="날짜별 기록">
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((dd) => {
+                  const ks = byDay.get(dd);
+                  const date = `${ym}-${String(dd).padStart(2, '0')}`;
+                  if (dd > days) return <span key={dd} />;
+                  return (
+                    <button key={dd} className={`strip-day${date === today ? ' today' : ''}`} onClick={() => ks && jump(dd)} aria-label={`${dd}일`}>
+                      <i>{dd % 5 === 0 || dd === 1 ? dd : '·'}</i>
+                      {ks && [...ks].map((k) => <span key={k} className={`pip ${k}`} />)}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="cal" aria-label="달력">
+                {['월', '화', '수', '목', '금', '토', '일'].map((w) => (
+                  <span key={w} className="dow">
+                    {w}
+                  </span>
+                ))}
+                {Array.from({ length: firstDow }, (_, i) => (
+                  <span key={'e' + i} />
+                ))}
+                {Array.from({ length: days }, (_, i) => i + 1).map((dd) => {
+                  const date = `${ym}-${String(dd).padStart(2, '0')}`;
+                  const ks = [...(byDay.get(dd) ?? [])];
+                  return (
+                    <button key={dd} className={`${date === today ? 'today' : ''}${day === date ? ' sel' : ''}`} disabled={date > today} onClick={() => setDay(day === date ? '' : date)} aria-label={`${dd}일 기록 ${ks.length}종류`}>
+                      <Ring kinds={ks} />
+                      <span>{dd}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <div className="legend">
+              {(['fuel', 'maint', 'other', 'trip'] as const).map((k) => (
+                <span key={k}>
+                  <i className={`pip ${k}`} /> {{ fuel: '주유', maint: '정비', other: '기타', trip: '운행' }[k]}
+                </span>
               ))}
             </div>
           </div>
-        </div>
-      ))}
+        </>
+      )}
+
+      <div className="chips hscroll" style={{ marginBottom: 4, flexWrap: 'nowrap', overflowX: 'auto' }}>
+        {(['all', 'fuel', 'maint', 'other', 'trip'] as const).map((k) => (
+          <button key={k} className={`chip${kind === k ? ' on' : ''}`} style={{ flex: 'none' }} onClick={() => setKind(k)}>
+            {{ all: '전체', fuel: '주유', maint: '정비', other: '기타', trip: '운행' }[k]}
+          </button>
+        ))}
+        {day && (
+          <button className="chip on" style={{ flex: 'none' }} onClick={() => setDay('')}>
+            {Number(day.slice(8))}일만 ✕
+          </button>
+        )}
+      </div>
+
+      {groups.length === 0 && <div className="card empty">{query ? `'${q}' 기록이 없어요.` : day ? '이날 기록이 없어요.' : `${ymLabel(ym, false)} 기록이 없어요.`}</div>}
+      {groups.map((g) => {
+        const cost = g.items.reduce((a, x) => a + x.cost, 0);
+        const km = g.items.reduce((a, x) => a + x.km, 0);
+        return (
+          <div key={g.date} id={`day-${g.date}`} style={{ scrollMarginTop: 12 }}>
+            <div className="daybar">
+              <span>
+                <b>
+                  {query ? `${g.date.slice(0, 4)}년 ` : ''}
+                  {Number(g.date.slice(5, 7))}월 {Number(g.date.slice(8))}일
+                </b>{' '}
+                {weekday(g.date)}요일
+              </span>
+              <span>{[cost ? `${fmt(cost)}원` : '', km ? `${fmt(km)}km` : ''].filter(Boolean).join(' · ')}</span>
+            </div>
+            <div className="card" style={{ padding: '2px 14px' }}>
+              <div className="rows">{g.items.map((x) => x.node)}</div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

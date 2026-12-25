@@ -170,7 +170,7 @@ export function RestoreSheet({ onClose, hasData }: { onClose: () => void; hasDat
         <div className="card">
           <span className="label">찾은 백업 · {found.at}</span>
           <div style={{ fontSize: 15, fontWeight: 600, margin: '6px 0 10px' }}>
-            차 {found.counts.vehicles}대 · 주유 {found.counts.fuel}건 · 정비 {found.counts.maint}건 · 기타 {found.counts.other}건
+            차 {found.counts.vehicles}대 · 주유 {found.counts.fuel}건 · 정비 {found.counts.maint}건 · 기타 {found.counts.other}건{found.counts.trips ? ` · 운행 ${found.counts.trips}건` : ''}
           </div>
           <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 10 }}>
             {found.data.vehicles.map((v) => v.name).join(', ')}

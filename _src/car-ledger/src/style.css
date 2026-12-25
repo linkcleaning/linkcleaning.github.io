@@ -248,3 +248,71 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .confirm-body b { color: var(--ink); }
 .btn.danger-fill { background: var(--danger); color: #fff; flex: 1; }
 .dim.center .confirm .btn { height: 48px; }
+
+/* ── 운행일지 ── */
+.purpose3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pp { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 46px; border-radius: 999px; background: var(--surface-card); font-weight: 700; font-size: 15px; color: var(--muted); }
+.pp i { width: 9px; height: 9px; border-radius: 99px; }
+.pp.business i { background: var(--leaf); }
+.pp.commute i { background: var(--accent); }
+.pp.personal i { background: var(--brand); }
+.pp.on.business { background: var(--leaf); color: #fff; }
+.pp.on.commute { background: var(--accent); color: var(--ink); }
+.pp.on.personal { background: var(--brand); color: var(--on-brand); }
+.pp.on i { background: currentColor; }
+.purpose3.small .pp { height: 38px; font-size: 13.5px; background: var(--surface-100); }
+.swipe-wrap { position: relative; margin-bottom: 8px; border-radius: var(--r-md); overflow: hidden; }
+.swipe-bg { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 13px; font-weight: 700; background: var(--brand-tint); }
+.swipe-card { position: relative; background: var(--surface-card); border-radius: var(--r-md); padding: 14px 16px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.kpi3 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kpi3 > div { background: var(--surface-card); border-radius: var(--r-md); padding: 10px 12px; }
+.kpi3 b { font-size: 22px; font-weight: 400; margin-top: 2px; display: inline-block; }
+.kpi3 small { font-size: 12px; color: var(--muted); margin-left: 2px; }
+.report-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.report-head svg { flex: none; }
+.seg.wide2 { display: flex; width: 100%; }
+.seg.wide2 button { flex: 1; padding: 8px 0; font-size: 14px; }
+
+/* 기록 달력 */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 2px; margin-top: 10px; text-align: center; }
+.cal .dow { font-size: 11px; color: var(--muted); font-weight: 600; padding-bottom: 2px; }
+.cal button { aspect-ratio: 1; max-height: 46px; display: grid; place-items: center; position: relative; font-size: 14px; font-weight: 600; border-radius: 99px; }
+.cal button svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cal button.today span { background: var(--ink); color: var(--surface-card); border-radius: 99px; width: 28px; height: 28px; display: grid; place-items: center; }
+.cal button.sel { background: var(--brand-tint); }
+.cal button:disabled { color: var(--line); }
+.search { display: flex; align-items: center; gap: 8px; background: var(--surface-card); border-radius: 999px; padding: 0 14px; height: 44px; margin-bottom: 8px; }
+.search input { flex: 1; border: 0; background: transparent; outline: none; font-size: 15px; }
+
+/* 일정 카드 */
+.dday { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.dday:first-of-type { border-top: 0; }
+.dday b { font-family: var(--num); font-weight: 400; font-size: 17px; min-width: 56px; }
+.vphoto { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--r-md); display: block; }
+.hero.has-photo { background-size: cover; background-position: center; position: relative; overflow: hidden; }
+.hero.has-photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--brand-deep) 94%, transparent) 30%, color-mix(in srgb, var(--brand-deep) 35%, transparent)); }
+.hero.has-photo > * { position: relative; }
+
+/* 인쇄 */
+.print-only { display: none; }
+@media print {
+  body.printing * { visibility: hidden !important; }
+  body.printing .print-only, body.printing .print-only * { visibility: visible !important; }
+  body.printing .print-only { display: block !important; position: absolute; left: 0; top: 0; width: 100%; color: #000; background: #fff; font-size: 10.5pt; }
+  body.printing { background: #fff !important; }
+  body.printing .tabbar, body.printing .quick, body.printing .toast { display: none !important; }
+  .print-only h1 { font-size: 16pt; text-align: center; margin: 0 0 6pt; }
+  .print-only p { margin: 0 0 8pt; }
+  .print-only table { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+  .print-only th, .print-only td { border: 0.6pt solid #444; padding: 3pt 4pt; text-align: center; }
+  .print-only td:last-child { text-align: left; }
+  .print-only th { white-space: nowrap; font-size: 9pt; background: #eee; }
+  .print-only td { white-space: nowrap; }
+  .print-only td:last-child { white-space: normal; width: 34%; }
+  .print-only .foot { font-size: 8pt; color: #666; text-align: right; }
+  @page { size: A4 landscape; margin: 12mm; }
+}
+.pip.trip { background: var(--leaf); }
+@media (max-width: 400px) { .quick .side { padding: 0 11px; font-size: 13px; gap: 4px; } .quick .main { font-size: 15px; } }
+.vphoto-empty { display: grid; place-items: center; background: var(--surface-card); color: var(--muted); font-size: 13px; text-align: center; padding: 16px; }
+.vphoto-box .btn.ghost { background: var(--surface-card); }

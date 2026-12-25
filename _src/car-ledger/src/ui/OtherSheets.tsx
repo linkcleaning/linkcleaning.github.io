@@ -11,7 +11,7 @@ const MAINT_ORDER: MaintenanceCategory[] = [
   'brake_fluid', 'transmission_oil', 'spark_plug', 'coolant', 'wash_detail', 'other',
 ];
 
-async function compressImage(file: File): Promise<string> {
+async function compressImage(file: File, max = 1100, q = 0.7): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => {
@@ -20,12 +20,12 @@ async function compressImage(file: File): Promise<string> {
       i.onerror = rej;
       i.src = url;
     });
-    const scale = Math.min(1, 1100 / Math.max(img.width, img.height));
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
     const c = document.createElement('canvas');
     c.width = Math.round(img.width * scale);
     c.height = Math.round(img.height * scale);
     c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.7);
+    return c.toDataURL('image/jpeg', q);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -178,13 +178,23 @@ export function VehicleSheet({ ledger, editing, onClose, onSaved }: { ledger: Le
   const [mileage, setMileage] = useState<number | ''>(editing?.currentMileage ?? '');
   const [eff, setEff] = useState<number | ''>(editing?.officialEfficiency || '');
   const [tank, setTank] = useState<number | ''>(editing?.tankCapacity || '');
+  const [maker, setMaker] = useState(editing?.maker ?? editing?.brand ?? '');
+  const [year, setYear] = useState<number | ''>(editing?.modelYear || '');
+  const [photo, setPhoto] = useState(editing?.photo ?? '');
+  const [insp, setInsp] = useState(editing?.inspectionDate ?? '');
+  const [ins, setIns] = useState(editing?.insuranceDate ?? '');
+  const photoRef = useRef<HTMLInputElement>(null);
   const presets = OFFICIAL_PRESETS.filter((p) => p.match.test(name) && p.fuel === (editing?.fuelType ?? fuelType));
   const save = () => {
     const v: Vehicle = {
       id: editing?.id ?? uid('veh'),
       name: name.trim(),
-      brand: editing?.brand ?? '',
-      modelYear: editing?.modelYear ?? new Date().getFullYear(),
+      brand: maker.trim() || editing?.brand || '',
+      maker: maker.trim() || undefined,
+      modelYear: Number(year) || editing?.modelYear || new Date().getFullYear(),
+      photo: photo || undefined,
+      inspectionDate: insp || undefined,
+      insuranceDate: ins || undefined,
       licensePlate: plate.trim(),
       fuelType: editing?.fuelType ?? fuelType,
       currentMileage: Number(mileage) || 0,
@@ -220,7 +230,25 @@ export function VehicleSheet({ ledger, editing, onClose, onSaved }: { ledger: Le
         </>
       }
     >
+      <div className="vphoto-box">
+        {photo ? <img className="vphoto" src={photo} alt="" /> : <div className="vphoto vphoto-empty">내 차 사진을 넣으면 홈 화면 맨 위에 보여요</div>}
+        <input ref={photoRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await compressImage(f, 900, 0.72)); e.target.value = ''; }} />
+        <div className="pair" style={{ marginTop: 8 }}>
+          <button type="button" className="btn ghost small" onClick={() => photoRef.current?.click()}>
+            <ICamera size={16} /> {photo ? '사진 바꾸기' : '사진 넣기'}
+          </button>
+          {photo && (
+            <button type="button" className="btn ghost small" onClick={() => setPhoto('')}>
+              사진 빼기
+            </button>
+          )}
+        </div>
+      </div>
       <TextField label="차 이름" value={name} onChange={setName} placeholder="예: 아반떼, 회사 포터" />
+      <div className="pair">
+        <TextField label="제조사" value={maker} onChange={setMaker} placeholder="예: 현대" />
+        <NumField decimal label="연식" value={year} onChange={setYear} placeholder="예: 2023" />
+      </div>
       <TextField label="차량 번호 (선택)" value={plate} onChange={setPlate} placeholder="예: 12가 3456" />
       <div className="field">
         <span>유종 {editing && '· 고정'}</span>
@@ -250,6 +278,11 @@ export function VehicleSheet({ ledger, editing, onClose, onSaved }: { ledger: Le
         <NumField decimal label="공인 복합연비" unit={fuelType === 'electric' ? 'km/kWh' : 'km/L'} value={eff} onChange={setEff} />
         <NumField label="연료탱크 (선택)" unit={fuelType === 'electric' ? 'kWh' : 'L'} value={tank} onChange={setTank} />
       </div>
+      <div className="pair">
+        <TextField label="다음 정기검사일" type="date" value={insp} onChange={setInsp} />
+        <TextField label="보험 만기일" type="date" value={ins} onChange={setIns} />
+      </div>
+      <p className="hint">날짜를 넣으면 홈 화면 '다가오는 일정'에 D-day로 보여요. 자동차세(6월·12월)는 자동으로 알려 드려요.</p>
     </Sheet>
   );
 }

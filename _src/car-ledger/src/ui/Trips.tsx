@@ -1,0 +1,594 @@
+/**
+ * 운행일지 — 업무/출퇴근/개인 분류, 검토함(밀어서 분류), 운행 보고서(국세청 운행기록부 서식 엑셀·PDF)
+ * 참고: 국세청 「업무용승용차 운행기록부」 ⑤주행 전 계기판 ⑥주행 후 계기판 ⑦주행거리 ⑧출퇴근용 ⑨일반업무용
+ */
+import { useMemo, useRef, useState } from 'react';
+import type { Ledger } from '../store';
+import { uid } from '../store';
+import { PURPOSE_LABEL, type FuelLog, type TripLog, type TripPurpose, type Vehicle } from '../types';
+import { addMonths, fmt, pad, thisYm, todayStr, weekday, ymLabel } from '../calc';
+import { NumField, Sheet, TextField, TwoTap } from './common';
+import { shareOrDownload } from '../backup';
+
+export const PURPOSES: TripPurpose[] = ['business', 'commute', 'personal'];
+export const PURPOSE_COLOR: Record<TripPurpose | 'none', string> = {
+  business: 'var(--leaf)',
+  commute: 'var(--accent)',
+  personal: 'var(--brand)',
+  none: 'var(--other)',
+};
+
+/** 주유 트립 중 아직 운행일지로 분류 안 된 것 */
+export function unclassified(ledger: Ledger, v: Vehicle) {
+  const used = new Set(ledger.trips.filter((t) => t.sourceFuelId).map((t) => t.sourceFuelId));
+  const fuels = ledger.fuel
+    .filter((f) => f.vehicleId === v.id && f.tripDistance > 0 && !used.has(f.id) && (!ledger.settings.reviewFrom || f.date >= ledger.settings.reviewFrom))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const trips = ledger.trips.filter((t) => t.vehicleId === v.id && !t.purpose);
+  return { fuels, trips, km: fuels.reduce((a, f) => a + f.tripDistance, 0) + trips.reduce((a, t) => a + t.km, 0) };
+}
+
+function tripFromFuel(f: FuelLog, purpose: TripPurpose, user?: string): TripLog {
+  return {
+    id: uid('tr'),
+    vehicleId: f.vehicleId,
+    date: f.date,
+    km: f.tripDistance,
+    odoStart: f.odometer ? f.odometer - f.tripDistance : undefined,
+    odoEnd: f.odometer || undefined,
+    purpose,
+    user,
+    memo: '주유 사이 주행',
+    sourceFuelId: f.id,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+/* ───────── 운행 기록 입력 ───────── */
+export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledger: Ledger; vehicle: Vehicle; editing?: TripLog; onClose: () => void; onSaved: (m: string) => void }) {
+  const [purpose, setPurpose] = useState<TripPurpose | undefined>(editing ? editing.purpose : 'business');
+  const [date, setDate] = useState(editing?.date ?? todayStr());
+  const [from, setFrom] = useState(editing?.from ?? '');
+  const [to, setTo] = useState(editing?.to ?? '');
+  const [km, setKm] = useState<number | ''>(editing?.km ?? '');
+  const [o1, setO1] = useState<number | ''>(editing?.odoStart ?? '');
+  const [o2, setO2] = useState<number | ''>(editing?.odoEnd ?? '');
+  const [memo, setMemo] = useState(editing?.memo ?? '');
+  const [showOdo, setShowOdo] = useState(Boolean(editing?.odoStart));
+  const places = useMemo(() => {
+    const m = new Map<string, number>();
+    ledger.trips.filter((t) => t.vehicleId === vehicle.id).forEach((t) => [t.from, t.to].forEach((p) => p && m.set(p, (m.get(p) ?? 0) + 1)));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p).slice(0, 6);
+  }, [ledger.trips, vehicle.id]);
+
+  const odoKm = o1 !== '' && o2 !== '' && Number(o2) > Number(o1) ? Number(o2) - Number(o1) : 0;
+  const finalKm = odoKm || Number(km) || 0;
+
+  const save = () => {
+    ledger.saveTrip({
+      id: editing?.id ?? uid('tr'),
+      vehicleId: vehicle.id,
+      date,
+      from: from.trim() || undefined,
+      to: to.trim() || undefined,
+      km: finalKm,
+      odoStart: o1 === '' ? undefined : Number(o1),
+      odoEnd: o2 === '' ? undefined : Number(o2),
+      purpose,
+      user: editing?.user ?? (ledger.settings.driver || undefined),
+      memo: memo.trim() || undefined,
+      sourceFuelId: editing?.sourceFuelId,
+      createdAt: editing?.createdAt ?? new Date().toISOString(),
+    });
+    onSaved(editing ? '운행 기록을 고쳤어요' : `${purpose ? PURPOSE_LABEL[purpose] : '미분류'} 운행 ${fmt(finalKm)}km 기록했어요`);
+  };
+
+  const Place = ({ label, value, set }: { label: string; value: string; set: (v: string) => void }) => (
+    <div>
+      <TextField label={label} value={value} onChange={set} placeholder={label === '출발' ? '예: 사무실' : '예: 노형동 현장'} />
+      {places.length > 0 && !value && (
+        <div className="chips hscroll" style={{ marginTop: 6, flexWrap: 'nowrap', overflowX: 'auto' }}>
+          {places.map((p) => (
+            <button key={p} className="chip" style={{ flex: 'none' }} onClick={() => set(p)}>
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <Sheet
+      title={editing ? '운행 기록 고치기' : '운행 기록'}
+      sub={`${vehicle.name} · 업무용 운행기록부에 들어가요`}
+      onClose={onClose}
+      foot={
+        <>
+          {editing && <TwoTap label="삭제" armedLabel="한 번 더" icon={false} className="btn danger" onConfirm={() => { ledger.deleteTrip(editing.id); onSaved('운행 기록을 지웠어요'); }} />}
+          <button className="btn primary" disabled={!finalKm} onClick={save}>
+            {editing ? '고친 내용 저장' : '저장'}
+          </button>
+        </>
+      }
+    >
+      <div className="purpose3">
+        {PURPOSES.map((p) => (
+          <button key={p} type="button" className={`pp ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)}>
+            <i />
+            {PURPOSE_LABEL[p]}
+          </button>
+        ))}
+      </div>
+      <NumField big label="주행거리" unit="km" value={odoKm || km} onChange={(v) => { setKm(v); if (odoKm) { setO1(''); setO2(''); } }} placeholder="0" />
+      {!showOdo ? (
+        <button className="more" onClick={() => setShowOdo(true)}>
+          계기판 숫자로 넣기 (주행 전·후) ▾
+        </button>
+      ) : (
+        <div className="pair">
+          <NumField label="주행 전 계기판" unit="km" value={o1} onChange={setO1} placeholder={String(vehicle.currentMileage || '')} />
+          <NumField label="주행 후 계기판" unit="km" value={o2} onChange={setO2} />
+        </div>
+      )}
+      <Place label="출발" value={from} set={setFrom} />
+      <Place label="도착" value={to} set={setTo} />
+      <div className="pair">
+        <TextField label="날짜" type="date" value={date} onChange={setDate} />
+        <TextField label="메모" value={memo} onChange={setMemo} placeholder="예: 견적 방문" />
+      </div>
+    </Sheet>
+  );
+}
+
+/* ───────── 검토함: 밀어서 분류 ───────── */
+function SwipeCard({ title, sub, km, onPick, onOpen }: { title: string; sub: string; km: number; onPick: (p: TripPurpose) => void; onOpen?: () => void }) {
+  const [dx, setDx] = useState(0);
+  const start = useRef<number | null>(null);
+  const done = (p: TripPurpose) => {
+    setDx(p === 'business' ? 400 : -400);
+    setTimeout(() => onPick(p), 160);
+  };
+  return (
+    <div className="swipe-wrap">
+      <div className="swipe-bg">
+        <span style={{ color: 'var(--leaf)', opacity: dx > 30 ? 1 : 0.35 }}>업무 ←밀기</span>
+        <span style={{ color: 'var(--brand)', opacity: dx < -30 ? 1 : 0.35 }}>밀기→ 개인</span>
+      </div>
+      <div
+        className="swipe-card"
+        style={{ transform: `translateX(${dx}px)`, transition: start.current === null ? 'transform .18s' : 'none' }}
+        onPointerDown={(e) => {
+          start.current = e.clientX;
+          (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+        }}
+        onPointerMove={(e) => start.current !== null && setDx(e.clientX - start.current)}
+        onPointerUp={() => {
+          const d = dx;
+          start.current = null;
+          if (d > 90) done('business');
+          else if (d < -90) done('personal');
+          else setDx(0);
+        }}
+        onPointerCancel={() => {
+          start.current = null;
+          setDx(0);
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }} onClick={() => Math.abs(dx) < 5 && onOpen?.()}>
+          <div style={{ minWidth: 0 }}>
+            <div className="row-title">{title}</div>
+            <div className="row-sub">{sub}</div>
+          </div>
+          <div className="num" style={{ fontSize: 22, whiteSpace: 'nowrap' }}>
+            {fmt(km)}
+            <span className="unit">km</span>
+          </div>
+        </div>
+        <div className="purpose3 small" style={{ marginTop: 10 }}>
+          {PURPOSES.map((p) => (
+            <button key={p} type="button" className={`pp ${p}`} onClick={() => done(p)}>
+              <i />
+              {PURPOSE_LABEL[p]}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ReviewBox({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v: Vehicle; onOpenTrip: (t: TripLog) => void; toast: (m: string) => void }) {
+  const u = unclassified(ledger, v);
+  const [showAll, setShowAll] = useState(false);
+  const items = [
+    ...u.trips.map((t) => ({ key: t.id, date: t.date, title: [t.from, t.to].filter(Boolean).join(' → ') || '운행 기록', km: t.km, trip: t as TripLog | undefined, fuel: undefined as FuelLog | undefined })),
+    ...u.fuels.map((f) => ({ key: f.id, date: f.date, title: '주유 사이에 달린 거리', km: f.tripDistance, trip: undefined, fuel: f })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  if (!items.length) {
+    return (
+      <div className="card wide empty" style={{ padding: 18 }}>
+        <span className="state" style={{ justifyContent: 'center' }}>
+          <i className="dot ok" />
+          검토할 주행이 없어요
+        </span>
+      </div>
+    );
+  }
+  const pick = (it: (typeof items)[number], p: TripPurpose) => {
+    if (it.trip) ledger.saveTrip({ ...it.trip, purpose: p });
+    else if (it.fuel) ledger.saveTrip(tripFromFuel(it.fuel, p, ledger.settings.driver || undefined));
+    toast(`${fmt(it.km)}km → ${PURPOSE_LABEL[p]}`);
+  };
+  const shown = showAll ? items : items.slice(0, 3);
+  return (
+    <div className="wide" style={{ gridColumn: '1/-1' }}>
+      {shown.map((it) => (
+        <SwipeCard
+          key={it.key}
+          title={it.title}
+          sub={`${Number(it.date.slice(5, 7))}월 ${Number(it.date.slice(8))}일 (${weekday(it.date)})${it.fuel ? ' · 주유 때 넣은 트립' : ''}`}
+          km={it.km}
+          onPick={(p) => pick(it, p)}
+          onOpen={it.trip ? () => onOpenTrip(it.trip!) : undefined}
+        />
+      ))}
+      {items.length > 3 && (
+        <button className="more" onClick={() => setShowAll(!showAll)}>
+          {showAll ? '접기' : `${items.length - 3}건 더 보기`}
+        </button>
+      )}
+      <p className="hint">오른쪽으로 밀면 업무, 왼쪽으로 밀면 개인이에요. 버튼으로 골라도 돼요.</p>
+      {u.fuels.length > 1 && (
+        <TwoTap
+          label="지금까지 주유 트립은 검토하지 않기"
+          armedLabel="한 번 더 누르면 오늘 이후 것만 검토해요"
+          icon={false}
+          onConfirm={() => {
+            ledger.setSettings({ reviewFrom: todayStr() });
+            toast('오늘 이후 주행만 검토함에 띄울게요');
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ───────── 운행 보고서 ───────── */
+type Period = 'thisMonth' | 'lastMonth' | 'quarter' | 'year' | 'lastYear';
+const PERIOD_LABEL: Record<Period, string> = { thisMonth: '이번 달', lastMonth: '지난 달', quarter: '이번 분기', year: '올해', lastYear: '작년' };
+function range(p: Period): [string, string] {
+  const ym = thisYm();
+  const y = Number(ym.slice(0, 4));
+  const m = Number(ym.slice(5));
+  const end = (yy: number, mm: number) => `${yy}-${pad(mm)}-${pad(new Date(yy, mm, 0).getDate())}`;
+  if (p === 'thisMonth') return [`${ym}-01`, end(y, m)];
+  if (p === 'lastMonth') {
+    const l = addMonths(ym, -1);
+    return [`${l}-01`, end(Number(l.slice(0, 4)), Number(l.slice(5)))];
+  }
+  if (p === 'quarter') {
+    const q0 = Math.floor((m - 1) / 3) * 3 + 1;
+    return [`${y}-${pad(q0)}-01`, end(y, q0 + 2)];
+  }
+  if (p === 'year') return [`${y}-01-01`, `${y}-12-31`];
+  return [`${y - 1}-01-01`, `${y - 1}-12-31`];
+}
+
+function Gauge({ ratio, center, sub }: { ratio: number; center: string; sub: string }) {
+  const r = 54;
+  const len = Math.PI * r;
+  return (
+    <svg viewBox="0 0 140 84" width="140" height="84" role="img" aria-label={`업무 사용 비율 ${Math.round(ratio * 100)}%`}>
+      <path d="M16 74 A54 54 0 0 1 124 74" fill="none" stroke="var(--line)" strokeWidth="12" strokeLinecap="round" />
+      <path d="M16 74 A54 54 0 0 1 124 74" fill="none" stroke="var(--leaf)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${len * Math.min(1, ratio)} ${len}`} />
+      <text x="70" y="62" textAnchor="middle" style={{ font: '400 24px var(--num)', fill: 'var(--ink)' }}>
+        {center}
+      </text>
+      <text x="70" y="80" textAnchor="middle" style={{ font: '600 10px var(--sans)', fill: 'var(--muted)' }}>
+        {sub}
+      </text>
+    </svg>
+  );
+}
+
+function CumChart({ trips, from, to }: { trips: TripLog[]; from: string; to: string }) {
+  const W = 320, H = 150, L = 34, B = 20, T = 8;
+  const d0 = new Date(from + 'T00:00:00').getTime();
+  const d1 = Math.min(new Date(to + 'T00:00:00').getTime(), new Date(todayStr() + 'T00:00:00').getTime());
+  const span = Math.max(1, (d1 - d0) / 864e5);
+  const sorted = trips.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const keys: (TripPurpose | 'none')[] = ['business', 'commute', 'personal', 'none'];
+  // 날짜마다 누적
+  const pts: { x: number; acc: Record<string, number> }[] = [{ x: 0, acc: { business: 0, commute: 0, personal: 0, none: 0 } }];
+  const acc = { business: 0, commute: 0, personal: 0, none: 0 } as Record<string, number>;
+  sorted.forEach((t) => {
+    acc[t.purpose ?? 'none'] += t.km;
+    pts.push({ x: Math.min(span, (new Date(t.date + 'T00:00:00').getTime() - d0) / 864e5), acc: { ...acc } });
+  });
+  pts.push({ x: span, acc: { ...acc } });
+  const total = keys.reduce((a, k) => a + acc[k], 0) || 1;
+  const X = (x: number) => L + ((W - L - 6) * x) / span;
+  const Y = (v: number) => T + (H - T - B) * (1 - v / total);
+  const stackAt = (p: (typeof pts)[number], upto: number) => keys.slice(0, upto + 1).reduce((a, k) => a + p.acc[k], 0);
+  const areas = keys.map((k, i) => {
+    const top = pts.map((p) => `${X(p.x)},${Y(stackAt(p, i))}`);
+    const bot = pts.map((p) => `${X(p.x)},${Y(i ? stackAt(p, i - 1) : 0)}`).reverse();
+    return <polygon key={k} points={[...top, ...bot].join(' ')} fill={PURPOSE_COLOR[k]} opacity={0.75} />;
+  });
+  const ticks = [0, 0.5, 1].map((f) => Math.round(total * f));
+  return (
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="누적 주행거리">
+      {ticks.map((t) => (
+        <g key={t}>
+          <line className="gridline" x1={L} x2={W} y1={Y(t)} y2={Y(t)} />
+          <text x={L - 4} y={Y(t) + 3} textAnchor="end">
+            {t >= 1000 ? `${fmt(t / 1000, 1)}천` : t}
+          </text>
+        </g>
+      ))}
+      {areas}
+      <polyline className="line" points={pts.map((p) => `${X(p.x)},${Y(stackAt(p, 3))}`).join(' ')} style={{ stroke: 'var(--ink)', strokeWidth: 2 }} />
+      <text x={L} y={H - 5}>
+        {from.slice(5).replace('-', '/')}
+      </text>
+      <text x={W} y={H - 5} textAnchor="end">
+        {(to < todayStr() ? to : todayStr()).slice(5).replace('-', '/')}
+      </text>
+    </svg>
+  );
+}
+
+export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v: Vehicle; onOpenTrip: (t: TripLog) => void; toast: (m: string) => void }) {
+  const [period, setPeriod] = useState<Period>('year');
+  const [from, to] = range(period);
+  const u = unclassified(ledger, v);
+  const trips = ledger.trips.filter((t) => t.vehicleId === v.id && t.date >= from && t.date <= to);
+  const sum = (p?: TripPurpose) => trips.filter((t) => t.purpose === p).reduce((a, t) => a + t.km, 0);
+  const cnt = (p?: TripPurpose) => trips.filter((t) => t.purpose === p).length;
+  const fuelNotSorted = u.fuels.filter((f) => f.date >= from && f.date <= to);
+  const none = sum(undefined) + fuelNotSorted.reduce((a, f) => a + f.tripDistance, 0);
+  const total = sum('business') + sum('commute') + sum('personal') + none;
+  const workKm = sum('business') + sum('commute');
+  const ratio = total ? workKm / total : 0;
+  const rate = ledger.settings.ratePerKm;
+  const [rateEdit, setRateEdit] = useState(false);
+
+  const allForChart = [
+    ...trips,
+    ...fuelNotSorted.map((f) => ({ id: f.id, vehicleId: v.id, date: f.date, km: f.tripDistance, createdAt: '' }) as TripLog),
+  ];
+
+  const csv = () => {
+    // 국세청 업무용승용차 운행기록부 서식 순서
+    const rows: (string | number)[][] = [
+      ['업무용승용차 운행기록부'],
+      ['과세기간', `${from} ~ ${to}`],
+      ['차종', [v.maker, v.name].filter(Boolean).join(' '), '자동차등록번호', v.licensePlate || ''],
+      [],
+      ['사용일자(요일)', '부서', '성명', '주행 전 계기판(km)', '주행 후 계기판(km)', '주행거리(km)', '출퇴근용(km)', '일반업무용(km)', '비고'],
+    ];
+    trips
+      .slice()
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .forEach((t) =>
+        rows.push([
+          `${t.date}(${weekday(t.date)})`,
+          ledger.settings.dept,
+          t.user || ledger.settings.driver,
+          t.odoStart ?? '',
+          t.odoEnd ?? '',
+          t.km,
+          t.purpose === 'commute' ? t.km : '',
+          t.purpose === 'business' ? t.km : '',
+          [t.purpose ? PURPOSE_LABEL[t.purpose] : '미분류', [t.from, t.to].filter(Boolean).join('→'), t.memo].filter(Boolean).join(' / '),
+        ]),
+      );
+    rows.push([], ['과세기간 총주행거리(km)', total], ['과세기간 업무용 사용거리(km)', workKm], ['업무사용비율', total ? `${(ratio * 100).toFixed(1)}%` : '-']);
+    const esc = (x: string | number) => {
+      const s = String(x ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    return '\ufeff' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
+  };
+
+  const print = () => {
+    document.body.classList.add('printing');
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing'), 500);
+    }, 60);
+  };
+
+  return (
+    <div className="grid">
+      <div className="chips hscroll wide" style={{ gridColumn: '1/-1', flexWrap: 'nowrap', overflowX: 'auto' }}>
+        {(Object.keys(PERIOD_LABEL) as Period[]).map((p) => (
+          <button key={p} className={`chip${period === p ? ' on' : ''}`} style={{ flex: 'none' }} onClick={() => setPeriod(p)}>
+            {PERIOD_LABEL[p]}
+          </button>
+        ))}
+      </div>
+
+      <div className="card wide report-head">
+        <div style={{ minWidth: 0 }}>
+          <span className="label">
+            {from.replace(/-/g, '.')} ~ {to.replace(/-/g, '.')}
+          </span>
+          <div className="num-card" style={{ fontSize: 34, lineHeight: '40px' }}>
+            {fmt(workKm)}
+            <span className="unit">km</span>
+          </div>
+          <div className="sub">업무용 사용거리 (출퇴근 포함)</div>
+          {rate > 0 && (
+            <div className="sub" style={{ marginTop: 2 }}>
+              요율 {fmt(rate)}원/km → <b style={{ color: 'var(--ink)' }}>{fmt(workKm * rate)}원</b>
+            </div>
+          )}
+        </div>
+        <Gauge ratio={ratio} center={total ? `${Math.round(ratio * 100)}%` : '-'} sub="업무사용비율" />
+      </div>
+
+      <div className="kpi3 wide">
+        <div>
+          <span className="label">총 주행</span>
+          <b className="num">{fmt(total)}</b>
+          <small>km</small>
+        </div>
+        <div>
+          <span className="label">기록 건수</span>
+          <b className="num">{trips.length}</b>
+          <small>건</small>
+        </div>
+        <div>
+          <span className="label">검토 필요</span>
+          <b className="num" style={{ color: none ? 'var(--accent)' : undefined }}>{fmt(none)}</b>
+          <small>km</small>
+        </div>
+      </div>
+
+      <div className="card wide">
+        <div className="card-title">
+          누적 주행거리 <small>{ymLabel(from.slice(0, 7))}부터</small>
+        </div>
+        {total ? <CumChart trips={allForChart} from={from} to={to} /> : <div className="empty">이 기간 운행 기록이 없어요.</div>}
+        <div style={{ marginTop: 8 }}>
+          {([...PURPOSES, undefined] as (TripPurpose | undefined)[]).map((p) => (
+            <div className="kv" key={p ?? 'none'}>
+              <span className="state" style={{ color: 'var(--ink)', fontSize: 14 }}>
+                <i className="dot" style={{ background: PURPOSE_COLOR[p ?? 'none'], borderRadius: 3 }} />
+                {p ? PURPOSE_LABEL[p] : '미분류'}
+              </span>
+              <span style={{ color: 'var(--muted)', fontSize: 13 }}>
+                {p ? cnt(p) : cnt(undefined) + fuelNotSorted.length}건 · <b>{fmt(p ? sum(p) : none)}</b> km
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {none > 0 && (
+        <>
+          <div className="section-title wide" style={{ gridColumn: '1/-1' }}>
+            검토함 <small style={{ fontWeight: 500, color: 'var(--muted)' }}>분류 안 된 주행 {fmt(u.km)}km</small>
+          </div>
+          <ReviewBox ledger={ledger} v={v} onOpenTrip={onOpenTrip} toast={toast} />
+        </>
+      )}
+
+      <div className="card wide">
+        <div className="card-title">
+          보고서 내보내기 <small>국세청 운행기록부 서식</small>
+        </div>
+        <div className="pair">
+          <button className="btn primary small" onClick={print}>
+            PDF 보고서
+          </button>
+          <button className="btn ghost small" style={{ background: 'var(--surface-100)' }} onClick={async () => { const r = await shareOrDownload(`운행기록부-${v.name}-${from.slice(0, 4)}.csv`, csv(), 'text/csv'); if (r !== 'cancelled') toast('엑셀에서 여는 운행기록부 파일을 만들었어요'); }}>
+            엑셀(운행기록부)
+          </button>
+        </div>
+        <button className="more" style={{ marginTop: 4 }} onClick={() => setRateEdit(!rateEdit)}>
+          사용자·주행 요율 설정 ▾
+        </button>
+        {rateEdit && (
+          <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
+            <div className="pair">
+              <TextField label="성명 (사용자)" value={ledger.settings.driver} onChange={(x) => ledger.setSettings({ driver: x })} placeholder="예: 한승우" />
+              <TextField label="부서" value={ledger.settings.dept} onChange={(x) => ledger.setSettings({ dept: x })} placeholder="예: 대표" />
+            </div>
+            <NumField label="주행 요율 (선택)" unit="원/km" value={rate || ''} onChange={(x) => ledger.setSettings({ ratePerKm: Number(x) || 0 })} placeholder="예: 300" />
+          </div>
+        )}
+        <p className="hint" style={{ padding: '8px 0 0' }}>
+          업무용승용차 비용 처리 대상인지(승합·화물 등 제외 차종)는 세무사에게 한 번 확인해 주세요.
+        </p>
+      </div>
+
+      {/* 인쇄용 보고서 (화면에는 안 보임) */}
+      <div className="print-only">
+        <h1>업무용승용차 운행기록부</h1>
+        <p>
+          과세기간 {from.replace(/-/g, '.')} ~ {to.replace(/-/g, '.')} · 차종 {[v.maker, v.name].filter(Boolean).join(' ')} · 등록번호 {v.licensePlate || '-'}
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>사용일자</th>
+              <th>부서</th>
+              <th>성명</th>
+              <th>주행 전(km)</th>
+              <th>주행 후(km)</th>
+              <th>주행거리</th>
+              <th>출퇴근용</th>
+              <th>일반업무용</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            {trips
+              .slice()
+              .sort((a, b) => a.date.localeCompare(b.date))
+              .map((t) => (
+                <tr key={t.id}>
+                  <td>
+                    {t.date.slice(2).replace(/-/g, '.')}({weekday(t.date)})
+                  </td>
+                  <td>{ledger.settings.dept}</td>
+                  <td>{t.user || ledger.settings.driver}</td>
+                  <td>{t.odoStart != null ? fmt(t.odoStart) : ''}</td>
+                  <td>{t.odoEnd != null ? fmt(t.odoEnd) : ''}</td>
+                  <td>{fmt(t.km)}</td>
+                  <td>{t.purpose === 'commute' ? fmt(t.km) : ''}</td>
+                  <td>{t.purpose === 'business' ? fmt(t.km) : ''}</td>
+                  <td>{[t.purpose ? PURPOSE_LABEL[t.purpose] : '미분류', [t.from, t.to].filter(Boolean).join('→'), t.memo].filter(Boolean).join(' / ')}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+        <table className="sum">
+          <tbody>
+            <tr>
+              <th>총주행거리</th>
+              <td>{fmt(total)} km</td>
+              <th>업무용 사용거리</th>
+              <td>{fmt(workKm)} km</td>
+              <th>업무사용비율</th>
+              <td>{total ? `${(ratio * 100).toFixed(1)}%` : '-'}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="foot">스마트차계부로 작성 · 출력일 {todayStr()}</p>
+      </div>
+    </div>
+  );
+}
+
+/** 기록 탭 '운행' 목록용 한 줄 */
+export function TripRow({ t, onOpen }: { t: TripLog; onOpen: (t: TripLog) => void }) {
+  return (
+    <button className="row" onClick={() => onOpen(t)}>
+      <span className="ico" style={{ background: 'color-mix(in srgb, ' + PURPOSE_COLOR[t.purpose ?? 'none'] + ' 16%, transparent)', color: PURPOSE_COLOR[t.purpose ?? 'none'] }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="6" cy="18" r="2.5" />
+          <circle cx="18" cy="6" r="2.5" />
+          <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+        </svg>
+      </span>
+      <span className="row-main">
+        <span className="row-title" style={{ display: 'block' }}>
+          {[t.from, t.to].filter(Boolean).join(' → ') || (t.sourceFuelId ? '주유 사이 주행' : '운행')}
+        </span>
+        <span className="row-sub" style={{ display: 'block' }}>
+          {t.purpose ? PURPOSE_LABEL[t.purpose] : '미분류'}
+          {t.odoEnd ? ` · 계기판 ${fmt(t.odoEnd)}km` : ''}
+          {t.memo && t.memo !== '주유 사이 주행' ? ` · ${t.memo}` : ''}
+        </span>
+      </span>
+      <span className="row-amt">
+        {fmt(t.km)}
+        <small>km</small>
+      </span>
+    </button>
+  );
+}

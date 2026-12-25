@@ -13,6 +13,10 @@ export interface Vehicle {
   officialEfficiency: number;
   registeredDate: string;
   memo?: string;
+  maker?: string;
+  photo?: string; // 작게 줄인 사진(dataURL)
+  inspectionDate?: string; // 다음 정기검사일
+  insuranceDate?: string; // 보험 만기일
 }
 
 export interface FuelLog {
@@ -123,3 +127,22 @@ export type Entry =
   | { kind: 'fuel'; date: string; cost: number; log: FuelLog }
   | { kind: 'maint'; date: string; cost: number; log: MaintenanceLog }
   | { kind: 'other'; date: string; cost: number; log: OtherExpenseLog };
+
+/** 운행일지 — 국세청 업무용승용차 운행기록부 서식(⑤~⑨)에 맞춘 한 줄 */
+export type TripPurpose = 'business' | 'commute' | 'personal';
+export interface TripLog {
+  id: string;
+  vehicleId: string;
+  date: string;
+  from?: string;
+  to?: string;
+  km: number;
+  odoStart?: number; // 주행 전 계기판
+  odoEnd?: number; // 주행 후 계기판
+  purpose?: TripPurpose; // 비어 있으면 '검토함'
+  user?: string; // 사용자(운전자)
+  memo?: string;
+  sourceFuelId?: string; // 주유 트립에서 만들어진 기록
+  createdAt: string;
+}
+export const PURPOSE_LABEL: Record<TripPurpose, string> = { business: '업무', commute: '출퇴근', personal: '개인' };
