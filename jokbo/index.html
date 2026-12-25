@@ -189,7 +189,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v27</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v28</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -506,6 +506,7 @@ function lineCard(p){
       </div>
       ${rl?`<span class="rel ${isMe?'me':low?'low':''}">${esc(rl)}</span>`:''}
     </div>
+    ${p.spouses&&p.spouses.length?`<div class="text-[.85rem] mt-2"><span class="text-muk">배우자</span> <b class="font-serif">${esc(p.spouses.join(', '))}</b></div>`:''}
     ${p.memo&&!isMe&&p.memo.trim()!==rl?`<div class="text-[.88rem] text-ink/80 mt-2 line-clamp-2 leading-snug">${esc(p.memo.split('\n')[0])}</div>`:''}
     ${(p.hangryeol||p.gil)?`<div class="flex gap-1.5 mt-2 flex-wrap">${p.hangryeol?`<span class="badge b-dl">항렬 <b class="text-seal">${esc(p.hangryeol)}</b></span>`:''}${p.gil?`<span class="badge b-dl">기일 ${esc(p.gil)}</span>`:''}</div>`:''}
   </button>`;
@@ -683,7 +684,7 @@ function openEdit(id,parentId){
       <div class="col-span-2"><span class="lbl">사진 (선택)</span><div class="flex items-center gap-3"><img id="efPhotoPrev" src="${d.photo||''}" class="w-14 h-14 rounded-full object-cover border border-line ${d.photo?'':'hidden'}" alt=""><input type="hidden" name="photo" value="${d.photo||''}">
         <label class="btn btn-s cursor-pointer text-sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> 사진 고르기<input type="file" accept="image/*" class="hidden" onchange="pickFormPhoto(this)"></label>
         <button type="button" class="btn btn-s text-sm ${d.photo?'':'hidden'}" id="efPhotoDel" onclick="clearFormPhoto()">지우기</button></div></div>
-      <div class="col-span-2"><span class="lbl">배우자 (본관·성씨, 쉼표로 구분)</span><input name="spouses" class="inp" value="${esc(d.spouses.join(', '))}" placeholder="예: 밀양박씨"></div>
+      <div class="col-span-2"><span class="lbl">배우자 (본관과 성함)</span><input name="spouses" class="inp" value="${esc(d.spouses.join(', '))}" placeholder="예: 밀양박씨 박영희"><span class="text-xs text-muk mt-1 block">두 분 이상이면 쉼표(,)로 나눠 적어 주세요.</span></div>
       <div class="col-span-2"><span class="lbl">부(父)</span><select name="parentId" class="inp"><option value="">(최상위 · 부모 없음)</option>${opts}</select></div>
       <div class="col-span-2"><span class="lbl">행적 · 관직 · 묘소</span><textarea name="memo" rows="3" class="inp">${esc(d.memo)}</textarea></div>
       <label class="col-span-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="isMyDirectLine" ${d.isMyDirectLine?'checked':''}> 나의 직계 조상·자손으로 표시</label>
