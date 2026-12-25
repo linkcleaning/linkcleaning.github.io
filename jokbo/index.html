@@ -151,11 +151,14 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
       <button class="fbtn text-[19px]" data-fs="2" title="아주 크게">가</button>
     </div>
   </div>
+  <div id="newsBanner" class="hidden max-w-3xl mx-auto px-4 pb-2"><div class="rounded-xl border border-[#C9A24B] bg-[#FBF5E6] px-3 py-2 text-[.88rem]">
+    <div class="flex items-center gap-2"><b class="flex-1 text-[#6B4E12]">📜 족보 새 소식</b><button class="fbtn !w-8 !h-8 text-sm" onclick="closeNews()" aria-label="닫기">✕</button></div>
+    <ul id="newsList" class="mt-1 list-disc pl-5 text-ink leading-6"></ul></div></div>
   <div id="bkBanner" class="hidden max-w-3xl mx-auto px-4 pb-2"><div class="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[.85rem]">
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기">✕</button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v20</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v22</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -168,7 +171,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
         <div class="font-serif text-xl font-bold mt-0.5" id="lineTitle">-</div>
         <div class="text-sm text-muk mt-1" id="lineStat">-</div>
       </div>
-      <div class="flex flex-col gap-1.5"><button class="btn btn-p text-sm" onclick="pickMeModal(false)">본인 바꾸기</button><button class="btn btn-s text-sm" onclick="openEdit(null)">+ 인물</button><button class="btn btn-s text-sm noprint" onclick="window.print()">인쇄·PDF</button></div>
+      <div class="flex flex-col gap-1.5"><button class="btn btn-p text-sm" onclick="pickMeModal(false)">본인 바꾸기</button><button class="btn btn-s text-sm edit-only" onclick="openEdit(null)">+ 인물</button><button class="btn btn-s text-sm noprint" onclick="window.print()">인쇄·PDF</button></div>
     </div>
     <div id="lineList" class="relative"></div>
   </section>
@@ -222,6 +225,24 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
 
   <!-- ④ 데이터 관리 -->
   <section id="tab-data" class="tab space-y-4">
+    <div class="card p-4" id="syncCard">
+      <h2 class="font-serif font-bold text-lg">함께 보는 공용 족보</h2>
+      <p class="text-sm text-muk mt-1">친척분들은 앱을 열 때마다 공용 족보의 최신 내용을 자동으로 받아 봅니다.</p>
+      <div class="my-3 rounded-xl bg-paper border border-line px-3 py-2.5 text-[.95rem]"><span class="text-muk">공용 족보 최신</span> <b id="syncLast" class="ml-1">-</b><div class="text-xs text-muk mt-0.5" id="syncMode"></div></div>
+      <details class="acc rounded-xl border border-line px-3 py-2" id="adminBox">
+        <summary class="font-bold">🔑 수정 권한 (관리자) <span class="acc-h">누르면 열림</span></summary>
+        <div id="adminOn" class="hidden mt-2">
+          <p class="text-sm">✅ 이 휴대폰은 <b>관리자</b>입니다. 고친 내용은 자동으로 공용 족보에 올라가고, 친척분들께는 1~2분 뒤 보입니다.</p>
+          <div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-p !py-2.5" onclick="pushShared(true)">지금 올리기</button><button class="btn btn-r !py-2.5" onclick="adminLogout()">관리자 해제</button></div>
+        </div>
+        <div id="adminOff" class="mt-2">
+          <p class="text-sm text-muk">깃허브에서 만든 <b>수정용 열쇠(토큰)</b>를 한 번만 붙여 넣으면 이 휴대폰에서 족보를 고칠 수 있습니다. 열쇠는 이 휴대폰에만 저장됩니다.</p>
+          <input id="tokenIn" type="password" autocomplete="off" class="inp mt-2" placeholder="github_pat_로 시작하는 열쇠 붙여 넣기">
+          <button class="btn btn-p w-full mt-2 !py-2.5" onclick="adminLogin()">확인하고 관리자 되기</button>
+        </div>
+      </details>
+    </div>
+
     <div class="card p-4" id="bkCard">
       <h2 class="font-serif font-bold text-lg">백업 · 복원</h2>
       <p class="text-sm text-muk mt-1">자료는 이 휴대폰 안에만 저장됩니다. 휴대폰을 바꾸거나 인터넷 기록을 지우면 사라질 수 있으니 가끔 백업해 두세요.</p>
@@ -336,7 +357,7 @@ function save(silent){
   S.updated=new Date().toISOString();
   if(!silent){savePref({lastEdit:S.updated});setTimeout(updBk,0);}
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족합니다. 백업을 받아 두세요.');}
-  if(!silent)toast('자동 저장되었습니다');
+  if(!silent){toast('자동 저장되었습니다');schedulePush();}
 }
 const P=id=>S.people.find(p=>p.id===id);
 const birthNum=p=>{const m=String(p.birthYear).match(/\d{4}/);return m?+m[0]:9999};
@@ -376,6 +397,7 @@ function showTab(t){
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
 function renderAll(){
+  document.querySelectorAll('.edit-only').forEach(e=>e.style.display=canEdit()?'':'none');
   const me=P(S.meId);
   $('#hdrSub').textContent=me?`淸州韓氏 · ${me.branch||''} ${me.generation}세 ${me.name}`:'淸州韓氏 · 시조 위양공 한란';
   if(curTab==='line')renderLine();
@@ -528,15 +550,16 @@ function openPerson(id){
       ${row('행적·묘소',p.memo?`<pre class="memo">${esc(p.memo)}</pre>`:'')}
     </dl>
     <div class="grid grid-cols-2 gap-2 mt-4">
-      <button class="btn btn-p" onclick="openEdit('${id}')">✎ 수정</button>
-      <button class="btn btn-p" onclick="openEdit(null,'${id}')">＋ 자손 추가</button>
+      ${canEdit()?`<button class="btn btn-p" onclick="openEdit('${id}')">✎ 수정</button>
+      <button class="btn btn-p" onclick="openEdit(null,'${id}')">＋ 자손 추가</button>`:''}
       <button class="btn btn-s" onclick="focusPerson('${id}')">계보도에서 보기</button>
       <button class="btn btn-s" onclick="chonWithMe('${id}')">나와의 촌수</button>
-      <label class="btn btn-s cursor-pointer">📷 사진 ${p.photo?'바꾸기':'넣기'}<input type="file" accept="image/*" class="hidden" onchange="setPhoto('${id}',this)"></label>
+      ${canEdit()?`<label class="btn btn-s cursor-pointer">📷 사진 ${p.photo?'바꾸기':'넣기'}<input type="file" accept="image/*" class="hidden" onchange="setPhoto('${id}',this)"></label>`:''}
       <button class="btn btn-s" onclick="sharePerson('${id}')">공유·복사</button>
       ${isMe?'<span></span>':`<button class="btn btn-s" onclick="setMe('${id}')">나로 지정</button>`}
-      <button class="btn btn-r" onclick="delPerson('${id}')">삭제</button>
-    </div>`);
+      ${canEdit()?`<button class="btn btn-r" onclick="delPerson('${id}')">삭제</button>`:''}
+    </div>
+    ${canEdit()?'':'<p class="text-xs text-muk mt-3 text-center">보기 전용입니다. 고칠 내용은 족보 관리자에게 알려 주세요.</p>'}`);
 }
 function shrinkPhoto(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sz=200,sc=Math.max(sz/im.width,sz/im.height);c.width=c.height=sz;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sz,sz);x.drawImage(im,(sz-im.width*sc)/2,(sz-im.height*sc)/2,im.width*sc,im.height*sc);cb(c.toDataURL('image/jpeg',.8));};im.onerror=()=>toast('사진을 읽지 못했습니다');im.src=r.result;};r.readAsDataURL(file);}
 function pickFormPhoto(inp){const f=inp.files[0];if(!f)return;shrinkPhoto(f,u=>{const fm=$('#ef');fm.elements.photo.value=u;const pv=$('#efPhotoPrev');pv.src=u;pv.classList.remove('hidden');$('#efPhotoDel').classList.remove('hidden');});}
@@ -568,6 +591,7 @@ function renderPick(){
 function setMe(id){S.meId=id;recomputeDirect();save();closeModal();renderAll();if(curTab==='line')scrollToMe(true);toast('"나"로 지정하고 직계를 정리했습니다');}
 function chonWithMe(id){if(!S.meId){toast('먼저 「나로 지정」을 해 주세요');return;}closeModal();showTab('search');$('#selA').value=S.meId;$('#selB').value=id;renderChon();setTimeout(()=>$('#chonOut').scrollIntoView({behavior:'smooth',block:'center'}),60);}
 function delPerson(id){
+  if(!canEdit())return needAdmin();
   const p=P(id),ds=descendants(id);
   if(!confirm(`${p.generation}세 ${p.name}을(를) 삭제할까요?${ds.length?`\n아래 자손 ${ds.length}명도 함께 삭제됩니다.`:''}`))return;
   const rm=new Set([id,...ds.map(d=>d.id)]);
@@ -576,6 +600,7 @@ function delPerson(id){
   save();closeModal();renderAll();
 }
 function openEdit(id,parentId){
+  if(!canEdit())return needAdmin();
   const isNew=!id, p=isNew?null:P(id), pa=P(isNew?parentId:p.parentId);
   const d=p||{photo:'',gil:'',grave:'',birthCal:'',gilCal:'',generation:pa?pa.generation+1:1,branch:pa?pa.branch:'',name:'한',hanja:'韓',courtesyName:'',birthYear:'',gender:'M',spouses:[],memo:'',parentId:pa?pa.id:null,hangryeol:'',isMyDirectLine:false};
   const banned=new Set(isNew?[]:[id,...descendants(id).map(x=>x.id)]);
@@ -736,6 +761,7 @@ function renderChon(){
 
 /* ================= ④ 데이터 관리 ================= */
 function renderData(){
+  renderSync();
   $('#saveInfo').textContent=`현재 ${S.people.length}명 저장됨 · 마지막 저장 ${S.updated?new Date(S.updated).toLocaleString('ko-KR'):'-'}`;
   impHint();const lb=getPref().lastBackup;$('#bkLast').textContent=lb?`${fmtDT(lb)} (${daysAgo(lb)?daysAgo(lb)+'일 전':'오늘'})`:'아직 없음';updInstall();
 }
@@ -820,6 +846,88 @@ function resetSample(){modal(`<div class="mhead flex items-center"><h3 class="fo
   <div class="grid grid-cols-2 gap-2 mt-2"><button class="btn btn-s !py-3" onclick="closeModal()">취소</button><button class="btn !py-3 bg-seal text-white" onclick="resetDo()">초기화 실행</button></div>`);}
 function resetDo(){closeModal();collapsed.clear();useSample();renderAll();toast('기본 자료로 초기화했습니다');}
 
+
+/* ================= 공용 족보 (깃허브 저장소에 family.json) ================= */
+const GH={owner:'linkcleaning',repo:'linkcleaning.github.io',path:'jokbo/family.json'};
+const SKEY='cjhan-jokbo-shared';
+function shared(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}}
+function setShared(o){try{localStorage.setItem(SKEY,JSON.stringify({...shared(),...o}))}catch(e){}}
+function token(){return shared().token||'';}
+function isAdmin(){return !!token();}
+function canEdit(){return isAdmin()||!shared().syncedAt;} // 공용 족보를 받기 전(오프라인 첫 사용)에는 기존처럼 편집 가능
+function needAdmin(){toast('수정은 관리자만 할 수 있어요 (데이터 관리 → 수정 권한)');}
+function lite(p){const o={...p};delete o.isMyDirectLine;return o;}
+function sharedPayload(log){return {app:'청주한씨 족보',updatedAt:new Date().toISOString(),people:S.people.map(lite),log:log||[]};}
+function b64(str){return btoa(unescape(encodeURIComponent(str)));}
+function diffLog(oldP,newP){oldP=oldP.map(norm);newP=newP.map(norm);const om=new Map(oldP.map(p=>[p.id,p])),out=[];
+  newP.forEach(p=>{const o=om.get(p.id);if(!o)out.push(`${p.generation}세 ${p.name} 추가`);else if(JSON.stringify(lite(o))!==JSON.stringify(lite(p))){const ch=[];if(o.birthYear!==p.birthYear)ch.push('생년');if(o.gil!==p.gil)ch.push('기일');if(o.photo!==p.photo)ch.push('사진');if((o.spouses||[]).join()!==(p.spouses||[]).join())ch.push('배우자');if(o.grave!==p.grave)ch.push('묘소');if(o.memo!==p.memo)ch.push('행적');if(o.name!==p.name)ch.push('이름');out.push(`${p.name} ${ch.length?ch.join('·')+' ':''}수정`);}om.delete(p.id);});
+  om.forEach(p=>out.push(`${p.name} 삭제`));return out;}
+let pushTimer=null,lastPushedPeople=null;
+function schedulePush(){if(!isAdmin())return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushShared(false),2500);}
+async function ghGet(){const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}?ref=main&t=${Date.now()}`,{headers:{Authorization:'Bearer '+token(),Accept:'application/vnd.github+json'},cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('읽기 실패 '+r.status);return r.json();}
+async function pushShared(manual){
+  if(!isAdmin())return;
+  try{
+    const meta=await ghGet();let prevLog=[],prevPeople=lastPushedPeople||[];
+    if(meta&&meta.download_url){try{const cur=await fetch(meta.download_url+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());prevLog=cur.log||[];prevPeople=cur.people||prevPeople;}catch(e){}}
+    const changes=diffLog(prevPeople,S.people);
+    if(!changes.length&&!manual){return;}
+    const by=(P(S.meId)||{}).name||'관리자';
+    const log=[{at:new Date().toISOString(),by,items:changes.length?changes:['내용 정리']},...prevLog].slice(0,60);
+    const body={message:`족보 수정: ${(changes[0]||'내용 정리')}${changes.length>1?' 외 '+(changes.length-1)+'건':''}`,content:b64(JSON.stringify(sharedPayload(log))),branch:'main'};
+    if(meta&&meta.sha)body.sha=meta.sha;
+    const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`,{method:'PUT',headers:{Authorization:'Bearer '+token(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.status===409&&!manual){setTimeout(()=>pushShared(false),1500);return;}
+    if(!r.ok){const t=await r.text();throw new Error(r.status===401||r.status===403?'열쇠(토큰)가 맞지 않거나 권한이 없습니다':'올리기 실패 '+r.status+' '+t.slice(0,80));}
+    lastPushedPeople=S.people.map(lite);setShared({syncedAt:log[0].at,seenAt:log[0].at});
+    toast(changes.length?`공용 족보에 올렸어요 (${changes.length}건) · 친척분들께 1~2분 뒤 보여요`:'공용 족보를 최신으로 올렸어요');
+    if(curTab==='data')renderSync();
+  }catch(e){toast('공용 족보에 올리지 못했어요: '+e.message);}
+}
+async function pullShared(){
+  try{
+    const r=await fetch('family.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const d=await r.json();if(!d||!Array.isArray(d.people)||!d.people.length)return;
+    const sh=shared();
+    if(isAdmin()){ // 관리자 휴대폰: 다른 기기에서 고친 게 더 새것이면 받아 오기
+      if(sh.syncedAt&&d.updatedAt<=sh.syncedAt){lastPushedPeople=d.people;renderSync();return;}
+      if(!sh.syncedAt){lastPushedPeople=d.people;renderSync();return;} // 처음 관리자가 된 휴대폰은 자기 자료 유지
+    }
+    if(sh.syncedAt&&d.updatedAt<=sh.syncedAt){renderSync();return;}
+    if(!sh.syncedAt&&getPref().lastEdit&&!sh.useShared){pendingShared=d;showLocalChoice();renderSync();return;} // 이 휴대폰에서 고친 내용이 있으면 덮어쓰지 않고 먼저 물어봄
+    if(!sh.syncedAt){try{localStorage.setItem('cjhan-jokbo-before-sync',localStorage.getItem(KEY)||'')}catch(e){}}
+    const me=S.meId;S.people=d.people.map(norm);if(!P(me))S.meId=null;else S.meId=me;recomputeDirect();save(true);
+    lastPushedPeople=d.people;
+    const seen=sh.seenAt||'';setShared({syncedAt:d.updatedAt});
+    const fresh=(d.log||[]).filter(l=>l.at>seen&&sh.syncedAt); // 처음 받는 경우엔 소식 생략
+    if(fresh.length)showNews(fresh);else setShared({seenAt:d.updatedAt});
+    renderAll();
+  }catch(e){}
+}
+let pendingShared=null;
+function showLocalChoice(){$('#newsList').innerHTML='<li class="list-none -ml-5">이 휴대폰에서 직접 고친 족보 내용이 있어요.<br><b>관리자</b>라면 「데이터 관리 → 수정 권한」에서 열쇠를 넣고 올려 주세요.<br>아니면 공용 족보로 바꿀 수 있어요.</li><li class="list-none -ml-5 mt-2 grid grid-cols-2 gap-2"><button class="btn btn-p !py-2 text-sm" onclick="goAdmin()">관리자 열쇠 넣기</button><button class="btn btn-s !py-2 text-sm" onclick="useSharedNow()">공용 족보로 바꾸기</button></li>';$('#newsBanner').classList.remove('hidden');}
+function goAdmin(){$('#newsBanner').classList.add('hidden');showTab('data');setTimeout(()=>{const b=$('#adminBox');b.open=true;b.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+function useSharedNow(){if(!confirm('이 휴대폰에서 고친 내용 대신 공용 족보 내용으로 바꿀까요?\n(바꾸기 전 내용은 따로 보관해 둡니다)'))return;setShared({useShared:true});$('#newsBanner').classList.add('hidden');pullShared();}
+function showNews(list){const items=list.slice(0,5).flatMap(l=>l.items.slice(0,4).map(t=>`${fmtDT(l.at).slice(5)} · ${esc(t)}`));$('#newsList').innerHTML=items.map(t=>`<li>${t}</li>`).join('');$('#newsBanner').classList.remove('hidden');}
+function closeNews(){$('#newsBanner').classList.add('hidden');setShared({seenAt:shared().syncedAt||new Date().toISOString()});}
+async function adminLogin(){
+  const t=($('#tokenIn').value||'').trim();if(!t){toast('열쇠를 붙여 넣어 주세요');return;}
+  try{const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}`,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});const j=await r.json();
+    if(!r.ok||!j.permissions||!j.permissions.push){toast('이 열쇠로는 수정할 수 없어요. 저장소 쓰기 권한을 확인해 주세요');return;}
+  }catch(e){toast('확인하지 못했어요. 인터넷 연결을 확인해 주세요');return;}
+  setShared({token:t});$('#tokenIn').value='';$('#newsBanner').classList.add('hidden');
+  modal(`<div class="mhead flex items-center"><h3 class="font-serif text-xl font-bold flex-1">관리자가 되었습니다</h3></div>
+    <p class="text-[1.02rem] leading-relaxed">이 휴대폰의 족보 내용(넣으신 사진·생일·기일 포함)을 <b>공용 족보로 올릴까요?</b></p>
+    <p class="text-sm text-muk mt-2">올리면 친척분들 앱도 이 내용으로 바뀝니다.</p>
+    <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn btn-s !py-3" onclick="closeModal();pullAfterLogin()">나중에</button><button class="btn btn-p !py-3" onclick="closeModal();pushShared(true)">지금 올리기</button></div>`);
+  renderAll();
+}
+function pullAfterLogin(){renderSync();}
+function adminLogout(){const s=shared();delete s.token;try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}toast('관리자를 해제했어요');renderAll();}
+function renderSync(){const el=$('#syncLast');if(!el)return;const sh=shared();el.textContent=sh.syncedAt?fmtDT(sh.syncedAt):'아직 받지 않음';
+  $('#syncMode').textContent=isAdmin()?'이 휴대폰: 관리자 (고치면 자동으로 올라감)':'이 휴대폰: 보기 전용 · 고칠 내용은 관리자에게 알려 주세요';
+  $('#adminOn').classList.toggle('hidden',!isAdmin());$('#adminOff').classList.toggle('hidden',isAdmin());}
+
 /* ================= PWA: 설치 · 오프라인 ================= */
 let deferredInstall=null;
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
@@ -844,6 +952,8 @@ scrollToMe(false);
 if(firstRun&&!pref.picked)setTimeout(()=>pickMeModal(true),500); // 처음 한 번만
 setupPWA();
 updBk();
+pullShared();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullShared();});
 </script>
 </body>
 </html>
