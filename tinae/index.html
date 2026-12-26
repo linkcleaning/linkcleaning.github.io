@@ -136,7 +136,7 @@
   .ds.copy{background:var(--must-soft)}
   .ds:active{transform:scale(.97)}
   .ds:disabled{opacity:.45}
-  .dock-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:62px 1fr 62px;gap:8px}
+  .dock-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:62px 1fr;gap:8px}
   .db{height:60px;border-radius:17px;font-size:17px;font-weight:900;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 0 var(--ink);transition:transform .1s, box-shadow .1s}
   .db:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .db.next{background:var(--must)}
@@ -360,7 +360,7 @@
   .dock{padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,14,42,0), rgba(11,14,42,.85) 40%)}
   .dock-share{gap:8px;margin-bottom:10px}
   .ds{height:44px;border-radius:999px;font-size:14.5px}
-  .dock-in{grid-template-columns:56px 1fr 56px;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+  .dock-in{grid-template-columns:56px 1fr;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
     backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 16px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18)}
   .db{height:54px;border-radius:999px;border:none;background:rgba(255,255,255,.08)}
   .db.icon{font-size:20px}
@@ -399,7 +399,6 @@
 </div><div class="dock-in">
   <button class="db icon" id="btnPrev" aria-label="이전 카드">←</button>
   <button class="db next" id="btnNext">다음 상식 →</button>
-  <button class="db icon" id="btnRand" aria-label="랜덤 뽑기">🎲</button>
 </div></div>
 
 <div class="sheet" id="sheet"><div class="sheet-box" role="dialog" aria-label="카드 종류 고르기">
@@ -1240,16 +1239,6 @@ function go(dir) {
   if (card) { card.classList.remove("dragging", "in", "in-l", "in-r"); card.style.transform = ""; card.style.opacity = ""; void card.offsetWidth; card.classList.add(dir > 0 ? "out-l" : "out-r"); }
   setTimeout(() => { S.idx = (S.idx + dir + L.length) % L.length; save(); render(dir > 0 ? "in-r" : "in-l"); centerCard(); busy = false; }, 230);
 }
-function random() {
-  const L = list(); if (L.length < 2) { toast("카드가 더 있어야 뽑을 수 있어요"); return; }
-  // 아직 안 본 카드 먼저
-  const cur = L[S.idx];
-  let pool = L.filter(c => c !== cur && !S.seen[c.id]);
-  if (!pool.length) pool = L.filter(c => c !== cur);
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  const card = $("card"); if (card) card.classList.add("out-l");
-  setTimeout(() => { S.idx = L.indexOf(pick); save(); render("in-r"); toast("🎲 랜덤 질문 등장!"); centerCard(); }, 230);
-}
 function toggleSave(c) {
   const i = S.saved.indexOf(c.id);
   if (i >= 0) { S.saved.splice(i, 1); toast("저장함에서 뺐어요"); }
@@ -1345,12 +1334,11 @@ $("btnFilter").onclick = openSheet;
 $("sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
 $("btnNext").onclick = () => go(1);
 $("btnPrev").onclick = () => go(-1);
-$("btnRand").onclick = random;
 document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
 
 renderTabs(); renderLevel(); render();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
-<script src="/v.js" data-v="v20" defer></script>
+<script src="/v.js" data-v="v21" defer></script>
 </body>
 </html>
