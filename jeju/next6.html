@@ -50,11 +50,11 @@ h1{font-size:15px;opacity:.8;margin:2px 4px 12px;font-weight:700}
   <div class="hd"><img src="./e3/e23.webp" alt="">앞으로 6시간<small id="where"></small></div>
   <div id="sum" class="sum"></div>
   <div class="hours" id="hours"></div>
-  <div class="lg"><span>숫자 = 비 올 확률</span><span>파란 막대 = 비의 양</span></div>
+  <div class="lg"><span>% = 비 올 확률</span><span>파란 막대 = 비의 양</span></div>
   <div class="btn">🗺️ 지도로 자세히 보기</div>
 </div>
 <p class="note">이 칸이 앱의 「지금 제주 하늘」 자리에 들어가요.<br>낮에 북부·동부는 「📷 지금 하늘」 사진도 같이 볼 수 있게 할 예정이에요.</p>
-<div class="v">next6 v2</div>
+<div class="v">next6 v3</div>
 <script>
 var E="./e3/", IC={"☀️":"e54","🌙":"e53","🌤️":"e03","☁️":"e19","🌫️":"e55","🌦️":"e20","🌧️":"e02","🌨️":"e21","⛈️":"e56","☔":"e23"};
 function img(k){ return '<img src="'+E+(IC[k]||"e19")+'.webp" alt="">'; }
@@ -80,7 +80,8 @@ function icon(code,day){
   return "☁️";
 }
 function isSnow(c){ return (c>=71&&c<=77)||c===85||c===86; }
-function wet(h){ return h.mm>=0.1 || h.pp>=60 || (h.code>=51 && h.code!==null); }
+function wet(h){ return h.mm>=0.1 || (h.code!=null && h.code>=51); }
+function word(c,day){ if(c==null) return ""; if(c===0) return day?"맑음":"맑음"; if(c<=2) return "구름 조금"; if(c===3) return "흐림"; if(c===45||c===48) return "안개"; return ""; }
 function period(hr){ return hr<6?"새벽":hr<12?"오전":hr<18?"오후":"밤"; }
 function hlabel(hr){ var x=hr%12; if(x===0) x=12; return x+"시"; }
 function load(){
@@ -118,7 +119,7 @@ function draw(){
     var p=period(h.hr), showP=(i===1||p!==prevP)?p:""; prevP=p;
     var w=Math.min(100,Math.round(h.mm/3*100)); if(h.mm>0&&w<12) w=12;
     return '<div class="h'+(i===0?' now':'')+'"><div class="p">'+(i===0?"":showP)+'</div><div class="t">'+(i===0?"지금":hlabel(h.hr))+'</div>'+
-      img(icon(h.code,h.day))+'<div class="pc'+(h.pp<10?' z':'')+'">'+h.pp+'%</div><div class="bar"><i style="width:'+w+'%"></i></div></div>';
+      img(icon(h.code,h.day))+(wet(h)?'<div class="pc">'+h.pp+'%</div>':'<div class="pc z">'+word(h.code,h.day)+'</div>')+'<div class="bar"><i style="width:'+w+'%"></i></div></div>';
   }).join("");
 }
 document.getElementById("chips").onclick=function(e){ var b=e.target.closest("button"); if(!b) return; sel=b.dataset.r; draw(); };
