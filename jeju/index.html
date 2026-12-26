@@ -173,6 +173,9 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .player.tall{aspect-ratio:4/3.4}
 .player iframe.wmap{position:absolute;left:0;right:0;bottom:0;top:40px;width:100%;height:calc(100% - 40px);border:0}
 .wlock{position:absolute;left:0;right:0;top:40px;bottom:78px;z-index:1;background:transparent}   /* 지도 고정: 손가락으로 밀려도 안 움직이게(아래 ▶ 재생 막대는 그대로 누를 수 있음) */
+.wpin{position:absolute;left:50%;top:calc(40px + (100% - 40px)/2);z-index:2;transform:translate(-50%,-100%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.wpin b{order:-1;font-size:12px;font-weight:900;color:#fff;background:rgba(15,76,129,.92);padding:4px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;margin-bottom:3px}
+.wpin .wtri{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid #f59e0b;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .wsw{position:absolute;top:0;left:0;right:0;height:40px;display:flex;gap:6px;align-items:center;padding:0 8px;background:#0b1220;z-index:2}
 .wsw button{flex:1;font:inherit;font-size:12px;font-weight:900;padding:6px 2px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cbd5e1;white-space:nowrap}
 .wsw button.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
@@ -323,7 +326,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 </main>
 
 
-<script src="/v.js" data-v="v29" defer></script>
+<script src="/v.js" data-v="v30" defer></script>
 <script>
 "use strict";
 
@@ -484,7 +487,7 @@ ko:{
   wx:{clear:"맑음",partly:"구름 조금",cloudy:"흐림",fog:"안개",drizzle:"이슬비",rain:"비",snow:"눈",shower:"소나기",thunder:"뇌우",unknown:"정보 없음"},
   feels:"체감", wind:"바람", hum:"습도",
   st:{g:"🟢 여행 좋음",y:"🟡 강풍 주의",r:"🔴 비·통제 주의",n:"⚪ 확인 중"},
-  uvL:"자외선", pmL:"미세먼지", uvG:["낮음","보통","높음","매우높음","위험"], pmG:["좋음","보통","나쁨","매우나쁨"], mSky:"📷 지금 하늘", mRain:"🛰️ 구름·비 지도", wSat:"☁️ 위성 구름", wRadar:"🌧️ 비 레이더", wWind:"💨 바람", mLive:"▶ 라이브", rNow:"지금", rH:function(n){return "+"+n+"시간";}, rLeg:["구름","약한 비","비","강한 비"], rNote:"지도 제공 Windy.com · ▶를 누르면 구름·비가 움직여요", rLoad:"비구름 지도를 불러오는 중…", skyCredit:"Windy 공개 웹캠 · 몇 분마다 새 사진", vjTitle:"비짓제주 공식 실시간 CCTV", vjSub:"제주관광공사 비짓제주 화면이 열려요 (영상 출처: 제주도 재난안전대책본부)", nowTitle:"나우제주 실시간 CCTV 더 보기", nowSub:"누르면 나우제주 화면이 열려요. 다 보시면 완료(앱) 또는 뒤로(사파리)를 눌러 돌아오세요", camOff:"지금은 영상이 나오지 않아요", camOffSub:"한라산 CCTV는 밤이나 점검 때 꺼질 수 있어요. 아래 공식 페이지에서 확인해 주세요", camOfficial:"제주도 공식 한라산 CCTV", ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
+  uvL:"자외선", pmL:"미세먼지", uvG:["낮음","보통","높음","매우높음","위험"], pmG:["좋음","보통","나쁨","매우나쁨"], mSky:"📷 지금 하늘", mRain:"🛰️ 구름·비 지도", hallaPin:"🏔️ 한라산 백록담", wSat:"☁️ 위성 구름", wRadar:"🌧️ 비 레이더", wWind:"💨 바람", mLive:"▶ 라이브", rNow:"지금", rH:function(n){return "+"+n+"시간";}, rLeg:["구름","약한 비","비","강한 비"], rNote:"지도 제공 Windy.com · ▶를 누르면 구름·비가 움직여요", rLoad:"비구름 지도를 불러오는 중…", skyCredit:"Windy 공개 웹캠 · 몇 분마다 새 사진", vjTitle:"비짓제주 공식 실시간 CCTV", vjSub:"제주관광공사 비짓제주 화면이 열려요 (영상 출처: 제주도 재난안전대책본부)", nowTitle:"나우제주 실시간 CCTV 더 보기", nowSub:"누르면 나우제주 화면이 열려요. 다 보시면 완료(앱) 또는 뒤로(사파리)를 눌러 돌아오세요", camOff:"지금은 영상이 나오지 않아요", camOffSub:"한라산 CCTV는 밤이나 점검 때 꺼질 수 있어요. 아래 공식 페이지에서 확인해 주세요", camOfficial:"제주도 공식 한라산 CCTV", ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
   camEmpty:"아래 나우제주 버튼으로 실시간 화면을 볼 수 있어요", camEmptySub:"앱 안 라이브 영상은 준비 중이에요.", photo:"공개 웹캠 · 몇 분마다 새 화면",
   tGuide:"🧭 지금 이곳 한 줄 가이드", tHours:"🕒 앞으로 6시간", tTraffic:"🚥 교통·통제 바로가기", tSpots:"📍 지금 날씨에 맞는 추천",
   sun:"맑을 때", indoor:"실내", now:"지금", map:"지도 보기",
@@ -535,7 +538,7 @@ en:{
   wx:{clear:"Clear",partly:"Partly cloudy",cloudy:"Cloudy",fog:"Fog",drizzle:"Drizzle",rain:"Rain",snow:"Snow",shower:"Showers",thunder:"Thunderstorm",unknown:"No data"},
   feels:"Feels", wind:"Wind", hum:"Humidity",
   st:{g:"🟢 Good to go",y:"🟡 Windy",r:"🔴 Rain / closures",n:"⚪ Checking"},
-  uvL:"UV", pmL:"Fine dust", uvG:["Low","Moderate","High","Very high","Extreme"], pmG:["Good","Moderate","Bad","Very bad"], mSky:"📷 Sky now", mRain:"🛰️ Cloud & rain map", wSat:"☁️ Satellite", wRadar:"🌧️ Radar", wWind:"💨 Wind", mLive:"▶ Live", rNow:"Now", rH:function(n){return "+"+n+"h";}, rLeg:["Cloud","Light rain","Rain","Heavy"], rNote:"Map by Windy.com · tap ▶ to animate", rLoad:"Loading rain map…", skyCredit:"Windy public webcam · new photo every few min", vjTitle:"Official live CCTV (Visit Jeju)", vjSub:"Opens Visit Jeju, the official tourism site (video: Jeju Disaster Safety HQ, Korean)", nowTitle:"More live cams (NowJeju)", nowSub:"Opens the NowJeju page (Korean). Tap Done or Back to return", camOff:"The camera is offline right now", camOffSub:"Hallasan cameras can go off at night or during maintenance. Check the official page below", camOfficial:"Official Hallasan CCTV", ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
+  uvL:"UV", pmL:"Fine dust", uvG:["Low","Moderate","High","Very high","Extreme"], pmG:["Good","Moderate","Bad","Very bad"], mSky:"📷 Sky now", mRain:"🛰️ Cloud & rain map", hallaPin:"🏔️ Hallasan summit", wSat:"☁️ Satellite", wRadar:"🌧️ Radar", wWind:"💨 Wind", mLive:"▶ Live", rNow:"Now", rH:function(n){return "+"+n+"h";}, rLeg:["Cloud","Light rain","Rain","Heavy"], rNote:"Map by Windy.com · tap ▶ to animate", rLoad:"Loading rain map…", skyCredit:"Windy public webcam · new photo every few min", vjTitle:"Official live CCTV (Visit Jeju)", vjSub:"Opens Visit Jeju, the official tourism site (video: Jeju Disaster Safety HQ, Korean)", nowTitle:"More live cams (NowJeju)", nowSub:"Opens the NowJeju page (Korean). Tap Done or Back to return", camOff:"The camera is offline right now", camOffSub:"Hallasan cameras can go off at night or during maintenance. Check the official page below", camOfficial:"Official Hallasan CCTV", ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
   camEmpty:"Tap a NowJeju button below to watch live", camEmptySub:"In-app live video for this zone is coming soon.", photo:"Public webcam · refreshes every few min",
   tGuide:"🧭 Quick guide for here", tHours:"🕒 Next 6 hours", tTraffic:"🚥 Transport & closures", tSpots:"📍 Picks for this weather",
   sun:"Sunny", indoor:"Indoor", now:"Now", map:"Map",
@@ -586,7 +589,7 @@ ja:{
   wx:{clear:"晴れ",partly:"晴れ時々くもり",cloudy:"くもり",fog:"霧",drizzle:"霧雨",rain:"雨",snow:"雪",shower:"にわか雨",thunder:"雷雨",unknown:"データなし"},
   feels:"体感", wind:"風", hum:"湿度",
   st:{g:"🟢 観光日和",y:"🟡 強風注意",r:"🔴 雨・規制注意",n:"⚪ 確認中"},
-  uvL:"紫外線", pmL:"PM", uvG:["弱い","中程度","強い","非常に強い","極端"], pmG:["良い","普通","悪い","非常に悪い"], mSky:"📷 今の空", mRain:"🛰️ 雲・雨マップ", wSat:"☁️ 衛星雲", wRadar:"🌧️ 雨レーダー", wWind:"💨 風", mLive:"▶ ライブ", rNow:"今", rH:function(n){return "+"+n+"時間";}, rLeg:["雲","弱い雨","雨","強い雨"], rNote:"地図提供 Windy.com・▶で雲と雨が動きます", rLoad:"雨雲マップを読み込み中…", skyCredit:"Windy公開ウェブカメラ・数分ごとに更新", vjTitle:"公式ライブCCTV（VISIT JEJU）", vjSub:"済州観光公社VISIT JEJUのページが開きます（映像：済州道災難安全対策本部・韓国語）", nowTitle:"ナウ済州のライブCCTVをもっと見る", nowSub:"ナウ済州（韓国語）のページが開きます。完了または戻るで戻れます", camOff:"現在、映像が出ていません", camOffSub:"漢拏山のカメラは夜間や点検中に止まることがあります。下の公式ページでご確認ください", camOfficial:"済州道 公式 漢拏山CCTV", ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
+  uvL:"紫外線", pmL:"PM", uvG:["弱い","中程度","強い","非常に強い","極端"], pmG:["良い","普通","悪い","非常に悪い"], mSky:"📷 今の空", mRain:"🛰️ 雲・雨マップ", hallaPin:"🏔️ 漢拏山 白鹿潭", wSat:"☁️ 衛星雲", wRadar:"🌧️ 雨レーダー", wWind:"💨 風", mLive:"▶ ライブ", rNow:"今", rH:function(n){return "+"+n+"時間";}, rLeg:["雲","弱い雨","雨","強い雨"], rNote:"地図提供 Windy.com・▶で雲と雨が動きます", rLoad:"雨雲マップを読み込み中…", skyCredit:"Windy公開ウェブカメラ・数分ごとに更新", vjTitle:"公式ライブCCTV（VISIT JEJU）", vjSub:"済州観光公社VISIT JEJUのページが開きます（映像：済州道災難安全対策本部・韓国語）", nowTitle:"ナウ済州のライブCCTVをもっと見る", nowSub:"ナウ済州（韓国語）のページが開きます。完了または戻るで戻れます", camOff:"現在、映像が出ていません", camOffSub:"漢拏山のカメラは夜間や点検中に止まることがあります。下の公式ページでご確認ください", camOfficial:"済州道 公式 漢拏山CCTV", ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
   camEmpty:"下のナウ済州ボタンでライブ映像が見られます", camEmptySub:"アプリ内のライブ映像は準備中です。", photo:"公開ウェブカメラ・数分ごとに更新",
   tGuide:"🧭 ここのひとことガイド", tHours:"🕒 今後6時間", tTraffic:"🚥 交通・規制", tSpots:"📍 今の天気のおすすめ",
   sun:"晴れの日", indoor:"屋内", now:"今", map:"地図",
@@ -637,7 +640,7 @@ zh:{
   wx:{clear:"晴",partly:"少云",cloudy:"阴",fog:"雾",drizzle:"毛毛雨",rain:"雨",snow:"雪",shower:"阵雨",thunder:"雷雨",unknown:"暂无数据"},
   feels:"体感", wind:"风", hum:"湿度",
   st:{g:"🟢 适合出行",y:"🟡 注意大风",r:"🔴 雨·管制注意",n:"⚪ 确认中"},
-  uvL:"紫外线", pmL:"细颗粒物", uvG:["低","中等","高","很高","极高"], pmG:["优","良","差","很差"], mSky:"📷 此刻天空", mRain:"🛰️ 云雨地图", wSat:"☁️ 卫星云图", wRadar:"🌧️ 雨量雷达", wWind:"💨 风", mLive:"▶ 直播", rNow:"现在", rH:function(n){return "+"+n+"小时";}, rLeg:["云","小雨","雨","大雨"], rNote:"地图来自 Windy.com·点击▶播放动画", rLoad:"正在加载雨云地图…", skyCredit:"Windy公开摄像头·每隔几分钟更新", vjTitle:"官方实时监控（VISIT JEJU）", vjSub:"打开济州观光公社VISIT JEJU页面（影像：济州道灾难安全对策本部·韩语）", nowTitle:"更多实时监控（NowJeju）", nowSub:"将打开NowJeju页面（韩语），点击完成或返回即可回来", camOff:"当前暂无画面", camOffSub:"汉拿山摄像头在夜间或维护时可能关闭，请查看下方官方页面", camOfficial:"济州道官方汉拿山监控", ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
+  uvL:"紫外线", pmL:"细颗粒物", uvG:["低","中等","高","很高","极高"], pmG:["优","良","差","很差"], mSky:"📷 此刻天空", mRain:"🛰️ 云雨地图", hallaPin:"🏔️ 汉拿山 白鹿潭", wSat:"☁️ 卫星云图", wRadar:"🌧️ 雨量雷达", wWind:"💨 风", mLive:"▶ 直播", rNow:"现在", rH:function(n){return "+"+n+"小时";}, rLeg:["云","小雨","雨","大雨"], rNote:"地图来自 Windy.com·点击▶播放动画", rLoad:"正在加载雨云地图…", skyCredit:"Windy公开摄像头·每隔几分钟更新", vjTitle:"官方实时监控（VISIT JEJU）", vjSub:"打开济州观光公社VISIT JEJU页面（影像：济州道灾难安全对策本部·韩语）", nowTitle:"更多实时监控（NowJeju）", nowSub:"将打开NowJeju页面（韩语），点击完成或返回即可回来", camOff:"当前暂无画面", camOffSub:"汉拿山摄像头在夜间或维护时可能关闭，请查看下方官方页面", camOfficial:"济州道官方汉拿山监控", ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
   camEmpty:"点击下方NowJeju按钮即可观看直播", camEmptySub:"应用内直播准备中。", photo:"公开摄像头·每隔几分钟更新",
   tGuide:"🧭 本区域一句话指南", tHours:"🕒 未来6小时", tTraffic:"🚥 交通·管制", tSpots:"📍 适合当前天气的推荐",
   sun:"晴天", indoor:"室内", now:"现在", map:"地图",
@@ -924,13 +927,14 @@ var WVIEWS={ north:{lat:33.47,lon:126.52,z:10}, east:{lat:33.43,lon:126.84,z:10}
              west:{lat:33.35,lon:126.29,z:10}, halla:{lat:33.3617,lon:126.5292,z:10} };   /* 한라산: 섬 모양이 보이게 10배율, 백록담이 가운데 */
 function renderRainBox(box){
   /* Windy 지도(무료 퍼가기): 실제 위성 구름 · 실제 비 레이더 · 바람 흐름 — 탭을 눌렀을 때만 불러와요 */
-  var t=T(), ly=state.wl||"radar", L=WLAYER[ly], WV=WVIEWS[state.sel]||WVIEWS.north;
+  var t=T(), ly=state.wl||(state.sel==="halla"?"sat":"radar"), L=WLAYER[ly], WV=WVIEWS[state.sel]||WVIEWS.north;
   var src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=m%2Fs"+
     "&zoom="+WV.z+"&overlay="+L.o+"&product="+L.p+"&level=surface&lat="+WV.lat+"&lon="+WV.lon+(WV.mark?"&marker=true&detailLat="+WV.lat+"&detailLon="+WV.lon:"");
   box.classList.add("tall");
   box.innerHTML='<div class="wsw">'+[["sat",t.wSat],["radar",t.wRadar],["wind",t.wWind]].map(function(x){
       return '<button type="button" data-w="'+x[0]+'" class="'+(x[0]===ly?"on":"")+'">'+esc(x[1])+'</button>'; }).join("")+'</div>'+
-    '<iframe class="wmap" src="'+src+'" title="Windy" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="wlock" aria-hidden="true"></div>';
+    '<iframe class="wmap" src="'+src+'" title="Windy" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="wlock" aria-hidden="true"></div>'+
+    (state.sel==="halla" ? '<div class="wpin" aria-hidden="true"><span class="wtri"></span><b>'+esc(t.hallaPin)+'</b></div>' : "");
   box.querySelectorAll("[data-w]").forEach(function(b){ b.onclick=function(){ state.wl=b.getAttribute("data-w"); renderPlayer(); }; });
 }
 function curMedia(id){
