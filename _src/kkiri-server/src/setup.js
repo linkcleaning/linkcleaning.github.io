@@ -4,7 +4,7 @@ export const SETUP = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta
 <main><h1>애플에서 받은 열쇠 파일을 골라 주세요</h1><p>이름이 AuthKey로 시작하고 .p8로 끝나는 파일입니다. 이름을 바꾸지 말고 그대로 고르시면 됩니다.</p>
 <label>열쇠 파일 고르기<input type="file" id="f"></label><p>메모장에 열려 있으면 메모장에서 Ctrl+A, Ctrl+C를 누르고 아래 칸에 Ctrl+V로 붙여 넣으세요. ‘BEGIN PRIVATE KEY’ 줄부터 ‘END PRIVATE KEY’ 줄까지 다 들어가야 합니다.</p>
 <textarea id="t" rows="6" spellcheck="false" autocomplete="off" aria-label="열쇠 내용 붙여 넣기" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #c9bfae;border-radius:12px;font:14px/1.5 monospace;background:#fff;color:#16282b"></textarea>
-<p>열쇠 번호 <input id="k" value="95HZW854WR" maxlength="10" aria-label="열쇠 번호" style="width:9em;padding:8px;border:1px solid #c9bfae;border-radius:8px;font:16px monospace"></p>
+<p hidden>열쇠 번호 <input id="k" value="95HZW854WR" maxlength="10" aria-label="열쇠 번호" style="width:9em;padding:8px;border:1px solid #c9bfae;border-radius:8px;font:16px monospace"></p>
 <button id="go" type="button" style="width:100%;min-height:52px;border:0;border-radius:14px;background:#0e5a60;color:#fff;font:700 17px/1 inherit">붙여 넣은 열쇠 넣기</button><div id="out" role="status"></div></main>
 <script>
 const out=document.getElementById('out'),say=(t,c)=>{out.textContent=t;out.className=c||''};
