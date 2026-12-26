@@ -88,6 +88,9 @@ main{padding:0 16px calc(28px + var(--safe-b))}
 .hero2{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:2px 2px 0}
 .cat{width:min(31vw,132px);flex:none;aspect-ratio:396/520;position:relative;margin-top:40px}
 .cat .body{position:absolute;inset:0;transform-origin:50% 95%;animation:bob 3.6s ease-in-out infinite}
+.cat img.shut{position:absolute;inset:0;opacity:0;transition:opacity .08s}
+.cat.blink img.shut,.cat.sleep img.shut{opacity:1}
+.cat.blink #catImg,.cat.sleep #catImg{opacity:0}
 .cat img{width:100%;height:100%;object-fit:contain;display:block;
   filter:drop-shadow(0 0 5px rgba(255,255,255,.45)) drop-shadow(0 10px 14px rgba(0,0,0,.25))}
 body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
@@ -294,7 +297,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 
   <!-- 캐릭터 + 기온 (한 줄) -->
   <section class="hero2">
-    <div class="cat"><div class="say" id="catSay"></div><div class="wx-fx" id="fx"></div><div class="body"><img id="catImg" src="./cat.webp" alt=""><svg class="ov" id="catOv" viewBox="0 0 396 520" aria-hidden="true"></svg></div></div>
+    <div class="cat"><div class="say" id="catSay"></div><div class="wx-fx" id="fx"></div><div class="body"><img id="catImg" src="./cat.webp" alt=""><img id="catShut" class="shut" src="./cat_closed.webp" alt=""><svg class="ov" id="catOv" viewBox="0 0 396 520" aria-hidden="true"></svg></div></div>
     <div class="tblock">
       <div class="trow"><span class="ni" id="nIcon"></span><span class="nt" id="nTemp"></span></div>
       <div class="badges"><span class="mmb" id="nMinMax"></span><span class="status" id="nStatus"></span></div>
@@ -332,7 +335,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 </main>
 
 
-<script src="/v.js" data-v="v33" defer></script>
+<script src="/v.js" data-v="v34" defer></script>
 <script>
 "use strict";
 
@@ -413,11 +416,8 @@ var CAT_PROPS = {
     '<path d="M22 104 q8 -22 28 -20 q14 -10 30 4 q-14 -4 -26 6 q-16 -4 -32 10z" fill="#fff" stroke="#dbe7f3" stroke-width="2"/>'+
     '<path d="M282 66 q10 -20 30 -18 q16 -8 30 8 q-16 -4 -28 6 q-16 -4 -32 4z" fill="#fff" stroke="#dbe7f3" stroke-width="2"/>'+
     '<circle cx="214" cy="208" r="5" fill="#fff"/>',
-  /* 밤: 졸린 눈꺼풀 + Zz + 초승달 */
+  /* 밤: Zz + 초승달 (눈은 감은 고양이 그림) */
   night:
-    '<path d="M104 182 q0 -40 50 -40 q48 0 48 38 q-50 -10 -98 2z" fill="#111" />'+
-    '<path d="M206 166 q0 -36 46 -36 q46 0 46 34 q-46 -10 -92 2z" fill="#111"/>'+
-    '<path d="M106 182 q48 -12 96 -2" stroke="#3b3b3b" stroke-width="3" fill="none"/><path d="M208 166 q44 -12 90 -2" stroke="#3b3b3b" stroke-width="3" fill="none"/>'+
     '<g fill="#fff" font-family="sans-serif" font-weight="900"><text class="zz" x="318" y="60" font-size="34">z</text><text class="zz" style="animation-delay:.9s" x="342" y="30" font-size="44">Z</text></g>'+
     '<path d="M60 -20 a34 34 0 1 0 30 52 a26 26 0 1 1 -30 -52z" fill="#ffe066"/>'
 };
@@ -980,6 +980,7 @@ function renderSky(){
   if($("catImg").getAttribute("src")!==src) $("catImg").setAttribute("src",src);
   /* 그 날씨 전용 그림이 아직 없으면(기본 그림이면) 임시 소품을 얹음 */
   var props = (src===CAT_IMAGES.base && CAT_PROPS[key]) ? CAT_PROPS[key] : "";
+  document.querySelector(".cat").classList.toggle("sleep", key==="night");
   var say=(T().catSay||{})[key]||"";
   if($("catSay").textContent!==say){ $("catSay").textContent=say; var el=$("catSay"); el.style.animation="none"; void el.offsetWidth; el.style.animation=""; }
   if($("catOv").getAttribute("data-k")!==key+"|"+(props?1:0)){ $("catOv").innerHTML=props; $("catOv").setAttribute("data-k",key+"|"+(props?1:0)); }
@@ -1226,6 +1227,12 @@ document.addEventListener("DOMContentLoaded",init);
   window.addEventListener("scroll", chk, {passive:true}); chk();
   b.addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
 })();
+</script>
+<script>
+/* 고양이 눈 깜빡임: 3~6초마다 잠깐 눈을 감음 */
+(function(){var c=document.querySelector(".cat"); if(!c) return;
+ function go(){ setTimeout(function(){ if(!document.hidden && !c.classList.contains("sleep")){ c.classList.add("blink"); setTimeout(function(){ c.classList.remove("blink"); if(Math.random()<.25) setTimeout(function(){c.classList.add("blink");setTimeout(function(){c.classList.remove("blink");},160);},180); },200); } go(); }, 3000+Math.random()*3000); }
+ go();})();
 </script>
 </body>
 </html>
