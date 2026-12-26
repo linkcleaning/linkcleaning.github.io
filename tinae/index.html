@@ -368,6 +368,41 @@
   .toast{bottom:calc(158px + env(safe-area-inset-bottom))}
   @media (prefers-reduced-motion:reduce){.confetti{display:none}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  /* ===== 도장판(연속 정답·레벨 로드맵) ===== */
+  button.chip.streak{font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .level{cursor:pointer;position:relative}
+  .level{padding-right:30px!important}
+  .level::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-55%);color:rgba(255,255,255,.55);font-size:22px;font-weight:800}
+  .st-head{display:flex;align-items:center;gap:12px;margin:0 4px 6px}
+  .st-big{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#FFE7C2,#FFC2D1);flex:none}
+  .st-head b{display:block;font-size:18px;color:var(--ink);letter-spacing:-.02em}
+  .st-head span{font-size:13.5px;color:#6B7194;font-weight:600}
+  .st-goal{margin:12px 2px;padding:12px 14px;border-radius:16px;background:#F5F6FC;border:1.5px dashed #D9DCF0;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.5}
+  .st-goal em{font-style:normal;color:#7B4BE0;font-weight:900}
+  .stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 4px 4px}
+  .stamp{aspect-ratio:1;border-radius:50%;border:2.5px dashed #D6D9EE;display:grid;place-items:center;font-size:12px;font-weight:800;color:#B9BDD8;background:#FAFAFE}
+  .stamp.on{border:3px solid #E5484D;color:#E5484D;background:radial-gradient(circle,#FFF3F2 55%,#FFE1DF);transform:rotate(-12deg);font-size:22px;box-shadow:inset 0 0 0 3px #fff, inset 0 0 0 5px rgba(229,72,77,.35)}
+  .stamp.on.lv{border-color:#7B4BE0;color:#7B4BE0;background:radial-gradient(circle,#F5F0FF 55%,#E8DEFF);box-shadow:inset 0 0 0 3px #fff, inset 0 0 0 5px rgba(123,75,224,.35)}
+  .stamp.new{animation:stampIn .5s cubic-bezier(.3,1.6,.5,1) .25s both}
+  @keyframes stampIn{0%{transform:scale(2.2) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+  .medals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 2px 4px}
+  .medal{text-align:center;padding:10px 4px;border-radius:14px;background:#F5F6FC;border:1.5px solid #E6E8F4;font-size:11.5px;font-weight:800;color:#9A9EBD}
+  .medal i{display:block;font-style:normal;font-size:24px;filter:grayscale(1);opacity:.35;margin-bottom:3px}
+  .medal.got{background:#FFF7E6;border-color:#FFD98A;color:#B26A00}
+  .medal.got i{filter:none;opacity:1}
+  .road{display:grid;gap:8px;margin:12px 2px 2px}
+  .road-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:16px;background:#F5F6FC;border:1.5px solid #E6E8F4}
+  .road-row .re{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#fff;flex:none;position:relative}
+  .road-row b{display:block;font-size:15px;color:var(--ink)}
+  .road-row span{font-size:12.5px;color:#7A7FA3;font-weight:600}
+  .road-row .tag{margin-left:auto;font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .road-row.done .tag{color:#E5484D;border:2px solid #E5484D;transform:rotate(-8deg);background:#fff}
+  .road-row.now{background:linear-gradient(135deg,#EEF6FF,#F3ECFF);border-color:#B9A6F2}
+  .road-row.now .tag{background:linear-gradient(135deg,#5AB8FF,#7B4BE0);color:#fff}
+  .road-row.lock{opacity:.55}
+  .road-row.lock .re{filter:grayscale(1)}
+  .road-row.lock .tag{color:#9A9EBD;background:#fff}
+  .st-tip{margin:10px 4px 0;font-size:12.5px;color:#8B90B5;font-weight:600;line-height:1.5}
 </style>
 </head>
 <body>
@@ -376,11 +411,11 @@
     <div class="brand"><span class="logo"><img src="./icon-192.png?v=2" alt=""></span><span class="brand-txt">엉뚱한 상식<small>알고 나면 전문가 티 나는 카드</small></span></div>
     <div class="stats">
       <button class="chip filter" id="btnFilter" aria-label="카드 종류 고르기"><span id="fLabel">전체</span><i>▾</i></button><b id="stSeen" hidden>0</b>
-      <span class="chip">🔥 <b id="stStreak">0</b>연속</span>
+      <button class="chip streak" id="btnStreak" aria-label="연속 정답 도장판">🔥 <b id="stStreak">0</b>연속</button>
     </div>
   </div>
 
-  <div class="level">
+  <div class="level" id="btnLevel" role="button" tabindex="0" aria-label="레벨 로드맵 보기">
     <div class="badge" id="lvBadge">🗣️</div>
     <div class="lv-body">
       <div class="lv-name"><span id="lvName">동네 수다쟁이</span><small id="lvNext">다음 단계까지 100점</small></div>
@@ -422,6 +457,11 @@
     <button class="tab" id="shOpenExt" hidden>🌐 기본 브라우저로 열기<em>공유 창 쓰기</em></button>
     <button class="tab" id="shClose" style="justify-content:center;color:#8B90B5">닫기</button>
   </div>
+</div></div>
+<div class="sheet" id="infoSheet"><div class="sheet-box" role="dialog" aria-label="도장판">
+  <div class="sheet-grab"></div>
+  <div id="infoBody"></div>
+  <div class="sheet-list" style="margin-top:14px"><button class="tab" id="infoClose" style="justify-content:center;color:#8B90B5">닫기</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <div class="lvup" id="lvup"><div class="lvup-box">
@@ -1331,6 +1371,62 @@ $("tabs").onclick = e => {
 const openSheet = () => { $("sheet").classList.add("show"); };
 const closeSheet = () => { $("sheet").classList.remove("show"); };
 $("btnFilter").onclick = openSheet;
+/* ===== 도장판: 연속 정답 / 레벨 로드맵 ===== */
+const MEDALS = [
+  { n:3,  e:"🕯️", t:"불씨" }, { n:5,  e:"🔥", t:"불꽃" }, { n:10, e:"🎆", t:"불꽃놀이" }, { n:15, e:"🌋", t:"화산" },
+  { n:20, e:"☀️", t:"태양" }, { n:30, e:"💫", t:"혜성" }, { n:50, e:"👑", t:"전설" }, { n:100, e:"🐉", t:"용" }
+];
+const PER_STAMP = XP_READ + XP_RIGHT; // 새 카드 정답 1번 = 도장 1개(25점)
+function stampGrid(total, filled, cls, mark) {
+  let h = "";
+  for (let k = 0; k < total; k++) {
+    const on = k < filled;
+    h += `<div class="stamp ${on ? "on " + cls : ""} ${on && k === filled - 1 ? "new" : ""}">${on ? mark : k + 1}</div>`;
+  }
+  return `<div class="stamps">${h}</div>`;
+}
+function openInfo(html) { $("infoBody").innerHTML = html; $("infoSheet").classList.add("show"); }
+function closeInfo() { $("infoSheet").classList.remove("show"); }
+function showStreak() {
+  const st = S.streak, next = MEDALS.find(m => m.n > st), prev = [...MEDALS].reverse().find(m => m.n <= st);
+  const base = prev ? prev.n : 0;
+  let goal, grid = "";
+  if (next) {
+    const need = next.n - st;
+    goal = (prev && st === prev.n ? `🎉 방금 ${prev.e} ‘${prev.t}’ 훈장을 받았어요!<br>` : "") + `${next.e} <em>‘${next.t}’ 훈장</em>까지 <em>${need}번</em> 더 연속으로 맞히면 돼요!`;
+    grid = stampGrid(next.n - base, st - base, "", "🔥");
+  } else goal = `🐉 최고 훈장까지 다 모았어요. 진짜 걸어 다니는 상식이에요!`;
+  const medals = MEDALS.map(m => `<div class="medal ${S.best >= m.n ? "got" : ""}"><i>${m.e}</i>${m.n}연속<br>${m.t}</div>`).join("");
+  openInfo(`<div class="st-head"><div class="st-big">🔥</div><div><b>지금 ${st}연속 정답</b><span>내 최고 기록 ${S.best}연속</span></div></div>
+    <div class="st-goal">${goal}</div>${grid}
+    <div class="medals">${medals}</div>
+    <p class="st-tip">틀리면 연속 기록이 0부터 다시 시작해요. 받은 훈장(최고 기록)은 그대로 남아요.</p>`);
+}
+function showLevel() {
+  const i = levelOf(S.xp), L = LEVELS[i], N = LEVELS[i + 1];
+  let goal, grid = "";
+  if (N) {
+    const left = N.xp - S.xp, right = Math.ceil(left / PER_STAMP), read = Math.ceil(left / XP_READ);
+    goal = `${N.e} 다음은 <em>‘${N.name}’</em>!<br>새 카드 <em>${right}문제</em>만 더 맞히면 돼요 <span style="color:#8B90B5;font-weight:600">(그냥 보기만 하면 ${read}장)</span>`;
+    grid = stampGrid(Math.ceil((N.xp - L.xp) / PER_STAMP), Math.floor((S.xp - L.xp) / PER_STAMP), "lv", L.e);
+  } else goal = `🎓 최고 단계 ‘${L.name}’ 달성! 이제 어디 가서든 아는 척하셔도 돼요.`;
+  const road = LEVELS.map((l, k) => {
+    const cls = k < i ? "done" : k === i ? "now" : "lock";
+    const tag = k < i ? "통과" : k === i ? "지금 여기" : `${l.xp - S.xp}점 남음`;
+    const sub = k === 0 ? "처음 시작" : `${l.xp}점 · 정답 약 ${Math.ceil(l.xp / PER_STAMP)}문제`;
+    return `<div class="road-row ${cls}"><div class="re">${l.e}</div><div><b>${k + 1}단계 ${l.name}</b><span>${sub}</span></div><div class="tag">${tag}</div></div>`;
+  }).join("");
+  openInfo(`<div class="st-head"><div class="st-big" style="background:linear-gradient(135deg,#DCEBFF,#E8DEFF)">${L.e}</div><div><b>${L.name}</b><span>지금 ${S.xp}점 · 본 카드 ${Object.keys(S.seen).length}장</span></div></div>
+    <div class="st-goal">${goal}</div>${grid}
+    <div class="road">${road}</div>
+    <p class="st-tip">도장 1개 = 새 카드 정답 1번(+${PER_STAMP}점). 틀려도 처음 본 카드는 +${XP_READ}점이에요.</p>`);
+}
+$("btnStreak").onclick = showStreak;
+$("btnLevel").onclick = showLevel;
+$("btnLevel").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showLevel(); } };
+$("infoClose").onclick = closeInfo;
+$("infoSheet").onclick = e => { if (e.target.id === "infoSheet") closeInfo(); };
+
 $("sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
 $("btnNext").onclick = () => go(1);
 $("btnPrev").onclick = () => go(-1);
@@ -1339,6 +1435,6 @@ document.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); i
 renderTabs(); renderLevel(); render();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
-<script src="/v.js" data-v="v21" defer></script>
+<script src="/v.js" data-v="v22" defer></script>
 </body>
 </html>
