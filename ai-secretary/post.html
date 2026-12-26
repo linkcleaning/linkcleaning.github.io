@@ -71,7 +71,7 @@
 <div class="bar"><a href="./post.html" id="back">☰ 목록</a><span class="who" id="who"></span><a href="./">🏠 비서실</a></div>
 <div id="app"><p style="padding:40px;text-align:center;color:#8B95A1">불러오는 중…</p></div>
 <div class="toast" id="toast">복사했어요</div>
-<div class="v">v5</div>
+<div class="v">v6</div>
 <script>
 const BASE='./data/';
 const BLOG={linkclean:{n:'링크클린 블로그',c:'#FF6A00'},ek:{n:'이케이클린 블로그',c:'#D77C67'},salim:{n:'살림기록소 블로그',c:'#1F9D55'}};
@@ -89,10 +89,10 @@ async function getAll(){
   const out=[];
   try{const d=await (await fetch(BASE+'draft-queue.json?'+Date.now())).json();
     for(const it of d.items||[]){if(['dropped','failed','cancelled'].includes(it.status))continue;
-      out.push({id:it.id,kind:/ekclean/.test(it.blog||'')?'ek':'linkclean',status:it.status,...it,photos:J(it.photos)||[],video:J(it.video),aiCheck:J(it.aiCheck),factCheck:J(it.factCheck),body:J(it.body)})}}catch(e){}
+      out.push({id:it.id,status:it.status,...it,postKind:it.kind,kind:/ekclean/.test(it.blog||'')?'ek':'linkclean',photos:J(it.photos)||[],video:J(it.video),aiCheck:J(it.aiCheck),factCheck:J(it.factCheck),body:J(it.body)})}}catch(e){}
   try{const d=await (await fetch(BASE+'homepan.json?'+Date.now())).json();
     for(const it of d.items||[]){if(it.dropped===true||String(it.id).includes('sample'))continue;
-      out.push({id:it.id,kind:'salim',status:it.status||'',...it,photos:J(it.images)||[],video:J(it.video),aiCheck:J(it.aiCheck)})}}catch(e){}
+      out.push({id:it.id,status:it.status||'',...it,postKind:it.kind,kind:'salim',photos:J(it.images)||[],video:J(it.video),aiCheck:J(it.aiCheck)})}}catch(e){}
   out.sort((a,b)=>String(b.id).localeCompare(String(a.id)));
   return out;
 }
@@ -114,7 +114,7 @@ function list(all){
   const cut=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
   const L=all.filter(x=>String(x.id).slice(0,10)>=cut&&x.status!=='published');
   document.getElementById('app').innerHTML=`<div class="list"><h1>📖 블로그 글 미리보기</h1><p class="s">사진·영상까지 실제 글처럼 보여요. 눌러서 한 편씩 보세요.</p>`+
-   (L.length?L.map(x=>{const B=BLOG[x.kind];const cv=U(x.cover)||U(x.photos[0]);
+   (L.length?L.map(x=>{const B=BLOG[x.kind]||BLOG.linkclean;const cv=U(x.cover)||U(x.photos[0]);
     return `<a class="tile" href="?id=${encodeURIComponent(x.id)}"><div class="im" style="background-image:url('${cv}')"></div><div class="tx">
      <small style="color:${B.c};font-weight:800;margin:0 0 2px">${B.n} · ${esc(String(x.id).slice(5,10).replace('-','/'))}</small><b>${esc(x.title)}</b>${statusChip(x)}${aiChip(x.aiCheck)}</div></a>`}).join(''):'<p class="s">최근 2주 안에 볼 글이 없어요.</p>')+'</div>';
 }
@@ -176,7 +176,7 @@ ${body}`;
 function one(all,id){
   const i=all.findIndex(x=>x.id===id);const x=all[i];
   if(!x){document.getElementById('app').innerHTML='<p style="padding:40px;text-align:center">이 글을 찾지 못했어요. <a href="./post.html">목록으로</a></p>';return}
-  const B=BLOG[x.kind];document.documentElement.style.setProperty('--c',B.c);
+  const B=BLOG[x.kind]||BLOG.linkclean;document.documentElement.style.setProperty('--c',B.c);
   document.getElementById('who').textContent=B.n;document.title=x.title+' · 미리보기';
   const tl=(x.titles&&x.titles.length?x.titles:[x.title]);
   const kws=[].concat(x.golden3||x.golden||[]);
