@@ -46,6 +46,7 @@ export interface Settings {
   driver: string; // 운행기록부 사용자(성명)
   dept: string; // 부서
   reviewFrom?: string; // 이 날짜 이전 주유 트립은 검토함에 안 띄움
+  budget?: number; // 월 차량비 예산 (원) — 홈 원형 게이지
 }
 export const DEFAULT_SETTINGS: Settings = { ratePerKm: 0, driver: '', dept: '' };
 

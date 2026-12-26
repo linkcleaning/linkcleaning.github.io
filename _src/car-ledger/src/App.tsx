@@ -133,7 +133,7 @@ export default function App() {
                 <span className="row-main">예시 기록이 섞여 있어요. 관리에서 한 번에 지울 수 있어요.</span>
               </button>
             )}
-            {tab === 'home' && <Home ledger={ledger} v={v} onOpen={openEntry} goRecords={() => setTab('records')} goManage={() => setTab('manage')} goReport={() => { try { localStorage.setItem('scl-stats-mode', 'trip'); } catch { /* 무시 */ } setTab('stats'); }} editVehicle={() => setOpen({ t: 'vehicle', e: v })} />}
+            {tab === 'home' && <Home ledger={ledger} v={v} onOpen={openEntry} onAdd={(t) => setOpen({ t })} goRecords={() => setTab('records')} goManage={() => setTab('manage')} goReport={() => { try { localStorage.setItem('scl-stats-mode', 'trip'); } catch { /* 무시 */ } setTab('stats'); }} editVehicle={() => setOpen({ t: 'vehicle', e: v })} />}
             {tab === 'records' && <Records ledger={ledger} v={v} onOpen={openEntry} onOpenTrip={(t) => setOpen({ t: 'trip', e: t })} />}
             {tab === 'stats' && <Stats ledger={ledger} v={v} onOpenTrip={(t) => setOpen({ t: 'trip', e: t })} toast={setMsg} />}
             {tab === 'manage' && <Manage ledger={ledger} v={v} onEditVehicle={(x) => setOpen({ t: 'vehicle', e: x })} onAddVehicle={() => setOpen({ t: 'vehicle' })} toast={setMsg} onRestore={() => setOpen({ t: 'restore' })} />}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Ledger } from '../store';
 import { MAINT_LABEL, OTHER_LABEL, PURPOSE_LABEL, type Entry, type TripLog, type Vehicle } from '../types';
 import { TripRow, unclassified } from './Trips';
@@ -6,6 +6,7 @@ import {
   addMonths, consumables, officialCheck, daysBetween, effUnit, entriesOf, fmt, fuelSegments, monthSum, thisYm, todayStr, unitOf, weekday, wonShort, ymLabel, ymOf,
 } from '../calc';
 import { IKindIcon, ILeft, IRight, IX } from './icons';
+import { NumField, Sheet } from './common';
 
 export type Kind = Entry['kind'];
 
@@ -73,8 +74,79 @@ export function upcoming(v: Vehicle) {
   return out.filter((x) => x.days >= -30).sort((a, b) => a.days - b.days);
 }
 
-export function Home({ ledger, v, onOpen, goRecords, goManage, goReport, editVehicle }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; goRecords: () => void; goManage: () => void; goReport: () => void; editVehicle: () => void }) {
+/** 최근 주유 간격(중앙값, 일) */
+function fuelGap(dates: string[]) {
+  const u = [...new Set(dates)].sort().slice(-8);
+  if (u.length < 3) return 0;
+  const gaps = u.slice(1).map((d, i) => daysBetween(u[i], d)).filter((g) => g > 0).sort((x, y) => x - y);
+  if (gaps.length < 2) return 0;
+  return gaps[Math.floor(gaps.length / 2)];
+}
+
+type Flag = { key: string; tone: 'warn' | 'ok'; title: string; sub: string; go?: string; onTap?: () => void; rank: number };
+
+const man = (n: number) => `${fmt(n / 10000, n % 10000 ? 1 : 0)}만`;
+
+function BudgetRing({ used, budget, onTap }: { used: number; budget?: number; onTap: () => void }) {
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  const pct = budget ? used / budget : 0;
+  return (
+    <button className="bring" onClick={onTap} aria-label="월 예산 정하기">
+      <svg viewBox="0 0 84 84" width="84" height="84">
+        <circle cx="42" cy="42" r={r} fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="9" strokeDasharray={budget ? undefined : '4 5'} />
+        {budget ? <circle cx="42" cy="42" r={r} fill="none" stroke={pct > 1 ? 'var(--accent)' : 'currentColor'} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${Math.min(1, pct) * c} ${c}`} transform="rotate(-90 42 42)" /> : null}
+        {budget ? (
+          <>
+            <text x="42" y="44" textAnchor="middle" fill="currentColor" fontSize="17" fontWeight="800">{Math.round(pct * 100)}%</text>
+            <text x="42" y="58" textAnchor="middle" fill="currentColor" fontSize="9" opacity=".8">예산 {man(budget)}</text>
+          </>
+        ) : (
+          <>
+            <text x="42" y="40" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">월 예산</text>
+            <text x="42" y="55" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">정하기</text>
+          </>
+        )}
+      </svg>
+    </button>
+  );
+}
+
+function EffGauge({ eff, official }: { eff: number; official: number }) {
+  const max = Math.max(official * 1.5, eff * 1.2, 8);
+  const W = 140, cx = 70, cy = 58, r = 50;
+  const pt = (f: number, rr = r) => {
+    const a = Math.PI * (1 - Math.max(0, Math.min(1, f)));
+    return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
+  };
+  const len = Math.PI * r;
+  const f = eff / max;
+  const [nx, ny] = pt(f, r - 14);
+  const [o1x, o1y] = pt(official / max, r - 8);
+  const [o2x, o2y] = pt(official / max, r + 8);
+  const color = !official ? 'var(--brand)' : eff / official >= 0.9 ? 'var(--leaf)' : eff / official >= 0.75 ? 'var(--accent)' : 'var(--danger)';
+  return (
+    <svg viewBox={`0 0 ${W} 90`} className="effg" aria-hidden="true">
+      <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="var(--line)" strokeWidth="9" strokeLinecap="round" />
+      {eff > 0 && <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${Math.min(1, f) * len} ${len}`} />}
+      {official > 0 && <line x1={o1x} y1={o1y} x2={o2x} y2={o2y} stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />}
+      {eff > 0 && <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />}
+      <circle cx={cx} cy={cy} r="5" fill="var(--ink)" />
+      <text x={cx} y={cy + 28} textAnchor="middle" fontSize="21" fontWeight="800" fill="var(--ink)" fontFamily="var(--num)">{eff ? fmt(eff, 1) : '-'}</text>
+    </svg>
+  );
+}
+
+const CONS_ICON: Record<string, ReactNode> = {
+  oil: <path d="M3 15h11l3-3h3v3l-2 2H5z M8 12V9h3" />,
+  tire: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></>,
+  bat: <><rect x="4" y="8" width="16" height="11" rx="2" /><path d="M8 8V5h2v3M14 8V5h2v3M8 13h3M14 13h3M15.5 11.5v3" /></>,
+};
+
+export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, editVehicle }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; onAdd: (t: 'fuel' | 'maint') => void; goRecords: () => void; goManage: () => void; goReport: () => void; editVehicle: () => void }) {
   const d = useVehicleData(ledger, v)!;
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [budgetText, setBudgetText] = useState<number | ''>(ledger.settings.budget || '');
   const ym = thisYm();
   const cur = monthSum(ym, d.entries, d.seg.segments);
   const prev = monthSum(addMonths(ym, -1), d.entries, d.seg.segments);
@@ -92,24 +164,81 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, goReport, editVeh
   const mt = ledger.trips.filter((t) => t.vehicleId === v.id && ymOf(t.date) === ym);
   const tripMonth = { work: mt.filter((t) => t.purpose === 'business' || t.purpose === 'commute').reduce((a, t) => a + t.km, 0), total: mt.reduce((a, t) => a + t.km, 0) };
   const sched = upcoming(v);
+  const budget = ledger.settings.budget || 0;
+
+  // 연료 게이지: 평소 주유 간격 대비 지난 날
+  const gap = fuelGap(d.fuelMine.map((f) => f.date));
+  const since = lastFuel ? daysBetween(lastFuel.date, todayStr()) : -1;
+  const tank = gap && since >= 0 ? Math.max(0, Math.min(1, 1 - since / gap)) : -1;
+
+  // 피트 깃발 — 지금 할 일 (최대 2개)
+  const flags: Flag[] = [];
+  for (const s of sched) {
+    if (s.days > 7) continue;
+    const goVeh = /검사|보험/.test(s.label);
+    flags.push({
+      key: s.label, tone: s.days <= 3 ? 'warn' : 'ok', rank: s.days <= 3 ? 0 : 3,
+      title: `${s.label} ${s.days === 0 ? 'D-DAY' : s.days > 0 ? `D-${s.days}` : `${-s.days}일 지남`}`,
+      sub: `${Number(s.date.slice(5, 7))}월 ${Number(s.date.slice(8))}일까지${s.note ? ` · ${s.note}` : ''}`,
+      onTap: goVeh ? editVehicle : undefined, go: goVeh ? '날짜 수정' : undefined,
+    });
+  }
+  if (gap && since > gap * 1.2 && since - gap >= 2)
+    flags.push({ key: 'fuel', tone: 'warn', rank: 1, title: '주유할 때예요', sub: `${since}일 전 주유 · 평소 ${gap}일 간격`, go: '주유 기록', onTap: () => onAdd('fuel') });
+  const over = cons.find((c) => c.hasRecord && c.status === 'over');
+  if (over) flags.push({ key: 'cons', tone: 'warn', rank: 2, title: `${over.name} 교체 시기 지남`, sub: '정비했다면 기록을 넣어 주세요', go: '정비 기록', onTap: () => onAdd('maint') });
+  const shown = flags.sort((x, y) => x.rank - y.rank).slice(0, 2);
+  const schedRest = sched.filter((x) => !shown.some((f) => f.key === x.label));
+
+  const odo = String(Math.round(v.currentMileage || 0)).padStart(6, '0');
+  const consIcons = [
+    { k: 'oil', name: '엔진오일', st: cons.find((c) => c.category === 'engine_oil') },
+    { k: 'tire', name: '타이어', st: [cons.find((c) => c.category === 'tire_rotation'), cons.find((c) => c.category === 'tire_replace')].filter((c) => c?.hasRecord).sort((x, y) => (x!.status === 'over' ? -1 : y!.status === 'over' ? 1 : x!.status === 'soon' ? -1 : 1))[0] },
+    { k: 'bat', name: '배터리', st: cons.find((c) => c.category === 'battery') },
+  ];
+  const consColor = (st?: { hasRecord: boolean; status: string }) => (!st?.hasRecord ? 'color-mix(in srgb, var(--muted) 45%, transparent)' : st.status === 'over' ? 'var(--danger)' : st.status === 'soon' ? 'var(--accent)' : 'var(--leaf)');
 
   return (
     <div className="grid">
       <div className={`hero${v.photo ? ' has-photo' : ''}`} style={v.photo ? { backgroundImage: `url(${v.photo})` } : undefined}>
-        <span className="label">{m}월 차량비</span>
-        <div className="num-hero">
-          {fmt(cur.total)}
-          <span className="unit">원</span>
-        </div>
-        <div className="delta">
-          {prev.total || cur.total ? (diff === 0 ? '지난달과 같아요' : `지난달보다 ${fmt(Math.abs(diff))}원 ${diff > 0 ? '더 씀' : '덜 씀'}`) : '이번 달 첫 기록을 남겨 보세요'}
+        <div className="hero-top">
+          <div style={{ minWidth: 0 }}>
+            <span className="label">{m}월 차량비</span>
+            <div className="num-hero">
+              {fmt(cur.total)}
+              <span className="unit">원</span>
+            </div>
+            <div className="delta">
+              {prev.total || cur.total ? (diff === 0 ? '지난달과 같아요' : `지난달보다 ${fmt(Math.abs(diff))}원 ${diff > 0 ? '더 씀' : '덜 씀'}`) : '이번 달 첫 기록을 남겨 보세요'}
+            </div>
+          </div>
+          <BudgetRing used={cur.total} budget={budget || undefined} onTap={() => { setBudgetText(budget || ''); setBudgetOpen(true); }} />
         </div>
         <div className="hero-row">
           <span className="hero-pill">주유 {cur.fuelCount}회</span>
           <span className="hero-pill">정비 {cur.maintCount}건</span>
           <span className="hero-pill">기타 {cur.otherCount}건</span>
+          {cur.perKm ? <span className="hero-pill">km당 {fmt(cur.perKm)}원</span> : null}
         </div>
       </div>
+
+      {shown.map((f) => {
+        const inner = (
+          <>
+            <span className="pf-ico">⚑</span>
+            <span className="pf-main">
+              <b>{f.title}</b>
+              <small>{f.sub}</small>
+            </span>
+            {f.onTap && <span className="pf-go">{f.go} ›</span>}
+          </>
+        );
+        return f.onTap ? (
+          <button key={f.key} className={`pflag ${f.tone}`} onClick={f.onTap}>{inner}</button>
+        ) : (
+          <div key={f.key} className={`pflag ${f.tone}`}>{inner}</div>
+        );
+      })}
 
       <div className="card">
         <span className="label">이번 달 주유비</span>
@@ -117,14 +246,22 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, goReport, editVeh
           {wonShort(cur.fuelCost)}
           <span className="unit">원</span>
         </div>
-        <div className="sub">{cur.volume ? `${fmt(cur.volume, 1)}${unitOf(v)} · 평균 ${fmt(cur.avgUnitPrice)}원` : '아직 주유 없음'}</div>
+        {tank >= 0 ? (
+          <>
+            <div className="tankbar" aria-label="예상 남은 연료">
+              <b className="e">E</b>
+              <span><i style={{ width: `${Math.max(4, tank * 100)}%`, background: tank < 0.2 ? 'var(--accent)' : undefined }} /></span>
+              <b className="f">F</b>
+            </div>
+            <div className="sub">마지막 주유 {since === 0 ? '오늘' : `${since}일 전`}</div>
+          </>
+        ) : (
+          <div className="sub">{cur.volume ? `${fmt(cur.volume, 1)}${unitOf(v)} · 평균 ${fmt(cur.avgUnitPrice)}원` : '아직 주유 없음'}</div>
+        )}
       </div>
       <div className="card">
         <span className="label">최근 실연비</span>
-        <div className="num-card">
-          {recentEff ? fmt(recentEff, 1) : '-'}
-          <span className="unit">{effUnit(v)}</span>
-        </div>
+        <EffGauge eff={recentEff} official={off.state === 'suspect' ? 0 : v.officialEfficiency || 0} />
         <div className="sub">
           {off.state === 'suspect' ? (
             <span className="state">
@@ -134,42 +271,32 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, goReport, editVeh
           ) : ratio ? (
             <span className="state">
               <i className={`dot ${ratio >= 0.9 ? 'ok' : ratio >= 0.75 ? 'soon' : 'over'}`} />
-              공인 대비 {Math.round(ratio * 100)}%
+              {effUnit(v)} · 공인 대비 {Math.round(ratio * 100)}%
             </span>
           ) : recentEff ? (
-            `가득 주유 ${recentSeg.length}번 평균`
+            `${effUnit(v)} · 가득 주유 ${recentSeg.length}번 평균`
           ) : (
-            '가득 주유 기록이 쌓이면 나와요'
+            '가득 주유가 쌓이면 나와요'
           )}
         </div>
       </div>
-      <div className="card">
-        <span className="label">km당 비용</span>
-        <div className="num-card">
-          {cur.perKm ? fmt(cur.perKm) : '-'}
-          <span className="unit">원</span>
-        </div>
-        <div className="sub">{cur.distance ? `이번 달 ${fmt(cur.distance)}km 주행` : '트립 거리를 넣으면 나와요'}</div>
-      </div>
-      <div className="card">
-        <span className="label">마지막 주유</span>
-        <div className="num-card">
-          {lastFuel ? (daysBetween(lastFuel.date, todayStr()) === 0 ? '오늘' : `${daysBetween(lastFuel.date, todayStr())}일 전`) : '-'}
-        </div>
-        <div className="sub">{lastFuel ? `${lastFuel.date.slice(5).replace('-', '/')} · ${fmt(lastFuel.cost)}원` : '기록 없음'}</div>
-      </div>
       <button className="card tap" onClick={editVehicle}>
         <span className="label">누적 주행거리</span>
-        <div className="num-card">
-          {fmt(v.currentMileage || 0)}
-          <span className="unit">km</span>
+        <div className="odo" aria-label={`${fmt(v.currentMileage || 0)}km`}>
+          {odo.split('').map((c, i) => (
+            <i key={i} className={i === odo.length - 1 ? 't' : ''}>{c}</i>
+          ))}
         </div>
-        <div className="sub">눌러서 수정</div>
+        <div className="sub">{cur.distance ? `이번 달 +${fmt(cur.distance)}km` : '눌러서 수정'}</div>
       </button>
-      <button className="card tap" onClick={goManage}>
+      <button className="card tap" onClick={hasCons ? goManage : () => onAdd('maint')}>
         <span className="label">소모품</span>
-        <div className="num-card">
-          {!hasCons ? '기록 없음' : due.length ? `${due.length}개` : '양호'}
+        <div className="consi">
+          {consIcons.map((x) => (
+            <svg key={x.k} viewBox="0 0 24 24" fill="none" stroke={consColor(x.st)} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label={x.name}>
+              {CONS_ICON[x.k]}
+            </svg>
+          ))}
         </div>
         <div className="sub">
           {due.length ? (
@@ -177,13 +304,13 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, goReport, editVeh
               <i className={`dot ${due.some((c) => c.status === 'over') ? 'over' : 'soon'}`} />
               {due[0].name} {due[0].status === 'over' ? '지남' : '곧 교체'}
             </span>
-          ) : cons.some((c) => c.hasRecord) ? (
+          ) : hasCons ? (
             <span className="state">
               <i className="dot ok" />
               교체할 것 없음
             </span>
           ) : (
-            '정비 기록을 넣으면 계산돼요'
+            '오일 기록 넣기 →'
           )}
         </div>
       </button>
@@ -212,10 +339,10 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, goReport, editVeh
         </div>
       </button>
 
-      {sched.length > 0 && (
+      {schedRest.length > 0 && (
         <div className="card wide">
           <div className="card-title">다가오는 일정</div>
-          {sched.map((s) => (
+          {schedRest.map((s) => (
             <div key={s.label} className="dday">
               <b style={{ color: s.days <= 7 ? 'var(--accent)' : undefined }}>{s.days === 0 ? 'D-DAY' : s.days > 0 ? `D-${s.days}` : `D+${-s.days}`}</b>
               <div style={{ minWidth: 0 }}>
@@ -246,6 +373,38 @@ export function Home({ ledger, v, onOpen, goRecords, goManage, goReport, editVeh
           </div>
         )}
       </div>
+
+      {budgetOpen && (
+        <Sheet
+          title="월 예산"
+          sub="한 달 차량비(주유·정비·기타)를 얼마 안에서 쓸지 정해요"
+          onClose={() => setBudgetOpen(false)}
+          foot={
+            <>
+              {budget ? (
+                <button className="btn ghost" onClick={() => { ledger.setSettings({ budget: 0 }); setBudgetOpen(false); }}>
+                  예산 끄기
+                </button>
+              ) : null}
+              <button className="btn primary" disabled={!budgetText} onClick={() => { ledger.setSettings({ budget: Number(budgetText) || 0 }); setBudgetOpen(false); }}>
+                저장
+              </button>
+            </>
+          }
+        >
+          <NumField label="한 달 예산" unit="원" value={budgetText} onChange={setBudgetText} big autoFocus placeholder="300,000" />
+          <div className="chips" style={{ marginTop: 10 }}>
+            {[200000, 300000, 400000, 500000].map((n) => (
+              <button key={n} className={`chip${budgetText === n ? ' on' : ''}`} onClick={() => setBudgetText(n)}>
+                {man(n)}원
+              </button>
+            ))}
+          </div>
+          <p className="hint" style={{ marginTop: 10 }}>
+            {prev.total ? `지난달 차량비는 ${fmt(prev.total)}원이었어요.` : '정해 두면 홈 원형 게이지가 이번 달 쓴 비율을 보여 줘요.'}
+          </p>
+        </Sheet>
+      )}
     </div>
   );
 }
