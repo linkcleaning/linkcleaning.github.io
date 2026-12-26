@@ -1,0 +1,15 @@
+name: AI 친구 점검 기록 (제미나이, PC 없이)
+on:
+  schedule: [{cron: '35 20 * * *'}, {cron: '35 4 * * *'}]   # KST 05:35 13:35
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 _src/ai-secretary/tools/gemini_check.py
+      - run: |
+          git config user.name "비서실 AI 점검"; git config user.email "linkcleaning@users.noreply.github.com"
+          git add ai-secretary/data/homepan.json ai-secretary/data/draft-queue.json
+          git diff --cached --quiet || (git commit -m "AI 친구 점검 기록(제미나이) $(TZ=Asia/Seoul date +%m/%d\ %H:%M)" && (git push || (git pull --rebase && git push)))
