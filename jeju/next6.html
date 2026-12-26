@@ -15,10 +15,11 @@ h1{font-size:15px;opacity:.8;margin:2px 4px 12px;font-weight:700}
 .chips button.on{background:#fff;color:#0d5c63}
 .card{background:#fff;color:#123;border-radius:24px;padding:18px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .hd{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;margin-bottom:14px}
-.hd img{width:30px;height:30px}
+.hd img{width:34px;height:34px}
 .hd small{margin-left:auto;font-size:13px;color:#789;font-weight:700}
 .sum{border-radius:18px;padding:14px 14px;display:flex;gap:12px;align-items:center;margin-bottom:16px}
-.sum img{width:54px;height:54px;flex:none}
+.sum img{width:64px;height:64px;flex:none;filter:drop-shadow(0 6px 8px rgba(20,40,80,.2));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
 .sum b{display:block;font-size:20px;line-height:1.3;letter-spacing:-.3px}
 .sum span{display:block;font-size:14px;margin-top:4px;opacity:.85;font-weight:600}
 .sum.wet{background:#e6f0ff;color:#123a7a}
@@ -26,11 +27,12 @@ h1{font-size:15px;opacity:.8;margin:2px 4px 12px;font-weight:700}
 .sum.dry{background:#e7f8ee;color:#0d5a33}
 .sum.snow{background:#eef3ff;color:#2c3f7a}
 .hours{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
-.h{border-radius:14px;padding:8px 0 10px;background:#f3f6f8}
-.h.now{background:#0d5c63;color:#fff}
+.h{border-radius:16px;padding:8px 0 10px;background:linear-gradient(180deg,#f6f9fc,#eaf1f7)}
+.h.now{background:linear-gradient(180deg,#127a83,#0b4f57);color:#fff}
 .h .t{font-size:13px;font-weight:800}
 .h .p{font-size:10px;opacity:.6;font-weight:700;height:12px}
-.h img{width:38px;height:38px;display:block;margin:4px auto 2px}
+.h img{width:50px;height:50px;display:block;margin:4px auto 2px;filter:drop-shadow(0 4px 6px rgba(20,40,80,.18))}
+.src{font-size:11px;color:#9ab;text-align:right;margin:6px 4px 0}
 .h .pc{font-size:13px;font-weight:900;color:#2a6fdb}
 .h.now .pc{color:#9fd0ff}
 .h .pc.z{color:#aab;font-weight:700}
@@ -47,17 +49,18 @@ h1{font-size:15px;opacity:.8;margin:2px 4px 12px;font-weight:700}
 <h1>시안 · 「앞으로 6시간」 (실제 지금 날씨 자료)</h1>
 <div class="chips" id="chips"></div>
 <div class="card">
-  <div class="hd"><img src="./e3/e23.webp" alt="">앞으로 6시간<small id="where"></small></div>
+  <div class="hd"><img src="./w3/umbrella.webp" alt="">앞으로 6시간<small id="where"></small></div>
   <div id="sum" class="sum"></div>
   <div class="hours" id="hours"></div>
   <div class="lg"><span>% = 비 올 확률</span><span>파란 막대 = 비의 양</span></div>
+  <div class="src" id="src"></div>
   <div class="btn">🗺️ 지도로 자세히 보기</div>
 </div>
 <p class="note">이 칸이 앱의 「지금 제주 하늘」 자리에 들어가요.<br>낮에 북부·동부는 「📷 지금 하늘」 사진도 같이 볼 수 있게 할 예정이에요.</p>
-<div class="v">next6 v4</div>
+<div class="v">next6 v5</div>
 <script>
-var E="./e3/", IC={"☀️":"e54","🌙":"e53","🌤️":"e03","☁️":"e19","🌫️":"e55","🌦️":"e20","🌧️":"e02","🌨️":"e21","⛈️":"e56","☔":"e23"};
-function img(k){ return '<img src="'+E+(IC[k]||"e19")+'.webp" alt="">'; }
+var W="./w3/";
+function img(k){ return '<img src="'+W+k+'.webp" alt="">'; }
 var R=[
  {id:"north",n:"북부",s:"제주시",lat:33.5071,lon:126.4934},
  {id:"east",n:"동부",s:"성산",lat:33.4581,lon:126.9425},
@@ -67,17 +70,14 @@ var R=[
 ];
 var sel="north", DATA=null;
 function icon(code,day){
-  if(code==null) return "☁️";
-  if(code===0) return day?"☀️":"🌙";
-  if(code<=2) return day?"🌤️":"☁️";
-  if(code===3) return "☁️";
-  if(code===45||code===48) return "🌫️";
-  if(code>=51&&code<=57) return "🌦️";
-  if(code>=61&&code<=67) return "🌧️";
-  if((code>=71&&code<=77)||code===85||code===86) return "🌨️";
-  if(code>=80&&code<=82) return "🌦️";
-  if(code>=95) return "⛈️";
-  return "☁️";
+  if(code==null) return "cloud";
+  if(code===0) return day?"sun":"moon";
+  if(code<=2) return day?"suncloud":"mooncloud";
+  if(code===3||code===45||code===48) return "cloud";
+  if((code>=71&&code<=77)||code===85||code===86) return "snow";
+  if(code>=95) return "thunder";
+  if((code>=51&&code<=57)||(code>=80&&code<=82)) return day?"sunrain":"rain";
+  return "rain";
 }
 function isSnow(c){ return (c>=71&&c<=77)||c===85||c===86; }
 function wet(h){ return h.mm>=0.1 || (h.code!=null && h.code>=51); }
@@ -87,31 +87,36 @@ function hlabel(hr){ var x=hr%12; if(x===0) x=12; return x+"시"; }
 function load(){
   var url="https://api.open-meteo.com/v1/forecast?latitude="+R.map(function(r){return r.lat;}).join(",")+
     "&longitude="+R.map(function(r){return r.lon;}).join(",")+
-    "&hourly=precipitation,precipitation_probability,weather_code,is_day&forecast_hours=6&timezone=Asia%2FSeoul";
+    "&hourly=precipitation,precipitation_probability,weather_code,is_day&forecast_hours=6&timezone=Asia%2FSeoul&models=kma_seamless,best_match";
   fetch(url).then(function(r){return r.json();}).then(function(j){
     var arr=Array.isArray(j)?j:[j]; DATA={};
-    R.forEach(function(r,i){ var h=arr[i].hourly; DATA[r.id]=h.time.map(function(t,k){
-      return {hr:+t.slice(11,13), mm:h.precipitation[k]||0, pp:h.precipitation_probability[k]||0, code:h.weather_code[k], day:h.is_day[k]===1};
-    }); });
+    var used={};
+    R.forEach(function(r,i){ var h=arr[i].hourly;
+      function g(name,k){ var a=h[name+"_kma_seamless"], b=h[name+"_best_match"]; var v=a&&a[k]!=null?a[k]:(b?b[k]:null); return v; }
+      var kmaOk=h.weather_code_kma_seamless && h.weather_code_kma_seamless[0]!=null; used[r.id]=kmaOk?"기상청 1.5km":"일본기상청 5km";
+      DATA[r.id]=h.time.map(function(t,k){
+        return {hr:+t.slice(11,13), mm:g("precipitation",k)||0, pp:(h.precipitation_probability_best_match||h.precipitation_probability_kma_seamless||[])[k]||0, code:g("weather_code",k), day:(h.is_day_best_match||h.is_day_kma_seamless||[])[k]===1};
+      }); });
+    window.USED=used;
     draw();
   }).catch(function(){ document.getElementById("sum").innerHTML="<b>날씨 자료를 못 불러왔어요</b>"; });
 }
 function draw(){
   document.getElementById("chips").innerHTML=R.map(function(r){return '<button data-r="'+r.id+'"'+(r.id===sel?' class="on"':'')+'>'+r.n+'</button>';}).join("");
-  var r=R.filter(function(x){return x.id===sel;})[0]; document.getElementById("where").textContent=r.n+" · "+r.s;
+  var r=R.filter(function(x){return x.id===sel;})[0]; document.getElementById("where").textContent=r.n+" · "+r.s; var src=document.getElementById("src"); if(src&&window.USED) src.textContent="예보 자료: "+window.USED[sel]+" 모델 (Open-Meteo)";
   if(!DATA) return;
   var H=DATA[sel], now=H[0], snow=H.some(function(h){return wet(h)&&isSnow(h.code);});
   var word=snow?"눈":"비", cls, big, small, ic;
   if(wet(now)){
     var stop=-1; for(var i=1;i<H.length;i++){ if(!wet(H[i])){stop=i;break;} }
-    cls=snow?"snow":"wet"; ic=snow?"🌨️":"☔";
+    cls=snow?"snow":"wet"; ic=snow?"snow":"umbrella";
     if(stop>0){ big="지금 "+word+" 와요 · "+period(H[stop].hr)+" "+hlabel(H[stop].hr)+"쯤 그쳐요"; small="나가실 땐 우산 챙기세요"; }
     else { big="6시간 내내 "+word+" 와요"; small="우산 꼭 챙기세요"; }
   } else {
     var st=-1; for(var k=1;k<H.length;k++){ if(wet(H[k])){st=k;break;} }
-    if(st>0){ cls="soon"; ic="🌦️"; big=period(H[st].hr)+" "+hlabel(H[st].hr)+"쯤 "+word+" 올 수 있어요"; small="작은 우산 하나 챙기면 좋아요"; }
+    if(st>0){ cls="soon"; ic="rain"; big=period(H[st].hr)+" "+hlabel(H[st].hr)+"쯤 "+word+" 올 수 있어요"; small="작은 우산 하나 챙기면 좋아요"; }
     else { var mx=Math.max.apply(null,H.map(function(h){return h.pp;}));
-      cls="dry"; ic=H[0].day?"☀️":"🌙"; big="6시간 동안 "+word+" 소식 없어요"; small= mx>=30?"구름이 끼어 한두 방울 정도는 올 수 있어요":"우산 없이 다녀도 돼요"; }
+      cls="dry"; ic=H[0].day?"sun":"moon"; big="6시간 동안 "+word+" 소식 없어요"; small= mx>=30?"구름이 끼어 한두 방울 정도는 올 수 있어요":"우산 없이 다녀도 돼요"; }
   }
   var s=document.getElementById("sum"); s.className="sum "+cls; s.innerHTML=img(ic)+'<div><b>'+big+'</b><span>'+small+'</span></div>';
   var prevP="";
