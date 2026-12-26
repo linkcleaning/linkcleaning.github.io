@@ -2,13 +2,15 @@
 GitHub 서버에서 허브의 제미나이 대리 호출(/api/gemini)로, PC가 꺼져 있어도
 살림 예약 대기 글(needAi)과 AI 점검이 비어 있는 블로그 대기 글에 제목·키워드 투표와 본문 검수 결과를 aiCheck.geminiAuto 에 남긴다.
 제목을 바꾸거나 needAi 를 지우거나 발행·예약하지 않는다 — 그 결정은 비서실 근무가 이 기록을 보고 한다."""
-import json, re, urllib.request, datetime
+import json, re, urllib.request, urllib.error, datetime
 D = 'ai-secretary/data/'; HUB = 'https://linkclean-promo.han0829.workers.dev/api/gemini'
 now = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M')
 
 def ask(prompt):
     body = json.dumps({'contents': [{'role': 'user', 'parts': [{'text': prompt}]}], 'generationConfig': {'temperature': 0.3, 'responseMimeType': 'application/json'}}).encode()
-    r = json.load(urllib.request.urlopen(urllib.request.Request(HUB, body, {'Content-Type': 'application/json'}), timeout=120))
+    try: resp = urllib.request.urlopen(urllib.request.Request(HUB, body, {'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (linkclean-secretary)', 'Origin': 'https://linkclean-promo.han0829.workers.dev'}), timeout=120)
+    except urllib.error.HTTPError as e: raise RuntimeError(f'{e.code} {e.read()[:200]!r}')
+    r = json.load(resp)
     t = r['candidates'][0]['content']['parts'][0]['text']; return json.loads(re.search(r'\{.*\}', t, re.S).group(0))
 
 def check(it, blog):
