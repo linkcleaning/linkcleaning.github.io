@@ -32,7 +32,7 @@ done:false 와 기록 없는 정기 일을 이어 붙인다(이미 끝난 것은
 
 ## 4-2. 🔍 하루 마감 이중 점검 (12/26 대표님 "바쁘니까 빼먹는 일 없도록 점검 또 점검") — 보고 쓰기 직전, 매일
 아래 6가지를 **파일을 직접 열어** 하나씩 확인하고, 빠진 것은 ① 지금 이 근무가 할 수 있으면 바로 하고 ② 못 하면 carry.json 에 넣고 저녁 보고 🔴(대표님 손이 필요할 때) 또는 🟢(비서실이 내일 아침 처리)에 한 줄로 쓴다. "확인함"만 쓰고 넘어가지 않는다.
-0. **기록 말고 실제 결과로 (12/26 대표님 "모든 일에 마무리는 비서실장이 체크하지 않니")**: 블로그 숫자는 status·draft-queue 기록이 아니라 **ai-secretary/data/blog-feed.json(실제 블로그 공개 목록, 하루 4번 자동)**의 오늘·어제 글로만 센다. 기록과 실제가 다르면 실제가 맞다 — 기록을 고치고 "0편"·"못 올림"이라고 보고하지 않는다. blog-feed.json 의 updatedAt 이 6시간보다 오래됐으면 `gh api -X POST repos/linkcleaning/linkcleaning.github.io/actions/workflows/blog-feed.yml/dispatches -f ref=main` 로 한 번 돌리고 1분 뒤 다시 읽는다.
+0. **기록 말고 실제 결과로 (12/26 대표님 "모든 일에 마무리는 비서실장이 체크하지 않니")**: 블로그 숫자는 status·draft-queue 기록이 아니라 **ai-secretary/data/blog-feed.json(실제 블로그 공개 목록, 하루 4번 자동)**의 오늘·어제 글로만 센다. 그날 올라간 글마다 aiCheck(세 AI 제목·키워드 투표 + 제미나이 본문 검수)가 있는지도 본다 — 없으면 🔴 아닌 🟢 한 줄 "AI 점검 없이 발행 N편(제목)"으로 알리고 다음 같은 블로그 글은 점검 먼저. 기록과 실제가 다르면 실제가 맞다 — 기록을 고치고 "0편"·"못 올림"이라고 보고하지 않는다. blog-feed.json 의 updatedAt 이 6시간보다 오래됐으면 `gh api -X POST repos/linkcleaning/linkcleaning.github.io/actions/workflows/blog-feed.yml/dispatches -f ref=main` 로 한 번 돌리고 1분 뒤 다시 읽는다.
 1. **오늘 근무 다 돌았나**: 오늘 예정된 근무(아침·블로그 초안·낮 PC·저녁 홍보·어사이드 발행)마다 status.json 에 오늘 날짜 기록이 있는지. 없으면 그 근무가 했어야 할 일을 지금 대신 하거나 carry.
 2. **마감 다가오는 일**: NOTICE '지금 진행 중'에서 날짜가 붙은 일(예: 🧾 부가세 일정, 장실 토스 검수) 중 오늘·내일 할 차례인 것을 했는지.
 3. **대표님이 대화로 시킨 일**: 오늘 day-report requests(대표님 요청)마다 끝났는지 — 안 끝났으면 무엇이 남았는지 한 줄.
