@@ -7,7 +7,16 @@ D = 'ai-secretary/data/'; HUB = 'https://linkclean-promo.han0829.workers.dev/api
 now = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M')
 
 def ask(prompt):
-    body = json.dumps({'contents': [{'role': 'user', 'parts': [{'text': prompt}]}], 'generationConfig': {'temperature': 0.3, 'responseMimeType': 'application/json'}}).encode()
+    import time
+    last = None
+    for model in ('gemini-3.8-flash', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'):
+        try: return ask1(prompt, model)
+        except RuntimeError as e: last = e; time.sleep(8)
+    raise last
+
+
+def ask1(prompt, model):
+    body = json.dumps({'model': model, 'contents': [{'role': 'user', 'parts': [{'text': prompt}]}], 'generationConfig': {'temperature': 0.3, 'responseMimeType': 'application/json'}}).encode()
     try: resp = urllib.request.urlopen(urllib.request.Request(HUB, body, {'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (linkclean-secretary)', 'Origin': 'https://linkclean-promo.han0829.workers.dev'}), timeout=120)
     except urllib.error.HTTPError as e: raise RuntimeError(f'{e.code} {e.read()[:200]!r}')
     r = json.load(resp)
