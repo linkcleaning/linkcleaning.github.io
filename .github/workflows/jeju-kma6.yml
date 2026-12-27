@@ -1,0 +1,19 @@
+name: 제주 날씨 기상청 6시간 예보
+on:
+  schedule: [{cron: '50 * * * *'}]   # 매시 50분 (기상청 초단기예보 매시 30분 발표)
+  workflow_dispatch:
+  push:
+    paths: ['_src/jeju/kma6.py', '.github/workflows/jeju-kma6.yml']
+permissions: {contents: write}
+concurrency: {group: jeju-kma6, cancel-in-progress: false}
+jobs:
+  kma:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 _src/jeju/kma6.py
+        env: {KMA_KEY: '${{ secrets.KMA_KEY }}'}
+      - run: |
+          git config user.name "제주날씨 예보"; git config user.email "linkcleaning@users.noreply.github.com"
+          git add jeju/kma6.json
+          git diff --cached --quiet || (git commit -m "제주 기상청 예보 $(TZ=Asia/Seoul date +%m/%d\ %H:%M)" && (git push || (git pull --rebase && git push)))
