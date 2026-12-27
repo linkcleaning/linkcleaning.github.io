@@ -150,7 +150,7 @@ section { gap: 6px; }
 #up { position: fixed; right: 16px; bottom: 24px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--teal); color: var(--bg); font-size: 20px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #up.on { opacity: 1; pointer-events: auto; }
 </style>
-<script src="/v.js" data-v="v85" defer></script>
+<script src="/v.js" data-v="v86" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -288,14 +288,50 @@ const PHOTO = {
   plan: { p: [100.64, 101.07], n0: -179.09, a: [-179.1, -152.8, -126.5, -100.2, -73.4, -46.5, -19.9, 7.0, 33.2, 59.5, 85.7], num: [137, 137, 24, "#ffffff"], x: [138, 105, 12] }
 };
 const gauges = [
-  { ph: "live", k: "live",  t: "사용 중", c: "#5cbf68", v: count("live"),  max: fit(count("live"), [100, 200, 300]) },
+  { speed: 1, k: "live",  t: "사용 중", c: "#5cbf68", v: count("live"),  max: fit(count("live"), [80, 160, 320, 400]) },
   { ph: "goal", k: null,    t: "2027 목표 " + GOAL, c: "#f0913c", v: count("live") + count("store"), max: fit(count("live") + count("store"), [GOAL]) },
   { ph: "plan", k: "store", t: "스토어",  c: "#f0913c", v: count("store"), max: fit(count("store"), [10, 20, 40, 60, 100]) },
   { ph: "dev", k: "dev",   t: "개발 중", c: "#5fb9c9", v: count("dev"),   max: fit(count("dev"), [20, 40, 60, 100]) },
   { ph: "store", k: "plan",  t: "기획",    c: "#62b1ee", v: count("plan"),  max: fit(count("plan"), [10, 20, 40, 60, 100]) }
 ];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function pol(d, r){ const t = d * Math.PI / 180; return (100 + r * Math.sin(t)).toFixed(2) + " " + (100 - r * Math.cos(t)).toFixed(2); }
+function arcD(a, b, r){ return `M${pol(a, r)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${pol(b, r)}`; }
+// 사용 중: 노란 불빛이 바늘을 따라오는 속도계. 아래 초록 게이지는 2027 목표 달성률
+const SP = 110.6, SEG = 15;
+function dialSpeed(g){
+  const face = c => { let m = `<path d="${arcD(-SP, SP, 76)}" fill="none" stroke="${c}" stroke-width="3.4" stroke-dasharray=".45 .95" opacity=".85"/>`;
+    for (let i = 0; i <= 32; i++) { const d = -SP + 2 * SP * i / 32, M = i % 2 === 0; m += `<path d="M${pol(d, 73.6)}L${pol(d, M ? 66.8 : 70.4)}" stroke="${c}" stroke-width="${M ? 1.7 : .7}"/>`; }
+    for (let i = 0; i <= 8; i++) { const q = pol(-SP + 2 * SP * i / 8, i % 8 ? 55.5 : 53).split(" "); m += `<text x="${q[0]}" y="${(+q[1] + 4.4).toFixed(1)}" font-size="12.5" style="fill:${c}">${Math.round(g.max * i / 8)}</text>`; }
+    return m; };
+  let seg = ""; for (let i = 0; i < SEG; i++) { const d = (i - 7) * 9.95; seg += `<path class="seg" d="${arcD(d - 4.4, d + 4.4, 97)}" fill="none" stroke-width="4"/>`; }
+  const goal = Math.min(1, (count("live") + count("store")) / GOAL);
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs><linearGradient id="gls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b8b8b" stop-opacity=".75"/><stop offset="1" stop-color="#777" stop-opacity=".16"/></linearGradient>
+    <linearGradient id="ndg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset=".3" stop-color="#ff8a2e"/><stop offset="1" stop-color="#ff7414"/></linearGradient>
+    <clipPath id="litc"><path class="litp"/></clipPath></defs>
+    <circle cx="100" cy="100" r="84" fill="#030303"/><image href="g/speed.webp" width="200" height="200"/>${seg}
+    <path class="gls" fill="url(#gls)"/>${face("#e4e4e4")}
+    <g clip-path="url(#litc)"><path d="${arcD(-SP - 3, SP + 3, 64)}" fill="none" stroke="#030303" stroke-width="28"/>${face("#ffdf6e")}</g>
+    <path d="${arcD(-SP - 4, SP + 4, 37)}" fill="none" stroke="#5b5b5b" stroke-width=".6"/>
+    <path d="M${pol(-136, 73)}A73 73 0 0 0 ${pol(136, 73)}" fill="none" stroke="#3a3f3c" stroke-width="3.6" stroke-dasharray=".6 .4"/>
+    <path d="M${pol(-136, 73)}A73 73 0 0 0 ${pol(-136 - 88 * goal, 73)}" fill="none" stroke="#3fae74" stroke-width="3.6" stroke-dasharray=".6 .4"/>
+    <path d="M${pol(-136, 76)}L${pol(-136, 69)}" stroke="#d0213c" stroke-width="1.8"/><path d="M${pol(136, 76)}L${pol(136, 69)}" stroke="#eee" stroke-width="1.8"/>
+    <text x="57" y="144" font-size="10.5" style="fill:#ddd">E</text><text x="143" y="144" font-size="10.5" style="fill:#ddd">F</text>
+    <text x="100" y="150" font-size="12" style="fill:#5fd195">목표 ${Math.round(goal * 100)}%</text>
+    <text class="odo" x="100" y="109" font-size="36" style="fill:#f1f1f1;font-weight:500"></text><text x="100" y="124" font-size="11.5" style="fill:#a8a8a8">개</text>
+    <g class="ndl"><rect x="97.4" y="25" width="5.2" height="39" rx="2.6" fill="url(#ndg)"/></g></svg>`;
+}
+function setSpeed(g, v){
+  const t = Math.max(0, Math.min(1, v / g.max)), d = -SP + 2 * SP * t, $q = s => g.el.querySelector(s);
+  $q(".ndl").setAttribute("transform", `rotate(${d.toFixed(2)} 100 100)`);
+  $q(".litp").setAttribute("d", `M100 100L${pol(-SP - 14, 90)}A90 90 0 ${d + SP + 14 > 180 ? 1 : 0} 1 ${pol(d, 90)}Z`);
+  $q(".gls").setAttribute("d", t > .97 ? "" : `${arcD(d, SP + 2, 78)}Q${pol((d + SP) / 2, 30 + 26 * t)} ${pol(d, 78)}Z`);
+  g.el.querySelectorAll(".seg").forEach((s, i) => s.setAttribute("stroke", t > 0 && i < Math.round(t * SEG) ? "#ffe27a" : "#262626"));
+  $q(".odo").textContent = Math.round(v);
+}
 function dial(g){
+  if (g.speed) return dialSpeed(g);
   const f = PHOTO[g.ph], [nx, ny, ns, nc] = f.num, [mx, my, ms] = f.x, mul = g.max / 10;
   return `<svg viewBox="0 0 200 200" aria-hidden="true">
     <defs><clipPath id="cp-${g.ph}"><circle cx="100" cy="100" r="99.5"/></clipPath></defs>
@@ -306,6 +342,7 @@ function dial(g){
     <circle cx="100" cy="100" r="99" fill="none" stroke="#4a5160" stroke-width="1.6"/></svg>`;
 }
 function setGauge(g, v){
+  if (g.speed) return setSpeed(g, v);
   const f = PHOTO[g.ph], t = Math.max(0, Math.min(10, v / g.max * 10)), i = Math.min(9, Math.floor(t));
   const deg = f.a[i] + (f.a[i + 1] - f.a[i]) * (t - i);
   g.el.querySelector(".ndl").setAttribute("transform", `rotate(${(deg - f.n0).toFixed(2)} ${f.p[0]} ${f.p[1]})`);
