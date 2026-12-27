@@ -896,7 +896,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v18';
+const VERSION = 'v19';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2132,7 +2132,8 @@ function makeCompareImage(before, after) {
 /* ================= 흑백 → 컬러 (휴대폰 안에서, DDColor) ================= */
 const ORT_VER = '1.31.1', ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`;
 // 가벼운 컬러 모델: DeOldify 양자화판(약 61MB, MIT) — 256×256 RGB 입력/출력
-const COLOR_URL = 'https://huggingface.co/thookham/DeOldify-on-Browser/resolve/main/deoldify-quant.onnx', COLOR_SIZE = 256;
+const COLOR_URLS = ['https://huggingface.co/thookham/DeOldify/resolve/main/deoldify-quant.onnx', 'https://huggingface.co/thookham/DeOldify-on-Browser/resolve/main/deoldify-quant.onnx'];
+const COLOR_URL = COLOR_URLS[0], COLOR_SIZE = 256; // COLOR_URL은 보관 이름으로만 씀
 try { caches.open('ms-models').then(c => c.delete('https://huggingface.co/edgetools/ddcolor/resolve/main/ddcolor-tiny-fp16.onnx')); } catch (e) {}
 const COLOR = { sess: null, loading: null, failed: false };
 function loadScript(src) { return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(new Error('script')); document.head.appendChild(e); }); }
@@ -2146,8 +2147,12 @@ async function colorModelBytes(onProg) {
   let u8 = null, got = 0, total = 0, tries = 0;
   while (true) {
     try {
-      const res = await fetch(COLOR_URL, got ? { headers: { Range: `bytes=${got}-` }, cache: 'no-store' } : { cache: 'no-store' });
-      if (!res.ok) throw new Error('download ' + res.status);
+      let res = null, st = 0;
+      for (const url of (COLOR.url ? [COLOR.url] : COLOR_URLS)) {
+        res = await fetch(url, got ? { headers: { Range: `bytes=${got}-` }, cache: 'no-store' } : { cache: 'no-store' });
+        if (res.ok) { COLOR.url = url; break; } st = res.status; res = null;
+      }
+      if (!res) { const e = new Error('download ' + st); e.fatal = true; throw e; }
       if (got && res.status !== 206) got = 0;
       if (!u8) { total = +res.headers.get('content-length') || 64e6; u8 = new Uint8Array(total); }
       const rd = res.body.getReader();
@@ -2158,7 +2163,7 @@ async function colorModelBytes(onProg) {
       }
       break;
     } catch (e) {
-      if (++tries > 8) throw e;
+      if (e.fatal || ++tries > 8) throw e;
       console.warn('받기 끊김, 이어받기', tries, got, e);
       await sleep(1200 * tries);
     }
