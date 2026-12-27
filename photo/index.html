@@ -337,7 +337,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card
 .field.pen{font-family:var(--f-pen);font-size:26px}
 
 /* 보관함 */
-.arc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+.arc-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;text-align:center}
 .arc-stats>div+div{border-left:1px solid var(--line)}
 .search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:0 16px;min-height:50px}
 .search svg{width:20px;height:20px;color:var(--muted);flex:none}
@@ -702,8 +702,8 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <div class="stack">
       <div class="card arc-stats">
         <div><div class="lbl">사진</div><span class="num" id="aCount">0</span><span class="unit">장</span></div>
-        <div><div class="lbl">영상</div><span class="num" id="aVid">0</span><span class="unit">편</span></div>
-        <div><div class="lbl">사연</div><span class="num" id="aMemo">0</span><span class="unit">건</span></div>
+        <div id="aVidBox"><div class="lbl">움직이는 사진</div><span class="num" id="aVid">0</span><span class="unit">편</span></div>
+        <div id="aMemoBox"><div class="lbl">뒷면 이야기</div><span class="num" id="aMemo">0</span><span class="unit">개</span></div>
       </div>
       <div class="search"><i data-lucide="search"></i><input id="arcQ" type="search" placeholder="제목·장소·가족 이름으로 찾기" autocomplete="off"></div>
       <div class="chips" id="decChips"></div>
@@ -711,7 +711,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
     </div>
     <div class="card empty hidden mt8" id="arcEmpty">
       <div class="ei"><i data-lucide="book-image"></i></div>
-      <h3 id="arcEmptyT">아직 보관한 사진이 없어요</h3><p id="arcEmptyD">복원한 사진을 보관하면 뒷면에 날짜와 사연을 적을 수 있어요</p>
+      <h3 id="arcEmptyT">아직 보관한 사진이 없어요</h3><p id="arcEmptyD">복원한 사진을 보관하면 뒷면에 날짜와 이야기를 적을 수 있어요</p>
       <button class="btn pri block" data-go="scan" id="arcEmptyBtn"><i data-lucide="camera"></i><span>첫 사진 스캔하기</span></button>
     </div>
     <div class="card hidden mt8" id="arcDemo">
@@ -723,7 +723,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
           <div class="fl">제목</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">사진관에서 함께</div>
           <div class="fl">촬영 연도 · 장소</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">○○년 · ○○ 사진관</div>
           <div class="fl">함께한 사람</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">사진 속 사람들 이름</div>
-          <div class="fl">사연</div><div style="font-family:var(--f-pen);font-size:23px;line-height:30px">이날 있었던 이야기를 적어 두면 사진 뒷면처럼 남아요.</div>
+          <div class="fl">뒷면 이야기</div><div style="font-family:var(--f-pen);font-size:23px;line-height:30px">이날 있었던 이야기를 적어 두면 사진 뒷면처럼 남아요.</div>
         </div>
       </div></div>
       <div class="grid2 mt8"><button class="btn sec" id="demoFlipBtn"><i data-lucide="repeat"></i><span>뒷면 보기</span></button><button class="btn sec" data-demo><i data-lucide="eye"></i><span>복원 예시</span></button></div>
@@ -758,7 +758,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
           <div><div class="fl"><i data-lucide="map-pin"></i>장소</div><input data-f="place" placeholder="제주 한림" maxlength="30"></div>
         </div>
         <div class="fl"><i data-lucide="users"></i>함께한 가족</div><input data-f="people" placeholder="엄마, 아빠, 나" maxlength="60">
-        <div class="fl"><i data-lucide="notebook-pen"></i>사연</div><textarea data-f="memo" placeholder="이날 있었던 이야기를 적어 두세요"></textarea>
+        <div class="fl"><i data-lucide="notebook-pen"></i>뒷면 이야기</div><textarea data-f="memo" placeholder="이날 있었던 이야기를 적어 두세요"></textarea>
         <div class="media-row">
           <button class="pbtn" id="dRec"><i data-lucide="mic"></i><span id="dRecTxt">목소리로 남기기</span></button>
           <button class="pbtn hidden" id="dPlay"><i data-lucide="play"></i><span id="dPlayTxt">들어보기</span></button>
@@ -982,7 +982,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v47';
+const VERSION = 'v48';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3150,7 +3150,7 @@ async function renderHome() {
   const list = ARC;
   $('#hCount').innerHTML = `${list.length}<small>장</small>`;
   const vids = list.filter(r => r.video).length, memos = list.filter(r => r.memo || r.voice).length;
-  $('#hSub').textContent = list.length ? `영상 ${vids}편 · 사연 ${memos}건` : '첫 사진을 스캔해 보세요';
+  $('#hSub').textContent = list.length ? [vids ? `움직이는 사진 ${vids}편` : '', memos ? `뒷면 이야기 ${memos}개` : ''].filter(Boolean).join(' · ') || `사진 ${list.length}장` : '첫 사진을 스캔해 보세요';
   const yrs = list.map(r => parseInt(r.year, 10)).filter(y => y >= 1900 && y <= 2100);
   $('#sOld').innerHTML = yrs.length ? `${Math.min(...yrs)}<small>년</small>` : '-';
   $('#sMemo').textContent = memos; $('#sVid').textContent = vids;
@@ -3169,7 +3169,7 @@ async function renderHome() {
 async function renderArchive() {
   await loadAll(); renderHome();
   const list = ARC;
-  $('#aCount').textContent = list.length; $('#aVid').textContent = list.filter(r => r.video).length; $('#aMemo').textContent = list.filter(r => r.memo || r.voice).length;
+  $('#aCount').textContent = list.length; { const nv = list.filter(r => r.video).length, nm = list.filter(r => r.memo || r.voice).length; $('#aVid').textContent = nv; $('#aMemo').textContent = nm; $('#aVidBox').classList.toggle('hidden', !nv); $('#aMemoBox').classList.toggle('hidden', !nm); }
   const decs = [...new Set(list.map(decadeOf).filter(Boolean))].sort((a, b) => a - b), unknown = list.some(r => !decadeOf(r));
   if (S.af.dec !== 'all' && S.af.dec !== 'none' && !decs.includes(+S.af.dec)) S.af.dec = 'all';
   $('#decChips').innerHTML = `<button class="chip ${S.af.dec === 'all' ? 'on' : ''}" data-dec="all">전체 <span class="cnt">${list.length}</span></button>` +
@@ -3183,8 +3183,8 @@ async function renderArchive() {
     const u = URL.createObjectURL(r.thumb || r.image); arcURLs.push({ u });
     const sub = [r.year && r.year + '년', r.place].filter(Boolean).join(' · ');
     return `<button class="pola" data-id="${r.id}"><div class="ph"><img src="${u}" alt="" loading="lazy"></div>
-      ${(r.memo || r.voice) ? '<span class="memo-dot" title="사연 있음"></span>' : ''}
-      <span class="bdgs">${r.video ? '<span class="bdg"><i data-lucide="play"></i>영상</span>' : ''}${r.voice ? '<span class="bdg"><i data-lucide="mic"></i></span>' : ''}</span>
+      ${(r.memo || r.voice) ? '<span class="memo-dot" title="뒷면 이야기 있음"></span>' : ''}
+      <span class="bdgs">${r.video ? '<span class="bdg"><i data-lucide="play"></i>움직임</span>' : ''}${r.voice ? '<span class="bdg"><i data-lucide="mic"></i></span>' : ''}</span>
       <div class="cap">${esc(r.title) || '제목 없는 추억'}</div><div class="sub">${esc(sub) || '뒷면에 기록을 남겨 보세요'}</div></button>`;
   };
   const empty = !f.length;
@@ -3194,7 +3194,7 @@ async function renderArchive() {
   if (empty) {
     const none = !list.length;
     $('#arcEmptyT').textContent = none ? '아직 보관한 사진이 없어요' : '찾는 사진이 없어요';
-    $('#arcEmptyD').textContent = none ? '복원한 사진을 보관하면 뒷면에 날짜와 사연을 적을 수 있어요' : '다른 이름이나 연대로 찾아보세요';
+    $('#arcEmptyD').textContent = none ? '복원한 사진을 보관하면 뒷면에 날짜와 이야기를 적을 수 있어요' : '다른 이름이나 연대로 찾아보세요';
     $('#arcEmptyBtn').classList.toggle('hidden', !none);
   }
   if (S.af.sort === 'year') {
