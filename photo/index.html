@@ -955,7 +955,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v25';
+const VERSION = 'v26';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2316,7 +2316,7 @@ async function colorCached() { try { const c = await caches.open('ms-models'); r
 async function colorModelBytes(onProg) {
   try {
     const cache = await caches.open('ms-models'), hit = await cache.match(COLOR_URL);
-    if (hit) { try { return new Uint8Array(await hit.arrayBuffer()); } catch (e) { console.warn('보관본 읽기 실패, 다시 받기', e); await cache.delete(COLOR_URL); } }
+    if (hit) { try { const u = new Uint8Array(await hit.arrayBuffer()); if (u.length > 5e6) return u; console.warn('보관본이 비어 있음, 다시 받기', u.length); } catch (e) { console.warn('보관본 읽기 실패, 다시 받기', e); } await cache.delete(COLOR_URL); }
   } catch (e) {}
   // 메모리를 아끼려고 처음부터 한 덩어리에 바로 써 넣음 (끊기면 이어받기, 최대 8번)
   let u8 = null, got = 0, total = 0, tries = 0;
@@ -2330,7 +2330,10 @@ async function colorModelBytes(onProg) {
       if (!res) { const e = new Error('download ' + st); e.fatal = true; throw e; }
       if (got && res.status !== 206) got = 0;
       if (!u8) { total = +res.headers.get('content-length') || 140e6; u8 = new Uint8Array(total); }
-      const rd = res.body.getReader();
+      let body = res.body;
+      // 처음 받을 때는 받는 그대로 폰에 보관(메모리 복사 없이 흘려 넣기)
+      if (!got && !tries) { const [a, b2] = body.tee(); body = a; COLOR.cacheP = caches.open('ms-models').then(c => c.put(COLOR_URL, new Response(b2, { headers: { 'content-type': 'application/octet-stream' } }))).catch(e => console.warn('모델 보관 실패', e)); }
+      const rd = body.getReader();
       for (;;) {
         const { done, value } = await rd.read(); if (done) break;
         if (got + value.length > u8.length) { const n = new Uint8Array(Math.max(u8.length * 1.2, got + value.length) | 0); n.set(u8.subarray(0, got)); u8 = n; }
@@ -2367,7 +2370,7 @@ async function colorSession(onProg) {
     }
     store('ms_color5_stage', null);
     if (!sess) throw lastErr || new Error('session');
-    COLOR.toCache = buf; buf = null;
+    buf = null; // 계산 일꾼에게 넘어간 뒤라 여기서는 비어 있음 — 보관은 받을 때 이미 함
     COLOR.sess = sess; store('ms_color_ep', sess._ep); store('ms_color_err', null); return sess;
   })().catch(e => { COLOR.loading = null; store('ms_color5_stage', null); throw e; });
   return COLOR.loading;
@@ -2397,7 +2400,7 @@ async function ddColorize(src, lv, onStage) {
   store('ms_color5_stage', 'run-' + sess._ep);
   try { out = await sess.run(feeds); }
   catch (e) { store('ms_color5_stage', null); throw e; }
-  store('ms_color5_stage', null); store('ms_color5_crash', null); store('ms_color_err', null); colorStoreLater();
+  store('ms_color5_stage', null); store('ms_color5_crash', null); store('ms_color_err', null);
   const ab = new Float32Array(out[Object.keys(out)[0]].data), amt = [0, .8, 1, 1.15][lv] || 1;
   // 색 얼룩을 부드럽게 (손으로 칠한 듯 뭉친 색 정리)
   for (const off of [0, N * N]) { const ch = ab.subarray(off, off + N * N); blur1(ch, N, N, 3); blur1(ch, N, N, 3); }
