@@ -86,9 +86,9 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .btn svg{width:22px;height:22px;flex:none;margin-right:2px}
 .btn>span{display:inline-block}
 .ba-hero{position:relative;border-radius:22px;overflow:hidden;background:#F4EEE0;max-height:150px;display:flex;align-items:center;justify-content:center}
-.ba-hero img{display:block;width:100%;height:auto}
+.ba-hero{height:150px}.ba-hero img{display:block;height:100%;width:auto}
 .ba-hero .bl{position:absolute;bottom:8px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
-.ba-hero .b1{left:22%;background:rgba(60,45,30,.75);color:#fff}.ba-hero .b2{right:20%;background:#0E5A60;color:#fff}
+.ba-hero .b1{right:calc(50% + 8px);background:rgba(60,45,30,.8);color:#fff}.ba-hero .b2{left:calc(50% + 8px);background:#D9691F;color:#fff}
 .shoot{background:#0b1314;border-radius:22px;padding:16px 16px 14px;text-align:center}
 .vf{position:relative;width:100%;height:clamp(170px,30vh,250px);border-radius:12px;background:radial-gradient(circle at 50% 40%,#22302f,#0b1314);display:grid;place-items:center}
 .vf p{color:#d9e4e2;font-size:17px;font-weight:700;line-height:1.45;margin:0}
@@ -239,8 +239,9 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card
 .pv-crop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.55);pointer-events:none;transition:all .25s}
 
 /* 비교 */
-.cmp{position:relative;border-radius:10px;overflow:hidden;touch-action:pan-y;background:#0d1415;-webkit-user-select:none;user-select:none}
-.cmp canvas{display:block;width:100%;height:auto}
+.cmp{position:relative;border-radius:10px;overflow:hidden;touch-action:pan-y;background:#0d1415;-webkit-user-select:none;user-select:none;width:fit-content;max-width:100%;margin:0 auto}
+.cmp canvas,.cmp>img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100svh - 330px);min-height:0}
+.demo-cmp>img{max-height:min(46svh,420px)}
 .cmp .before{position:absolute;inset:0;pointer-events:none}
 .cmp .before canvas{width:100%;height:100%}
 .cmp .divider{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.4)}
@@ -412,7 +413,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
   <!-- ===== 탭1 스캔 ===== -->
   <section class="view on" id="v-scan">
     <div id="scanHome" class="stack">
-      <div class="ba-hero"><img src="hero_ba.jpg" alt="옛날 사진 복원 전과 후"><span class="bl b1">복원 전</span><span class="bl b2">복원 후</span></div>
+      <div class="ba-hero"><img src="hero_color.jpg" alt="흑백 옛날 사진이 컬러로 복원된 모습"><span class="bl b1">흑백 사진</span><span class="bl b2">컬러 복원</span></div>
       <div class="shoot">
         <button class="vf" id="btnScanCam" aria-label="사진 찍기 화면 열기"><span class="c tl"></span><span class="c tr"></span><span class="c bl2"></span><span class="c br"></span><p>옛날 사진을 비추기만 하세요</p></button>
         <button class="big-shutter" id="btnShutterHome" aria-label="사진 찍기"></button>
@@ -510,7 +511,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       </div>
       <div class="card p8">
         <div class="cmp demo-cmp" id="demoCmpSmall"></div>
-        <p class="demo-cap">예시 사진 · 가운데 손잡이를 밀어 복원 전과 후를 비교해 보세요</p>
+        <p class="demo-cap">예시 · 흑백 사진을 찍으면 이렇게 색을 되살려요</p>
         <button class="btn sec block" data-demo><i data-lucide="eye"></i><span>복원 전/후 예시 보기</span></button>
       </div>
     </div>
@@ -749,7 +750,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
   <div class="sheet">
     <div class="grab"></div>
     <div class="sheet-h"><h2>복원 전/후 예시</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
-    <div class="card p8"><div class="cmp demo-cmp" id="demoCmpBig"></div><p class="demo-cap">예시 사진 · 손잡이를 좌우로 밀어 보세요</p></div>
+    <div class="card p8"><div class="cmp demo-cmp" id="demoCmpBig"></div><p class="demo-cap">예시 · 흑백 사진을 찍으면 이렇게 색을 되살려요</p></div>
     <div class="steps3">
       <div><b>1</b>사진을 비추면<br>자동으로 찍기</div>
       <div><b>2</b>먼지·바램·색을<br>알아서 복원</div>
@@ -895,7 +896,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v12';
+const VERSION = 'v13';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3013,6 +3014,7 @@ async function makeDemo() {
 }
 async function mountDemoCompare(el) {
   if (!el || el._mounted) return; el._mounted = true;
+  el.innerHTML = '<img src="demo_split.jpg" alt="흑백 사진이 컬러로 복원된 예시"><span class="tag" style="left:10px">흑백 사진</span><span class="tag" style="right:10px">컬러 복원</span><span class="demo-tag">예시</span>'; return;
   let before, after; try { ({ before, after } = await makeDemo()); } catch (e) { el._mounted = false; return; }
   el.innerHTML = '<canvas></canvas><div class="before"><canvas></canvas></div><div class="divider"><div class="knob"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg></div></div><span class="tag" style="left:10px">복원 전</span><span class="tag" style="right:10px">복원 후</span><span class="demo-tag">예시</span>';
   const [ca, cb] = el.querySelectorAll('canvas'); ca.width = cb.width = after.width; ca.height = cb.height = after.height;
@@ -3065,7 +3067,7 @@ function makeIcon(size) {
 }
 function setupPWA() {
   // 정식 매니페스트(manifest.webmanifest)·아이콘 파일 사용, 서비스 워커로 한 번 열면 인터넷 없이도 열림
-  try { if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+  try { if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); } catch (e) {}
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 }
 
