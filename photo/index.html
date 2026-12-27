@@ -157,6 +157,8 @@ label.lens-btn{cursor:pointer}
 .cstep .n{font-size:21px;font-weight:800;color:var(--brand);line-height:1}
 .cstep b{display:block;font-size:17px;line-height:1.35;margin:4px 0 2px}
 .cstep span{font-size:14px;color:var(--muted);line-height:1.4}
+.color-fail{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(179,38,30,.12);color:var(--danger);font-size:13.5px;font-weight:600;line-height:1.45}
+#btnColorize{margin-top:10px}
 .mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
 .mini-stats>div{padding:0 2px;min-width:0}
 .mini-stats>div+div{border-left:1px solid var(--line)}
@@ -564,6 +566,8 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <div class="ct-row"><span class="ct" style="display:flex;align-items:center;gap:6px"><i class="dot ok"></i>자동 복원 완료</span><button class="mini-btn hidden" id="btnRecrop"><i data-lucide="crop"></i>자르기 다시</button></div>
         <div class="dgrid" id="diagGrid"></div>
         <div class="rec-line" id="diagRec"></div>
+        <div class="color-fail hidden" id="colorFail"></div>
+        <button class="btn pri block hidden" id="btnColorize"><i data-lucide="palette"></i><span>컬러로 바꾸기</span></button>
         <button class="btn acc block hidden" id="btnAutoFix"><i data-lucide="wand-sparkles"></i>자동 복원으로 되돌리기</button>
       </div>
       <div class="grid2">
@@ -926,7 +930,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v32';
+const VERSION = 'v33';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2129,6 +2133,7 @@ const PRESETS = [
 ];
 const TONES = [['natural', '자연스럽게'], ['warm', '따뜻하게'], ['film', '필름 느낌']];
 function loadIntoStudio(c, { id = null, recipe = null, caption = '', auto = true } = {}) {
+  S.colorFail = '';
   S.scanned = fitCanvas(c, 1600); S.presetCv = S.scanned; S.final = S.scanned; S.cache.clear(); S.currentId = id; S.hist = [];
   S.p = { ...P_DEFAULT }; S.tone = 'natural'; S.adj = { ...ADJ_DEFAULT }; S.focus = { x: .5, y: .38 }; S.video = null; S.aiUsed = false; S.capText = caption;
   $('#capText').value = caption;
@@ -2153,6 +2158,15 @@ function renderDiag() {
     cell('선명도', d.sharp, '점', d.sharp < 35 ? 'bad' : d.sharp < 55 ? 'warn' : 'ok');
   const names = ORDER.filter(k => S.autoP && S.autoP[k]).map(k => PRESETS.find(p => p.k === k).name);
   $('#diagRec').innerHTML = `사진 상태를 보고 알아서 고쳤어요 <b>${names.map(esc).join(' · ')}</b>`;
+  updateColorUI();
+}
+// 컬러가 안 입혀졌으면: 이유를 보여 주고 [컬러로 바꾸기] 버튼
+function updateColorUI() {
+  const done = !!S.p.color && !S.colorFail && S.aiUsed;
+  $('#btnColorize').classList.toggle('hidden', done || !S.scanned);
+  $('#btnColorize span').textContent = S.p.color ? '컬러로 다시 해 보기' : (S.diag && S.diag.kind === '컬러' ? '색을 새로 입혀 보기' : '컬러로 바꾸기');
+  $('#colorFail').classList.toggle('hidden', !S.colorFail);
+  $('#colorFail').textContent = S.colorFail ? '컬러가 안 입혀졌어요 · ' + S.colorFail : '';
 }
 function renderPresets() {
   const ai = AI.active();
@@ -2186,9 +2200,9 @@ async function runPipeline() {
       key += k + lv + (k === 'color' ? S.tone : '') + '|';
       if (S.cache.has(key)) { const e = S.cache.get(key); c = e.c; ai = ai || e.ai; continue; }
       if (rv && k !== 'color') chaseSet(CH.target + 8);
-      const r = await stageRun(k, lv, c); c = r.c; ai = ai || r.ai; S.cache.set(key, r);
+      const r = await stageRun(k, lv, c); c = r.c; ai = ai || r.ai; if (!r.fail) S.cache.set(key, r);
     }
-    S.presetCv = c; S.aiUsed = ai; if (rv) cmpPos = 100; applyAdjust();
+    S.presetCv = c; S.aiUsed = ai; if (rv) cmpPos = 100; applyAdjust(); updateColorUI();
     if (rv) { await chaseDone(); chaseHide(); await playReveal(); }
   } catch (e) { console.error(e); toast('복원 중 문제가 생겼어요'); }
   finally {
@@ -2209,10 +2223,12 @@ async function stageRun(k, lv, c) {
     }
   }
   if (k === 'color') {
-    if (!colorEPs().length) { toast('컬러 도구가 쉬는 중이에요 · 설정에서 [컬러 다시 시도]를 눌러 주세요'); return { c, ai: false }; }
-    if (COLOR.failed || !(await colorAllowed())) return { c, ai: false };
+    S.colorFail = '';
+    if (!colorEPs().length) { S.colorFail = '컬러 도구가 이 폰에서 여러 번 멈춰 쉬는 중이에요'; return { c, ai: false, fail: true }; }
+    if (COLOR.failed) { S.colorFail = '방금 컬러 도구에 문제가 있었어요' + (COLOR.err ? ' (' + COLOR.err + ')' : ''); return { c, ai: false, fail: true }; }
+    if (!(await colorAllowed())) { S.colorFail = '컬러 도구 받기를 건너뛰었어요'; return { c, ai: false, fail: true }; }
     try { const r = await ddColorize(c, lv, stageMsg); return { c: r, ai: true }; }
-    catch (e) { console.error('컬러 복원 실패', e); COLOR.failed = !!COLOR.sess; /* 받기 실패면 다음 사진에서 다시 시도 */ COLOR.err = String(e && e.message || e).slice(0, 80); store('ms_color_err', COLOR.err); toast('컬러 복원이 안 돼 흑백으로 살렸어요 · ' + COLOR.err); return { c, ai: false }; }
+    catch (e) { console.error('컬러 복원 실패', e); S.colorFail = String(e && e.message || e).slice(0, 80); COLOR.failed = !!COLOR.sess; COLOR.err = String(e && e.message || e).slice(0, 80); /* 받기 실패면 다음 사진에서 다시 시도 */ COLOR.err = String(e && e.message || e).slice(0, 80); store('ms_color_err', COLOR.err); if (/graph|protobuf/i.test(COLOR.err)) { try { caches.open('ms-models').then(c2 => c2.delete(COLOR_URL)); } catch (_) {} COLOR.sess = null; COLOR.loading = null; COLOR.failed = false; } S.colorFail = colorErrKo(COLOR.err); return { c, ai: false, fail: true }; }
   }
   await nextPaint();
   return { c: LOCAL_FX[k](c, lv, S.diag, S.tone), ai: false };
@@ -2449,6 +2465,14 @@ function blur1(a, w, h, r) {
   const t = new Float32Array(a.length), dv = 2 * r + 1;
   for (let y = 0; y < h; y++) { const o = y * w; let sm = 0; for (let k = -r; k <= r; k++) sm += a[o + clamp(k, 0, w - 1)]; for (let x = 0; x < w; x++) { t[o + x] = sm / dv; sm += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)]; } }
   for (let x = 0; x < w; x++) { let sm = 0; for (let k = -r; k <= r; k++) sm += t[clamp(k, 0, h - 1) * w + x]; for (let y = 0; y < h; y++) { a[y * w + x] = sm / dv; sm += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } }
+}
+// 컬러 오류를 쉬운 말로
+function colorErrKo(m) {
+  m = String(m || '');
+  if (/download|Load failed|network|fetch|Failed to fetch|NetworkError/i.test(m)) return '컬러 도구를 받다가 인터넷이 끊겼어요. 와이파이에서 [컬러로 다시 해 보기]를 눌러 주세요';
+  if (/memory|메모리|allocation|out of/i.test(m)) return '폰 메모리가 부족했어요. 다른 앱을 닫고 다시 해 보세요';
+  if (/graph|protobuf|session|backend/i.test(m)) return '컬러 도구 파일이 망가졌어요. 다시 받아서 해 볼게요 (' + m.slice(0, 40) + ')';
+  return '알 수 없는 문제 (' + m.slice(0, 60) + ')';
 }
 // 처음 한 번만: 컬러 도구 받기 동의
 async function colorAllowed() {
@@ -3329,6 +3353,11 @@ function bind() {
   initEditor(); initCompare(); initFocusTap(); initDetail();
   $('#btnGlare').onclick = openGlare;
   $('#inGalleryMulti').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
+  $('#btnColorize').onclick = () => {
+    store('ms_color5_crash', null); store('ms_color_err', null); COLOR.failed = false; COLOR.declined = false; S.colorFail = '';
+    pushHist(); S.p.color = S.p.color || 2; for (const k of [...S.cache.keys()]) if (k.includes('color')) S.cache.delete(k);
+    renderPresets(); runPipeline();
+  };
   $('#inCamNative').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadCameraShot(f); });
   $('#inGalleryRestore').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
   $('#btnRestoreCam').onclick = startScan;
