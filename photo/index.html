@@ -9,14 +9,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="기억사진관">
 <title>기억사진관</title>
-<link rel="manifest" id="manifestLink">
-<link rel="apple-touch-icon" id="appleIcon">
-<link rel="icon" id="favIcon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>tailwind.config={corePlugins:{preflight:false}}</script>
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <style>
 :root{
@@ -34,7 +32,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font-family:var(--f-sans);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{font-family:var(--f-sans);font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 body.lock{overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-user-select:none;user-select:none}
 input,textarea{font:inherit;color:inherit}
@@ -49,7 +47,7 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .mark{width:40px;height:40px;flex:none}
 .icon-btn{width:46px;height:46px;border-radius:999px;background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
 .icon-btn svg{width:22px;height:22px}
-.ver{position:fixed;left:5px;bottom:2px;font:500 9px/1 system-ui,sans-serif;color:var(--muted);opacity:.45;z-index:200;pointer-events:none}
+.ver{display:none;position:fixed;left:5px;bottom:2px;font:500 9px/1 system-ui,sans-serif;color:var(--muted);opacity:.45;z-index:200;pointer-events:none}
 
 .stack{display:flex;flex-direction:column;gap:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -75,7 +73,7 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .hint{font-size:14px;color:var(--muted);text-align:center;margin:8px 0 2px}
 .mt8{margin-top:8px}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 20px;border-radius:999px;font-size:17px;font-weight:700;transition:transform .12s,opacity .2s;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 20px;border-radius:999px;font-size:17px;font-weight:700;transition:transform .12s,opacity .2s;text-align:center}
 .btn:active{transform:scale(.97)}
 .btn.pri{background:var(--brand);color:var(--on-brand)}
 .btn.sec{background:var(--tint);color:var(--ink)}
@@ -85,7 +83,21 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .btn.block{width:100%}
 .btn.sm{min-height:44px;font-size:15px;padding:0 16px}
 .btn[disabled]{opacity:.4;pointer-events:none}
-.btn svg{width:22px;height:22px;flex:none}
+.btn svg{width:22px;height:22px;flex:none;margin-right:2px}
+.btn>span{display:inline-block}
+.mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
+.mini-stats>div{padding:0 2px;min-width:0}
+.mini-stats>div+div{border-left:1px solid var(--line)}
+.mini-stats b{font-family:var(--f-num);font-weight:400;font-size:20px;line-height:24px;display:block;color:var(--ink)}
+.mini-stats b small{font-family:var(--f-sans);font-size:11px;font-weight:600;color:var(--muted);margin-left:1px}
+.mini-stats span{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.25;display:block;margin-top:2px}
+.demo-cap{font-size:13.5px;color:var(--muted);text-align:center;margin:8px 0 10px}
+.demo-tag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(10,24,26,.66);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.steps3>div{background:var(--bg);border-radius:12px;padding:10px 8px;text-align:center;font-size:13px;font-weight:600;line-height:1.35}
+.steps3 b{display:block;font-family:var(--f-num);font-weight:400;font-size:20px;color:var(--brand)}
+.notice{display:flex;gap:8px;align-items:flex-start;background:var(--tint);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;color:var(--ink);margin:0 0 10px}
+.notice svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--brand)}
 .mini-btn{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:var(--brand);padding:6px 4px}
 .mini-btn svg{width:17px;height:17px}
 .mini-btn[disabled]{opacity:.35;pointer-events:none}
@@ -349,7 +361,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       <g fill="var(--on-brand)"><path d="M50 26 L61 43 L50 46Z"/><path d="M71 38 L64 57 L56 50Z"/><path d="M71 62 L50 66 L52 56Z"/><path d="M50 74 L39 57 L50 54Z"/><path d="M29 62 L36 43 L44 50Z"/><path d="M29 38 L50 34 L48 44Z"/></g>
       <circle cx="72" cy="28" r="7" fill="#D9691F"/>
     </svg>
-    <div style="flex:1;min-width:0"><h1>기억사진관</h1><div class="date" id="todayTxt"></div></div>
+    <div style="flex:1;min-width:0"><h1>기억사진관</h1><div class="date" id="todayTxt">추억을 디지털로 보관하세요</div></div>
     <button class="icon-btn" id="btnSettings" aria-label="설정"><i data-lucide="settings"></i></button>
   </header>
 
@@ -357,19 +369,41 @@ details.tips[open] .chev{transform:rotate(90deg)}
   <!-- ===== 탭1 스캔 ===== -->
   <section class="view on" id="v-scan">
     <div id="scanHome" class="stack">
-      <div class="hero">
-        <div class="lbl">디지털로 옮긴 추억</div>
-        <div style="display:flex;align-items:baseline;margin-top:2px"><span class="num-hero" id="hCount">0</span><span class="unit">장</span></div>
-        <div class="hero-sub" id="hSub">첫 사진을 스캔해 보세요</div>
-        <div class="hero-stack" id="hStack"></div>
+      <div class="card">
+        <div class="ct-row"><span class="ct">스캔 방법</span><span class="eng" id="engTxt"></span></div>
+        <div class="rows">
+          <button class="row" id="btnScanCam">
+            <span class="ri"><i data-lucide="scan"></i></span>
+            <span style="flex:1"><span class="rt">사진 비추기 <span class="rtag ai">자동 인식</span></span><span class="rd">카메라에 비추면 테두리를 찾아 알아서 찍고 반듯하게 펴 줘요</span></span>
+            <i data-lucide="chevron-right" class="chev"></i>
+          </button>
+          <input type="file" accept="image/*" capture="environment" class="hidden" data-load="single" id="inCamFallback">
+          <label class="row">
+            <span class="ri"><i data-lucide="images"></i></span>
+            <span style="flex:1"><span class="rt">앨범에서 사진 불러오기 <span class="rtag ai">여러 장 OK</span></span><span class="rd">휴대폰에 저장된 옛날 사진, 카톡으로 받은 사진을 불러와 바로 복원해요</span></span>
+            <i data-lucide="chevron-right" class="chev"></i>
+            <input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti">
+          </label>
+          <button class="row" id="btnGlare">
+            <span class="ri"><i data-lucide="sun-dim"></i></span>
+            <span style="flex:1"><span class="rt">반사 없이 찍기 <span class="rtag">광택 사진</span></span><span class="rd">폰을 조금씩 옮기며 4장 찍으면 번쩍이는 빛만 지워요</span></span>
+            <i data-lucide="chevron-right" class="chev"></i>
+          </button>
+          <label class="row">
+            <span class="ri"><i data-lucide="layout-grid"></i></span>
+            <span style="flex:1"><span class="rt">종이 앨범 한 면 통째로</span><span class="rd">여러 장이 붙은 앨범 한 면을 찍으면 한 장씩 나눠 줘요</span></span>
+            <i data-lucide="chevron-right" class="chev"></i>
+            <input type="file" accept="image/*" class="hidden" data-load="album">
+          </label>
+        </div>
+      <div class="card mini-stats" aria-label="보관 현황">
+        <div><b id="hCount">0<small>장</small></b><span>보관한 추억</span></div>
+        <div><b id="sOld">-</b><span>가장 오래된</span></div>
+        <div><b id="sMemo">0</b><span>사연</span></div>
+        <div><b id="sVid">0</b><span>영상</span></div>
+        <div><b id="sSize">0</b><span>용량 MB</span></div>
       </div>
-      <div class="grid2">
-        <div class="card"><div class="lbl">가장 오래된 사진</div><div><span class="num" id="sOld">-</span><span class="unit" id="sOldU"></span></div></div>
-        <div class="card"><div class="lbl">사연 기록</div><div><span class="num" id="sMemo">0</span><span class="unit">건</span></div></div>
-        <div class="card"><div class="lbl">움직이는 영상</div><div><span class="num" id="sVid">0</span><span class="unit">편</span></div></div>
-        <div class="card"><div class="lbl">보관 용량</div><div><span class="num" id="sSize">0</span><span class="unit">MB</span></div></div>
-      </div>
-
+      <span id="hSub" class="hidden"></span><div id="hStack" class="hidden"></div><span id="sOldU" class="hidden"></span>
       <div class="card hidden" id="resumeCard">
         <div class="row" style="border:0;padding:0" id="resumeRow">
           <canvas id="resumeCv" width="100" height="100" style="width:50px;height:50px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg)"></canvas>
@@ -385,33 +419,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
         </div>
       </div>
 
-      <div class="card">
-        <div class="ct-row"><span class="ct">스캔 방법</span><span class="eng" id="engTxt"></span></div>
-        <div class="rows">
-          <button class="row" id="btnScanCam">
-            <span class="ri"><i data-lucide="scan"></i></span>
-            <span style="flex:1"><span class="rt">사진 비추기 <span class="rtag ai">자동 인식</span></span><span class="rd">카메라에 비추면 테두리를 찾아 알아서 찍고 반듯하게 펴 줘요</span></span>
-            <i data-lucide="chevron-right" class="chev"></i>
-          </button>
-          <input type="file" accept="image/*" capture="environment" class="hidden" data-load="single" id="inCamFallback">
-          <button class="row" id="btnGlare">
-            <span class="ri"><i data-lucide="sun-dim"></i></span>
-            <span style="flex:1"><span class="rt">반사 없이 찍기 <span class="rtag">광택 사진</span></span><span class="rd">폰을 조금씩 옮기며 4장 찍으면 번쩍이는 빛만 지워요</span></span>
-            <i data-lucide="chevron-right" class="chev"></i>
-          </button>
-          <label class="row">
-            <span class="ri"><i data-lucide="layout-grid"></i></span>
-            <span style="flex:1"><span class="rt">앨범 한 페이지</span><span class="rd">여러 장을 한 번에 찍으면 한 장씩 나눠 줘요</span></span>
-            <i data-lucide="chevron-right" class="chev"></i>
-            <input type="file" accept="image/*" class="hidden" data-load="album">
-          </label>
-          <label class="row">
-            <span class="ri"><i data-lucide="images"></i></span>
-            <span style="flex:1"><span class="rt">갤러리에서 불러오기</span><span class="rd">이미 찍어 둔 사진으로 시작</span></span>
-            <i data-lucide="chevron-right" class="chev"></i>
-            <input type="file" accept="image/*" class="hidden" data-load="single">
-          </label>
-        </div>
+
       </div>
 
       <details class="card tips">
@@ -487,10 +495,17 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
   <!-- ===== 탭2 복원 ===== -->
   <section class="view" id="v-restore">
-    <div data-empty class="card empty">
-      <div class="ei"><i data-lucide="image-off"></i></div>
-      <h3>스캔한 사진이 아직 없어요</h3><p>사진을 스캔하면 이곳에서 복원해요</p>
-      <button class="btn pri block" data-go="scan"><i data-lucide="scan-line"></i>스캔하러 가기</button>
+    <div data-empty class="stack">
+      <div class="card empty">
+        <div class="ei"><i data-lucide="image-off"></i></div>
+        <h3>스캔한 사진이 아직 없어요</h3><p>사진을 찍거나 불러오면 이곳에서 알아서 복원해요</p>
+        <button class="btn pri block" data-go="scan"><i data-lucide="scan-line"></i><span>스캔하러 가기</span></button>
+      </div>
+      <div class="card p8">
+        <div class="cmp demo-cmp" id="demoCmpSmall"></div>
+        <p class="demo-cap">예시 그림 · 가운데 손잡이를 밀어 복원 전과 후를 비교해 보세요</p>
+        <button class="btn sec block" data-demo><i data-lucide="eye"></i><span>복원 전/후 예시 보기</span></button>
+      </div>
     </div>
     <div data-full class="stack">
       <div class="card p8">
@@ -601,7 +616,21 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <div class="card empty hidden mt8" id="arcEmpty">
       <div class="ei"><i data-lucide="book-image"></i></div>
       <h3 id="arcEmptyT">아직 보관한 사진이 없어요</h3><p id="arcEmptyD">복원한 사진을 보관하면 뒷면에 날짜와 사연을 적을 수 있어요</p>
-      <button class="btn pri block" data-go="scan" id="arcEmptyBtn"><i data-lucide="camera"></i>첫 사진 스캔하기</button>
+      <button class="btn pri block" data-go="scan" id="arcEmptyBtn"><i data-lucide="camera"></i><span>첫 사진 스캔하기</span></button>
+    </div>
+    <div class="card hidden mt8" id="arcDemo">
+      <div class="ct-row" style="margin-bottom:10px"><span class="ct">이렇게 보관돼요</span><span class="lbl">예시 · 눌러서 뒤집기</span></div>
+      <div class="flip" id="demoFlip" style="max-width:300px"><div class="flip-in">
+        <div class="face front"><div class="ph"><img id="demoPolaImg" alt="예시 사진"></div><div class="cap">할머니 환갑잔치</div><div class="sub">1987년 · 제주 한림</div></div>
+        <div class="face back paper">
+          <div class="paper-h"><b>사진 뒷면</b><span class="stamp">기억사진관 인화</span></div>
+          <div class="fl">제목</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">할머니 환갑잔치</div>
+          <div class="fl">촬영 연도 · 장소</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">1987년 · 제주 한림</div>
+          <div class="fl">함께한 가족</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">엄마, 아빠, 누나들</div>
+          <div class="fl">사연</div><div style="font-family:var(--f-pen);font-size:23px;line-height:30px">온 가족이 마당에 모여 잔치하던 날. 이날 처음으로 사진관 아저씨가 집에 왔다.</div>
+        </div>
+      </div></div>
+      <div class="grid2 mt8"><button class="btn sec" id="demoFlipBtn"><i data-lucide="repeat"></i><span>뒷면 보기</span></button><button class="btn sec" data-demo><i data-lucide="eye"></i><span>복원 예시</span></button></div>
     </div>
     <div id="arcList" class="mt8"></div>
   </section>
@@ -659,6 +688,22 @@ details.tips[open] .chev{transform:rotate(90deg)}
   </div>
 </div>
 
+<!-- 예시 -->
+<div id="demoSheet" class="hidden">
+  <div class="scrim" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><h2>복원 전/후 예시</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
+    <div class="card p8"><div class="cmp demo-cmp" id="demoCmpBig"></div><p class="demo-cap">예시 그림 · 손잡이를 좌우로 밀어 보세요</p></div>
+    <div class="steps3">
+      <div><b>1</b>사진을 비추면<br>자동으로 찍기</div>
+      <div><b>2</b>먼지·바램·색을<br>알아서 복원</div>
+      <div><b>3</b>움직이는 영상과<br>보관함에 저장</div>
+    </div>
+    <button class="btn pri block mt8" id="demoGo"><i data-lucide="scan"></i><span>내 사진으로 해 보기</span></button>
+  </div>
+</div>
+
 <!-- 설정 -->
 <div id="settings" class="hidden">
   <div class="scrim" data-close></div>
@@ -669,6 +714,16 @@ details.tips[open] .chev{transform:rotate(90deg)}
       <div class="card">
         <div class="lbl" style="margin-bottom:6px">화면</div>
         <div class="chips" id="themeChips"><button class="chip" data-t="auto">휴대폰 설정 따라</button><button class="chip" data-t="light">밝게</button><button class="chip" data-t="dark">어둡게</button></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:8px">데이터 백업 · 복원</div>
+        <div class="notice"><i data-lucide="info"></i><span>보관된 사진과 사연은 <b>현재 기기 브라우저에만</b> 저장됩니다. 브라우저 기록·데이터를 지우거나 폰을 바꾸면 사라질 수 있으니 가끔 백업 파일을 받아 두세요.</span></div>
+        <div class="grid2">
+          <button class="btn sec" id="btnBackup" style="padding:0 12px;min-height:64px"><i data-lucide="hard-drive-download"></i><span style="white-space:nowrap">데이터 백업<br><small style="font-weight:600;font-size:12px">파일로 저장</small></span></button>
+          <label class="btn sec" style="padding:0 12px;min-height:64px"><i data-lucide="hard-drive-upload"></i><span style="white-space:nowrap">백업 복원<br><small style="font-weight:600;font-size:12px">파일 불러오기</small></span><input type="file" accept=".zip,application/zip" class="hidden" id="restoreIn"></label>
+        </div>
+        <p class="rd" id="lastBackupTxt" style="margin:8px 2px 0;font-size:13px"></p>
+        <button class="btn dng block mt8" id="btnWipe"><i data-lucide="trash-2"></i>보관함 모두 지우기</button>
       </div>
       <div class="card">
         <div class="opt" style="border:0;padding-top:0"><div style="flex:1"><div class="ot">AI 프로 모드</div><div class="od">키가 있으면 고화질·컬러 복원을 AI가 먼저 해요. 실패하면 휴대폰 엔진이 대신해요.</div></div><button class="sw" id="swAI" aria-label="AI 프로 모드"></button></div>
@@ -683,16 +738,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <p class="rd" style="margin:8px 2px 12px">키는 이 휴대폰에만 저장돼요. AI를 부를 때만 해당 회사로 사진이 전송돼요.</p>
         <div class="grid2"><button class="btn dng" id="btnKeyClear">키 지우기</button><button class="btn pri" id="btnKeySave">저장</button></div>
       </div>
-      <div class="card">
-        <div class="ct" style="margin-bottom:2px">데이터</div>
-        <p class="rd" style="margin:0 0 10px">보관함은 이 휴대폰 안에만 있어요. 폰을 바꾸기 전에 백업 파일을 받아 두세요.</p>
-        <div class="grid2">
-          <button class="btn sec" id="btnBackup"><i data-lucide="hard-drive-download"></i>백업 받기</button>
-          <label class="btn sec"><i data-lucide="hard-drive-upload"></i>백업 불러오기<input type="file" accept=".zip,application/zip" class="hidden" id="restoreIn"></label>
-        </div>
-        <button class="btn dng block mt8" id="btnWipe"><i data-lucide="trash-2"></i>보관함 모두 지우기</button>
-      </div>
-      <p class="rd" style="text-align:center;margin:4px 0 0" id="aboutTxt"></p>
+      <p class="rd" style="text-align:center;margin:4px 0 0"><span id="aboutTxt"></span> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700">개인정보 처리방침</a></p>
     </div>
   </div>
 </div>
@@ -792,7 +838,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v4';
+const VERSION = 'v5';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -847,7 +893,7 @@ function loading(on, msg = '처리 중', sub = '', bar = false) {
   if (on) { $('#loadMsg').textContent = msg; $('#loadSub').textContent = sub; $('#loadBarW').classList.toggle('hidden', !bar); $('#loadBar').style.width = '0%'; }
 }
 const setBar = p => { $('#loadBar').style.width = clamp(p, 0, 100).toFixed(1) + '%'; };
-function lockScroll() { document.body.classList.toggle('lock', $$('#detail,#settings,#actSheet,#confirmSheet,#batchSheet,#glareSheet,#vidSheet').some(e => !e.classList.contains('hidden'))); }
+function lockScroll() { document.body.classList.toggle('lock', $$('#detail,#settings,#actSheet,#confirmSheet,#batchSheet,#glareSheet,#vidSheet,#demoSheet').some(e => !e.classList.contains('hidden'))); }
 function openSheet(id) { $(id).classList.remove('hidden'); lockScroll(); }
 function closeSheet(id) { $(id).classList.add('hidden'); lockScroll(); $$(id + ' video').forEach(v => v.pause()); }
 function askConfirm(msg, sub = '', ok = '확인', danger = false) {
@@ -1553,6 +1599,31 @@ function openBatch() {
   $('#batchThumbs').innerHTML = S.batch.map((b, i) => `<button data-i="${i}"><img src="${fitCanvas(b.c, 300).toDataURL('image/jpeg', .8)}" alt=""><span class="n">${i + 1}</span>${b.done ? '<span class="done"><i data-lucide="check"></i></span>' : ''}</button>`).join('');
   icons(); openSheet('#batchSheet');
 }
+// 앨범(갤러리) 사진: 종이 사진을 찍어 둔 것이면 테두리를 펴고, 이미 디지털 사진이면 그대로 씀
+function galleryPrep(c) {
+  const src = fitCanvas(c, 2400), r = detectQuad(src, 384);
+  if (r.ok && quadArea(r.q) >= src.width * src.height * .35) return { src, q: r.q, warped: warp(src, r.q) };
+  return { src, q: insetCorners(src, 0), warped: copyCanvas(src) };
+}
+async function loadGallery(files) {
+  files = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
+  if (!files.length) return;
+  if (files.length === 1) {
+    loading(true, '사진을 불러오는 중'); await nextPaint();
+    try { const g = galleryPrep(await blobToCanvas(files[0])); S.src = g.src; S.mode = 'single'; S.quads = [g.q]; S.sel = 0; S.fine = 0; S.ratio = 'orig'; autoFinishFrom(g.warped); }
+    catch (e) { console.error(e); toast('사진을 열 수 없어요. 다른 사진으로 해 주세요'); }
+    finally { loading(false); }
+    return;
+  }
+  loading(true, `사진 ${files.length}장을 불러오는 중`, '한 장씩 반듯하게 정리해요', true);
+  let ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    try { await nextPaint(); const g = galleryPrep(await blobToCanvas(files[i])); const c = fitCanvas(g.warped, 1600); fxAutoContrast(c); S.batch.push({ c, done: false }); ok++; } catch (e) { console.warn(e); }
+    setBar((i + 1) / files.length * 100);
+  }
+  loading(false); renderHome();
+  if (ok) { openBatch(); toast(`${ok}장을 불러왔어요. 사진을 누르면 복원해요`); } else toast('사진을 열 수 없어요');
+}
 async function loadFile(file, mode) {
   if (!file) return;
   loading(true, '사진을 불러오는 중'); await nextPaint();
@@ -1930,7 +2001,7 @@ const AI = {
 };
 function updateModeUI() {
   const on = AI.active();
-  $('#engTxt').innerHTML = on ? '<i class="dot warn"></i>AI 엔진 연결' : '<i class="dot ok"></i>휴대폰 엔진';
+  $('#engTxt').innerHTML = on ? '<i class="dot warn"></i>AI 엔진 연결' : '<i class="dot ok"></i>오프라인 가능(기기 자체 처리)';
   $('#liveAi').classList.toggle('hidden', !AI.hasReplicate());
   if (S.scanned) renderPresets();
 }
@@ -2418,11 +2489,11 @@ async function loadAll() { try { ARC = await DB.all(); } catch (e) { ARC = []; }
 const decadeOf = r => { const y = parseInt(r.year, 10); return y >= 1900 && y <= 2100 ? Math.floor(y / 10) * 10 : null; };
 async function renderHome() {
   const list = ARC;
-  $('#hCount').textContent = list.length;
+  $('#hCount').innerHTML = `${list.length}<small>장</small>`;
   const vids = list.filter(r => r.video).length, memos = list.filter(r => r.memo || r.voice).length;
   $('#hSub').textContent = list.length ? `영상 ${vids}편 · 사연 ${memos}건` : '첫 사진을 스캔해 보세요';
   const yrs = list.map(r => parseInt(r.year, 10)).filter(y => y >= 1900 && y <= 2100);
-  $('#sOld').textContent = yrs.length ? Math.min(...yrs) : '-'; $('#sOldU').textContent = yrs.length ? '년' : '';
+  $('#sOld').innerHTML = yrs.length ? `${Math.min(...yrs)}<small>년</small>` : '-';
   $('#sMemo').textContent = memos; $('#sVid').textContent = vids;
   let mb = list.reduce((s, r) => s + ['image', 'original', 'thumb', 'video', 'back', 'voice'].reduce((a, k) => a + (r[k] ? r[k].size : 0), 0), 0) / 1048576;
   $('#sSize').textContent = mb < 10 ? mb.toFixed(1) : Math.round(mb);
@@ -2459,6 +2530,8 @@ async function renderArchive() {
   };
   const empty = !f.length;
   $('#arcEmpty').classList.toggle('hidden', !empty);
+  $('#arcDemo').classList.toggle('hidden', !!list.length);
+  if (!list.length && !$('#demoPolaImg').src) $('#demoPolaImg').src = makeDemo().after.toDataURL('image/jpeg', .85);
   if (empty) {
     const none = !list.length;
     $('#arcEmptyT').textContent = none ? '아직 보관한 사진이 없어요' : '찾는 사진이 없어요';
@@ -2620,6 +2693,10 @@ async function unzip(blob) {
   return out;
 }
 const BLOB_KEYS = [['image', 'photos', 'jpg'], ['original', 'originals', 'jpg'], ['thumb', 'thumbs', 'jpg'], ['video', 'videos', null], ['back', 'backs', 'jpg'], ['voice', 'voices', null]];
+function showLastBackup() {
+  const t = store('ms_last_backup');
+  $('#lastBackupTxt').textContent = t ? `마지막 백업: ${new Date(t).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}` : '아직 백업한 적이 없어요';
+}
 async function doBackup() {
   const list = await loadAll(); if (!list.length) { toast('백업할 사진이 없어요'); return; }
   loading(true, '백업 파일 만드는 중', `추억 ${list.length}장`, true);
@@ -2635,7 +2712,7 @@ async function doBackup() {
       meta.push(m); setBar((i + 1) / list.length * 95); await sleep(0);
     }
     files.unshift({ name: 'data.json', data: new TextEncoder().encode(JSON.stringify({ app: 'memory-studio', version: VERSION, at: new Date().toISOString(), items: meta })) });
-    downloadBlob(zipFiles(files), `기억사진관_백업_${stamp()}.zip`); toast('백업 파일을 받았어요. 안전한 곳에 보관하세요');
+    downloadBlob(zipFiles(files), `기억사진관_백업_${stamp()}.zip`); store('ms_last_backup', Date.now()); showLastBackup(); toast('백업 파일을 받았어요. 안전한 곳에 보관하세요');
   } catch (e) { console.error(e); toast('백업 중 문제가 생겼어요'); }
   finally { loading(false); }
 }
@@ -2656,6 +2733,59 @@ async function doRestore(file) {
   finally { loading(false); }
 }
 
+/* ================= 예시 그림 (빈 화면 안내용) ================= */
+let DEMO = null;
+function makeDemo() {
+  if (DEMO) return DEMO;
+  const W = 640, H = 480, a = mkCanvas(W, H), x = a.getContext('2d');
+  const sky = x.createLinearGradient(0, 0, 0, H * .55); sky.addColorStop(0, '#8fc1e6'); sky.addColorStop(1, '#f3dcc0'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.75)'; [[120, 70, 46], [170, 62, 34], [470, 90, 40], [510, 84, 28]].forEach(([cx, cy, r]) => { x.beginPath(); x.ellipse(cx, cy, r * 1.6, r * .7, 0, 0, Math.PI * 2); x.fill(); });
+  x.fillStyle = '#6f8a8c'; x.beginPath(); x.moveTo(0, 250); x.bezierCurveTo(150, 205, 250, 140, 330, 138); x.bezierCurveTo(410, 140, 520, 205, W, 240); x.lineTo(W, 300); x.lineTo(0, 300); x.fill();
+  x.fillStyle = '#3f7fa6'; x.fillRect(0, 270, W, 40);
+  const gr = x.createLinearGradient(0, 300, 0, H); gr.addColorStop(0, '#9bb86a'); gr.addColorStop(1, '#6d8d44'); x.fillStyle = gr; x.fillRect(0, 300, W, H - 300);
+  x.fillStyle = '#8a6a48'; x.fillRect(40, 220, 10, 120); x.fillStyle = '#4f7a3a'; x.beginPath(); x.arc(45, 210, 42, 0, Math.PI * 2); x.fill();
+  const person = (cx, base, h, shirt, hair) => {
+    const hr = h * .11; x.fillStyle = shirt; x.beginPath(); x.roundRect ? x.roundRect(cx - h * .17, base - h * .72, h * .34, h * .5, h * .08) : x.rect(cx - h * .17, base - h * .72, h * .34, h * .5); x.fill();
+    x.fillStyle = '#3b3f52'; x.fillRect(cx - h * .13, base - h * .26, h * .1, h * .26); x.fillRect(cx + h * .03, base - h * .26, h * .1, h * .26);
+    x.fillStyle = '#e8bb98'; x.beginPath(); x.arc(cx, base - h * .82, hr, 0, Math.PI * 2); x.fill();
+    x.fillStyle = hair; x.beginPath(); x.arc(cx, base - h * .85, hr * 1.02, Math.PI, 0); x.fill();
+  };
+  person(250, 440, 230, '#c8553d', '#2b2320'); person(345, 440, 250, '#2f5f8f', '#1f1b18'); person(430, 440, 170, '#e0b13b', '#2b2320');
+  const before = copyCanvas(a), id = getData(before), d = id.data;
+  for (let p = 0; p < d.length; p += 4) {
+    let L = IP.lum(d[p], d[p + 1], d[p + 2]); L = 70 + L * .62;
+    d[p] = L * 1.08 + 18; d[p + 1] = L * .97 + 8; d[p + 2] = L * .74;
+  }
+  ctx2(before).putImageData(id, 0, 0);
+  const bx = before.getContext('2d');
+  const vg = bx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .65); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(70,45,20,.45)'); bx.fillStyle = vg; bx.fillRect(0, 0, W, H);
+  let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  bx.fillStyle = 'rgba(255,250,235,.85)'; for (let i = 0; i < 90; i++) { bx.beginPath(); bx.arc(rnd() * W, rnd() * H, .8 + rnd() * 2.2, 0, Math.PI * 2); bx.fill(); }
+  bx.strokeStyle = 'rgba(255,248,230,.7)'; bx.lineWidth = 1.4; bx.beginPath(); bx.moveTo(W * .62, 0); bx.lineTo(W * .55, H); bx.moveTo(W * .1, H * .3); bx.lineTo(W * .32, H * .95); bx.stroke();
+  bx.strokeStyle = 'rgba(120,90,60,.35)'; bx.lineWidth = 3; bx.beginPath(); bx.moveTo(0, H * .62); bx.bezierCurveTo(W * .3, H * .6, W * .6, H * .66, W, H * .63); bx.stroke();
+  DEMO = { before, after: a };
+  return DEMO;
+}
+function mountDemoCompare(el) {
+  if (!el || el._mounted) return; el._mounted = true;
+  const { before, after } = makeDemo();
+  el.innerHTML = '<canvas></canvas><div class="before"><canvas></canvas></div><div class="divider"><div class="knob"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg></div></div><span class="tag" style="left:10px">복원 전</span><span class="tag" style="right:10px">복원 후</span><span class="demo-tag">예시</span>';
+  const [ca, cb] = el.querySelectorAll('canvas'); ca.width = cb.width = after.width; ca.height = cb.height = after.height;
+  ca.getContext('2d').drawImage(after, 0, 0); cb.getContext('2d').drawImage(before, 0, 0);
+  const bw = el.querySelector('.before'), dv = el.querySelector('.divider');
+  const set = p => { p = clamp(p, 0, 100); bw.style.clipPath = bw.style.webkitClipPath = `inset(0 ${100 - p}% 0 0)`; dv.style.left = p + '%'; };
+  let auto = true, t0 = performance.now();
+  const anim = now => { if (!auto) return; if (el.offsetParent) set(50 + 32 * Math.sin((now - t0) / 1300)); requestAnimationFrame(anim); };
+  requestAnimationFrame(anim);
+  let drag = false;
+  const mv = e => { const r = el.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+  el.addEventListener('pointerdown', e => { auto = false; drag = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} mv(e); });
+  el.addEventListener('pointermove', e => { if (drag) mv(e); });
+  el.addEventListener('pointerup', () => drag = false); el.addEventListener('pointercancel', () => drag = false);
+  el.style.touchAction = 'none';
+}
+function openDemo() { openSheet('#demoSheet'); requestAnimationFrame(() => mountDemoCompare($('#demoCmpBig'))); }
+
 /* ================= 탭 이동 ================= */
 function go(tab) {
   S.tab = tab;
@@ -2668,6 +2798,7 @@ function go(tab) {
   if (tab === 'motion' && has) { requestAnimationFrame(startPreview); if (S.faceAnim) detectFaces(); else setFaceStat(); } else stopPreview();
   if (tab === 'restore' && has) requestAnimationFrame(renderCompare);
   if (tab === 'archive') renderArchive();
+  if (tab === 'restore' && !has) requestAnimationFrame(() => mountDemoCompare($('#demoCmpSmall')));
   if (tab === 'scan') { if (!$('#editor').classList.contains('hidden')) requestAnimationFrame(() => $('#step1').classList.contains('hidden') ? buildPreview() : layoutEditor()); else renderHome(); }
 }
 
@@ -2688,12 +2819,8 @@ function makeIcon(size) {
   return c.toDataURL('image/png');
 }
 function setupPWA() {
-  try {
-    const i192 = makeIcon(192), i512 = makeIcon(512), base = location.href.split('#')[0].split('?')[0];
-    $('#appleIcon').href = makeIcon(180); $('#favIcon').href = i192;
-    const manifest = { name: '기억사진관', short_name: '기억사진관', description: '옛날 종이 사진을 스캔·복원·컬러화하고 움직이는 영상으로 보관', start_url: base, scope: base.replace(/[^/]*$/, ''), display: 'standalone', orientation: 'portrait', background_color: '#F4F1EA', theme_color: '#F4F1EA', lang: 'ko', icons: [{ src: i192, sizes: '192x192', type: 'image/png' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] };
-    $('#manifestLink').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-  } catch (e) {}
+  // 정식 매니페스트(manifest.webmanifest)·아이콘 파일 사용, 서비스 워커로 한 번 열면 인터넷 없이도 열림
+  try { if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 }
 
@@ -2702,7 +2829,12 @@ function bind() {
   $$('input[data-load]').forEach(inp => inp.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f, inp.dataset.load); }));
   initEditor(); initCompare(); initFocusTap(); initDetail();
   $('#btnGlare').onclick = openGlare;
+  $('#inGalleryMulti').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
   $('#btnScanCam').onclick = openScanner;
+  $$('[data-demo]').forEach(b => b.addEventListener('click', openDemo));
+  $('#demoGo').onclick = () => { closeSheet('#demoSheet'); go('scan'); };
+  const dflip = () => { const on = $('#demoFlip').classList.toggle('on'); $('#demoFlipBtn span').textContent = on ? '앞면 보기' : '뒷면 보기'; };
+  $('#demoFlip').addEventListener('click', dflip); $('#demoFlipBtn').onclick = dflip;
   $('#camAuto').onclick = () => { CAM.auto = !CAM.auto; store('ms_cam_auto', CAM.auto); updateCam(); toast(CAM.auto ? '가만히 들고 있으면 알아서 찍어요' : '셔터를 직접 눌러 찍어요'); };
   $('#camCont').onclick = () => { CAM.cont = !CAM.cont; store('ms_cam_cont', CAM.cont); updateCam(); toast(CAM.cont ? '여러 장을 계속 찍어요. 다 찍으면 완료를 누르세요' : '한 장 찍으면 바로 다듬기로 가요'); };
   $('#camShot').onclick = camShot; $('#camDone').onclick = camFinish; $('#camClose').onclick = () => { const had = CAM.mode === 'single' && CAM.count; stopCam(); CAM.shots = []; if (had) { renderHome(); openBatch(); } };
@@ -2766,11 +2898,11 @@ function bind() {
 
   $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   $$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab));
-  $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet,#demoSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
 
   $('#btnSettings').onclick = () => {
     const c = AI.cfg(); $('#keyGemini').value = c.gemini || ''; $('#keyReplicate').value = c.replicate || ''; $('#gemModel').value = c.gemModel || ''; $('#repProxy').value = c.proxy || '';
-    $('#swAI').classList.toggle('on', !!c.on); applyTheme(); openSheet('#settings');
+    $('#swAI').classList.toggle('on', !!c.on); applyTheme(); showLastBackup(); openSheet('#settings');
   };
   $$('#themeChips .chip').forEach(c => c.onclick = () => { store('ms_theme', c.dataset.t); applyTheme(); });
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
@@ -2795,8 +2927,7 @@ function bind() {
 
 (async function init() {
   applyTheme(); setupPWA();
-  $('#todayTxt').textContent = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
-  $('#verTag').textContent = VERSION; $('#aboutTxt').textContent = `기억사진관 ${VERSION} · 사진은 이 휴대폰 안에만 보관돼요`;
+  $('#verTag').textContent = VERSION; $('#aboutTxt').textContent = `기억사진관 버전 ${VERSION}`;
   bind(); buildSliders(); updateModeUI(); go('scan'); icons();
   await loadAll(); renderHome();
 })();
