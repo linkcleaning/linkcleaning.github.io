@@ -88,7 +88,7 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .ba-hero{position:relative;border-radius:22px;overflow:hidden;background:#F4EEE0;max-height:150px;display:flex;align-items:center;justify-content:center}
 .ba-hero{height:128px}.ba-hero img{display:block;height:100%;width:auto}
 .ba-hero .bl{position:absolute;bottom:8px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
-.ba-hero .b1{right:calc(50% + 8px);background:rgba(60,45,30,.8);color:#fff}.ba-hero .b2{left:calc(50% + 8px);background:#D9691F;color:#fff}
+.ba-hero .b1{right:calc(50% + 30px);background:rgba(60,45,30,.8);color:#fff}.ba-hero .b2{left:calc(50% + 30px);background:#D9691F;color:#fff}
 .shoot{background:radial-gradient(circle at 50% 36%,#FFFFFF 0,#F3ECDF 72%);border:1px solid var(--line);border-radius:22px;padding:10px 12px 12px;text-align:center}
 .shoot .shoot-l{color:var(--ink)}.shoot .shoot-sub{color:var(--muted)}.shoot .shoot-eng{color:var(--muted)}
 .shoot .scan-link{background:var(--tint);color:var(--brand)}
@@ -448,7 +448,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
   <!-- ===== 탭1 스캔 ===== -->
   <section class="view on" id="v-scan">
     <div id="scanHome" class="stack">
-      <div class="ba-hero"><img src="hero_color.jpg" alt="흑백 옛날 사진이 컬러로 복원된 모습"><span class="bl b1">흑백 사진</span><span class="bl b2">컬러 복원</span></div>
+      <div class="ba-hero"><img src="hero_color.jpg?v41" alt="빛바랜 옛날 사진이 컬러로 복원된 모습"><span class="bl b1">복원 전</span><span class="bl b2">컬러 복원</span></div>
       <div class="shoot">
         <label class="lens-btn" aria-label="사진 찍기"><img src="lens.png" alt=""><input type="file" accept="image/*" capture="environment" class="hidden" id="inCamNative"></label>
         <button class="hidden" id="btnShutterHome"></button>
@@ -957,7 +957,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v40';
+const VERSION = 'v41';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3376,7 +3376,7 @@ async function makeDemo() {
 }
 async function mountDemoCompare(el) {
   if (!el || el._mounted) return; el._mounted = true;
-  el.innerHTML = '<img src="demo_split.jpg" alt="흑백 사진이 컬러로 복원된 예시"><span class="tag" style="left:10px">흑백 사진</span><span class="tag" style="right:10px">컬러 복원</span><span class="demo-tag">예시</span>'; return;
+  el.innerHTML = '<img src="demo_split.jpg?v41" alt="흑백 사진이 컬러로 복원된 예시"><span class="tag" style="left:10px">흑백 사진</span><span class="tag" style="right:10px">컬러 복원</span><span class="demo-tag">예시</span>'; return;
   let before, after; try { ({ before, after } = await makeDemo()); } catch (e) { el._mounted = false; return; }
   el.innerHTML = '<canvas></canvas><div class="before"><canvas></canvas></div><div class="divider"><div class="knob"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg></div></div><span class="tag" style="left:10px">복원 전</span><span class="tag" style="right:10px">복원 후</span><span class="demo-tag">예시</span>';
   const [ca, cb] = el.querySelectorAll('canvas'); ca.width = cb.width = after.width; ca.height = cb.height = after.height;
