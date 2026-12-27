@@ -49,12 +49,31 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: 30px; margin
 h1 span { color: var(--orange); }
 .sub { color: var(--muted); font-size: 13px; margin: 0; }
 
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.tile { appearance: none; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 8px; text-align: left; cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-top: 4px solid var(--c); }
-.tile b { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--c); }
-.tile small { font-size: 12px; color: var(--muted); }
-.tile[aria-pressed="true"] { background: var(--teal-soft); border-color: var(--c); }
-.tile:focus-visible, .chip:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+/* v78 자동차 계기판: 큰 속도계(사용 중) + 목표 + 연료 게이지 3개. 밝은 화면에서도 늘 어두운 계기판 */
+.dash { background: linear-gradient(#1b2130, #0b0d13 45%, #07080c); border: 1px solid #2a3140; border-radius: 22px; padding: 14px 12px 12px; color: #eef3f6; display: grid; gap: 12px; min-width: 0; }
+.dbar { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; padding: 0 4px; }
+.lamp { width: 9px; height: 9px; border-radius: 50%; background: #f0803a; box-shadow: 0 0 9px #f0803a; flex: none; }
+.dbtn { appearance: none; border: 1px solid #3c5563; background: #1a2130; color: #eef3f6; font: inherit; font-size: 13px; font-weight: 600; border-radius: 10px; padding: 0 12px; min-height: 40px; cursor: pointer; white-space: nowrap; }
+.dbar .dbtn { margin-left: auto; }
+.g-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px; align-items: center; max-width: 520px; width: 100%; margin: 0 auto; }
+.g-low { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid #1d3540; padding-top: 12px; max-width: 520px; width: 100%; margin: 0 auto; }
+.gauge { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: center; display: grid; gap: 4px; min-width: 0; -webkit-tap-highlight-color: transparent; }
+button.gauge { cursor: pointer; }
+.gauge svg { display: block; width: 100%; height: auto; overflow: visible; border-radius: 50%; transition: box-shadow .25s; }
+.gauge b { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.gauge small { font-size: 12px; color: #a3b0bd; line-height: 1.3; }
+.gauge[aria-pressed="true"] svg { box-shadow: 0 0 0 2px var(--gc), 0 0 20px var(--gc); }
+.gauge[aria-pressed="true"] b { color: var(--gc); }
+.gauge svg text { font-family: var(--font-body); text-anchor: middle; fill: #dbe7ec; font-weight: 600; }
+.gauge svg .odo { font-family: ui-monospace, Menlo, Consolas, monospace; fill: #fff; letter-spacing: 1px; }
+.jit { transform-origin: 100px 100px; }
+.jit.on { animation: jit .16s ease-in-out infinite alternate; }
+@keyframes jit { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
+.dstat { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #121722; border: 1px solid #1f3a46; border-radius: 14px; padding: 8px 8px 8px 12px; min-height: 56px; }
+.dstat p { margin: 0; flex: 1 1 150px; font-size: 14px; font-weight: 600; }
+.dstat .lamp { background: #63cbe6; box-shadow: 0 0 9px #63cbe6; }
+@media (prefers-reduced-motion: reduce) { .jit.on { animation: none; } }
+.gauge:focus-visible, .dbtn:focus-visible, .chip:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
 .search { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
 
@@ -93,7 +112,6 @@ footer { color: var(--muted); font-size: 12px; }
 .pin.on { color: var(--orange); border-color: var(--orange); font-weight: 600; }
 .desc.clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .more { appearance: none; border: 0; background: none; color: var(--teal); font: inherit; font-size: 12.5px; font-weight: 600; padding: 0; cursor: pointer; justify-self: start; }
-@media (max-width: 420px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 
 /* v76 아코디언 카드·칩 버튼·카테고리 탭·플로팅 위로 */
 .row { padding: 0; gap: 0; }
@@ -125,7 +143,7 @@ section { gap: 6px; }
 #up { position: fixed; right: 16px; bottom: 24px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--teal); color: var(--bg); font-size: 20px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #up.on { opacity: 1; pointer-events: auto; }
 </style>
-<script src="/v.js" data-v="v77" defer></script>
+<script src="/v.js" data-v="v78" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -134,7 +152,12 @@ section { gap: 6px; }
     <p class="sub">한승우 대표가 Claude와 만든 앱 전체 · 2026년 12월 27일 기준</p>
   </header>
 
-  <div class="tiles" id="tiles"></div>
+  <div class="dash" id="dash">
+    <div class="dbar"><span class="lamp"></span><span id="dtotal"></span><button type="button" class="dbtn" id="ignite">시동 다시 걸기</button></div>
+    <div class="g-top" id="gtop"></div>
+    <div class="g-low" id="glow"></div>
+    <div class="dstat"><span class="lamp"></span><p id="dmsg" aria-live="polite"></p><button type="button" class="dbtn" id="dgo" hidden>목록 보기 ↓</button><button type="button" class="dbtn" id="dall" hidden>전체</button></div>
+  </div>
   <label for="q" class="sub" style="display:none">앱 이름 검색</label>
   <input id="q" class="search" type="search" placeholder="앱 이름으로 찾기 (예: 영수증, 화장실)">
   <div class="cats" id="cats" role="tablist" aria-label="카테고리"></div>
@@ -245,17 +268,81 @@ const order = ["live", "store", "dev", "plan", "merged"];
 
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;" }[c])); }
 
-function tiles(){
-  const el = document.getElementById("tiles");
-  el.innerHTML = ["live","store","dev","plan"].map(k => {
-    const n = apps.filter(a => a.s === k).length;
-    return `<button class="tile" style="--c:${S[k].c}" aria-pressed="${filter===k}" data-k="${k}"><b>${n}</b><small>${S[k].label}</small></button>`;
-  }).join("");
-  el.querySelectorAll(".tile").forEach(b => b.onclick = () => { filter = filter === b.dataset.k ? null : b.dataset.k; const up = document.getElementById("up");
-addEventListener("scroll", () => up.classList.toggle("on", scrollY > 500), { passive: true });
-up.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-tiles(); catTabs(); render(); });
+// ── 계기판 ── 숫자는 모두 위 apps 목록에서 자동 계산. 앱이 늘어 눈금을 넘으면 눈금(max)도 저절로 커짐
+const GOAL = 200;   // 2027 목표 (사용 중 + 스토어)
+const count = k => apps.filter(a => a.s === k).length;
+const fit = (n, list) => list.find(m => m >= n) || Math.ceil(n / 100) * 100;
+const gauges = [
+  { k: "live",  t: "사용 중", c: "#5cbf68", v: count("live"),  max: fit(count("live"), [100, 200, 300]), a: 135, big: 1, pad: 3 },
+  { k: null,    t: "2027 목표 " + GOAL, c: "#f0913c", v: count("live") + count("store"), max: fit(count("live") + count("store"), [GOAL]), a: 135, pad: 3 },
+  { k: "store", t: "스토어",  c: "#f0913c", v: count("store"), max: fit(count("store"), [10, 20, 40, 60, 100]), a: 120, fuel: 1, pad: 2 },
+  { k: "dev",   t: "개발 중", c: "#5fb9c9", v: count("dev"),   max: fit(count("dev"), [20, 40, 60, 100]), a: 120, fuel: 1, pad: 2 },
+  { k: "plan",  t: "기획",    c: "#62b1ee", v: count("plan"),  max: fit(count("plan"), [10, 20, 40, 60, 100]), a: 120, fuel: 1, pad: 2 }
+];
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function pol(deg, r){ const t = deg * Math.PI / 180; return [(100 + r * Math.sin(t)).toFixed(1), (100 - r * Math.cos(t)).toFixed(1)]; }
+function arcD(a, b, r){ return `M${pol(a, r)} A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${pol(b, r)}`; }
+function dial(g){
+  const at = v => -g.a + 2 * g.a * v / g.max;
+  const n = 20, major = g.fuel ? 5 : g.big ? 4 : 5; let m = "";
+  for (let i = 0; i <= n; i++) {
+    const d = -g.a + 2 * g.a * i / n, M = i % major === 0, p = pol(d, 76), q = pol(d, M ? 66 : 71);
+    m += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${M ? "#eef6f8" : "#54707c"}" stroke-width="${M ? 2.6 : 1.3}"/>`;
+    if (!g.fuel && (g.big ? M : i % 10 === 0)) { const l = pol(d, g.big ? 54 : 52); m += `<text x="${l[0]}" y="${+l[1] + 5}" font-size="${g.big ? 13 : 18}">${Math.round(g.max * i / n)}</text>`; }
+  }
+  if (g.fuel) m += `<text x="46" y="128" font-size="20">E</text><text x="154" y="128" font-size="20">F</text>`;
+  const red = !g.fuel && !g.big ? `<path d="${arcD(at(g.max * .85), g.a, 83)}" fill="none" stroke="#b8433f" stroke-width="5"/>` : "";
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="99" fill="#2b303d"/><circle cx="100" cy="100" r="95" fill="#434a5a"/><circle cx="100" cy="100" r="92" fill="#0a0d13"/>
+    <circle cx="100" cy="100" r="89" fill="#10202a"/><circle cx="100" cy="100" r="62" fill="${g.big ? "#16302c" : "#152a35"}"/>
+    <path d="${arcD(-g.a, g.a, 83)}" fill="none" stroke="#24414d" stroke-width="5"/>${red}
+    <path class="val" d="${arcD(-g.a, g.a, 83)}" pathLength="100" stroke-dasharray="0 200" fill="none" stroke="${g.c}" stroke-width="6"/>${m}
+    <g class="ndl" transform="rotate(${-g.a} 100 100)"><g class="jit"><path d="M93 100L100 22L107 100Z" fill="#ff6a2b" opacity=".28"/><path d="M96.5 100L100 24L103.5 100Z" fill="#ff7a3c"/><path d="M99.4 96L100 28L100.6 96Z" fill="#ffe3c8"/></g></g>
+    <circle cx="100" cy="100" r="15" fill="#3a4150"/><circle cx="100" cy="100" r="13" fill="#1a1e28"/><circle cx="100" cy="100" r="7" fill="#090b10"/>
+    <rect x="68" y="146" width="64" height="31" rx="5" fill="#05070a" stroke="#3a4654"/>
+    <text class="odo" x="100.5" y="${g.big ? 168 : 170}" font-size="${g.big ? 20 : 24}"></text></svg>`;
 }
+function setGauge(g, v){
+  const f = Math.max(0, Math.min(1, v / g.max));
+  g.el.querySelector(".ndl").setAttribute("transform", `rotate(${(-g.a + 2 * g.a * f).toFixed(2)} 100 100)`);
+  g.el.querySelector(".val").setAttribute("stroke-dasharray", `${(f * 100).toFixed(2)} 200`);
+  g.el.querySelector(".odo").textContent = String(Math.round(v)).padStart(g.pad, "0");
+}
+let runId = 0;
+function ignite(){
+  const id = ++runId, jit = gauges[1].el.querySelector(".jit");
+  jit.classList.remove("on");
+  if (calm.matches) { gauges.forEach(g => setGauge(g, g.v)); return; }
+  const t0 = performance.now(), ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  (function step(now){
+    if (id !== runId) return;
+    const t = Math.max(0, now - t0);
+    gauges.forEach(g => setGauge(g, t < 750 ? g.max * ease(t / 750) : g.v + (g.max - g.v) * (1 - ease(Math.min(1, (t - 750) / 1100)))));
+    if (t < 1850) requestAnimationFrame(step); else jit.classList.add("on");
+  })(t0);
+}
+function buildDash(){
+  gauges.forEach((g, i) => {
+    const el = g.el = document.createElement(g.k ? "button" : "div");
+    el.className = "gauge"; el.style.setProperty("--gc", g.c);
+    const left = GOAL - g.v;
+    el.innerHTML = dial(g) + `<b>${g.t}</b>` + (g.k ? "" : `<small>${left > 0 ? left + "개 남음" : "목표 달성!"}</small>`);
+    if (g.k) { el.type = "button"; el.setAttribute("aria-label", `${g.t} ${g.v}개만 보기`); el.onclick = () => pick(filter === g.k ? null : g.k); }
+    else { el.setAttribute("role", "img"); el.setAttribute("aria-label", `${g.t}개 중 ${g.v}개`); }
+    document.getElementById(i < 2 ? "gtop" : "glow").appendChild(el);
+  });
+  document.getElementById("dtotal").textContent = `전체 앱 ${apps.length}개`;
+  document.getElementById("ignite").onclick = ignite;
+  document.getElementById("dall").onclick = () => pick(null);
+  document.getElementById("dgo").onclick = () => document.getElementById("q").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
+}
+function syncDash(){
+  gauges.forEach(g => g.k && g.el.setAttribute("aria-pressed", filter === g.k));
+  const g = gauges.find(x => x.k && x.k === filter);
+  document.getElementById("dmsg").textContent = g ? `${g.t} ${g.v}개만 보는 중` : "계기판을 누르면 그 앱만 보여요";
+  document.getElementById("dgo").hidden = document.getElementById("dall").hidden = !g;
+}
+function pick(k){ filter = k; cat = null; syncDash(); catTabs(); render(); }
 
 let cat = null;   // 카테고리 탭: null 전체, "__store" 스토어, 그 밖에 카테고리 이름
 const open = new Set();
@@ -287,7 +374,7 @@ function catTabs(){
   const el = document.getElementById("cats");
   const tabs = [[null, "전체"], ["__store", "⭐ 스토어"]].concat(cats.map(c => [c, c]));
   el.innerHTML = tabs.map(([k, t]) => `<button type="button" class="cat" role="tab" aria-pressed="${cat===k}" data-k="${k===null?"":esc(k)}">${esc(t)}</button>`).join("");
-  el.querySelectorAll(".cat").forEach(b => b.onclick = () => { const k = b.dataset.k || null; cat = cat === k ? null : k; catTabs(); render(); window.scrollTo({ top: document.getElementById("cats").offsetTop - 8, behavior: "smooth" }); });
+  el.querySelectorAll(".cat").forEach(b => b.onclick = () => { const k = b.dataset.k || null; cat = cat === k ? null : k; if (cat === "__store" && filter !== "store") { filter = null; syncDash(); } catTabs(); render(); window.scrollTo({ top: document.getElementById("cats").offsetTop - 8, behavior: "smooth" }); });
 }
 function render(){
   const q = document.getElementById("q").value.trim().toLowerCase();
@@ -296,7 +383,7 @@ function render(){
   let html = "";
   if (!cat || cat === "__store") html += sec("⭐ 스토어 출시 앱", apps.filter(a => a.s === "store" && ok(a)), "star");
   if (cat !== "__store") html += cats.filter(c => !cat || c === cat).map(c => sec(esc(c), apps.filter(a => a.cat === c && a.s !== "store" && ok(a)).sort((x, y) => order.indexOf(x.s) - order.indexOf(y.s)))).join("");
-  document.getElementById("list").innerHTML = html || `<p class="empty">찾는 앱이 없어요. 위 숫자 칸이나 탭을 다시 눌러 전체를 보세요.</p>`;
+  document.getElementById("list").innerHTML = html || `<p class="empty">찾는 앱이 없어요. 위 계기판이나 탭을 다시 눌러 전체를 보세요.</p>`;
 }
 document.getElementById("q").addEventListener("input", render);
 // 주소 복사 (카톡 등으로 보낼 때)
@@ -322,7 +409,7 @@ document.getElementById("list").addEventListener("click", async (e) => {
 const up = document.getElementById("up");
 addEventListener("scroll", () => up.classList.toggle("on", scrollY > 500), { passive: true });
 up.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-tiles(); catTabs(); render();
+buildDash(); syncDash(); catTabs(); render(); ignite();
 </script>
 </body>
 </html>
