@@ -164,6 +164,9 @@ label.lens-btn{cursor:pointer}
 .color-fail{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(179,38,30,.12);color:var(--danger);font-size:13.5px;font-weight:600;line-height:1.45}
 #btnColorize{margin-top:10px}
 .more-save{display:block;margin:-2px auto 0;min-height:36px;padding:0 12px;color:var(--muted);font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.topbar{display:flex;justify-content:flex-start}
+.back-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;background:var(--tint);color:var(--brand);font-weight:700;font-size:14.5px}
+.back-btn svg{width:18px;height:18px}
 .mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
 .mini-stats>div{padding:0 2px;min-width:0}
 .mini-stats>div+div{border-left:1px solid var(--line)}
@@ -545,6 +548,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       </div>
     </div>
     <div data-full class="stack">
+      <div class="topbar"><button class="back-btn" data-go="scan"><i data-lucide="plus"></i><span>새 사진 복원하기</span></button></div>
       <div class="card p8">
         <div class="cmp" id="cmp">
           <canvas id="afterCv"></canvas>
@@ -601,6 +605,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       <button class="btn pri block" data-go="scan"><i data-lucide="scan-line"></i>스캔하러 가기</button>
     </div>
     <div data-full class="stack">
+      <div class="topbar"><button class="back-btn" data-go="restore"><i data-lucide="chevron-left"></i><span>복원 화면으로</span></button></div>
       <div class="card p8">
         <div class="mwrap" id="motionWrap"><canvas id="motionCv"></canvas><div class="focus-ring" id="focusRing"></div></div>
         <p class="hint"><b style="color:var(--ink)">얼굴</b>을 톡 누르면 그곳을 중심으로 움직여요</p>
@@ -686,9 +691,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 </div>
 
 <nav class="tabs"><div class="in">
-  <button class="tab on" data-tab="scan"><span class="ti"><i data-lucide="scan-line"></i></span>스캔</button>
-  <button class="tab" data-tab="restore"><span class="ti"><i data-lucide="sparkles"></i></span>복원</button>
-  <button class="tab" data-tab="motion"><span class="ti"><i data-lucide="clapperboard"></i></span>움직이는 사진</button>
+  <button class="tab on" data-tab="scan"><span class="ti"><i data-lucide="sparkles"></i></span>복원</button>
   <button class="tab" data-tab="archive"><span class="ti"><i data-lucide="book-image"></i></span>보관함</button>
 </div></nav>
 <div class="ver" id="verTag"></div>
@@ -936,7 +939,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v37';
+const VERSION = 'v38';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3376,7 +3379,8 @@ function openDemo() { openSheet('#demoSheet'); requestAnimationFrame(() => mount
 function go(tab) {
   S.tab = tab;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
-  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
+  const navTab = tab === 'archive' ? 'archive' : 'scan';
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === navTab));
   const has = !!S.final;
   $$('#v-restore [data-empty],#v-motion [data-empty]').forEach(el => el.classList.toggle('hidden', has));
   $$('#v-restore [data-full],#v-motion [data-full]').forEach(el => el.classList.toggle('hidden', !has));
@@ -3412,7 +3416,7 @@ function setupPWA() {
 
 /* ================= 연결 ================= */
 function bind() {
-  $$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab));
+  $$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab === 'scan' ? (S.final && S.tab === 'archive' ? 'restore' : 'scan') : t.dataset.tab));
   $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   $$('input[data-load]').forEach(inp => inp.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f, inp.dataset.load); }));
   initEditor(); initCompare(); initFocusTap(); initDetail();
