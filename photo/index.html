@@ -111,19 +111,19 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .camhelp svg{width:18px;height:18px;color:#F2964F}
 #tipsSheet .scrim{z-index:84}#tipsSheet .sheet{z-index:85}
 .chase{margin:6px 2px 0}
-.ch-track{position:relative;height:84px}
+.ch-track{position:relative;height:110px}
 .ch-road{position:absolute;left:0;right:0;bottom:10px;height:9px;border-radius:99px;background:var(--line);overflow:hidden}
 .ch-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#D9691F,#F2964F);border-radius:99px}
 .ch-dots{position:absolute;left:0;right:0;bottom:13px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 8px,transparent 8px 16px)}
 .ch-who{position:absolute;bottom:15px;transform:translateX(-50%);transition:left .2s linear;z-index:1}
-.chase .cat{width:68px;display:block}.chase .mouse{width:40px;display:block}
-.chase .run{animation:chbob .32s infinite alternate ease-in-out}
-@keyframes chbob{to{transform:translateY(-4px)}}
+.chase .cat{width:96px;display:block}.chase .mouse{width:72px;display:block}
+.chase .run{animation:chbob .3s infinite alternate ease-in-out;transform-origin:50% 90%}
+@keyframes chbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
 .chase .leg{animation:chleg .16s infinite alternate}
 @keyframes chleg{to{transform:rotate(18deg)}}
 .chase .sweat{animation:chsw .5s infinite}
 @keyframes chsw{0%{opacity:0;transform:translate(0,0)}60%{opacity:1}100%{opacity:0;transform:translate(-8px,-8px)}}
-.chase .face2{display:none}.chase.caught .face{display:none}.chase.caught .face2{display:inline}.chase.caught .run,.chase.caught .leg{animation:none}
+.chase.caught .run{animation:none}.chase.caught .mouse{animation:chhop .45s 3 ease-out}@keyframes chhop{50%{transform:translateY(-16px) rotate(-6deg)}}.ch-bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#14262A;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;display:none}.chase.caught .ch-bub{display:block}
 .ch-msg{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:2px}
 .ch-msg b{color:var(--accent);font-variant-numeric:tabular-nums}
 .cmp.revealing .divider{width:4px;margin-left:-2px;background:#F2964F;box-shadow:0 0 18px 6px rgba(242,150,79,.75)}
@@ -521,14 +521,10 @@ details.tips[open] .chev{transform:rotate(90deg)}
   <section class="view" id="v-restore">
     <div data-empty class="stack">
       <div class="card empty">
-        <div class="ei"><i data-lucide="image-off"></i></div>
-        <h3>스캔한 사진이 아직 없어요</h3><p>사진을 찍거나 불러오면 이곳에서 알아서 복원해요</p>
-        <button class="btn pri block" data-go="scan"><i data-lucide="scan-line"></i><span>스캔하러 가기</span></button>
-      </div>
-      <div class="card p8">
-        <div class="cmp demo-cmp" id="demoCmpSmall"></div>
-        <p class="demo-cap">예시 · 흑백 사진을 찍으면 이렇게 색을 되살려요</p>
-        <button class="btn sec block" data-demo><i data-lucide="eye"></i><span>복원 전/후 예시 보기</span></button>
+        <div class="ei"><i data-lucide="sparkles"></i></div>
+        <h3>복원할 사진을 골라 주세요</h3><p>먼지와 바랜 색을 걷어 내고, 흑백 사진은 컬러로 되살려요</p>
+        <label class="btn pri block nowrap"><i data-lucide="images"></i><span>앨범·카톡 사진 불러오기</span><input type="file" accept="image/*" multiple class="hidden" id="inGalleryRestore"></label>
+        <button class="btn sec block mt8" id="btnRestoreCam"><i data-lucide="camera"></i><span>옛날 사진 찍기</span></button>
       </div>
     </div>
     <div data-full class="stack">
@@ -543,43 +539,8 @@ details.tips[open] .chev{transform:rotate(90deg)}
         </div>
         <div class="chase hidden" id="chase">
           <div class="ch-track"><div class="ch-road"><div class="ch-fill" id="chFill"></div></div><div class="ch-dots"></div>
-            <div class="ch-who" id="chMouse" style="left:4%;z-index:2"><svg class="mouse run" viewBox="0 0 80 70">
-    <path d="M10 50 Q-2 44 4 32 Q8 26 4 22" stroke="#f0b8c0" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <ellipse cx="34" cy="50" rx="20" ry="15" fill="#e9e1dc"/>
-    <circle cx="24" cy="20" r="12" fill="#e9e1dc"/><circle cx="24" cy="20" r="7.5" fill="#ffc6cf"/>
-    <circle cx="58" cy="20" r="12" fill="#e9e1dc"/><circle cx="58" cy="20" r="7.5" fill="#ffc6cf"/>
-    <circle cx="44" cy="36" r="20" fill="#f4eeea"/>
-    <ellipse cx="37" cy="35" rx="4.2" ry="5" fill="#2a2228"/><circle cx="38.4" cy="33" r="1.6" fill="#fff"/>
-    <ellipse cx="53" cy="35" rx="4.2" ry="5" fill="#2a2228"/><circle cx="54.4" cy="33" r="1.6" fill="#fff"/>
-    <ellipse cx="32" cy="43" rx="4" ry="2.4" fill="#ffb3c0" opacity=".8"/><ellipse cx="58" cy="43" rx="4" ry="2.4" fill="#ffb3c0" opacity=".8"/>
-    <circle cx="45" cy="42" r="2.6" fill="#ff8fa3"/><path d="M42 46 q3 3 6 0" stroke="#2a2228" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M44 55 h8" stroke="#D9691F" stroke-width="5" stroke-linecap="round"/><path d="M50 55 l6 7" stroke="#D9691F" stroke-width="4" stroke-linecap="round"/>
-    <g class="leg" style="transform-origin:28px 62px"><ellipse cx="28" cy="65" rx="4.5" ry="3.5" fill="#ffc6cf"/></g>
-    <g class="leg" style="transform-origin:42px 62px;animation-delay:.08s"><ellipse cx="42" cy="65" rx="4.5" ry="3.5" fill="#ffc6cf"/></g>
-  </svg></div>
-            <div class="ch-who" id="chCat" style="left:22%"><svg class="cat run" viewBox="0 0 120 96">
-    <path d="M18 62 Q2 56 6 38 Q9 28 16 30" stroke="#f3a65a" stroke-width="9" fill="none" stroke-linecap="round"/>
-    <ellipse cx="48" cy="66" rx="30" ry="21" fill="#f7c27c"/>
-    <path d="M36 50 q6 8 0 16 M48 48 q6 9 0 18" stroke="#eea25a" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M66 24 L70 4 L84 18Z" fill="#f7c27c"/><path d="M69 16 L71 8 L78 15Z" fill="#ffc6cf"/>
-    <path d="M100 20 L110 2 L114 24Z" fill="#f7c27c"/><path d="M104 18 L109 9 L111 21Z" fill="#ffc6cf"/>
-    <circle cx="88" cy="40" r="26" fill="#fbd193"/>
-    <path d="M84 16 q4 6 0 12 M94 16 q4 6 0 12" stroke="#eea25a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-    <g class="face">
-      <circle cx="78" cy="40" r="7" fill="#fff"/><circle cx="79" cy="41" r="4.6" fill="#2a2228"/><circle cx="80.8" cy="38.6" r="1.8" fill="#fff"/>
-      <circle cx="99" cy="40" r="7" fill="#fff"/><circle cx="100" cy="41" r="4.6" fill="#2a2228"/><circle cx="101.8" cy="38.6" r="1.8" fill="#fff"/>
-      <ellipse cx="89" cy="54" rx="3.4" ry="4" fill="#2a2228"/>
-    </g>
-    <g class="face2">
-      <path d="M73 41 q5 -5 10 0 M94 41 q5 -5 10 0" stroke="#2a2228" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <path d="M83 52 q6 6 12 0" stroke="#2a2228" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    </g>
-    <ellipse cx="72" cy="51" rx="5" ry="3" fill="#ff9fb0" opacity=".75"/><ellipse cx="106" cy="51" rx="5" ry="3" fill="#ff9fb0" opacity=".75"/>
-    <path d="M89 47 l-2.5 2.5 h5z" fill="#ff8fa3"/>
-    <circle class="sweat" cx="66" cy="22" r="3.5" fill="#8fd3ff"/>
-    <g class="leg" style="transform-origin:34px 82px"><ellipse cx="34" cy="86" rx="7" ry="5" fill="#fff3e0"/></g>
-    <g class="leg" style="transform-origin:58px 82px;animation-delay:.08s"><ellipse cx="58" cy="86" rx="7" ry="5" fill="#fff3e0"/></g>
-  </svg></div>
+            <div class="ch-who" id="chMouse" style="left:4%;z-index:2"><span class="ch-bub">잡았다!</span><img class="mouse run" src="chase_mouse.png" alt=""></div>
+            <div class="ch-who" id="chCat" style="left:22%"><img class="cat run" src="chase_cat.png" alt=""></div>
           </div>
           <div class="ch-msg"><span id="chTxt">복원하는 중</span><b id="chPct">0%</b></div>
         </div>
@@ -955,7 +916,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v27';
+const VERSION = 'v28';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2233,7 +2194,7 @@ function tweenCompare(from, to, ms) {
 // 고양이가 도망가고 생쥐가 쫓는 진행 막대 (생쥐 위치 = 진행률)
 const CH = { p: 0, target: 0, t: 0, on: false };
 function chaseDraw() {
-  const p = CH.p, m = 4 + p * .84, c = Math.min(96, m + 18 - (p > 85 ? (p - 85) * 1.1 : 0));
+  const p = CH.p, m = 10 + p * .7, c = Math.min(86, m + 26 - (p > 85 ? (p - 85) * 1.2 : 0));
   $('#chMouse').style.left = m + '%'; $('#chCat').style.left = c + '%'; $('#chFill').style.width = p + '%'; $('#chPct').textContent = Math.round(p) + '%';
 }
 function chaseStart() {
@@ -3331,6 +3292,8 @@ function bind() {
   initEditor(); initCompare(); initFocusTap(); initDetail();
   $('#btnGlare').onclick = openGlare;
   $('#inGalleryMulti').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
+  $('#inGalleryRestore').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
+  $('#btnRestoreCam').onclick = startScan;
   $('#btnScanCam').onclick = startScan; $('#btnShutterHome').onclick = startScan;
   $('#coachGo').onclick = () => { store('ms_coach_done', true); closeSheet('#coachSheet'); openScanner(); };
   $('#btnTips').onclick = () => openSheet('#tipsSheet');
