@@ -955,7 +955,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v26';
+const VERSION = 'v27';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1556,6 +1556,18 @@ function niceQuad(q) {
   }
   return true;
 }
+// 테두리를 못 찾았을 때: 사진 내용(대비·색)이 있는 부분만 네모로 잘라 냄
+function contentQuad(src) {
+  try {
+    const sm = fitCanvas(src, 320), w = sm.width, h = sm.height, m = maskTexture(getData(sm).data, w, h);
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (n < w * h * .1) return insetCorners(src, .02);
+    const k = src.width / w, pad = 2;
+    x0 = Math.max(0, x0 - pad) * k; y0 = Math.max(0, y0 - pad) * k; x1 = Math.min(w, x1 + pad) * k; y1 = Math.min(h, y1 + pad) * k;
+    return [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+  } catch (e) { return insetCorners(src, .02); }
+}
 function autoDetect(src) { const r = detectQuad(src, 320); return r.ok || r.full ? r.q : insetCorners(src); }
 // 앨범 한 페이지: 여러 장 찾기 (포토마인·리이매진 참고)
 function detectMulti(src) {
@@ -1844,7 +1856,7 @@ function openBatch() {
 function galleryPrep(c) {
   const src = fitCanvas(c, 2400), r = detectQuad(src, 384);
   if (r.ok && quadArea(r.q) >= src.width * src.height * .35) return { src, q: r.q, warped: warp(src, r.q) };
-  return { src, q: insetCorners(src, 0), warped: copyCanvas(src) };
+  return { src, q: insetCorners(src, 0), warped: copyCanvas(src) }; // 이미 디지털 사진이면 그대로
 }
 async function loadGallery(files) {
   files = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
@@ -1898,7 +1910,7 @@ async function startStream() {
   const v = $('#camVideo'); v.srcObject = CAM.stream; $('#cam').classList.remove('hidden'); document.body.classList.add('lock');
   try { await v.play(); } catch (e) {}
 }
-function resetCamState() { CAM.multi = null; CAM.autoGlare = false; CAM.firstWarp = null; CAM.shots = []; CAM.count = 0; CAM.sq = null; CAM.stableMs = 0; CAM.lostMs = 0; CAM.lastT = 0; CAM.needChange = false; CAM.lastCapQ = null; CAM.busy = false; $('#camSvg').innerHTML = ''; }
+function resetCamState() { CAM.prevG = null; CAM.stillMs = 0; CAM.multi = null; CAM.autoGlare = false; CAM.firstWarp = null; CAM.shots = []; CAM.count = 0; CAM.sq = null; CAM.stableMs = 0; CAM.lostMs = 0; CAM.lastT = 0; CAM.needChange = false; CAM.lastCapQ = null; CAM.busy = false; $('#camSvg').innerHTML = ''; }
 function startScan() { if (!CAM.stream) openScanner(); }
 // 찍은 사진에 빛 반사(하얗게 날아간 덩어리)가 있는지
 function hasGlare(c) {
@@ -1985,6 +1997,12 @@ function camLoop() {
       const now = performance.now(), dt = CAM.lastT ? Math.min(300, now - CAM.lastT) : 0; CAM.lastT = now;
       const k = 200 / Math.max(v.videoWidth, v.videoHeight), sm = CAM.small || (CAM.small = mkCanvas(1, 1));
       sm.width = Math.round(v.videoWidth * k); sm.height = Math.round(v.videoHeight * k); ctx2(sm).drawImage(v, 0, 0, sm.width, sm.height);
+      { // 화면이 거의 안 변하면 '가만히 들고 있다'
+        const g = getData(sm).data, prev = CAM.prevG, cur = new Uint8Array(g.length >> 4); let diff = 0;
+        for (let i = 0, j = 0; j < cur.length; i += 16, j++) { cur[j] = (g[i] + g[i + 1] + g[i + 2]) / 3; if (prev && prev.length === cur.length) diff += Math.abs(cur[j] - prev[j]); }
+        CAM.prevG = cur; const md = prev ? diff / cur.length : 99;
+        CAM.stillMs = md < 5 ? (CAM.stillMs || 0) + dt : 0;
+      }
       const r = detectQuad(sm, 200), diag = Math.hypot(sm.width, sm.height); CAM.k = k; CAM.full = r.full;
       if (r.ok) {
         CAM.lostMs = 0; let delta = 1;
@@ -2005,15 +2023,17 @@ function camLoop() {
       }
       if (CAM.mode === 'album') $('#camSvg').innerHTML = ''; else if (CAM.multi) drawMultiOverlay(); else drawCamOverlay(r.ok);
       if (CAM.mode === 'single') {
-        const canAuto = CAM.auto && ((CAM.sq && r.ok) || CAM.multi) && !CAM.needChange && !CAM.busy;
-        $('#camShot').style.setProperty('--p', canAuto ? Math.min(100, CAM.stableMs / STABLE_MS * 100) : 0);
+        const found = (CAM.sq && r.ok) || CAM.multi, STILL_MS = 1800;
+        const canAuto = CAM.auto && !CAM.needChange && !CAM.busy;
+        const prog = found ? CAM.stableMs / STABLE_MS : (CAM.stillMs || 0) / STILL_MS;
+        $('#camShot').style.setProperty('--p', canAuto ? Math.min(100, prog * 100) : 0);
         if (CAM.busy) setCamText('반듯하게 펴는 중', '잠시만요');
         else if (CAM.needChange) setCamText('다음 사진을 올려 주세요', `${CAM.count}장 찍었어요. 사진을 바꾸면 또 찍어요`);
         else if (CAM.multi) setCamText(`사진 ${CAM.multi.length}장을 찾았어요`, '가만히 들고 있으면 한 번에 찍어서 나눠요');
-        else if (!CAM.sq) setCamText(CAM.full ? '조금 멀리서 비춰 주세요' : '사진을 화면 안에 비춰 주세요', CAM.full ? '사진 네 모서리가 모두 보이게' : '사진보다 어두운 바닥에 두면 잘 찾아요');
+        else if (!CAM.sq) setCamText((CAM.stillMs || 0) > 400 ? '그대로 가만히' : '사진이 화면에 다 들어오게만', '맞추지 않아도 돼요. 2초 가만히 있으면 알아서 찍고 잘라 드려요');
         else if (!CAM.auto) setCamText('사진을 찾았어요', '셔터를 누르면 반듯하게 펴 드려요');
         else setCamText(CAM.stableMs > 250 ? '그대로 가만히' : '사진을 찾았어요', '가만히 들고 있으면 알아서 찍어요');
-        if (canAuto && CAM.stableMs >= STABLE_MS) camShot();
+        if (canAuto && (found ? CAM.stableMs >= STABLE_MS : (CAM.stillMs || 0) >= STILL_MS)) { CAM.stillMs = 0; camShot(); }
         $('#camHelp').classList.toggle('hidden', !(CAM.lostMs > 5000 || (!r.ok && CAM.lostMs > 3500)));
       } else if (CAM.mode === 'glare' && CAM.autoGlare) {
         $('#camHelp').classList.add('hidden');
@@ -2055,7 +2075,7 @@ async function camShot() {
   await nextPaint();
   try {
     const src = fitCanvas(c, 2400), sc = src.width / c.width, r = detectQuad(src, 480), lq = live && live.map(p => ({ x: p.x * sc, y: p.y * sc }));
-    let q = r.ok ? r.q : lq || insetCorners(src, 0);
+    let q = r.ok ? r.q : lq || contentQuad(src);
     if (r.ok && lq && Math.max(...q.map((p, i) => dist(p, lq[i]))) / Math.hypot(src.width, src.height) > .06) q = lq;
     if (CAM.cont) {
       const w = fitCanvas(warp(src, q), 1600); fxGlare(w); fxAutoContrast(w); S.batch.push({ c: w, done: false });
