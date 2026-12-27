@@ -934,7 +934,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v34';
+const VERSION = 'v35';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2231,7 +2231,7 @@ async function stageRun(k, lv, c) {
     if (!colorEPs().length) { S.colorFail = '컬러 도구가 이 폰에서 여러 번 멈춰 쉬는 중이에요'; return { c, ai: false, fail: true }; }
     if (COLOR.failed) { S.colorFail = '방금 컬러 도구에 문제가 있었어요' + (COLOR.err ? ' (' + COLOR.err + ')' : ''); return { c, ai: false, fail: true }; }
     if (!(await colorAllowed())) { S.colorFail = '컬러 도구 받기를 건너뛰었어요'; return { c, ai: false, fail: true }; }
-    try { const r = await ddColorize(c, lv, stageMsg); return { c: r, ai: true }; }
+    try { const r = await ddColorize(c, lv, stageMsg, S.scanned && Math.abs(S.scanned.width / S.scanned.height - c.width / c.height) < .02 ? S.scanned : null); return { c: r, ai: true }; }
     catch (e) { console.error('컬러 복원 실패', e); S.colorFail = String(e && e.message || e).slice(0, 80); COLOR.failed = !!COLOR.sess; COLOR.err = String(e && e.message || e).slice(0, 80); /* 받기 실패면 다음 사진에서 다시 시도 */ COLOR.err = String(e && e.message || e).slice(0, 80); store('ms_color_err', COLOR.err); if (/graph|protobuf/i.test(COLOR.err)) { try { caches.open('ms-models').then(c2 => c2.delete(COLOR_URL)); } catch (_) {} COLOR.sess = null; COLOR.loading = null; COLOR.failed = false; } S.colorFail = colorErrKo(COLOR.err); return { c, ai: false, fail: true }; }
   }
   await nextPaint();
@@ -2421,16 +2421,16 @@ const srgbToLin = v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.
 const linToSrgb = v => v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055;
 const LIN = new Float32Array(256).map((_, i) => srgbToLin(i / 255));
 const fLab = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, fInv = t => t > .206893 ? t * t * t : (t - 16 / 116) / 7.787;
-async function ddColorize(src, lv, onStage) {
+async function ddColorize(src, lv, onStage, modelSrc) {
   const sess = await colorSession(p => onStage && onStage('컬러 도구 받는 중 ' + Math.round(p) + '%'));
   onStage && onStage('색을 입히는 중');
   await nextPaint();
-  const N = COLOR_SIZE, sm = mkCanvas(N, N); ctx2(sm).drawImage(src, 0, 0, N, N);
-  const sd = getData(sm).data, inp = new Float32Array(3 * N * N);
-  for (let i = 0, j = 0; j < N * N; i += 4, j++) {
-    const Y = .2126 * LIN[sd[i]] + .7152 * LIN[sd[i + 1]] + .0722 * LIN[sd[i + 2]], g = linToSrgb(Y);
-    inp[j] = inp[N * N + j] = inp[2 * N * N + j] = g;
-  }
+  // AI에는 밝기를 끌어올리기 전의 자연스러운 명암을 보여 줌 (얼굴이 하얗게 날면 색을 약하게 칠함)
+  const N = COLOR_SIZE, sm = mkCanvas(N, N); ctx2(sm).drawImage(modelSrc || src, 0, 0, N, N);
+  const sd = getData(sm).data, inp = new Float32Array(3 * N * N), G = new Float32Array(N * N);
+  for (let i = 0, j = 0; j < N * N; i += 4, j++) G[j] = linToSrgb(.2126 * LIN[sd[i]] + .7152 * LIN[sd[i + 1]] + .0722 * LIN[sd[i + 2]]);
+  const srt = G.slice().sort(), lo = srt[(N * N * .01) | 0], hi = Math.max(lo + .2, srt[(N * N * .99) | 0]);
+  for (let j = 0; j < N * N; j++) { const g = clamp((G[j] - lo) / (hi - lo) * .92 + .04, 0, 1); inp[j] = inp[N * N + j] = inp[2 * N * N + j] = g; }
   const feeds = { [sess.inputNames[0]]: new ort.Tensor('float32', inp, [1, 3, N, N]) };
   let out;
   store('ms_color5_stage', 'run-' + sess._ep);
@@ -2455,7 +2455,10 @@ async function ddColorize(src, lv, onStage) {
       // 자연스럽게: ① 빨간 피부는 살구빛 쪽으로 ② 진한 색은 부드럽게 눌러 줌 ③ 흰 옷·하이라이트와 아주 어두운 곳은 색을 빼 줌
       let C = Math.hypot(A, B), hA = Math.atan2(B, A);
       if (C > 4 && hA > .1 && hA < .95) hA += (.98 - hA) * .4;
-      C = 34 * Math.tanh(C / 34) * smooth(4, 18, L) * (1 - .6 * smooth(84, 98, L));
+      C = 34 * Math.tanh(C / 34);
+      // 살색 쪽(주황~살구) 색이면 밝은 얼굴에서도 최소한의 혈색을 남김
+      const skin = C > 2.5 && hA > .45 && hA < 1.35 ? smooth(30, 45, L) * (1 - smooth(93, 99, L)) : 0;
+      C = Math.max(C * smooth(4, 18, L) * (1 - .7 * smooth(91, 99, L)), skin * Math.min(16, C * 2.2));
       const Aa = C * Math.cos(hA), Bb = C * Math.sin(hA), Fx = Fy + Aa / 500, Fz = Fy - Bb / 200;
       const X = .950456 * fInv(Fx), Yy = fInv(Fy), Z = 1.088754 * fInv(Fz);
       const r = 3.2404542 * X - 1.5371385 * Yy - .4985314 * Z, g = -.969266 * X + 1.8760108 * Yy + .041556 * Z, b = .0556434 * X - .2040259 * Yy + 1.0572252 * Z;
