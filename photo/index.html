@@ -954,7 +954,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v23';
+const VERSION = 'v24';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1407,15 +1407,101 @@ function lineHit(l1, l2) {
   return { x: l1.c[0] + t * l1.v[0], y: l1.c[1] + t * l1.v[1] };
 }
 // 종이 사진 테두리 찾기: 배경과의 색 차이(오츠 자동 문턱) → 가장 큰 덩어리 → 네 변을 직선으로 맞춰 꼭짓점 계산
+// 바닥과 색이 다른 곳(어두운 바닥 위 사진)
+function maskBorderDiff(d, w, h) {
+  const n = w * h, [br, bg, bb] = borderMedian(d, w, h), D = new Uint8Array(n), hist = new Uint32Array(256);
+  for (let i = 0, p = 0; i < n; i++, p += 4) { const v = Math.min(255, Math.hypot(d[p] - br, d[p + 1] - bg, d[p + 2] - bb)); D[i] = v; hist[v | 0]++; }
+  const th = clamp(otsu(hist, n), 22, 95);
+  let m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = D[i] > th ? 1 : 0;
+  m = morph(m, w, h, false); m = morph(m, w, h, true); m = morph(m, w, h, true); m = morph(m, w, h, false);
+  return m;
+}
+// 무늬가 잔잔한 밝은 바닥(이불·흰 책상) 위 사진: 사진 속 진한 대비와 색으로 찾기
+function morphR(m, w, h, r, dil) {
+  const t = new Uint8Array(m.length), o = new Uint8Array(m.length);
+  for (let y = 0; y < h; y++) { const row = y * w; for (let x = 0; x < w; x++) { let v = dil ? 0 : 1; for (let k = -r; k <= r; k++) { const q = m[row + clamp(x + k, 0, w - 1)]; if (dil ? q : !q) { v = dil ? 1 : 0; break; } } t[row + x] = v; } }
+  for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let v = dil ? 0 : 1; for (let k = -r; k <= r; k++) { const q = t[clamp(y + k, 0, h - 1) * w + x]; if (dil ? q : !q) { v = dil ? 1 : 0; break; } } o[y * w + x] = v; }
+  return o;
+}
+function maskTexture(d, w, h) {
+  const n = w * h, L = new Float32Array(n), C = new Float32Array(n);
+  for (let i = 0, p = 0; i < n; i++, p += 4) { const r = d[p], g = d[p + 1], b = d[p + 2]; L[i] = .299 * r + .587 * g + .114 * b; C[i] = Math.hypot(r - g, (r + g) / 2 - b); }
+  blur1(L, w, h, 1);
+  const L2 = L.map(v => v * v), mu = L.slice(); blur1(mu, w, h, 4); blur1(L2, w, h, 4);
+  const sd = new Float32Array(n); for (let i = 0; i < n; i++) sd[i] = Math.sqrt(Math.max(0, L2[i] - mu[i] * mu[i]));
+  const pct = (a, q) => { const s = Array.from(a.filter((_, i) => i % 7 === 0)).sort((x, y) => x - y); return s[Math.min(s.length - 1, (s.length * q) | 0)] || 1; };
+  const s95 = pct(sd, .95) + 1e-3, c98 = pct(C, .98) + 1e-3, hist = new Uint32Array(256), S = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const v = clamp((sd[i] / s95 + C[i] / c98 * .6) * 255 / 1.6, 0, 255) | 0; S[i] = v; hist[v]++; }
+  const th = otsu(hist, n); let m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = S[i] > th ? 1 : 0;
+  m = morphR(m, w, h, 5, true); m = morphR(m, w, h, 5, false);
+  // 구멍 메우기 (바깥과 이어지지 않은 빈 곳 = 사진 속)
+  const out = new Uint8Array(n), st = [];
+  for (let x = 0; x < w; x++) { st.push(x, (h - 1) * w + x); } for (let y = 0; y < h; y++) { st.push(y * w, y * w + w - 1); }
+  while (st.length) { const i = st.pop(); if (out[i] || m[i]) continue; out[i] = 1; const x = i % w; if (x > 0) st.push(i - 1); if (x < w - 1) st.push(i + 1); if (i >= w) st.push(i - w); if (i < n - w) st.push(i + w); }
+  for (let i = 0; i < n; i++) m[i] = out[i] ? 0 : 1;
+  m = morphR(m, w, h, 5, false); m = morphR(m, w, h, 5, true); // 머리카락 같은 튀어나온 부분 정리
+  return m;
+}
 function detectQuad(src, size = 320) {
+  const sm = Math.max(src.width, src.height) <= size ? src : fitCanvas(src, size), w = sm.width, h = sm.height, d = getData(sm).data;
+  const a = quadFromMask(maskBorderDiff(d, w, h), w, h, src);
+  if (a.ok || a.full) return a;
+  const b = quadFromMask(maskTexture(d, w, h), w, h, src, 1.2);
+  if (b.ok) { const k = src.width / w; b.q = snapQuad(b.q.map(p => ({ x: p.x / k, y: p.y / k })), d, w, h).map(p => ({ x: clamp(p.x * k, 0, src.width), y: clamp(p.y * k, 0, src.height) })); }
+  return b.ok ? b : a;
+}
+// 각 변을 근처에서 가장 또렷한 '곧은 종이 가장자리'에 붙이기 (스캔 앱처럼)
+function snapQuad(q, d, w, h) {
+  const n = w * h, G = new Float32Array(n), gx = new Float32Array(n), gy = new Float32Array(n), L = new Float32Array(n);
+  for (let i = 0, p = 0; i < n; i++, p += 4) L[i] = .299 * d[p] + .587 * d[p + 1] + .114 * d[p + 2];
+  blur1(L, w, h, 1);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; gx[i] = (L[i + 1] - L[i - 1]) * 2 + L[i - w + 1] - L[i - w - 1] + L[i + w + 1] - L[i + w - 1]; gy[i] = (L[i + w] - L[i - w]) * 2 + L[i + w - 1] - L[i - w - 1] + L[i + w + 1] - L[i - w + 1]; }
+  const cx = q.reduce((a, p) => a + p.x, 0) / 4, cy = q.reduce((a, p) => a + p.y, 0) / 4, lines = [];
+  for (let sd = 0; sd < 4; sd++) {
+    const a = q[sd], b = q[(sd + 1) % 4], len = dist(a, b) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    let nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len; if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; } // 바깥쪽
+    const span = Math.max(6, len * .12), base = Math.atan2(b.y - a.y, b.x - a.x); let best = null;
+    for (let off = -span * .6; off <= span; off += 1) for (let da = -.16; da <= .1601; da += .02) {
+      const an = base + da, ux = Math.cos(an), uy = Math.sin(an), px = mx + nx * off, py = my + ny * off, nnx = -uy, nny = ux;
+      let sc = 0, c = 0;
+      for (let t = -.42; t <= .42; t += .02) { const x = Math.round(px + ux * len * t), y = Math.round(py + uy * len * t); if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue; const i = y * w + x; sc += Math.abs(gx[i] * nnx + gy[i] * nny); c++; }
+      if (c < 20) continue; sc = sc / c - (off < 0 ? -off * .45 : off * .1) - Math.abs(da) * 20; // 너무 멀리·너무 기울게 가지 않게
+      if (!best || sc > best.sc) best = { sc, c: [px, py], v: [ux, uy] };
+    }
+    lines.push(best || { c: [a.x, a.y], v: [(b.x - a.x) / len, (b.y - a.y) / len] });
+  }
+  const o = q.map((p0, i) => { const p = lineHit(lines[(i + 3) % 4], lines[i]); return p && dist(p, p0) < Math.hypot(w, h) * .12 ? p : p0; });
+  return niceQuad(o) ? o : q;
+}
+// 볼록 껍질의 긴 변 4개를 직선으로 이어 꼭짓점을 만듦 (모서리가 접히거나 그늘져도 반듯하게)
+function hullQuad(H) {
+  if (!H || H.length < 4) return null;
+  const segs = [];
+  for (let i = 0; i < H.length; i++) {
+    const a = H[i], b = H[(i + 1) % H.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .5) continue;
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), last = segs[segs.length - 1];
+    let dA = last ? Math.abs(Math.atan2(Math.sin(ang - last.ang), Math.cos(ang - last.ang))) : 9;
+    if (last && dA < .21) { last.b = b; last.len += L; last.ang = Math.atan2(b[1] - last.a[1], b[0] - last.a[0]); }
+    else segs.push({ a, b, len: L, ang });
+  }
+  if (segs.length > 1) { const f = segs[0], l = segs[segs.length - 1], dA = Math.abs(Math.atan2(Math.sin(f.ang - l.ang), Math.cos(f.ang - l.ang))); if (dA < .21) { f.a = l.a; f.len += l.len; f.ang = Math.atan2(f.b[1] - f.a[1], f.b[0] - f.a[0]); segs.pop(); } }
+  if (segs.length < 4) return null;
+  const top = segs.map((sg, i) => ({ ...sg, i })).sort((p, q) => q.len - p.len).slice(0, 4).sort((p, q) => p.i - q.i);
+  const tot = segs.reduce((a, sg) => a + sg.len, 0); if (top.reduce((a, sg) => a + sg.len, 0) < tot * .7) return null;
+  const ln = sg => ({ c: [sg.a[0], sg.a[1]], v: [Math.cos(sg.ang), Math.sin(sg.ang)] });
+  const q = [];
+  for (let k = 0; k < 4; k++) { const p = lineHit(ln(top[(k + 3) % 4]), ln(top[k])); if (!p) return null; q.push(p); }
+  // 왼쪽 위부터 시계 방향으로
+  const cx = q.reduce((a, p) => a + p.x, 0) / 4, cy = q.reduce((a, p) => a + p.y, 0) / 4;
+  q.sort((p, r) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(r.y - cy, r.x - cx));
+  let st = 0; for (let k = 1; k < 4; k++) if (q[k].x + q[k].y < q[st].x + q[st].y) st = k;
+  const o = [0, 1, 2, 3].map(k => q[(st + k) % 4]);
+  return niceQuad(o) ? o : null;
+}
+function quadFromMask(m, w, h, src, rectMax = 1.12) {
   const fallback = { ok: false, full: false, q: insetCorners(src) };
   try {
-    const sm = Math.max(src.width, src.height) <= size ? src : fitCanvas(src, size), w = sm.width, h = sm.height, n = w * h, d = getData(sm).data;
-    const [br, bg, bb] = borderMedian(d, w, h), D = new Uint8Array(n), hist = new Uint32Array(256);
-    for (let i = 0, p = 0; i < n; i++, p += 4) { const v = Math.min(255, Math.hypot(d[p] - br, d[p + 1] - bg, d[p + 2] - bb)); D[i] = v; hist[v | 0]++; }
-    const th = clamp(otsu(hist, n), 22, 95);
-    let m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = D[i] > th ? 1 : 0;
-    m = morph(m, w, h, false); m = morph(m, w, h, true); m = morph(m, w, h, true); m = morph(m, w, h, false);
+    const n = w * h;
     const lab = new Int32Array(n), stack = []; let bestId = 0, bestN = 0, id = 0;
     for (let s0 = 0; s0 < n; s0++) {
       if (!m[s0] || lab[s0]) continue; id++; let cnt = 0; lab[s0] = id; stack.push(s0);
@@ -1437,7 +1523,7 @@ function detectQuad(src, size = 320) {
       const x = i % w, y = (i / w) | 0; pts.push([x, y]);
       if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || lab[i - 1] !== bestId || lab[i + 1] !== bestId || lab[i - w] !== bestId || lab[i + w] !== bestId) bpts.push([x, y]);
     }
-    const init = extremeQuad(pts, 1, { width: w, height: h }).map(p => ({ x: p.x - .5, y: p.y - .5 })), diag = Math.hypot(w, h), lines = [];
+    const hq = hullQuad(convexHull(bpts)), init = hq || extremeQuad(pts, 1, { width: w, height: h }).map(p => ({ x: p.x - .5, y: p.y - .5 })), diag = Math.hypot(w, h), lines = [];
     let support = 0, expect = 0;
     for (let sd = 0; sd < 4; sd++) {
       const a = init[sd], b = init[(sd + 1) % 4], L = dist(a, b) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, tol = Math.max(2.5, L * .07);
@@ -1454,10 +1540,20 @@ function detectQuad(src, size = 320) {
     let sign = 0, convex = true;
     for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4], cr = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x); if (!sign) sign = Math.sign(cr); else if (Math.sign(cr) !== sign) convex = false; }
     const hull = convexHull(bpts), qa = quadArea(q), rect = hullArea(hull) / (qa || 1), sup = support / (expect || 1), k = src.width / w;
-    const ok = convex && rect > .9 && rect < 1.12 && sup > .45 && qa / n > .1;
+    const ok = convex && rect > .9 && rect < rectMax && sup > .45 && qa / n > .1;
     const cx = q.reduce((a, p) => a + p.x, 0) / 4, cy = q.reduce((a, p) => a + p.y, 0) / 4, sh = ok ? .01 : 0;
     return { ok, full: false, rect, sup, q: q.map(p => ({ x: clamp((lerp(p.x, cx, sh) + .5) * k, 0, src.width), y: clamp((lerp(p.y, cy, sh) + .5) * k, 0, src.height) })) };
-  } catch (e) { return fallback; }
+  } catch (e) { console.warn(e); return fallback; }
+}
+// 반듯한 사각형인지 (각이 55~125°, 볼록) — 세모 같은 오검출 거르기
+function niceQuad(q) {
+  let sign = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = q[(i + 3) % 4], b = q[i], c = q[(i + 1) % 4], v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+    const cos = (v1x * v2x + v1y * v2y) / ((Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y)) || 1); if (Math.abs(cos) > .57) return false;
+    const cr = v1x * v2y - v1y * v2x; if (!sign) sign = Math.sign(cr); else if (Math.sign(cr) !== sign) return false;
+  }
+  return true;
 }
 function autoDetect(src) { const r = detectQuad(src, 320); return r.ok || r.full ? r.q : insetCorners(src); }
 // 앨범 한 페이지: 여러 장 찾기 (포토마인·리이매진 참고)
@@ -1481,7 +1577,7 @@ function detectMulti(src) {
     }
     const k = src.width / w;
     let quads = comps.filter(p => p.length > w * h * .02 && p.length < w * h * .96).map(p => ({ q: extremeQuad(p, k, src), n: p.length }))
-      .filter(o => quadArea(o.q) > o.n * k * k * .45).map(o => o.q);
+      .filter(o => quadArea(o.q) < o.n * k * k / .72 && niceQuad(o.q)).map(o => o.q);
     if (!quads.length) return [autoDetect(src)];
     const cy = q => q.reduce((s, p) => s + p.y, 0) / 4, cx = q => q.reduce((s, p) => s + p.x, 0) / 4, band = src.height / 5;
     quads.sort((a, b) => Math.round(cy(a) / band) - Math.round(cy(b) / band) || cx(a) - cx(b));
@@ -1898,7 +1994,7 @@ function camLoop() {
       } else {
         // 사진 여러 장(앨범 한 면)이 한 화면에 있는지
         let mq = null;
-        if (CAM.mode === 'single') { const qs = detectMulti(sm).filter(x => quadArea(x) > sm.width * sm.height * .04); if (qs.length >= 2) mq = qs; }
+        if (CAM.mode === 'single') { const qs = detectMulti(sm).filter(x => quadArea(x) > sm.width * sm.height * .04 && niceQuad(x)); if (qs.length >= 2) mq = qs; }
         if (mq) {
           const box = qs => { const xs = qs.flat().map(p => p.x), ys = qs.flat().map(p => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
           const b1 = box(mq), b0 = CAM.multi && CAM.multi.length === mq.length ? box(CAM.multi) : null;
