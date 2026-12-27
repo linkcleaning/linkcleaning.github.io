@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="기억사진관">
 <title>기억사진관</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v42">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -168,6 +168,11 @@ label.lens-btn{cursor:pointer}
 .topbar{display:flex;justify-content:flex-start}
 .back-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;background:var(--tint);color:var(--brand);font-weight:700;font-size:14.5px}
 .back-btn svg{width:18px;height:18px}
+.ba-hero2{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);border-radius:22px;padding:10px 10px 6px}
+.ba-hero2 figure{margin:0;text-align:center}
+.ba-hero2 img{display:block;width:100%;height:clamp(110px,17vh,160px);object-fit:cover;border-radius:10px}
+.ba-hero2 figcaption{margin-top:5px;font-size:14.5px;font-weight:700;color:var(--muted)}
+.ba-hero2 figcaption.aft{color:var(--accent)}
 .mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
 .mini-stats>div{padding:0 2px;min-width:0}
 .mini-stats>div+div{border-left:1px solid var(--line)}
@@ -439,7 +444,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 <body>
 <div class="app">
   <header class="top">
-    <img class="mark" src="icon-180.png" alt="" style="border-radius:24%;object-fit:cover">
+    <img class="mark" src="icon-180.png?v42" alt="" style="border-radius:24%;object-fit:cover">
     <div style="flex:1;min-width:0"><h1>기억사진관</h1><div class="date" id="todayTxt">추억을 디지털로 보관하세요</div></div>
     <button class="icon-btn" id="btnSettings" aria-label="설정"><i data-lucide="settings"></i></button>
   </header>
@@ -448,7 +453,10 @@ details.tips[open] .chev{transform:rotate(90deg)}
   <!-- ===== 탭1 스캔 ===== -->
   <section class="view on" id="v-scan">
     <div id="scanHome" class="stack">
-      <div class="ba-hero"><img src="hero_color.jpg?v41" alt="빛바랜 옛날 사진이 컬러로 복원된 모습"><span class="bl b1">복원 전</span><span class="bl b2">컬러 복원</span></div>
+      <div class="ba-hero2">
+        <figure><img src="hero_before.jpg" alt="복원 전 빛바랜 사진"><figcaption>복원 전</figcaption></figure>
+        <figure><img src="hero_after.jpg" alt="컬러로 복원된 사진"><figcaption class="aft">복원 후</figcaption></figure>
+      </div>
       <div class="shoot">
         <label class="lens-btn" aria-label="사진 찍기"><img src="lens.png" alt=""><input type="file" accept="image/*" capture="environment" class="hidden" id="inCamNative"></label>
         <button class="hidden" id="btnShutterHome"></button>
@@ -957,7 +965,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v41';
+const VERSION = 'v42';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
