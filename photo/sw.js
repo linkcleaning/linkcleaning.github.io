@@ -1,6 +1,6 @@
 /* 기억사진관 서비스 워커 — 앱 화면과 글꼴·아이콘을 저장해 인터넷 없이도 열리게 함.
    사진·사연은 여기 저장되지 않음(기기 IndexedDB). AI 요청(Gemini·Replicate)은 가로채지 않음. */
-const CACHE = 'memory-studio-v36';
+const CACHE = 'memory-studio-v37';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacy.html', './hero_ba.jpg', './hero_color.jpg', './demo_split.jpg', './chase_cat.png', './chase_mouse.png', './lens.png', './demo_before.jpg', './demo_after.jpg',
   'https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js'];
 self.addEventListener('install', e => {

@@ -936,7 +936,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v36';
+const VERSION = 'v37';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1016,8 +1016,8 @@ function rangeFill(inp) {
 
 /* ================= 상태 ================= */
 const ADJ_DEFAULT = { sharp: 0, temp: 0, sat: 0, contrast: 0, bright: 0 };
-const P_DEFAULT = { dust: 0, yellow: 0, fade: 0, mono: 0, tone: 0, hd: 0, color: 0 };
-const ORDER = ['dust', 'yellow', 'fade', 'mono', 'tone', 'hd', 'color'];
+const P_DEFAULT = { dust: 0, light: 0, yellow: 0, fade: 0, mono: 0, tone: 0, hd: 0, color: 0 };
+const ORDER = ['dust', 'light', 'yellow', 'fade', 'mono', 'tone', 'hd', 'color'];
 const S = {
   src: null, quads: [], sel: 0, mode: 'single', warped: null, fine: 0, ratio: 'orig', glare: true, autoC: true,
   scanned: null, presetCv: null, final: null, cache: new Map(), aiUsed: false,
@@ -1165,7 +1165,7 @@ function fxTone(src, k, kind) {
   ctx2(c).putImageData(id, 0, 0); return c;
 }
 // 깨끗한 흑백: 바랜 갈색·누런 기를 걷어 내고, 흰 셔츠·얼굴 같은 밝은 곳이 날아가지 않게 지키며 또렷하게
-function fxMono(src, k) {
+function fxMono(src, k, expo) {
   const c = copyCanvas(src), id = getData(c), d = id.data, w = c.width, h = c.height, n = d.length / 4;
   const L = IP.lumArr(d), hist = new Uint32Array(256);
   for (let i = 0; i < n; i++) hist[clamp(L[i] | 0, 0, 255)]++;
@@ -1174,7 +1174,7 @@ function fxMono(src, k) {
   const g = new Uint8ClampedArray(d.length);
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     let x = clamp((L[i] - lo) / (hi - lo), 0, 1);
-    x = Math.pow(x, .66);
+    x = Math.pow(x, expo === '밝음' ? .95 : expo === '어두움' ? .6 : .66);
     x = lerp(x, x * x * (3 - 2 * x), .06 + .02 * k);
     g[p] = g[p + 1] = g[p + 2] = x * 255; g[p + 3] = 255;
   }
@@ -1189,7 +1189,7 @@ function fxMono(src, k) {
 function autoRecipe(d) {
   const p = { ...P_DEFAULT };
   for (const k of d.rec) {
-    p[k] = k === 'dust' ? (d.dust > 150 ? 2 : 1) : k === 'yellow' ? (d.yellow > 55 ? 3 : 2) : k === 'fade' ? (d.fade > 40 ? 3 : 2) : k === 'hd' ? (d.sharp < 30 ? 3 : 2) : 2;
+    p[k] = k === 'light' ? (d.expo !== '적당' ? 2 : 1) : k === 'dust' ? (d.dust > 150 ? 2 : 1) : k === 'yellow' ? (d.yellow > 55 ? 3 : 2) : k === 'fade' ? (d.fade > 40 ? 3 : 2) : k === 'hd' ? (d.sharp < 30 ? 3 : 2) : 2;
   }
   p.tone = 2;
   if (d.kind !== '컬러') {
@@ -1199,11 +1199,49 @@ function autoRecipe(d) {
   }
   return { p, tone: 'natural' };
 }
-const LOCAL_FX = { dust: fxDust, yellow: fxYellow, fade: fxFade, mono: fxMono, tone: (x, l, d) => fxTone(x, l, d && d.kind), hd: fxHD, color: (x, l, d, tone) => fxColor(x, l, tone) };
+const LOCAL_FX = { dust: fxDust, light: fxLight, yellow: fxYellow, fade: fxFade, mono: (x, l, d) => fxMono(x, l, d && d.expo), tone: (x, l, d) => fxTone(x, l, d && d.kind), hd: (x, l, d) => fxHD(d && d.sharp < 45 ? fxDeblur(x, d.sharp < 28 ? 2 : 1) : x, l), color: (x, l, d, tone) => fxColor(x, l, tone) };
 function localRestore(c) {
   const d = diagnose(c), r = autoRecipe(d); let x = c;
   for (const k of ORDER) if (r.p[k]) x = LOCAL_FX[k](x, r.p[k], d, r.tone);
   return x;
+}
+// 너무 밝게·어둡게 찍힌 사진: 구역별로 명암을 다시 펴 줌(날아간 밝은 곳은 눌러 주고 어두운 곳은 살림)
+function fxLight(src, k) {
+  const c = copyCanvas(src), id = getData(c), d = id.data, w = c.width, h = c.height, n = w * h;
+  const L = IP.lumArr(d), T = 8, tw = w / T, th = h / T, luts = [], clipK = [0, 2.2, 3, 4][k], amt = [0, .45, .7, .9][k];
+  for (let ty = 0; ty < T; ty++) for (let tx = 0; tx < T; tx++) {
+    const hist = new Float32Array(256); let cnt = 0;
+    const x0 = (tx * tw) | 0, x1 = Math.min(w, ((tx + 1) * tw) | 0), y0 = (ty * th) | 0, y1 = Math.min(h, ((ty + 1) * th) | 0);
+    for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { hist[L[y * w + x] | 0]++; cnt++; }
+    const lim = clipK * cnt / 256; let ex = 0; for (let i = 0; i < 256; i++) if (hist[i] > lim) { ex += hist[i] - lim; hist[i] = lim; }
+    const add = ex / 256, lut = new Float32Array(256); let acc = 0;
+    for (let i = 0; i < 256; i++) { acc += hist[i] + add; lut[i] = acc / (cnt || 1) * 255; }
+    luts.push(lut);
+  }
+  for (let y = 0; y < h; y++) {
+    const fy = clamp(y / th - .5, 0, T - 1), y0 = fy | 0, y1 = Math.min(T - 1, y0 + 1), ay = fy - y0;
+    for (let x = 0; x < w; x++) {
+      const fx = clamp(x / tw - .5, 0, T - 1), x0 = fx | 0, x1 = Math.min(T - 1, x0 + 1), ax = fx - x0, i = y * w + x, v = L[i] | 0;
+      const e = (luts[y0 * T + x0][v] * (1 - ax) + luts[y0 * T + x1][v] * ax) * (1 - ay) + (luts[y1 * T + x0][v] * (1 - ax) + luts[y1 * T + x1][v] * ax) * ay;
+      const nl = L[i] + (e - L[i]) * amt, p = i * 4;
+      if (L[i] > 1) { const r = nl / L[i]; d[p] = clamp(d[p] * r, 0, 255); d[p + 1] = clamp(d[p + 1] * r, 0, 255); d[p + 2] = clamp(d[p + 2] * r, 0, 255); }
+      else { d[p] = d[p + 1] = d[p + 2] = nl; }
+    }
+  }
+  ctx2(c).putImageData(id, 0, 0); return c;
+}
+// 흔들려서 번진 사진: 번짐을 거꾸로 되돌리는 계산(리처드슨-루시) 몇 번
+function fxDeblur(src, r = 1, iters = 6) {
+  const c = copyCanvas(src), id = getData(c), d = id.data, w = c.width, h = c.height, n = w * h;
+  const Y = new Float32Array(n); for (let i = 0, p = 0; i < n; i++, p += 4) Y[i] = (.299 * d[p] + .587 * d[p + 1] + .114 * d[p + 2]) + 1;
+  const gb = a => { blur1(a, w, h, r); blur1(a, w, h, r); blur1(a, w, h, r); return a; };
+  let est = Y.slice();
+  for (let it = 0; it < iters; it++) {
+    const cv = gb(est.slice()); for (let i = 0; i < n; i++) cv[i] = Y[i] / (cv[i] + 1e-3);
+    gb(cv); for (let i = 0; i < n; i++) est[i] *= clamp(cv[i], .7, 1.4);
+  }
+  for (let i = 0, p = 0; i < n; i++, p += 4) { const k = clamp(est[i] / Y[i], .6, 1.6), a = (k - 1) * .85 + 1; d[p] = clamp(d[p] * a, 0, 255); d[p + 1] = clamp(d[p + 1] * a, 0, 255); d[p + 2] = clamp(d[p + 2] * a, 0, 255); }
+  ctx2(c).putImageData(id, 0, 0); return c;
 }
 function fxHD(src, k) {
   const c = copyCanvas(src), id = getData(c), d = id.data, w = c.width, h = c.height;
@@ -1264,6 +1302,12 @@ function fxAdjust(src, a) {
 }
 
 // 사진 진단
+// 선명도 점수 (가운데 부분 라플라시안 분산)
+function frameSharp(c) {
+  const s = fitCanvas(c, 360), w = s.width, h = s.height, L = IP.lumArr(getData(s).data); let a = 0, b = 0, n = 0;
+  for (let y = (h * .2) | 0; y < h * .8; y++) for (let x = (w * .2) | 0; x < w * .8; x++) { const i = y * w + x, v = 4 * L[i] - L[i - 1] - L[i + 1] - L[i - w] - L[i + w]; a += v; b += v * v; n++; }
+  return n ? b / n - (a / n) ** 2 : 0;
+}
 function diagnose(c) {
   const s = fitCanvas(c, 400), d = getData(s).data, w = s.width, h = s.height, n = w * h;
   let sat = 0, rb = 0, yel = 0, cm = 0, a1 = 0, a2 = 0, b1 = 0, b2 = 0, l1 = 0, l2 = 0, la = 0, lb = 0; const hist = new Uint32Array(256);
@@ -1289,12 +1333,16 @@ function diagnose(c) {
   const M = IP.pseudoMedian(L, w, h), O = new Uint8Array(n); let dust = 0;
   for (let i = 0; i < n; i++) O[i] = Math.abs(L[i] - M[i]) > 40 ? 1 : 0;
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (O[i] && O[i - 1] + O[i + 1] + O[i - w] + O[i + w] + O[i - w - 1] + O[i - w + 1] + O[i + w - 1] + O[i + w + 1] <= 1) dust++; }
+  let mean = 0, hiC = 0, loC = 0; for (let i = 0; i < 256; i++) { mean += i * hist[i]; if (i > 247) hiC += hist[i]; if (i < 9) loC += hist[i]; }
+  mean /= n; hiC /= n; loC /= n;
+  const expo = mean > 172 || hiC > .05 ? '밝음' : mean < 78 || loC > .08 ? '어두움' : '적당';
   const rec = [];
   if (dust > 60) rec.push('dust');
+  if (expo !== '적당' || p99 - p1 < 125) rec.push('light');
   if (kind === '컬러') { if (yellow > 30) rec.push('yellow'); if (fade > 22) rec.push('fade'); }
   if (sharp < 50 || fade > 32) rec.push('hd');
   if (kind !== '컬러') rec.push('color');
-  return { kind, fade, yellow, sharp, dust, rec };
+  return { kind, fade, yellow, sharp, dust, rec, expo, mean: Math.round(mean) };
 }
 
 /* ================= 원근 · 모서리 ================= */
@@ -2075,7 +2123,13 @@ async function camShot() {
     return;
   }
   CAM.busy = true; setCamText('반듯하게 펴는 중', '잠시만요');
-  const c = mkCanvas(v.videoWidth, v.videoHeight); c.getContext('2d').drawImage(v, 0, 0); camFlash();
+  // 손이 떨려도: 0.1초 간격 3장을 찍어 가장 선명한 한 장을 고름
+  let c = null, best = -1;
+  for (let t = 0; t < 3; t++) {
+    const f = mkCanvas(v.videoWidth, v.videoHeight); f.getContext('2d').drawImage(v, 0, 0);
+    const sc = frameSharp(f); if (sc > best) { best = sc; c = f; }
+    if (t === 0) camFlash(); if (t < 2) await sleep(100);
+  }
   const live = CAM.sq ? CAM.sq.map(p => ({ x: p.x / CAM.k, y: p.y / CAM.k })) : null;
   CAM.lastCapQ = CAM.sq; CAM.stableMs = 0; $('#camShot').style.setProperty('--p', 0);
   await nextPaint();
@@ -2129,6 +2183,7 @@ function updateGlareSheet() {
 
 /* ================= 탭2: 복원 스튜디오 ================= */
 const PRESETS = [
+  { k: 'light', name: '밝기 바로잡기', desc: '너무 밝게·어둡게 찍힌 사진의 명암을 구역별로 살려요', icon: 'sun-medium' },
   { k: 'mono', name: '깨끗한 흑백으로', desc: '누렇게 바랜 색을 걷어 내고 또렷한 흑백으로', icon: 'contrast' },
   { k: 'tone', name: '자동 밝기 · 색 맞춤', desc: '어둡거나 칙칙한 사진을 알맞은 밝기와 색으로', icon: 'sun' },
   { k: 'hd', name: '고화질 디지털 복원', desc: '노이즈를 정리하고 윤곽을 또렷하게, 바랜 대비 복구', icon: 'sparkles', ai: true },
