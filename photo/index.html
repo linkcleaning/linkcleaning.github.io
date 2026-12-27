@@ -895,7 +895,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v11';
+const VERSION = 'v12';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2038,7 +2038,7 @@ async function stageRun(k, lv, c) {
   if (k === 'color') {
     if (COLOR.failed || !(await colorAllowed())) return { c, ai: false };
     try { const r = await ddColorize(c, lv, stageMsg); return { c: r, ai: true }; }
-    catch (e) { console.error('컬러 복원 실패', e); COLOR.failed = true; toast('이 기기에서는 컬러 복원이 안 돼 깨끗한 흑백으로 살렸어요'); return { c, ai: false }; }
+    catch (e) { console.error('컬러 복원 실패', e); COLOR.failed = true; COLOR.err = String(e && e.message || e).slice(0, 80); store('ms_color_err', COLOR.err); toast('컬러 복원이 안 돼 흑백으로 살렸어요 · ' + COLOR.err); return { c, ai: false }; }
   }
   await nextPaint();
   return { c: LOCAL_FX[k](c, lv, S.diag, S.tone), ai: false };
@@ -2152,7 +2152,7 @@ async function colorSession(onProg) {
     let sess = null;
     if (navigator.gpu) { try { sess = await ort.InferenceSession.create(buf, { executionProviders: ['webgpu'] }); sess._ep = 'webgpu'; } catch (e) { console.warn('webgpu 안 됨', e); } }
     if (!sess) { sess = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] }); sess._ep = 'wasm'; }
-    COLOR.buf = buf; COLOR.sess = sess; return sess;
+    COLOR.buf = buf; COLOR.sess = sess; store('ms_color_ep', sess._ep); store('ms_color_err', null); return sess;
   })().catch(e => { COLOR.loading = null; throw e; });
   return COLOR.loading;
 }
@@ -3178,6 +3178,7 @@ function bind() {
 (async function init() {
   applyTheme(); setupPWA();
   $('#verTag').textContent = VERSION; $('#aboutTxt').textContent = `기억사진관 버전 ${VERSION}`;
+  colorCached().then(h => { const e = store('ms_color_err'), ep = store('ms_color_ep'); $('#aboutTxt').textContent = `기억사진관 버전 ${VERSION} · 컬러 ${e ? '오류(' + e + ')' : h ? '준비됨' + (ep ? '·' + (ep === 'webgpu' ? 'GPU' : 'CPU') : '') : '아직 안 받음'}`; });
   // 숨은 문: 버전 글씨 5번 연달아 누르면 AI 칸 보이기/숨기기
   $('#aiCard').classList.toggle('hidden', !store('ms_dev'));
   let tapN = 0, tapT = 0;
