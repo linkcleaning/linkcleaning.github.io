@@ -462,7 +462,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <button class="hidden" id="btnShutterHome"></button>
         <div class="shoot-l">사진 찍기</div>
         <div class="shoot-sub">평소처럼 찍기만 하면 사진만 잘라서 복원해요</div>
-        <button class="scan-link" id="btnScanCam"><i data-lucide="scan-line"></i><span>자동 스캔으로 찍기</span></button>
+        <button class="hidden" id="btnScanCam"></button>
         <div class="shoot-eng" id="engTxt"></div>
       </div>
       <label class="btn sec block nowrap"><i data-lucide="images"></i><span>앨범·카톡 사진 불러오기</span><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
@@ -553,7 +553,8 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <div class="ei"><i data-lucide="sparkles"></i></div>
         <h3>복원할 사진을 골라 주세요</h3><p>먼지와 바랜 색을 걷어 내고, 흑백 사진은 컬러로 되살려요</p>
         <label class="btn pri block nowrap"><i data-lucide="images"></i><span>앨범·카톡 사진 불러오기</span><input type="file" accept="image/*" multiple class="hidden" id="inGalleryRestore"></label>
-        <button class="btn sec block mt8" id="btnRestoreCam"><i data-lucide="camera"></i><span>옛날 사진 찍기</span></button>
+        <label class="btn sec block mt8"><i data-lucide="camera"></i><span>옛날 사진 찍기</span><input type="file" accept="image/*" capture="environment" class="hidden" id="inCamNative2"></label>
+        <button class="hidden" id="btnRestoreCam"></button>
       </div>
     </div>
     <div data-full class="stack">
@@ -965,7 +966,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v42';
+const VERSION = 'v43';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1938,6 +1939,8 @@ async function loadCameraShot(f) {
   loading(true, '사진 부분을 찾는 중'); await nextPaint();
   try {
     const src = fitCanvas(await blobToCanvas(f), 2400), r = detectQuad(src, 480), q = r.ok ? r.q : contentQuad(src);
+    const multi = pickMulti(src, r.ok ? r.q : insetCorners(src, 0));
+    if (multi) { S.src = src; S.mode = 'album'; S.quads = multi; S.sel = 0; S.glare = false; S.autoC = true; loading(false); await processBatch(); toast(`사진 ${multi.length}장을 찾았어요. 누르면 하나씩 복원해요`); return; }
     S.src = src; S.mode = 'single'; S.quads = [q]; S.sel = 0; S.fine = 0; S.ratio = 'orig'; loading(false); autoFinishFrom(warp(src, q));
   } catch (e) { console.error(e); loading(false); toast('사진을 열 수 없어요. 다시 찍어 주세요'); }
 }
@@ -3455,7 +3458,7 @@ function bind() {
     pushHist(); S.p.color = S.p.color || 2; for (const k of [...S.cache.keys()]) if (k.includes('color')) S.cache.delete(k);
     renderPresets(); runPipeline();
   };
-  $('#inCamNative').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadCameraShot(f); });
+  for (const id of ['#inCamNative', '#inCamNative2']) $(id).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadCameraShot(f); });
   $('#inGalleryRestore').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
   $('#btnRestoreCam').onclick = startScan;
   $('#btnScanCam').onclick = startScan; $('#btnShutterHome').onclick = startScan;
