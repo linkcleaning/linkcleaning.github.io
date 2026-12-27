@@ -52,12 +52,12 @@ h1{font-size:15px;opacity:.8;margin:2px 4px 12px;font-weight:700}
   <div class="hd"><img src="./w3/umbrella.webp" alt="">앞으로 6시간<small id="where"></small></div>
   <div id="sum" class="sum"></div>
   <div class="hours" id="hours"></div>
-  <div class="lg"><span>% = 비 올 확률</span><span>파란 막대 = 비의 양</span></div>
+  <div class="lg"><span>파란 글씨 = 비 오는 양</span><span>막대가 길수록 많이 와요</span></div>
   <div class="src" id="src"></div>
   <div class="btn">🗺️ 지도로 자세히 보기</div>
 </div>
 <p class="note">이 칸이 앱의 「지금 제주 하늘」 자리에 들어가요.<br>낮에 북부·동부는 「📷 지금 하늘」 사진도 같이 볼 수 있게 할 예정이에요.</p>
-<div class="v">next6 v5</div>
+<div class="v">next6 v6</div>
 <script>
 var W="./w3/";
 function img(k){ return '<img src="'+W+k+'.webp" alt="">'; }
@@ -80,10 +80,32 @@ function icon(code,day){
   return "rain";
 }
 function isSnow(c){ return (c>=71&&c<=77)||c===85||c===86; }
+function isMix(c){ return c===68||c===69; }
 function wet(h){ return h.mm>=0.1 || (h.code!=null && h.code>=51); }
 function wlabel(c,day){ if(c==null) return ""; if(c===0) return day?"맑음":"맑음"; if(c<=2) return "구름 조금"; if(c===3) return "흐림"; if(c===45||c===48) return "안개"; return ""; }
+function rnLabel(h){ if(isSnow(h.code)) return "눈"; if(h.mix) return "비·눈"; if(!h.rn||h.rn==="강수없음"||h.rn.indexOf("미만")>-1) return "약한 비"; return h.rn.replace(".0mm","mm"); }
 function period(hr){ return hr<6?"새벽":hr<12?"오전":hr<18?"오후":"밤"; }
 function hlabel(hr){ var x=hr%12; if(x===0) x=12; return x+"시"; }
+
+function rnMM(v){ if(!v||v==="강수없음") return 0; if(v.indexOf("미만")>-1) return 0.5; var n=parseFloat(v); return isNaN(n)?0:n; }
+function loadKMA(){
+  return fetch("./kma6.json?t="+Math.floor(Date.now()/300000)).then(function(x){return x.json();}).then(function(j){
+    var nowKey=(function(){var d=new Date(Date.now()+9*3600e3); return d.toISOString().slice(0,13).replace(/[-T]/g,"")+"00";})();
+    DATA={}; window.USED={};
+    R.forEach(function(r){
+      var list=(j.r[r.id]||[]).filter(function(o){return o.t>=nowKey;});
+      if(list.length<3) throw new Error("old");
+      DATA[r.id]=list.map(function(o){
+        var hr=+o.t.slice(8,10), mm=rnMM(o.rn), pty=o.pty, code;
+        if(pty===3||pty===7) code=73; else if(pty===2||pty===6) code=68; else if(pty===1||pty===4) code=mm>=3?63:61; else if(pty===5) code=51;
+        else code= o.sky===1?0: o.sky===3?2: 3;
+        return {hr:hr, mm:pty?Math.max(mm,0.1):0, rn:o.rn, code:code, day:hr>=7&&hr<18, pp:null, mix:(pty===2||pty===6)};
+      });
+      window.USED[r.id]="기상청 초단기예보 · "+j.base.slice(8,10)+":"+j.base.slice(10)+" 발표";
+    });
+    draw();
+  });
+}
 function load(){
   var url="https://api.open-meteo.com/v1/forecast?latitude="+R.map(function(r){return r.lat;}).join(",")+
     "&longitude="+R.map(function(r){return r.lon;}).join(",")+
@@ -103,14 +125,16 @@ function load(){
 }
 function draw(){
   document.getElementById("chips").innerHTML=R.map(function(r){return '<button data-r="'+r.id+'"'+(r.id===sel?' class="on"':'')+'>'+r.n+'</button>';}).join("");
-  var r=R.filter(function(x){return x.id===sel;})[0]; document.getElementById("where").textContent=r.n+" · "+r.s; var src=document.getElementById("src"); if(src&&window.USED) src.textContent="예보 자료: "+window.USED[sel]+" 모델 (Open-Meteo)";
+  var r=R.filter(function(x){return x.id===sel;})[0]; document.getElementById("where").textContent=r.n+" · "+r.s; var src=document.getElementById("src"); if(src&&window.USED) src.textContent="예보 자료: "+window.USED[sel]+(window.USED[sel].indexOf("기상청 초단기")>-1?"":" 모델 (Open-Meteo)");
   if(!DATA) return;
   var H=DATA[sel], now=H[0], snow=H.some(function(h){return wet(h)&&isSnow(h.code);});
-  var word=snow?"눈":"비", cls, big, small, ic;
+  var mix=H.some(function(h){return wet(h)&&h.mix;}); var word=snow?"눈":(mix?"비나 눈이":"비"), cls, big, small, ic;
   if(wet(now)){
     var stop=-1; for(var i=1;i<H.length;i++){ if(!wet(H[i])){stop=i;break;} }
     cls=snow?"snow":"wet"; ic=snow?"snow":"umbrella";
-    if(stop>0){ big="지금 "+word+" 와요 · "+period(H[stop].hr)+" "+hlabel(H[stop].hr)+"쯤 그쳐요"; small="나가실 땐 우산 챙기세요"; }
+    var again=-1; if(stop>0){ for(var q=stop+1;q<H.length;q++){ if(wet(H[q])){again=q;break;} } }
+    if(stop>0&&again>0){ big="지금 "+(word==="비나 눈이"?"비나 눈이":(word==="눈"?"눈이":"비가"))+" 와요 · "+hlabel(H[stop].hr)+"쯤 잠깐 그쳐요"; small=period(H[again].hr)+" "+hlabel(H[again].hr)+"쯤 다시 올 수 있어요 · 우산 챙기세요"; }
+    else if(stop>0){ big="지금 "+(word==="비나 눈이"?"비나 눈이":(word==="눈"?"눈이":"비가"))+" 와요 · "+period(H[stop].hr)+" "+hlabel(H[stop].hr)+"쯤 그쳐요"; small="나가실 땐 우산 챙기세요"; }
     else { big="6시간 내내 "+word+" 와요"; small="우산 꼭 챙기세요"; }
   } else {
     var st=-1; for(var k=1;k<H.length;k++){ if(wet(H[k])){st=k;break;} }
@@ -124,11 +148,11 @@ function draw(){
     var p=period(h.hr), showP=(i===1||p!==prevP)?p:""; prevP=p;
     var w=Math.min(100,Math.round(h.mm/3*100)); if(h.mm>0&&w<12) w=12;
     return '<div class="h'+(i===0?' now':'')+'"><div class="p">'+(i===0?"":showP)+'</div><div class="t">'+(i===0?"지금":hlabel(h.hr))+'</div>'+
-      img(icon(h.code,h.day))+(wet(h)?'<div class="pc">'+h.pp+'%</div>':'<div class="pc z">'+wlabel(h.code,h.day)+'</div>')+'<div class="bar"><i style="width:'+w+'%"></i></div></div>';
+      img(icon(h.code,h.day))+(wet(h)?'<div class="pc">'+(h.pp==null?rnLabel(h):h.pp+'%')+'</div>':'<div class="pc z">'+wlabel(h.code,h.day)+'</div>')+'<div class="bar"><i style="width:'+w+'%"></i></div></div>';
   }).join("");
 }
 document.getElementById("chips").onclick=function(e){ var b=e.target.closest("button"); if(!b) return; sel=b.dataset.r; draw(); };
-draw(); load();
+draw(); loadKMA().catch(function(){ load(); });
 </script>
 </body>
 </html>
