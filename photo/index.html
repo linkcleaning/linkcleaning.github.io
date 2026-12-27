@@ -109,6 +109,11 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 label.lens-btn{cursor:pointer}
 .lens-btn{display:block;margin:0 auto;width:min(200px,50vw,23vh);aspect-ratio:1;border-radius:50%;padding:0;background:none;border:0;position:relative;transition:transform .12s;animation:lensGlow 2.6s ease-in-out infinite}
 .lens-btn img{width:100%;height:100%;display:block;border-radius:50%}
+.lens-btn .iris{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.iris .bl{transform-box:view-box;transform-origin:50px 50px;animation:irisShut 4.2s ease-in-out infinite}
+.iris .bl path{fill:url(#irisG);stroke:#0d1b1e;stroke-width:.6}
+@keyframes irisShut{0%,76%,100%{transform:rotate(var(--a)) translate(0,-40px) rotate(-25deg)}83%,87%{transform:rotate(var(--a)) translate(0,-3px) rotate(-25deg)}}
+@media (prefers-reduced-motion:reduce){.iris .bl{animation:none;transform:rotate(var(--a)) translate(0,-40px) rotate(-25deg)}}
 .lens-btn:active{transform:scale(.93)}
 @keyframes lensGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(242,150,79,0))}50%{filter:drop-shadow(0 0 16px rgba(242,150,79,.55))}}
 .shoot-eng{display:flex;justify-content:center;margin-top:3px}
@@ -173,6 +178,14 @@ label.lens-btn{cursor:pointer}
 .ba-hero2 img{display:block;width:100%;aspect-ratio:516/714;height:auto;max-height:30vh;object-fit:cover;object-position:50% 0;border-radius:10px}
 .ba-hero2 figcaption{margin-top:5px;font-size:14.5px;font-weight:700;color:var(--muted)}
 .ba-hero2 figcaption.aft{color:var(--accent)}
+.album-btn{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px -10px rgba(14,90,96,.35);cursor:pointer;transition:transform .12s}
+.album-btn:active{transform:scale(.98)}
+.ab-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#FFE9D6,#FFCFA6);color:#B8541A}
+.ab-ic svg{width:24px;height:24px}
+.ab-t{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}
+.ab-t b{font-size:16.5px;color:var(--ink);white-space:nowrap}
+.ab-t small{font-size:12.5px;color:var(--muted);margin-top:1px}
+.ab-go{width:20px;height:20px;color:var(--muted);flex:none}
 .mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
 .mini-stats>div{padding:0 2px;min-width:0}
 .mini-stats>div+div{border-left:1px solid var(--line)}
@@ -458,14 +471,17 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <figure><img src="hero_after.jpg" alt="컬러로 복원된 사진"><figcaption class="aft">복원 후</figcaption></figure>
       </div>
       <div class="shoot">
-        <label class="lens-btn" aria-label="사진 찍기"><img src="lens.png" alt=""><input type="file" accept="image/*" capture="environment" class="hidden" id="inCamNative"></label>
+        <label class="lens-btn" aria-label="사진 찍기"><img src="lens.png" alt="">
+          <svg class="iris" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="irisClip"><circle cx="50" cy="50" r="31"/></clipPath>
+            <linearGradient id="irisG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9c2c6"/><stop offset=".55" stop-color="#4c6b71"/><stop offset="1" stop-color="#22363a"/></linearGradient></defs>
+            <g clip-path="url(#irisClip)" id="irisBlades"></g></svg><input type="file" accept="image/*" capture="environment" class="hidden" id="inCamNative"></label>
         <button class="hidden" id="btnShutterHome"></button>
         <div class="shoot-l">사진 찍기</div>
         <div class="shoot-sub">평소처럼 찍기만 하면 사진만 잘라서 복원해요</div>
         <button class="hidden" id="btnScanCam"></button>
         <div class="shoot-eng" id="engTxt"></div>
       </div>
-      <label class="btn sec block nowrap"><i data-lucide="images"></i><span>앨범·카톡 사진 불러오기</span><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
+      <label class="album-btn"><span class="ab-ic"><i data-lucide="images"></i></span><span class="ab-t"><b>앨범·카톡 사진 불러오기</b><small>휴대폰에 있는 사진 · 여러 장도 한 번에</small></span><i data-lucide="chevron-right" class="ab-go"></i><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
       <button class="hidden" id="btnTips"></button>
       <input type="file" accept="image/*" capture="environment" class="hidden" data-load="single" id="inCamFallback">
       <input type="file" accept="image/*" class="hidden" data-load="album" id="inAlbumFallback">
@@ -966,7 +982,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v45';
+const VERSION = 'v46';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3447,6 +3463,7 @@ function setupPWA() {
 
 /* ================= 연결 ================= */
 function bind() {
+  { const g = $('#irisBlades'); if (g && !g.children.length) for (let i = 0; i < 7; i++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.setAttribute('class', 'bl'); e.style.setProperty('--a', (i * 360 / 7) + 'deg'); e.innerHTML = '<path d="M46 52 L44 4 Q76 6 96 36 L58 62 Z"/>'; g.appendChild(e); } }
   $$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab === 'scan' ? (S.final && S.tab === 'archive' ? 'restore' : 'scan') : t.dataset.tab));
   $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   $$('input[data-load]').forEach(inp => inp.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f, inp.dataset.load); }));
