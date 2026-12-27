@@ -896,7 +896,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v17';
+const VERSION = 'v18';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2166,29 +2166,29 @@ async function colorModelBytes(onProg) {
   return got === u8.length ? u8 : u8.subarray(0, got);
 }
 // 사파리가 메모리 때문에 꺼졌는지 기억 (다음에 같은 방식으로 또 꺼지지 않게)
-const COLOR_STAGE = store('ms_color2_stage');
-if (COLOR_STAGE) { const c = store('ms_color2_crash') || []; if (!c.includes(COLOR_STAGE)) c.push(COLOR_STAGE); store('ms_color2_crash', c); store('ms_color2_stage', null); store('ms_color_err', '메모리 부족으로 멈춤(' + COLOR_STAGE + ')'); }
+const COLOR_STAGE = store('ms_color3_stage');
+if (COLOR_STAGE) { const c = store('ms_color3_crash') || []; if (!c.includes(COLOR_STAGE)) c.push(COLOR_STAGE); store('ms_color3_crash', c); store('ms_color3_stage', null); store('ms_color_err', '메모리 부족으로 멈춤(' + COLOR_STAGE + ')'); }
 function colorEPs() {
-  const crashed = store('ms_color2_crash') || [];
+  const crashed = store('ms_color3_crash') || [];
   return crashed.some(x => x.endsWith('wasm')) ? [] : ['wasm']; // 양자화 모델은 일반 계산 방식(wasm)으로
 }
 async function colorSession(onProg) {
   if (COLOR.sess) return COLOR.sess;
   if (!COLOR.loading) COLOR.loading = (async () => {
     const eps = colorEPs(); if (!eps.length) throw new Error('이 기기에서는 메모리가 부족해요');
-    await loadScript(ORT_BASE + 'ort.webgpu.min.js');
-    ort.env.wasm.wasmPaths = ORT_BASE; ort.env.wasm.numThreads = 1;
+    await loadScript(ORT_BASE + 'ort.min.js'); // 그래픽 칩용 부품 없이 가벼운 실행기만
+    ort.env.wasm.wasmPaths = ORT_BASE; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = true; // 계산은 별도 일꾼(worker)에서
     let buf = await colorModelBytes(onProg), sess = null, lastErr = null;
     for (const ep of eps) {
-      store('ms_color2_stage', 'load-' + ep);
+      store('ms_color3_stage', 'load-' + ep);
       try { sess = await ort.InferenceSession.create(buf, { executionProviders: [ep], graphOptimizationLevel: 'all', enableCpuMemArena: false, enableMemPattern: false }); sess._ep = ep; break; }
       catch (e) { console.warn(ep + ' 안 됨', e); lastErr = e; }
     }
-    store('ms_color2_stage', null);
+    store('ms_color3_stage', null);
     if (!sess) throw lastErr || new Error('session');
     COLOR.toCache = buf; buf = null;
     COLOR.sess = sess; store('ms_color_ep', sess._ep); store('ms_color_err', null); return sess;
-  })().catch(e => { COLOR.loading = null; store('ms_color2_stage', null); throw e; });
+  })().catch(e => { COLOR.loading = null; store('ms_color3_stage', null); throw e; });
   return COLOR.loading;
 }
 // 첫 성공 뒤에 조용히 보관 (그다음부터는 받지 않음)
@@ -2213,10 +2213,10 @@ async function ddColorize(src, lv, onStage) {
   }
   const feeds = { [sess.inputNames[0]]: new ort.Tensor('float32', inp, [1, 3, N, N]) };
   let out;
-  store('ms_color2_stage', 'run-' + sess._ep);
+  store('ms_color3_stage', 'run-' + sess._ep);
   try { out = await sess.run(feeds); }
-  catch (e) { store('ms_color2_stage', null); if (sess._ep === 'webgpu') { const c = store('ms_color2_crash') || []; c.push('run-webgpu'); store('ms_color2_crash', c); COLOR.sess = null; COLOR.loading = null; } throw e; }
-  store('ms_color2_stage', null); colorStoreLater();
+  catch (e) { store('ms_color3_stage', null); if (sess._ep === 'webgpu') { const c = store('ms_color3_crash') || []; c.push('run-webgpu'); store('ms_color3_crash', c); COLOR.sess = null; COLOR.loading = null; } throw e; }
+  store('ms_color3_stage', null); colorStoreLater();
   const rgb = (out.output || out.out || out[Object.keys(out)[0]]).data, amt = [0, .85, 1.1, 1.3][lv] || 1.1;
   const ab = new Float32Array(2 * N * N);
   for (let j = 0; j < N * N; j++) {
