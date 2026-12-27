@@ -1,13 +1,13 @@
 /* 기억사진관 서비스 워커 — 앱 화면과 글꼴·아이콘을 저장해 인터넷 없이도 열리게 함.
    사진·사연은 여기 저장되지 않음(기기 IndexedDB). AI 요청(Gemini·Replicate)은 가로채지 않음. */
-const CACHE = 'memory-studio-v8';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './privacy.html', './hero_ba.jpg', './demo_before.jpg', './demo_after.jpg',
+const CACHE = 'memory-studio-v9';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacy.html', './hero_ba.jpg', './demo_before.jpg', './demo_after.jpg',
   'https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { mode: u.startsWith('http') ? 'no-cors' : 'same-origin' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('memory-studio-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const CDN = /(^|\.)(unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/;
 self.addEventListener('fetch', e => {
