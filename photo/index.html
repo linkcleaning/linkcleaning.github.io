@@ -85,6 +85,46 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .btn[disabled]{opacity:.4;pointer-events:none}
 .btn svg{width:22px;height:22px;flex:none;margin-right:2px}
 .btn>span{display:inline-block}
+.ba-hero{position:relative;border-radius:22px;overflow:hidden;background:#F4EEE0;max-height:150px;display:flex;align-items:center;justify-content:center}
+.ba-hero img{display:block;width:100%;height:auto}
+.ba-hero .bl{position:absolute;bottom:8px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.ba-hero .b1{left:22%;background:rgba(60,45,30,.75);color:#fff}.ba-hero .b2{right:20%;background:#0E5A60;color:#fff}
+.shoot{background:#0b1314;border-radius:22px;padding:16px 16px 14px;text-align:center}
+.vf{position:relative;width:100%;height:clamp(170px,30vh,250px);border-radius:12px;background:radial-gradient(circle at 50% 40%,#22302f,#0b1314);display:grid;place-items:center}
+.vf p{color:#d9e4e2;font-size:17px;font-weight:700;line-height:1.45;margin:0}
+.vf .c{position:absolute;width:34px;height:34px;border:4px solid #F2964F}
+.vf .tl{left:16px;top:16px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.vf .tr{right:16px;top:16px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.vf .bl2{left:16px;bottom:16px;border-right:0;border-top:0;border-radius:0 0 0 8px}.vf .br{right:16px;bottom:16px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.big-shutter{width:86px;height:86px;border-radius:50%;border:5px solid #fff;margin:14px auto 4px;display:grid;place-items:center}
+.big-shutter::after{content:'';width:66px;height:66px;border-radius:50%;background:#fff;transition:transform .1s}
+.big-shutter:active::after{transform:scale(.88)}
+.shoot-l{color:#fff;font-weight:700;font-size:16px}
+.shoot-eng{display:flex;justify-content:center;margin-top:6px}
+.shoot-eng .dot{margin-right:6px}
+.shoot-eng{font-size:12.5px;font-weight:600;color:#9fb3b1;align-items:center}
+.nowrap span{white-space:nowrap}.btn.nowrap{padding:0 12px}
+.cmodes{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 128px);display:flex;justify-content:center;gap:6px}
+.cmode{min-height:40px;padding:0 14px;border-radius:999px;color:#d0d8d7;font-weight:700;font-size:15px;background:rgba(0,0,0,.35)}
+.cmode.on{color:#14262A;background:#F2964F}
+.cam .copts{top:calc(env(safe-area-inset-top) + 92px);bottom:auto}
+.cam.glare .copts,.cam.album .copts{display:none}
+.cam.album .frame{display:block!important;left:5%;right:5%;top:15%;bottom:28%}
+/* 그림 안내 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pic{position:relative;border-radius:10px;overflow:hidden;background:#0b1314}
+.pic svg{display:block;width:100%;height:auto}
+.mk{position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}
+.mk.x{background:#C0392B}.mk.o{background:#3F8F2E}
+.plab{font-size:13.5px;font-weight:700;text-align:center;margin-top:6px}
+.plab.x{color:var(--danger)}.plab.o{color:var(--leaf)}
+.tt{font-size:16px;font-weight:700;margin:2px 2px 8px;display:flex;gap:8px;align-items:center}
+.tt i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:14px;flex:none}
+.cstep{display:grid;grid-template-columns:128px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cstep:first-of-type{border-top:0}
+.cstep svg{width:128px;height:auto;display:block;border-radius:10px}
+.cstep .n{font-size:21px;font-weight:800;color:var(--brand);line-height:1}
+.cstep b{display:block;font-size:17px;line-height:1.35;margin:4px 0 2px}
+.cstep span{font-size:14px;color:var(--muted);line-height:1.4}
 .mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
 .mini-stats>div{padding:0 2px;min-width:0}
 .mini-stats>div+div{border-left:1px solid var(--line)}
@@ -369,41 +409,21 @@ details.tips[open] .chev{transform:rotate(90deg)}
   <!-- ===== 탭1 스캔 ===== -->
   <section class="view on" id="v-scan">
     <div id="scanHome" class="stack">
-      <div class="card">
-        <div class="ct-row"><span class="ct">스캔 방법</span><span class="eng" id="engTxt"></span></div>
-        <div class="rows">
-          <button class="row" id="btnScanCam">
-            <span class="ri"><i data-lucide="scan"></i></span>
-            <span style="flex:1"><span class="rt">사진 비추기 <span class="rtag ai">자동 인식</span></span><span class="rd">카메라에 비추면 테두리를 찾아 알아서 찍고 반듯하게 펴 줘요</span></span>
-            <i data-lucide="chevron-right" class="chev"></i>
-          </button>
-          <input type="file" accept="image/*" capture="environment" class="hidden" data-load="single" id="inCamFallback">
-          <label class="row">
-            <span class="ri"><i data-lucide="images"></i></span>
-            <span style="flex:1"><span class="rt">앨범에서 사진 불러오기 <span class="rtag ai">여러 장 OK</span></span><span class="rd">휴대폰에 저장된 옛날 사진, 카톡으로 받은 사진을 불러와 바로 복원해요</span></span>
-            <i data-lucide="chevron-right" class="chev"></i>
-            <input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti">
-          </label>
-          <button class="row" id="btnGlare">
-            <span class="ri"><i data-lucide="sun-dim"></i></span>
-            <span style="flex:1"><span class="rt">반사 없이 찍기 <span class="rtag">광택 사진</span></span><span class="rd">폰을 조금씩 옮기며 4장 찍으면 번쩍이는 빛만 지워요</span></span>
-            <i data-lucide="chevron-right" class="chev"></i>
-          </button>
-          <label class="row">
-            <span class="ri"><i data-lucide="layout-grid"></i></span>
-            <span style="flex:1"><span class="rt">종이 앨범 한 면 통째로</span><span class="rd">여러 장이 붙은 앨범 한 면을 찍으면 한 장씩 나눠 줘요</span></span>
-            <i data-lucide="chevron-right" class="chev"></i>
-            <input type="file" accept="image/*" class="hidden" data-load="album">
-          </label>
-        </div>
-      <div class="card mini-stats" aria-label="보관 현황">
-        <div><b id="hCount">0<small>장</small></b><span>보관한 추억</span></div>
-        <div><b id="sOld">-</b><span>가장 오래된</span></div>
-        <div><b id="sMemo">0</b><span>사연</span></div>
-        <div><b id="sVid">0</b><span>영상</span></div>
-        <div><b id="sSize">0</b><span>용량 MB</span></div>
+      <div class="ba-hero"><img src="hero_ba.jpg" alt="옛날 사진 복원 전과 후"><span class="bl b1">복원 전</span><span class="bl b2">복원 후</span></div>
+      <div class="shoot">
+        <button class="vf" id="btnScanCam" aria-label="사진 찍기 화면 열기"><span class="c tl"></span><span class="c tr"></span><span class="c bl2"></span><span class="c br"></span><p>사진을 비추면<br>알아서 찍고 복원해요</p></button>
+        <button class="big-shutter" id="btnShutterHome" aria-label="사진 찍기"></button>
+        <div class="shoot-l">사진 찍기</div>
+        <div class="shoot-eng" id="engTxt"></div>
       </div>
-      <span id="hSub" class="hidden"></span><div id="hStack" class="hidden"></div><span id="sOldU" class="hidden"></span>
+      <div class="grid2">
+        <label class="btn sec nowrap"><i data-lucide="images"></i><span>앨범 불러오기</span><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
+        <button class="btn sec nowrap" id="btnTips"><i data-lucide="lightbulb"></i><span>잘 찍는 요령</span></button>
+      </div>
+      <input type="file" accept="image/*" capture="environment" class="hidden" data-load="single" id="inCamFallback">
+      <input type="file" accept="image/*" class="hidden" data-load="album" id="inAlbumFallback">
+      <button class="hidden" id="btnGlare"></button>
+      <div class="hidden"><b id="hCount"></b><b id="sOld"></b><b id="sMemo"></b><b id="sVid"></b><b id="sSize"></b><span id="hSub"></span><div id="hStack"></div><span id="sOldU"></span></div>
       <div class="card hidden" id="resumeCard">
         <div class="row" style="border:0;padding:0" id="resumeRow">
           <canvas id="resumeCv" width="100" height="100" style="width:50px;height:50px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg)"></canvas>
@@ -414,24 +434,10 @@ details.tips[open] .chev{transform:rotate(90deg)}
       <div class="card hidden" id="batchCard">
         <div class="row" style="border:0;padding:0" id="batchRow">
           <span class="ri"><i data-lucide="layout-grid"></i></span>
-          <div style="flex:1;min-width:0"><div class="rt">앨범에서 나눈 사진 <span id="batchN" style="color:var(--accent)"></span></div><div class="rd">하나씩 복원하거나 한 번에 보관해요</div></div>
+          <div style="flex:1;min-width:0"><div class="rt">찍어 둔 사진 <span id="batchN" style="color:var(--accent)"></span></div><div class="rd">하나씩 복원하거나 한 번에 보관해요</div></div>
           <i data-lucide="chevron-right" class="chev"></i>
         </div>
       </div>
-
-
-      </div>
-
-      <details class="card tips">
-        <summary><span style="display:flex;align-items:center;gap:8px"><i data-lucide="lightbulb" style="width:20px;height:20px;color:var(--accent)"></i>잘 찍는 요령</span><i data-lucide="chevron-right" class="chev"></i></summary>
-        <ul>
-          <li>사진보다 어두운 바닥에 올리면 모서리를 정확히 찾아요</li>
-          <li>형광등 바로 아래보다 창가의 밝은 그늘이 좋아요</li>
-          <li>광택 인화지는 '반사 없이 찍기'를 쓰세요</li>
-          <li>앨범 비닐·액자 유리는 빼고 찍으면 훨씬 깨끗해요</li>
-          <li>폰을 사진과 평행하게, 그림자가 지지 않게 들어 주세요</li>
-        </ul>
-      </details>
     </div>
 
     <!-- 편집기 -->
@@ -503,7 +509,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       </div>
       <div class="card p8">
         <div class="cmp demo-cmp" id="demoCmpSmall"></div>
-        <p class="demo-cap">예시 그림 · 가운데 손잡이를 밀어 복원 전과 후를 비교해 보세요</p>
+        <p class="demo-cap">예시 사진 · 가운데 손잡이를 밀어 복원 전과 후를 비교해 보세요</p>
         <button class="btn sec block" data-demo><i data-lucide="eye"></i><span>복원 전/후 예시 보기</span></button>
       </div>
     </div>
@@ -621,13 +627,13 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <div class="card hidden mt8" id="arcDemo">
       <div class="ct-row" style="margin-bottom:10px"><span class="ct">이렇게 보관돼요</span><span class="lbl">예시 · 눌러서 뒤집기</span></div>
       <div class="flip" id="demoFlip" style="max-width:300px"><div class="flip-in">
-        <div class="face front"><div class="ph"><img id="demoPolaImg" alt="예시 사진"></div><div class="cap">할머니 환갑잔치</div><div class="sub">1987년 · 제주 한림</div></div>
+        <div class="face front"><div class="ph"><img id="demoPolaImg" alt="예시 사진"></div><div class="cap">사진관에서 함께</div><div class="sub">연도 · 장소를 적어 두세요</div></div>
         <div class="face back paper">
           <div class="paper-h"><b>사진 뒷면</b><span class="stamp">기억사진관 인화</span></div>
-          <div class="fl">제목</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">할머니 환갑잔치</div>
-          <div class="fl">촬영 연도 · 장소</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">1987년 · 제주 한림</div>
-          <div class="fl">함께한 가족</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">엄마, 아빠, 누나들</div>
-          <div class="fl">사연</div><div style="font-family:var(--f-pen);font-size:23px;line-height:30px">온 가족이 마당에 모여 잔치하던 날. 이날 처음으로 사진관 아저씨가 집에 왔다.</div>
+          <div class="fl">제목</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">사진관에서 함께</div>
+          <div class="fl">촬영 연도 · 장소</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">○○년 · ○○ 사진관</div>
+          <div class="fl">함께한 사람</div><div style="font-family:var(--f-pen);font-size:25px;line-height:32px">사진 속 사람들 이름</div>
+          <div class="fl">사연</div><div style="font-family:var(--f-pen);font-size:23px;line-height:30px">이날 있었던 이야기를 적어 두면 사진 뒷면처럼 남아요.</div>
         </div>
       </div></div>
       <div class="grid2 mt8"><button class="btn sec" id="demoFlipBtn"><i data-lucide="repeat"></i><span>뒷면 보기</span></button><button class="btn sec" data-demo><i data-lucide="eye"></i><span>복원 예시</span></button></div>
@@ -688,13 +694,60 @@ details.tips[open] .chev{transform:rotate(90deg)}
   </div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="gWood" width="40" height="12" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#5a3b26"/><path d="M0 6 Q10 3 20 6 T40 6" stroke="#4a2f1d" stroke-width="1.5" fill="none"/></pattern>
+  <linearGradient id="gSep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c39a"/><stop offset="1" stop-color="#a88a5f"/></linearGradient>
+  <g id="gPhoto"><rect x="-30" y="-36" width="60" height="72" rx="2" fill="#f3ead8"/><rect x="-25" y="-31" width="50" height="54" fill="url(#gSep)"/><circle cx="-8" cy="-12" r="7" fill="#7b6447"/><rect x="-15" y="-5" width="14" height="26" rx="4" fill="#5d4a33"/><circle cx="9" cy="-10" r="6" fill="#7b6447"/><rect x="3" y="-4" width="12" height="25" rx="4" fill="#6a5539"/></g>
+  <g id="gPhone"><rect x="-22" y="-40" width="44" height="80" rx="8" fill="#1d2b2d" stroke="#cfd8d7" stroke-width="2.5"/><rect x="-17" y="-32" width="34" height="62" rx="3" fill="#2f4446"/></g>
+</defs></svg>
+<!-- 잘 찍는 요령 (그림) -->
+<div id="tipsSheet" class="hidden">
+  <div class="scrim" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><h2>잘 찍는 요령</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
+    <p class="rd" style="margin:-6px 4px 10px">왼쪽처럼 말고, 오른쪽처럼 찍어 주세요</p>
+    <div class="card" style="padding:12px"><div class="tt"><i>1</i>사진은 어두운 바닥 위에</div><div class="pair">
+      <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="#e9e6e0"/><g transform="translate(80 56) rotate(-6)"><use href="#gPhoto"/></g></svg><span class="mk x">X</span></div><div class="plab x">흰 책상은 테두리가 안 보여요</div></div>
+      <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="url(#gWood)"/><g transform="translate(80 56) rotate(-6)"><use href="#gPhoto"/><rect x="-33" y="-39" width="66" height="78" fill="none" stroke="#F2964F" stroke-width="3" stroke-dasharray="6 4"/></g></svg><span class="mk o">O</span></div><div class="plab o">나무 식탁·어두운 천</div></div>
+    </div></div>
+    <div class="card" style="padding:12px"><div class="tt"><i>2</i>형광등 바로 아래는 피하기</div><div class="pair">
+      <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="url(#gWood)"/><rect x="45" y="4" width="70" height="7" rx="3" fill="#fffbe6"/><g transform="translate(80 60)"><use href="#gPhoto"/><ellipse cx="6" cy="-8" rx="17" ry="9" fill="#fff" opacity=".92"/><ellipse cx="6" cy="-8" rx="26" ry="15" fill="#fff" opacity=".35"/></g></svg><span class="mk x">X</span></div><div class="plab x">하얗게 번쩍여요</div></div>
+      <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="url(#gWood)"/><rect x="124" y="6" width="30" height="34" rx="2" fill="#a9d4ea" stroke="#e8eef0" stroke-width="2"/><path d="M139 6 V40 M124 23 H154" stroke="#e8eef0" stroke-width="2"/><g transform="translate(72 60)"><use href="#gPhoto"/></g></svg><span class="mk o">O</span></div><div class="plab o">창가의 밝은 그늘</div></div>
+    </div><p class="rd" style="margin:8px 2px 0">광택 사진은 카메라 아래 <b>반사 없이</b>를 골라 주세요</p></div>
+    <div class="card" style="padding:12px"><div class="tt"><i>3</i>폰은 사진과 나란히 위에서</div><div class="pair">
+      <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="#203133"/><rect y="88" width="160" height="22" fill="url(#gWood)"/><rect x="45" y="84" width="70" height="4" fill="#f3ead8"/><g transform="translate(70 42) rotate(-35)"><rect x="-40" y="-4" width="80" height="8" rx="3" fill="#cfd8d7"/></g><path d="M70 50 L58 84 M70 50 L110 84" stroke="#F0735F" stroke-width="1.5" stroke-dasharray="3 3"/></svg><span class="mk x">X</span></div><div class="plab x">비스듬하면 찌그러져요</div></div>
+      <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="#203133"/><rect y="88" width="160" height="22" fill="url(#gWood)"/><rect x="45" y="84" width="70" height="4" fill="#f3ead8"/><rect x="40" y="34" width="80" height="8" rx="3" fill="#cfd8d7"/><path d="M80 42 V82" stroke="#6CC456" stroke-width="2" stroke-dasharray="4 3"/></svg><span class="mk o">O</span></div><div class="plab o">위에서 반듯하게</div></div>
+    </div></div>
+    <div class="card" style="padding:12px"><div class="tt"><i>4</i>앨범 비닐·액자 유리는 빼고</div><div class="pair">
+      <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="url(#gWood)"/><g transform="translate(80 56)"><use href="#gPhoto"/><rect x="-40" y="-46" width="80" height="92" rx="3" fill="#dfefff" opacity=".28" stroke="#fff" stroke-opacity=".6"/><path d="M-30 -40 L10 40" stroke="#fff" stroke-width="5" opacity=".45"/></g></svg><span class="mk x">X</span></div><div class="plab x">비닐에 빛이 번져요</div></div>
+      <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="url(#gWood)"/><g transform="translate(80 56)"><use href="#gPhoto"/></g></svg><span class="mk o">O</span></div><div class="plab o">사진만 꺼내서</div></div>
+    </div></div>
+    <button class="btn pri block mt8" id="tipsGo"><i data-lucide="camera"></i><span>사진 찍으러 가기</span></button>
+  </div>
+</div>
+
+<!-- 카메라 처음 안내 -->
+<div id="coachSheet" class="hidden">
+  <div class="scrim" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><h2>처음이세요? 이렇게 해요</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
+    <div class="card">
+      <div class="cstep"><svg viewBox="0 0 132 92"><rect width="132" height="92" rx="10" fill="url(#gWood)"/><g transform="translate(66 46) rotate(-8) scale(.9)"><use href="#gPhoto"/></g></svg><div><div class="n">1</div><b>어두운 바닥에 사진 놓기</b><span>나무 식탁이나 어두운 천 위가 좋아요</span></div></div>
+      <div class="cstep"><svg viewBox="0 0 132 92"><rect width="132" height="92" rx="10" fill="url(#gWood)"/><g transform="translate(66 50) rotate(-8) scale(.8)"><use href="#gPhoto"/><rect x="-34" y="-40" width="68" height="80" fill="rgba(242,150,79,.18)" stroke="#F2964F" stroke-width="3.5"/></g><g transform="translate(104 30) scale(.55)"><use href="#gPhone"/></g></svg><div><div class="n">2</div><b>폰을 위에서 비추기</b><span>주황 테두리가 사진에 딱 붙으면 준비 끝</span></div></div>
+      <div class="cstep"><svg viewBox="0 0 132 92"><rect width="132" height="92" rx="10" fill="#0b1314"/><circle cx="66" cy="44" r="28" fill="none" stroke="#3a4a4c" stroke-width="6"/><path d="M66 16 A28 28 0 1 1 39.4 52.6" fill="none" stroke="#F2964F" stroke-width="6" stroke-linecap="round"/><circle cx="66" cy="44" r="20" fill="#fff"/><text x="66" y="87" text-anchor="middle" font-size="10" fill="#A3B3B2">링이 차면 찰칵</text></svg><div><div class="n">3</div><b>가만히 1초면 자동 촬영</b><span>셔터를 안 눌러도 알아서 찍고 복원해요</span></div></div>
+    </div>
+    <button class="btn pri block mt8" id="coachGo"><i data-lucide="camera"></i><span>카메라 열기</span></button>
+  </div>
+</div>
 <!-- 예시 -->
 <div id="demoSheet" class="hidden">
   <div class="scrim" data-close></div>
   <div class="sheet">
     <div class="grab"></div>
     <div class="sheet-h"><h2>복원 전/후 예시</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
-    <div class="card p8"><div class="cmp demo-cmp" id="demoCmpBig"></div><p class="demo-cap">예시 그림 · 손잡이를 좌우로 밀어 보세요</p></div>
+    <div class="card p8"><div class="cmp demo-cmp" id="demoCmpBig"></div><p class="demo-cap">예시 사진 · 손잡이를 좌우로 밀어 보세요</p></div>
     <div class="steps3">
       <div><b>1</b>사진을 비추면<br>자동으로 찍기</div>
       <div><b>2</b>먼지·바램·색을<br>알아서 복원</div>
@@ -815,6 +868,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <button class="cbtn" id="camClose" style="min-width:48px;padding:0 12px" aria-label="닫기"><i data-lucide="x"></i></button>
   </div>
   <div class="copts"><button class="cchip on" id="camAuto"><i data-lucide="sparkles"></i>자동 찍기</button><button class="cchip" id="camCont"><i data-lucide="layers"></i>연속 찍기</button></div>
+  <div class="cmodes" id="camModes"><button class="cmode on" data-cm="single">한 장</button><button class="cmode" data-cm="glare">반사 없이</button><button class="cmode" data-cm="album">앨범 한 면</button></div>
   <div class="cbot">
     <div class="cthumbs" id="camThumbs"></div>
     <button class="shutter" id="camShot" aria-label="찍기"></button>
@@ -838,7 +892,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v5';
+const VERSION = 'v6';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -893,7 +947,7 @@ function loading(on, msg = '처리 중', sub = '', bar = false) {
   if (on) { $('#loadMsg').textContent = msg; $('#loadSub').textContent = sub; $('#loadBarW').classList.toggle('hidden', !bar); $('#loadBar').style.width = '0%'; }
 }
 const setBar = p => { $('#loadBar').style.width = clamp(p, 0, 100).toFixed(1) + '%'; };
-function lockScroll() { document.body.classList.toggle('lock', $$('#detail,#settings,#actSheet,#confirmSheet,#batchSheet,#glareSheet,#vidSheet,#demoSheet').some(e => !e.classList.contains('hidden'))); }
+function lockScroll() { document.body.classList.toggle('lock', $$('#detail,#settings,#actSheet,#confirmSheet,#batchSheet,#glareSheet,#vidSheet,#demoSheet,#tipsSheet,#coachSheet').some(e => !e.classList.contains('hidden'))); }
 function openSheet(id) { $(id).classList.remove('hidden'); lockScroll(); }
 function closeSheet(id) { $(id).classList.add('hidden'); lockScroll(); $$(id + ' video').forEach(v => v.pause()); }
 function askConfirm(msg, sub = '', ok = '확인', danger = false) {
@@ -918,8 +972,8 @@ function rangeFill(inp) {
 
 /* ================= 상태 ================= */
 const ADJ_DEFAULT = { sharp: 0, temp: 0, sat: 0, contrast: 0, bright: 0 };
-const P_DEFAULT = { dust: 0, yellow: 0, fade: 0, tone: 0, hd: 0, color: 0 };
-const ORDER = ['dust', 'yellow', 'fade', 'tone', 'hd', 'color'];
+const P_DEFAULT = { dust: 0, yellow: 0, fade: 0, mono: 0, tone: 0, hd: 0, color: 0 };
+const ORDER = ['dust', 'yellow', 'fade', 'mono', 'tone', 'hd', 'color'];
 const S = {
   src: null, quads: [], sel: 0, mode: 'single', warped: null, fine: 0, ratio: 'orig', glare: true, autoC: true,
   scanned: null, presetCv: null, final: null, cache: new Map(), aiUsed: false,
@@ -1066,15 +1120,42 @@ function fxTone(src, k, kind) {
   IP.levels(d, .002, false, 1.35);
   ctx2(c).putImageData(id, 0, 0); return c;
 }
+// 깨끗한 흑백: 바랜 갈색·누런 기를 걷어 내고, 흰 셔츠·얼굴 같은 밝은 곳이 날아가지 않게 지키며 또렷하게
+function fxMono(src, k) {
+  const c = copyCanvas(src), id = getData(c), d = id.data, w = c.width, h = c.height, n = d.length / 4;
+  const L = IP.lumArr(d), hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) hist[clamp(L[i] | 0, 0, 255)]++;
+  const pct = q => { let a = 0; for (let i = 0; i < 256; i++) { a += hist[i]; if (a >= n * q) return i; } return 255; };
+  const lo = pct(.002), hi = Math.max(lo + 30, pct(.998));
+  const g = new Uint8ClampedArray(d.length);
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    let x = clamp((L[i] - lo) / (hi - lo), 0, 1);
+    x = Math.pow(x, .72);
+    x = lerp(x, x * x * (3 - 2 * x), .06 + .02 * k);
+    g[p] = g[p + 1] = g[p + 2] = x * 255; g[p + 3] = 255;
+  }
+  const bl = IP.blur(g, w, h, Math.max(3, Math.round(Math.max(w, h) / 70))), cl = [0, .1, .14, .2][k];
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    const v = g[p], y = clamp(v + cl * (v - bl[p]) * (1 - Math.abs(v - 128) / 160), 0, 255);
+    const o = 34 + y * (210 / 255);
+    d[p] = o + 3; d[p + 1] = o + 1; d[p + 2] = o - 4;
+  }
+  ctx2(c).putImageData(id, 0, 0); return c;
+}
 function autoRecipe(d) {
   const p = { ...P_DEFAULT };
   for (const k of d.rec) {
-    p[k] = k === 'dust' ? (d.dust > 250 ? 2 : 1) : k === 'yellow' ? (d.yellow > 55 ? 3 : 2) : k === 'fade' ? (d.fade > 40 ? 3 : 2) : k === 'hd' ? (d.sharp < 30 ? 3 : 2) : 2;
+    p[k] = k === 'dust' ? (d.dust > 150 ? 2 : 1) : k === 'yellow' ? (d.yellow > 55 ? 3 : 2) : k === 'fade' ? (d.fade > 40 ? 3 : 2) : k === 'hd' ? (d.sharp < 30 ? 3 : 2) : 2;
   }
   p.tone = 2;
-  return { p, tone: d.kind === '세피아' ? 'warm' : 'natural' };
+  if (d.kind !== '컬러') {
+    // 흑백·세피아: 가짜 갈색 칠 대신 깨끗한 흑백으로. 진짜 컬러는 AI가 있을 때만
+    p.mono = 2; p.tone = 0; p.yellow = 0; p.fade = 0; if (p.hd) p.hd = 1;
+    p.color = (typeof AI !== 'undefined' && AI.active()) ? 2 : 0;
+  }
+  return { p, tone: 'natural' };
 }
-const LOCAL_FX = { dust: fxDust, yellow: fxYellow, fade: fxFade, tone: (x, l, d) => fxTone(x, l, d && d.kind), hd: fxHD, color: (x, l, d, tone) => fxColor(x, l, tone) };
+const LOCAL_FX = { dust: fxDust, yellow: fxYellow, fade: fxFade, mono: fxMono, tone: (x, l, d) => fxTone(x, l, d && d.kind), hd: fxHD, color: (x, l, d, tone) => fxColor(x, l, tone) };
 function localRestore(c) {
   const d = diagnose(c), r = autoRecipe(d); let x = c;
   for (const k of ORDER) if (r.p[k]) x = LOCAL_FX[k](x, r.p[k], d, r.tone);
@@ -1092,7 +1173,7 @@ function fxHD(src, k) {
   for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) d[i + j] += usm * (d[i + j] - b2[i + j]);
   const b3 = IP.blur(d, w, h, Math.round(Math.max(w, h) / 55));
   for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) d[i + j] += cl * (d[i + j] - b3[i + j]);
-  IP.levels(d, .006, false, 1.8);
+  if (k > 1) IP.levels(d, .006, false, 1.8);
   ctx2(c).putImageData(id, 0, 0); return c;
 }
 const TONE_STOPS = {
@@ -1564,8 +1645,8 @@ function applyPvTransform() {
   let cw = w, ch = h; if (w / h > t) cw = h * t; else ch = w / t;
   cr.classList.remove('hidden'); Object.assign(cr.style, { left: (w - cw) / 2 + 'px', top: (h - ch) / 2 + 'px', width: cw + 'px', height: ch + 'px' });
 }
-function autoFinishFrom(warped) {
-  const c = fitCanvas(warped, 1600); fxGlare(c); fxAutoContrast(c);
+function autoFinishFrom(warped, glare = true) {
+  const c = fitCanvas(warped, 1600); if (glare) { fxGlare(c); fxAutoContrast(c); }
   S.lastSrc = S.src; S.lastQuad = S.quads && S.quads[0] ? S.quads[0].map(p => ({ ...p })) : null;
   $('#editor').classList.add('hidden'); $('#scanHome').classList.remove('hidden'); S.src = null; S.warped = null;
   loadIntoStudio(c); go('restore');
@@ -1610,7 +1691,7 @@ async function loadGallery(files) {
   if (!files.length) return;
   if (files.length === 1) {
     loading(true, '사진을 불러오는 중'); await nextPaint();
-    try { const g = galleryPrep(await blobToCanvas(files[0])); S.src = g.src; S.mode = 'single'; S.quads = [g.q]; S.sel = 0; S.fine = 0; S.ratio = 'orig'; autoFinishFrom(g.warped); }
+    try { const g = galleryPrep(await blobToCanvas(files[0])); S.src = g.src; S.mode = 'single'; S.quads = [g.q]; S.sel = 0; S.fine = 0; S.ratio = 'orig'; autoFinishFrom(g.warped, false); }
     catch (e) { console.error(e); toast('사진을 열 수 없어요. 다른 사진으로 해 주세요'); }
     finally { loading(false); }
     return;
@@ -1618,7 +1699,7 @@ async function loadGallery(files) {
   loading(true, `사진 ${files.length}장을 불러오는 중`, '한 장씩 반듯하게 정리해요', true);
   let ok = 0;
   for (let i = 0; i < files.length; i++) {
-    try { await nextPaint(); const g = galleryPrep(await blobToCanvas(files[i])); const c = fitCanvas(g.warped, 1600); fxAutoContrast(c); S.batch.push({ c, done: false }); ok++; } catch (e) { console.warn(e); }
+    try { await nextPaint(); const g = galleryPrep(await blobToCanvas(files[i])); const c = fitCanvas(g.warped, 1600); S.batch.push({ c, done: false }); ok++; } catch (e) { console.warn(e); }
     setBar((i + 1) / files.length * 100);
   }
   loading(false); renderHome();
@@ -1658,18 +1739,29 @@ async function startStream() {
   try { await v.play(); } catch (e) {}
 }
 function resetCamState() { CAM.shots = []; CAM.count = 0; CAM.sq = null; CAM.stableMs = 0; CAM.lostMs = 0; CAM.lastT = 0; CAM.needChange = false; CAM.lastCapQ = null; CAM.busy = false; $('#camSvg').innerHTML = ''; }
-async function openScanner() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#inCamFallback').click(); return; }
-  CAM.mode = 'single'; resetCamState(); $('#cam').classList.remove('glare');
+function startScan() {
+  if (!store('ms_coach_done')) { openSheet('#coachSheet'); return; }
+  openScanner();
+}
+function setCamMode(m) {
+  CAM.mode = m; resetCamState(); $('#camShot').style.setProperty('--p', 0);
+  $('#cam').classList.toggle('glare', m === 'glare'); $('#cam').classList.toggle('album', m === 'album');
+  $$('#camModes .cmode').forEach(b => b.classList.toggle('on', b.dataset.cm === m));
+  if (m === 'album') { $('#camArrow').classList.add('hidden'); $('#camDone').classList.add('hidden'); $('#camThumbs').innerHTML = ''; $('#camShot').disabled = false; $('#camShot').style.setProperty('--p', 0); setCamText('앨범 한 면 통째로', '사진들이 점선 안에 다 들어오게 맞추고 셔터를 눌러 주세요'); }
+  else updateCam();
+}
+async function openScanner(mode = 'single') {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $(mode === 'album' ? '#inAlbumFallback' : '#inCamFallback').click(); return; }
+  CAM.mode = mode; resetCamState(); $('#cam').classList.remove('glare');
   try { await startStream(); }
   catch (e) { actionSheet('카메라 화면을 열 수 없어요', [{ label: '기본 카메라로 찍기', desc: '찍고 나면 테두리를 자동으로 찾아 펴 드려요', icon: 'camera', fn: () => $('#inCamFallback').click() }]); return; }
-  updateCam(); camLoop();
+  setCamMode(mode); camLoop();
 }
 async function openGlare() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return openGlareFallback();
-  CAM.mode = 'glare'; resetCamState(); $('#cam').classList.add('glare');
+  resetCamState();
   try { await startStream(); } catch (e) { toast('카메라를 열 수 없어 사진 찍기 방식으로 할게요'); return openGlareFallback(); }
-  updateCam(); camLoop();
+  setCamMode('glare'); camLoop();
 }
 function updateCam() {
   if (CAM.mode === 'single') {
@@ -1718,7 +1810,7 @@ function camLoop() {
         if (CAM.needChange && CAM.lastCapQ && Math.max(...CAM.sq.map((p, i) => dist(p, CAM.lastCapQ[i]))) / diag > .1) CAM.needChange = false;
         CAM.stableMs = delta < .03 ? CAM.stableMs + dt : 0;
       } else { CAM.lostMs += dt; CAM.stableMs = 0; if (CAM.lostMs > 400) { CAM.sq = null; CAM.needChange = false; } }
-      drawCamOverlay(r.ok);
+      if (CAM.mode === 'album') $('#camSvg').innerHTML = ''; else drawCamOverlay(r.ok);
       if (CAM.mode === 'single') {
         const canAuto = CAM.auto && CAM.sq && r.ok && !CAM.needChange && !CAM.busy;
         $('#camShot').style.setProperty('--p', canAuto ? Math.min(100, CAM.stableMs / STABLE_MS * 100) : 0);
@@ -1741,6 +1833,14 @@ function camFlash() {
 }
 async function camShot() {
   const v = $('#camVideo'); if (!v.videoWidth || CAM.busy) return;
+  if (CAM.mode === 'album') {
+    const c = mkCanvas(v.videoWidth, v.videoHeight); c.getContext('2d').drawImage(v, 0, 0); camFlash(); stopCam();
+    loading(true, '사진을 하나씩 찾는 중'); await nextPaint();
+    try { S.src = fitCanvas(c, 2400); S.mode = 'album'; S.sel = 0; S.quads = detectMulti(S.src); openEditor(); toast(S.quads.length > 1 ? `사진 ${S.quads.length}장을 찾았어요` : '1장만 찾았어요. 사진 추가로 늘릴 수 있어요'); }
+    catch (e) { console.error(e); toast('사진을 찾지 못했어요. 다시 찍어 주세요'); }
+    finally { loading(false); }
+    return;
+  }
   if (CAM.mode === 'glare') {
     if (CAM.shots.length >= 4) return;
     const c = mkCanvas(v.videoWidth, v.videoHeight); c.getContext('2d').drawImage(v, 0, 0); CAM.shots.push(c); camFlash(); updateCam();
@@ -1791,6 +1891,7 @@ function updateGlareSheet() {
 
 /* ================= 탭2: 복원 스튜디오 ================= */
 const PRESETS = [
+  { k: 'mono', name: '깨끗한 흑백으로', desc: '누렇게 바랜 색을 걷어 내고 또렷한 흑백으로', icon: 'contrast' },
   { k: 'tone', name: '자동 밝기 · 색 맞춤', desc: '어둡거나 칙칙한 사진을 알맞은 밝기와 색으로', icon: 'sun' },
   { k: 'hd', name: '고화질 디지털 복원', desc: '노이즈를 정리하고 윤곽을 또렷하게, 바랜 대비 복구', icon: 'sparkles', ai: true },
   { k: 'color', name: '흑백 → 컬러 복원', desc: '따뜻한 피부톤과 자연스러운 색을 입혀요', icon: 'palette', ai: true },
@@ -2531,7 +2632,7 @@ async function renderArchive() {
   const empty = !f.length;
   $('#arcEmpty').classList.toggle('hidden', !empty);
   $('#arcDemo').classList.toggle('hidden', !!list.length);
-  if (!list.length && !$('#demoPolaImg').src) $('#demoPolaImg').src = makeDemo().after.toDataURL('image/jpeg', .85);
+  if (!list.length && !$('#demoPolaImg').getAttribute('src')) $('#demoPolaImg').src = 'demo_after.jpg';
   if (empty) {
     const none = !list.length;
     $('#arcEmptyT').textContent = none ? '아직 보관한 사진이 없어요' : '찾는 사진이 없어요';
@@ -2735,40 +2836,16 @@ async function doRestore(file) {
 
 /* ================= 예시 그림 (빈 화면 안내용) ================= */
 let DEMO = null;
-function makeDemo() {
+const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+async function makeDemo() {
   if (DEMO) return DEMO;
-  const W = 640, H = 480, a = mkCanvas(W, H), x = a.getContext('2d');
-  const sky = x.createLinearGradient(0, 0, 0, H * .55); sky.addColorStop(0, '#8fc1e6'); sky.addColorStop(1, '#f3dcc0'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
-  x.fillStyle = 'rgba(255,255,255,.75)'; [[120, 70, 46], [170, 62, 34], [470, 90, 40], [510, 84, 28]].forEach(([cx, cy, r]) => { x.beginPath(); x.ellipse(cx, cy, r * 1.6, r * .7, 0, 0, Math.PI * 2); x.fill(); });
-  x.fillStyle = '#6f8a8c'; x.beginPath(); x.moveTo(0, 250); x.bezierCurveTo(150, 205, 250, 140, 330, 138); x.bezierCurveTo(410, 140, 520, 205, W, 240); x.lineTo(W, 300); x.lineTo(0, 300); x.fill();
-  x.fillStyle = '#3f7fa6'; x.fillRect(0, 270, W, 40);
-  const gr = x.createLinearGradient(0, 300, 0, H); gr.addColorStop(0, '#9bb86a'); gr.addColorStop(1, '#6d8d44'); x.fillStyle = gr; x.fillRect(0, 300, W, H - 300);
-  x.fillStyle = '#8a6a48'; x.fillRect(40, 220, 10, 120); x.fillStyle = '#4f7a3a'; x.beginPath(); x.arc(45, 210, 42, 0, Math.PI * 2); x.fill();
-  const person = (cx, base, h, shirt, hair) => {
-    const hr = h * .11; x.fillStyle = shirt; x.beginPath(); x.roundRect ? x.roundRect(cx - h * .17, base - h * .72, h * .34, h * .5, h * .08) : x.rect(cx - h * .17, base - h * .72, h * .34, h * .5); x.fill();
-    x.fillStyle = '#3b3f52'; x.fillRect(cx - h * .13, base - h * .26, h * .1, h * .26); x.fillRect(cx + h * .03, base - h * .26, h * .1, h * .26);
-    x.fillStyle = '#e8bb98'; x.beginPath(); x.arc(cx, base - h * .82, hr, 0, Math.PI * 2); x.fill();
-    x.fillStyle = hair; x.beginPath(); x.arc(cx, base - h * .85, hr * 1.02, Math.PI, 0); x.fill();
-  };
-  person(250, 440, 230, '#c8553d', '#2b2320'); person(345, 440, 250, '#2f5f8f', '#1f1b18'); person(430, 440, 170, '#e0b13b', '#2b2320');
-  const before = copyCanvas(a), id = getData(before), d = id.data;
-  for (let p = 0; p < d.length; p += 4) {
-    let L = IP.lum(d[p], d[p + 1], d[p + 2]); L = 70 + L * .62;
-    d[p] = L * 1.08 + 18; d[p + 1] = L * .97 + 8; d[p + 2] = L * .74;
-  }
-  ctx2(before).putImageData(id, 0, 0);
-  const bx = before.getContext('2d');
-  const vg = bx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .65); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(70,45,20,.45)'); bx.fillStyle = vg; bx.fillRect(0, 0, W, H);
-  let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  bx.fillStyle = 'rgba(255,250,235,.85)'; for (let i = 0; i < 90; i++) { bx.beginPath(); bx.arc(rnd() * W, rnd() * H, .8 + rnd() * 2.2, 0, Math.PI * 2); bx.fill(); }
-  bx.strokeStyle = 'rgba(255,248,230,.7)'; bx.lineWidth = 1.4; bx.beginPath(); bx.moveTo(W * .62, 0); bx.lineTo(W * .55, H); bx.moveTo(W * .1, H * .3); bx.lineTo(W * .32, H * .95); bx.stroke();
-  bx.strokeStyle = 'rgba(120,90,60,.35)'; bx.lineWidth = 3; bx.beginPath(); bx.moveTo(0, H * .62); bx.bezierCurveTo(W * .3, H * .6, W * .6, H * .66, W, H * .63); bx.stroke();
-  DEMO = { before, after: a };
-  return DEMO;
+  const [b, a] = await Promise.all([loadImg('demo_before.jpg'), loadImg('demo_after.jpg')]);
+  const cv = im => { const c = mkCanvas(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0); return c; };
+  DEMO = { before: cv(b), after: cv(a) }; return DEMO;
 }
-function mountDemoCompare(el) {
+async function mountDemoCompare(el) {
   if (!el || el._mounted) return; el._mounted = true;
-  const { before, after } = makeDemo();
+  let before, after; try { ({ before, after } = await makeDemo()); } catch (e) { el._mounted = false; return; }
   el.innerHTML = '<canvas></canvas><div class="before"><canvas></canvas></div><div class="divider"><div class="knob"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg></div></div><span class="tag" style="left:10px">복원 전</span><span class="tag" style="right:10px">복원 후</span><span class="demo-tag">예시</span>';
   const [ca, cb] = el.querySelectorAll('canvas'); ca.width = cb.width = after.width; ca.height = cb.height = after.height;
   ca.getContext('2d').drawImage(after, 0, 0); cb.getContext('2d').drawImage(before, 0, 0);
@@ -2830,7 +2907,11 @@ function bind() {
   initEditor(); initCompare(); initFocusTap(); initDetail();
   $('#btnGlare').onclick = openGlare;
   $('#inGalleryMulti').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
-  $('#btnScanCam').onclick = openScanner;
+  $('#btnScanCam').onclick = startScan; $('#btnShutterHome').onclick = startScan;
+  $('#coachGo').onclick = () => { store('ms_coach_done', true); closeSheet('#coachSheet'); openScanner(); };
+  $('#btnTips').onclick = () => openSheet('#tipsSheet');
+  $('#tipsGo').onclick = () => { closeSheet('#tipsSheet'); startScan(); };
+  $$('#camModes .cmode').forEach(b => b.onclick = () => { if (b.dataset.cm !== CAM.mode) setCamMode(b.dataset.cm); });
   $$('[data-demo]').forEach(b => b.addEventListener('click', openDemo));
   $('#demoGo').onclick = () => { closeSheet('#demoSheet'); go('scan'); };
   const dflip = () => { const on = $('#demoFlip').classList.toggle('on'); $('#demoFlipBtn span').textContent = on ? '앞면 보기' : '뒷면 보기'; };
@@ -2898,7 +2979,7 @@ function bind() {
 
   $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   $$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab));
-  $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet,#demoSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet,#demoSheet,#tipsSheet,#coachSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
 
   $('#btnSettings').onclick = () => {
     const c = AI.cfg(); $('#keyGemini').value = c.gemini || ''; $('#keyReplicate').value = c.replicate || ''; $('#gemModel').value = c.gemModel || ''; $('#repProxy').value = c.proxy || '';
