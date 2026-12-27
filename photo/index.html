@@ -106,7 +106,15 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .cmodes{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 128px);display:flex;justify-content:center;gap:6px}
 .cmode{min-height:40px;padding:0 14px;border-radius:999px;color:#d0d8d7;font-weight:700;font-size:15px;background:rgba(0,0,0,.35)}
 .cmode.on{color:#14262A;background:#F2964F}
-.cam .copts{top:calc(env(safe-area-inset-top) + 92px);bottom:auto}
+.cam .copts{display:none!important}
+.camhelp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 132px);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
+.camhelp svg{width:18px;height:18px;color:#F2964F}
+#tipsSheet .scrim{z-index:84}#tipsSheet .sheet{z-index:85}
+.cmp.revealing .divider{width:4px;margin-left:-2px;background:#F2964F;box-shadow:0 0 18px 6px rgba(242,150,79,.75)}
+.cmp.revealing .divider .knob{opacity:0}
+.cmp .rv-msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:15px;padding:8px 16px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:4}
+.cmp .rv-msg::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#F2964F;margin-right:8px;vertical-align:1px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
 .cam.glare .copts,.cam.album .copts{display:none}
 .cam.album .frame{display:block!important;left:5%;right:5%;top:15%;bottom:28%}
 /* 그림 안내 */
@@ -411,15 +419,13 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <div id="scanHome" class="stack">
       <div class="ba-hero"><img src="hero_ba.jpg" alt="옛날 사진 복원 전과 후"><span class="bl b1">복원 전</span><span class="bl b2">복원 후</span></div>
       <div class="shoot">
-        <button class="vf" id="btnScanCam" aria-label="사진 찍기 화면 열기"><span class="c tl"></span><span class="c tr"></span><span class="c bl2"></span><span class="c br"></span><p>사진을 비추면<br>알아서 찍고 복원해요</p></button>
+        <button class="vf" id="btnScanCam" aria-label="사진 찍기 화면 열기"><span class="c tl"></span><span class="c tr"></span><span class="c bl2"></span><span class="c br"></span><p>옛날 사진을 비추기만 하세요</p></button>
         <button class="big-shutter" id="btnShutterHome" aria-label="사진 찍기"></button>
         <div class="shoot-l">사진 찍기</div>
         <div class="shoot-eng" id="engTxt"></div>
       </div>
-      <div class="grid2">
-        <label class="btn sec nowrap"><i data-lucide="images"></i><span>앨범 불러오기</span><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
-        <button class="btn sec nowrap" id="btnTips"><i data-lucide="lightbulb"></i><span>잘 찍는 요령</span></button>
-      </div>
+      <label class="btn sec block nowrap"><i data-lucide="images"></i><span>앨범·카톡 사진 불러오기</span><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
+      <button class="hidden" id="btnTips"></button>
       <input type="file" accept="image/*" capture="environment" class="hidden" data-load="single" id="inCamFallback">
       <input type="file" accept="image/*" class="hidden" data-load="album" id="inAlbumFallback">
       <button class="hidden" id="btnGlare"></button>
@@ -518,6 +524,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <div class="cmp" id="cmp">
           <canvas id="afterCv"></canvas>
           <div class="before" id="beforeWrap"><canvas id="beforeCv"></canvas></div>
+          <div class="rv-msg hidden" id="rvMsg">복원하는 중</div>
           <div class="divider" id="divider"><div class="knob"><i data-lucide="chevrons-left-right"></i></div></div>
           <span class="tag" style="left:10px" id="tagL">복원 전</span>
           <span class="tag" style="right:10px" id="tagR">복원 후</span>
@@ -723,7 +730,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="url(#gWood)"/><g transform="translate(80 56)"><use href="#gPhoto"/><rect x="-40" y="-46" width="80" height="92" rx="3" fill="#dfefff" opacity=".28" stroke="#fff" stroke-opacity=".6"/><path d="M-30 -40 L10 40" stroke="#fff" stroke-width="5" opacity=".45"/></g></svg><span class="mk x">X</span></div><div class="plab x">비닐에 빛이 번져요</div></div>
       <div><div class="pic"><svg viewBox="0 0 160 110"><rect width="160" height="110" fill="url(#gWood)"/><g transform="translate(80 56)"><use href="#gPhoto"/></g></svg><span class="mk o">O</span></div><div class="plab o">사진만 꺼내서</div></div>
     </div></div>
-    <button class="btn pri block mt8" id="tipsGo"><i data-lucide="camera"></i><span>사진 찍으러 가기</span></button>
+    <button class="btn pri block mt8" id="tipsGo"><i data-lucide="camera"></i><span>다시 찍어 볼게요</span></button>
   </div>
 </div>
 
@@ -868,7 +875,8 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <button class="cbtn" id="camClose" style="min-width:48px;padding:0 12px" aria-label="닫기"><i data-lucide="x"></i></button>
   </div>
   <div class="copts"><button class="cchip on" id="camAuto"><i data-lucide="sparkles"></i>자동 찍기</button><button class="cchip" id="camCont"><i data-lucide="layers"></i>연속 찍기</button></div>
-  <div class="cmodes" id="camModes"><button class="cmode on" data-cm="single">한 장</button><button class="cmode" data-cm="glare">반사 없이</button><button class="cmode" data-cm="album">앨범 한 면</button></div>
+  <button class="camhelp hidden" id="camHelp"><i data-lucide="lightbulb"></i><span>잘 안 잡혀요? 그림으로 보기</span></button>
+  <div class="cmodes hidden" id="camModes"><button class="cmode on" data-cm="single">한 장</button><button class="cmode" data-cm="glare">반사 없이</button><button class="cmode" data-cm="album">앨범 한 면</button></div>
   <div class="cbot">
     <div class="cthumbs" id="camThumbs"></div>
     <button class="shutter" id="camShot" aria-label="찍기"></button>
@@ -892,7 +900,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v6';
+const VERSION = 'v7';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1150,7 +1158,7 @@ function autoRecipe(d) {
   p.tone = 2;
   if (d.kind !== '컬러') {
     // 흑백·세피아: 가짜 갈색 칠 대신 깨끗한 흑백으로. 진짜 컬러는 AI가 있을 때만
-    p.mono = 2; p.tone = 0; p.yellow = 0; p.fade = 0; if (p.hd) p.hd = 1;
+    p.mono = 2; p.tone = 0; p.yellow = 0; p.fade = 0; if (p.hd) p.hd = d.sharp < 35 ? 2 : 1;
     p.color = (typeof AI !== 'undefined' && AI.active()) ? 2 : 0;
   }
   return { p, tone: 'natural' };
@@ -1647,6 +1655,7 @@ function applyPvTransform() {
 }
 function autoFinishFrom(warped, glare = true) {
   const c = fitCanvas(warped, 1600); if (glare) { fxGlare(c); fxAutoContrast(c); }
+  S.reveal = true;
   S.lastSrc = S.src; S.lastQuad = S.quads && S.quads[0] ? S.quads[0].map(p => ({ ...p })) : null;
   $('#editor').classList.add('hidden'); $('#scanHome').classList.remove('hidden'); S.src = null; S.warped = null;
   loadIntoStudio(c); go('restore');
@@ -1726,7 +1735,7 @@ async function loadFile(file, mode) {
 }
 
 /* ================= 카메라: 실시간 사진 인식 + 반사 없이 찍기 ================= */
-const CAM = { stream: null, shots: [], mode: 'single', auto: store('ms_cam_auto') !== false, cont: !!store('ms_cam_cont'), loopT: 0, sq: null, k: 1, stableMs: 0, lastT: 0, lostMs: 0, needChange: false, lastCapQ: null, busy: false, small: null, count: 0, full: false };
+const CAM = { stream: null, shots: [], mode: 'single', auto: true, cont: false, autoGlare: false, firstWarp: null, loopT: 0, sq: null, k: 1, stableMs: 0, lastT: 0, lostMs: 0, needChange: false, lastCapQ: null, busy: false, small: null, count: 0, full: false };
 const GUIDE = [
   { t: '정면에서 한 장', d: '사진이 점선 안에 꽉 차게 맞춰 주세요', a: null },
   { t: '왼쪽으로 살짝', d: '폰을 한 뼘 왼쪽으로 옮겨 사진이 점선 안에 오게', a: ['arrow-left', '-14px', '0px'] },
@@ -1738,15 +1747,31 @@ async function startStream() {
   const v = $('#camVideo'); v.srcObject = CAM.stream; $('#cam').classList.remove('hidden'); document.body.classList.add('lock');
   try { await v.play(); } catch (e) {}
 }
-function resetCamState() { CAM.shots = []; CAM.count = 0; CAM.sq = null; CAM.stableMs = 0; CAM.lostMs = 0; CAM.lastT = 0; CAM.needChange = false; CAM.lastCapQ = null; CAM.busy = false; $('#camSvg').innerHTML = ''; }
-function startScan() {
-  if (!store('ms_coach_done')) { openSheet('#coachSheet'); return; }
-  openScanner();
+function resetCamState() { CAM.multi = null; CAM.autoGlare = false; CAM.firstWarp = null; CAM.shots = []; CAM.count = 0; CAM.sq = null; CAM.stableMs = 0; CAM.lostMs = 0; CAM.lastT = 0; CAM.needChange = false; CAM.lastCapQ = null; CAM.busy = false; $('#camSvg').innerHTML = ''; }
+function startScan() { if (!CAM.stream) openScanner(); }
+// 찍은 사진에 빛 반사(하얗게 날아간 덩어리)가 있는지
+function hasGlare(c) {
+  const s = fitCanvas(c, 300), d = getData(s).data, w = s.width, h = s.height, M = new Uint8Array(w * h); let n = 0;
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) if (Math.min(d[i], d[i + 1], d[i + 2]) >= 250) { M[j] = 1; n++; }
+  if (n < w * h * .006) return false;
+  let blob = 0; for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const j = y * w + x; if (M[j] && M[j - 2] && M[j + 2] && M[j - 2 * w] && M[j + 2 * w]) blob++; }
+  return blob > w * h * .004;
+}
+// 한 화면에 사진이 여러 장 있는지 (앨범 한 면)
+function pickMulti(src, q) {
+  const qs = detectMulti(src); if (qs.length < 2) return null;
+  const A = src.width * src.height, big = qs.filter(x => quadArea(x) > A * .04); if (big.length < 2) return null;
+  const maxA = Math.max(...big.map(quadArea)), qa = quadArea(q);
+  const cen = x => ({ x: x.reduce((a, p) => a + p.x, 0) / 4, y: x.reduce((a, p) => a + p.y, 0) / 4 });
+  const inside = (pt, poly) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > pt.y) !== (b.y > pt.y) && pt.x < (b.x - a.x) * (pt.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+  const outside = big.some(x => !inside(cen(x), q));
+  return (outside || qa > maxA * 1.6) && big.every(x => quadArea(x) > maxA * .2) ? big : null;
 }
 function setCamMode(m) {
   CAM.mode = m; resetCamState(); $('#camShot').style.setProperty('--p', 0);
   $('#cam').classList.toggle('glare', m === 'glare'); $('#cam').classList.toggle('album', m === 'album');
   $$('#camModes .cmode').forEach(b => b.classList.toggle('on', b.dataset.cm === m));
+  CAM.autoGlare = m === 'glare' && CAM.autoGlare;
   if (m === 'album') { $('#camArrow').classList.add('hidden'); $('#camDone').classList.add('hidden'); $('#camThumbs').innerHTML = ''; $('#camShot').disabled = false; $('#camShot').style.setProperty('--p', 0); setCamText('앨범 한 면 통째로', '사진들이 점선 안에 다 들어오게 맞추고 셔터를 눌러 주세요'); }
   else updateCam();
 }
@@ -1774,13 +1799,13 @@ function updateCam() {
   }
   const n = CAM.shots.length, g = GUIDE[Math.min(n, 3)];
   $('#camDone').classList.remove('hidden');
-  $('#camT').textContent = n >= 4 ? '다 찍었어요' : `${n + 1}번째 · ${g.t}`;
-  $('#camD').textContent = n >= 4 ? '합치기를 누르면 반사를 지워요' : g.d;
+  $('#camT').textContent = n >= 4 ? '다 찍었어요' : CAM.autoGlare ? (n === 1 ? '빛 반사가 보여요' : '한 장만 더') : `${n + 1}번째 · ${g.t}`;
+  $('#camD').textContent = n >= 4 ? '합치기를 누르면 반사를 지워요' : CAM.autoGlare ? '폰을 한 뼘 옆으로 옮겨 주세요. 알아서 한 장 더 찍고 반사를 지워요' : g.d;
   $$('#camDots i').forEach((d, i) => d.classList.toggle('on', i < n));
   const ar = $('#camArrow');
   if (g.a && n < 4) { ar.classList.remove('hidden'); ar.style.setProperty('--nx', g.a[1]); ar.style.setProperty('--ny', g.a[2]); ar.innerHTML = `<i data-lucide="${g.a[0]}"></i>`; icons(); }
   else ar.classList.add('hidden');
-  $('#camDone').disabled = n < 2; $('#camDone').textContent = n < 2 ? '2장부터' : '합치기';
+  $('#camDone').disabled = n < (CAM.autoGlare ? 1 : 2); $('#camDone').textContent = n < 2 ? (CAM.autoGlare ? '이대로 쓰기' : '2장부터') : '합치기';
   $('#camShot').disabled = n >= 4;
   $('#camThumbs').innerHTML = CAM.shots.slice(-3).map(c => `<img src="${fitCanvas(c, 90).toDataURL('image/jpeg', .7)}" alt="">`).join('');
 }
@@ -1792,6 +1817,12 @@ function drawCamOverlay(ok) {
   const pts = CAM.sq.map(p => [(p.x / CAM.k) * s + ox, (p.y / CAM.k) * s + oy]), col = CAM.needChange ? '#ffffff' : '#D9691F';
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="rgba(217,105,31,${ok ? .2 : .06})" stroke="${col}" stroke-width="4" stroke-linejoin="round"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#fff" stroke="${col}" stroke-width="3"/>`).join('');
+}
+function drawMultiOverlay() {
+  const svg = $('#camSvg'), v = $('#camVideo'), W = window.innerWidth, H = window.innerHeight;
+  const vw = v.videoWidth, vh = v.videoHeight, s = Math.max(W / vw, H / vh), ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = CAM.multi.map(q => `<polygon points="${q.map(p => [(p.x / CAM.k) * s + ox, (p.y / CAM.k) * s + oy].join(',')).join(' ')}" fill="rgba(217,105,31,.18)" stroke="#D9691F" stroke-width="4" stroke-linejoin="round"/>`).join('');
 }
 const STABLE_MS = 900;
 function camLoop() {
@@ -1809,16 +1840,34 @@ function camLoop() {
         if (CAM.sq) { delta = Math.max(...r.q.map((p, i) => dist(p, CAM.sq[i]))) / diag; CAM.sq = CAM.sq.map((p, i) => ({ x: lerp(p.x, r.q[i].x, .5), y: lerp(p.y, r.q[i].y, .5) })); } else CAM.sq = r.q;
         if (CAM.needChange && CAM.lastCapQ && Math.max(...CAM.sq.map((p, i) => dist(p, CAM.lastCapQ[i]))) / diag > .1) CAM.needChange = false;
         CAM.stableMs = delta < .03 ? CAM.stableMs + dt : 0;
-      } else { CAM.lostMs += dt; CAM.stableMs = 0; if (CAM.lostMs > 400) { CAM.sq = null; CAM.needChange = false; } }
-      if (CAM.mode === 'album') $('#camSvg').innerHTML = ''; else drawCamOverlay(r.ok);
+        CAM.multi = null;
+      } else {
+        // 사진 여러 장(앨범 한 면)이 한 화면에 있는지
+        let mq = null;
+        if (CAM.mode === 'single') { const qs = detectMulti(sm).filter(x => quadArea(x) > sm.width * sm.height * .04); if (qs.length >= 2) mq = qs; }
+        if (mq) {
+          const box = qs => { const xs = qs.flat().map(p => p.x), ys = qs.flat().map(p => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+          const b1 = box(mq), b0 = CAM.multi && CAM.multi.length === mq.length ? box(CAM.multi) : null;
+          const delta = b0 ? Math.max(...b1.map((v, i) => Math.abs(v - b0[i]))) / diag : 1;
+          CAM.stableMs = delta < .03 ? CAM.stableMs + dt : 0; CAM.multi = mq; CAM.lostMs = 0; CAM.sq = null;
+        } else { CAM.multi = null; CAM.lostMs += dt; CAM.stableMs = 0; if (CAM.lostMs > 400) { CAM.sq = null; CAM.needChange = false; } }
+      }
+      if (CAM.mode === 'album') $('#camSvg').innerHTML = ''; else if (CAM.multi) drawMultiOverlay(); else drawCamOverlay(r.ok);
       if (CAM.mode === 'single') {
-        const canAuto = CAM.auto && CAM.sq && r.ok && !CAM.needChange && !CAM.busy;
+        const canAuto = CAM.auto && ((CAM.sq && r.ok) || CAM.multi) && !CAM.needChange && !CAM.busy;
         $('#camShot').style.setProperty('--p', canAuto ? Math.min(100, CAM.stableMs / STABLE_MS * 100) : 0);
         if (CAM.busy) setCamText('반듯하게 펴는 중', '잠시만요');
         else if (CAM.needChange) setCamText('다음 사진을 올려 주세요', `${CAM.count}장 찍었어요. 사진을 바꾸면 또 찍어요`);
+        else if (CAM.multi) setCamText(`사진 ${CAM.multi.length}장을 찾았어요`, '가만히 들고 있으면 한 번에 찍어서 나눠요');
         else if (!CAM.sq) setCamText(CAM.full ? '조금 멀리서 비춰 주세요' : '사진을 화면 안에 비춰 주세요', CAM.full ? '사진 네 모서리가 모두 보이게' : '사진보다 어두운 바닥에 두면 잘 찾아요');
         else if (!CAM.auto) setCamText('사진을 찾았어요', '셔터를 누르면 반듯하게 펴 드려요');
         else setCamText(CAM.stableMs > 250 ? '그대로 가만히' : '사진을 찾았어요', '가만히 들고 있으면 알아서 찍어요');
+        if (canAuto && CAM.stableMs >= STABLE_MS) camShot();
+        $('#camHelp').classList.toggle('hidden', !(CAM.lostMs > 5000 || (!r.ok && CAM.lostMs > 3500)));
+      } else if (CAM.mode === 'glare' && CAM.autoGlare) {
+        $('#camHelp').classList.add('hidden');
+        const canAuto = CAM.sq && r.ok && !CAM.needChange && !CAM.busy && CAM.shots.length < 3;
+        $('#camShot').style.setProperty('--p', canAuto ? Math.min(100, CAM.stableMs / STABLE_MS * 100) : 0);
         if (canAuto && CAM.stableMs >= STABLE_MS) camShot();
       }
     }
@@ -1843,8 +1892,9 @@ async function camShot() {
   }
   if (CAM.mode === 'glare') {
     if (CAM.shots.length >= 4) return;
-    const c = mkCanvas(v.videoWidth, v.videoHeight); c.getContext('2d').drawImage(v, 0, 0); CAM.shots.push(c); camFlash(); updateCam();
-    if (CAM.shots.length >= 4) setTimeout(camFinish, 450);
+    const c = mkCanvas(v.videoWidth, v.videoHeight); c.getContext('2d').drawImage(v, 0, 0); CAM.shots.push(c); camFlash();
+    CAM.lastCapQ = CAM.sq; CAM.needChange = !!CAM.autoGlare; CAM.stableMs = 0; updateCam();
+    if (CAM.shots.length >= (CAM.autoGlare ? 3 : 4)) setTimeout(camFinish, 450);
     return;
   }
   CAM.busy = true; setCamText('반듯하게 펴는 중', '잠시만요');
@@ -1860,16 +1910,27 @@ async function camShot() {
       const w = fitCanvas(warp(src, q), 1600); fxGlare(w); fxAutoContrast(w); S.batch.push({ c: w, done: false });
       CAM.count++; CAM.needChange = true; updateCam(); toast(`${CAM.count}장째 찍었어요`);
     } else {
+      const multi = pickMulti(src, q);
+      if (multi) {
+        stopCam(); S.src = src; S.mode = 'album'; S.quads = multi; S.sel = 0; S.glare = true; S.autoC = true;
+        CAM.busy = false; await processBatch(); toast(`사진 ${multi.length}장을 찾았어요. 누르면 하나씩 복원해요`); return;
+      }
+      const w0 = warp(src, q);
+      if (hasGlare(fitCanvas(w0, 800))) {
+        CAM.shots = [c]; CAM.firstWarp = { src, q, w: w0 }; CAM.autoGlare = true; CAM.mode = 'glare';
+        $('#cam').classList.add('glare'); CAM.needChange = true; CAM.busy = false; updateCam(); return;
+      }
       stopCam();
       S.src = src; S.mode = 'single'; S.quads = [q]; S.sel = 0; S.fine = 0; S.ratio = 'orig';
-      autoFinishFrom(warp(src, q));
+      autoFinishFrom(w0);
     }
   } catch (e) { console.error(e); toast('찍는 중 문제가 생겼어요. 다시 해 주세요'); }
   finally { CAM.busy = false; }
 }
 async function camFinish() {
   if (CAM.mode !== 'glare') { stopCam(); if (S.batch.length) openBatch(); renderHome(); return; }
-  const shots = CAM.shots.slice(); stopCam(); if (shots.length < 2) return;
+  const shots = CAM.shots.slice(), fw = CAM.firstWarp; stopCam(); CAM.firstWarp = null;
+  if (shots.length < 2) { if (fw) { S.src = fw.src; S.mode = 'single'; S.quads = [fw.q]; S.sel = 0; S.fine = 0; S.ratio = 'orig'; autoFinishFrom(fw.w); } return; }
   await startFromComposite(shots);
 }
 async function startFromComposite(shots) {
@@ -1910,6 +1971,8 @@ function loadIntoStudio(c, { id = null, recipe = null, caption = '', auto = true
   else if (auto) { S.p = { ...ar.p }; S.tone = ar.tone; }
   renderDiag(); renderPresets(); buildSliders(); updateUndo();
   $('#btnRecrop').classList.toggle('hidden', !S.lastSrc); $('#manualBox').open = false;
+  const rv = S.reveal && !recipe && Object.values(S.p).some(Boolean); S.reveal = false;
+  if (rv) { S.revealNow = true; setCmpMode('slide'); renderCompare(); setCompare(100); $('#cmp').classList.add('revealing'); $('#rvMsg').classList.remove('hidden'); }
   if (Object.values(S.p).some(Boolean)) runPipeline(); else renderCompare();
   renderHome();
 }
@@ -1945,8 +2008,9 @@ let pipeBusy = false, pipeAgain = false;
 async function runPipeline() {
   if (!S.scanned) return;
   if (pipeBusy) { pipeAgain = true; return; }
-  pipeBusy = true;
-  loading(true, '최상의 상태로 복원하는 중', '먼지 · 바램 · 밝기 · 선명도를 알아서 맞춰요');
+  pipeBusy = true; const rv = S.revealNow; S.revealNow = false;
+  if (!rv) loading(true, '최상의 상태로 복원하는 중', '먼지 · 바램 · 밝기 · 선명도를 알아서 맞춰요');
+  else { window.scrollTo(0, 0); await sleep(700); }
   await nextPaint();
   try {
     let c = S.scanned, key = '', ai = false;
@@ -1956,9 +2020,11 @@ async function runPipeline() {
       if (S.cache.has(key)) { const e = S.cache.get(key); c = e.c; ai = ai || e.ai; continue; }
       const r = await stageRun(k, lv, c); c = r.c; ai = ai || r.ai; S.cache.set(key, r);
     }
-    S.presetCv = c; S.aiUsed = ai; applyAdjust();
+    S.presetCv = c; S.aiUsed = ai; if (rv) cmpPos = 100; applyAdjust();
+    if (rv) await playReveal();
   } catch (e) { console.error(e); toast('복원 중 문제가 생겼어요'); }
   finally {
+    if (rv) { $('#cmp').classList.remove('revealing'); $('#rvMsg').classList.add('hidden'); }
     loading(false); pipeBusy = false;
     if (pipeAgain) { pipeAgain = false; runPipeline(); }
   }
@@ -1979,6 +2045,21 @@ async function stageRun(k, lv, c) {
 }
 function applyAdjust() { if (!S.presetCv) return; S.final = fxAdjust(S.presetCv, S.adj); renderCompare(); MOTION.dirty = true; renderHome(); }
 let cmpPos = 50;
+function tweenCompare(from, to, ms) {
+  return new Promise(res => {
+    const t0 = performance.now(), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const step = now => { const t = Math.min(1, (now - t0) / ms); setCompare(from + (to - from) * ease(t)); t < 1 ? requestAnimationFrame(step) : res(); };
+    requestAnimationFrame(step);
+  });
+}
+// 찍은 사진이 복원본으로 쓸려 바뀌는 순간
+async function playReveal() {
+  $('#rvMsg').classList.add('hidden');
+  await tweenCompare(100, 0, 2200);
+  try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+  await sleep(700); $('#cmp').classList.remove('revealing');
+  await tweenCompare(0, 50, 700);
+}
 function renderCompare() {
   if (!S.final) return;
   const a = $('#afterCv'), b = $('#beforeCv');
@@ -2910,6 +2991,7 @@ function bind() {
   $('#btnScanCam').onclick = startScan; $('#btnShutterHome').onclick = startScan;
   $('#coachGo').onclick = () => { store('ms_coach_done', true); closeSheet('#coachSheet'); openScanner(); };
   $('#btnTips').onclick = () => openSheet('#tipsSheet');
+  $('#camHelp').onclick = () => { CAM.lostMs = 0; $('#camHelp').classList.add('hidden'); openSheet('#tipsSheet'); };
   $('#tipsGo').onclick = () => { closeSheet('#tipsSheet'); startScan(); };
   $$('#camModes .cmode').forEach(b => b.onclick = () => { if (b.dataset.cm !== CAM.mode) setCamMode(b.dataset.cm); });
   $$('[data-demo]').forEach(b => b.addEventListener('click', openDemo));
