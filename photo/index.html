@@ -123,20 +123,20 @@ label.lens-btn{cursor:pointer}
 .camhelp svg{width:18px;height:18px;color:#F2964F}
 #tipsSheet .scrim{z-index:84}#tipsSheet .sheet{z-index:85}
 .chase{margin:6px 2px 0}
-.ch-track{position:relative;height:96px}
-.ch-trail{position:absolute;left:0;right:0;bottom:34px;height:14px}
-.ch-dot{position:absolute;bottom:0;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a7d85 0 18%,#1d1e22 42%);transform:translateX(-50%) scale(0);animation:chpop .35s cubic-bezier(.3,1.6,.6,1) forwards}
+.ch-track{position:relative;height:50px}
+.ch-trail{position:absolute;left:0;right:0;bottom:17px;height:7px}
+.ch-dot{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a7d85 0 18%,#1d1e22 42%);transform:translateX(-50%) scale(0);animation:chpop .35s cubic-bezier(.3,1.6,.6,1) forwards}
 @keyframes chpop{to{transform:translateX(-50%) scale(1)}}
-.ch-who{position:absolute;bottom:8px;transform:translateX(-50%);transition:left .25s linear;z-index:1}
-.chase .crow{width:104px;display:block;animation:crbob .5s ease-in-out infinite alternate}
-@keyframes crbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+.ch-who{position:absolute;bottom:6px;transform:translateX(-50%);transition:left .25s linear;z-index:1}
+.chase .crow{width:46px;display:block;animation:crbob .5s ease-in-out infinite alternate}
+@keyframes crbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
 .chase .cr-wing{transform-origin:52px 52px;animation:crflap .22s ease-in-out infinite alternate}
 @keyframes crflap{from{transform:rotate(-8deg)}to{transform:rotate(38deg)}}
 .chase .cr-sweat{animation:crsw 1s ease-in infinite}
 @keyframes crsw{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(-6px,10px)}}
 .chase.caught .crow{animation:none}.chase.caught .cr-wing{animation:none;transform:rotate(-20deg)}.chase.caught .cr-sweat{display:none}
 .chase.caught .cr-lid{d:path("M90 44 Q99 38 108 44")}
-.ch-bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#14262A;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;display:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}.chase.caught .ch-bub{display:block}
+.ch-bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#14262A;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;display:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}.chase.caught .ch-bub{display:block}
 .ch-msg{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:2px}
 .ch-msg b{color:var(--accent);font-variant-numeric:tabular-nums}
 .cmp.revealing .divider{width:4px;margin-left:-2px;background:#F2964F;box-shadow:0 0 18px 6px rgba(242,150,79,.75)}
@@ -957,7 +957,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v39';
+const VERSION = 'v40';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2331,7 +2331,7 @@ function chaseDraw() {
   const p = CH.p, x = 12 + p * .74; // 까마귀 위치 = 진행률
   $('#chCrow').style.left = x + '%'; $('#chPct').textContent = Math.round(p) + '%';
   const want = Math.floor(p / 9), tr = $('#chTrail');
-  while (tr.children.length < want) { const k = tr.children.length, dt = document.createElement('span'); dt.className = 'ch-dot'; dt.style.left = (6 + k * 6.6) + '%'; tr.appendChild(dt); }
+  while (tr.children.length < want) { const k = tr.children.length, dt = document.createElement('span'); dt.className = 'ch-dot'; dt.style.left = (5 + k * 7.2) + '%'; tr.appendChild(dt); }
 }
 function chaseStart() {
   CH.p = 0; CH.target = 25; CH.on = true; const el = $('#chase'); el.classList.remove('hidden', 'caught'); $('#chTrail').innerHTML = ''; $('#chTxt').textContent = '먼지와 바랜 색을 걷어 내는 중'; chaseDraw();
