@@ -115,6 +115,12 @@ footer { color: var(--muted); font-size: 12px; }
 .row { padding: 0; gap: 0; }
 .rhead { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; cursor: pointer; min-height: 48px; }
 .rhead .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15.5px; }
+.phead h1:focus { outline: none; }
+.rhead .name { white-space: normal; display: grid; gap: 3px; }
+.rhead .name > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sts { display: flex; flex-wrap: wrap; gap: 4px; }
+.sts i { font-style: normal; font-size: 12px; font-weight: 600; line-height: 1.5; padding: 0 7px; border-radius: 6px; }
+.sts .on { background: #dff1e1; color: #1c6a2a; } .sts .review { background: #ffe7bd; color: #7a4a00; } .sts .draft { background: #e6eaeb; color: #4b5b5e; }
 .rhead .car { flex: none; color: var(--muted); font-size: 12px; transition: transform .2s; }
 .row.open .rhead .car { transform: rotate(180deg); }
 .act { flex: none; appearance: none; border: 0; background: var(--teal); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 600; border-radius: 8px; padding: 6px 11px; cursor: pointer; text-decoration: none; white-space: nowrap; }
@@ -150,7 +156,7 @@ section { gap: 6px; }
 #up { position: fixed; right: 16px; bottom: 24px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--teal); color: var(--bg); font-size: 20px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #up.on { opacity: 1; pointer-events: auto; }
 </style>
-<script src="/v.js" data-v="v86" defer></script>
+<script src="/v.js" data-v="v87" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -212,20 +218,20 @@ const apps = [
   { cat: "세무", name: "세금통장", s: "merged", d: "세금 적립 대시보드·간편장부", n: "세무장부에 합침" },
   { cat: "세무", name: "부가세 셀프신고", s: "plan", d: "세무대리인 없이 홈택스 데이터로 부가세 신고, 무료 방식 우선" },
 
-  { cat: "출시·공개용 앱", name: "기억지도", s: "store", one: "https://linkdole.github.io/a/memorial/", d: "전국 장례식장·화장시설 안내", n: "App Store·Google Play 둘 다 출시 (11/23 확인)", l: [["store", "https://apps.apple.com/kr/app/id6828444470", "App Store"], ["store", P+"com.linkclean.memorialmap", "Google Play"], ["web", G+"memorial-map/", "고객 지원"]] },
-  { cat: "출시·공개용 앱", name: "장실 전국 공중화장실", s: "store", one: "https://linkdole.github.io/a/jangsil/", d: "전국 공중화장실 지도, 길안내, 이용자 사진 (구 빼기·Ddong)", n: "App Store·Google Play 출시, 홍보 페이지 운영 · 구글 플레이 표시 이름은 아직 'Bbaegi – Korea Toilet Finder'(12/10 확인, Play Console에서 바꿔야 함)", l: [["web", G+"bbaegi/", "홍보 페이지"], ["store", "https://apps.apple.com/kr/app/id6822303047", "App Store"], ["store", P+"com.linkdole.ddong", "Google Play"]] },
+  { cat: "출시·공개용 앱", name: "기억지도", s: "store", st: { a: "on", g: "on" }, one: "https://linkdole.github.io/a/memorial/", d: "전국 장례식장·화장시설 안내", n: "iOS 1.0.4 (12/28 두 스토어 관리 화면에서 확인)", l: [["store", "https://apps.apple.com/kr/app/id6828444470", "App Store"], ["store", P+"com.linkclean.memorialmap", "Google Play"], ["web", G+"memorial-map/", "고객 지원"]] },
+  { cat: "출시·공개용 앱", name: "장실 전국 공중화장실", s: "store", st: { a: "on", g: "on" }, one: "https://linkdole.github.io/a/jangsil/", d: "전국 공중화장실 지도, 길안내, 이용자 사진 (구 빼기·Ddong)", n: "iOS 1.0.4, 홍보 페이지 운영 (12/28 두 스토어 관리 화면에서 확인)", l: [["web", G+"bbaegi/", "홍보 페이지"], ["store", "https://apps.apple.com/kr/app/id6822303047", "App Store"], ["store", P+"com.linkdole.ddong", "Google Play"]] },
   { cat: "출시·공개용 앱", name: "제주·서울경기·부산 화장실", s: "merged", d: "지역별 Ddong 앱 3종", n: "전국판 하나로 합침" },
-  { cat: "출시·공개용 앱", name: "월드뷰 WorldView", s: "store", one: G+"a/worldview/", d: "세계 라이브 캠 앱(한국어·English·日本語·中文) — 유튜브 라이브·위성 사진, Windy 웹캠 6만7천여 곳 탐색(나라·테마 칩, 지역 검색, 🎲 아무 곳이나), 내 캠, 세계시계·날씨·지도", n: "App Store·Google Play 둘 다 출시 (12/27 확인) — 9개국(한국·일본·미국·캐나다·영국·호주·대만·홍콩·싱가포르)", l: [["web", G+"world/"], ["store", "https://apps.apple.com/kr/app/id6849860920", "App Store"], ["store", P+"com.linkclean.worldview", "Google Play"]] },
-  { cat: "링크클린 업무용", name: "링크클린 앱 (스토어)", s: "store", one: G+"a/linkclean/", d: "제주 입주·이사·사무실·쓰레기집 청소 방문 견적 — 고객용 앱", n: "App Store·Google Play 출시 (11/23 확인)", l: [["store", "https://apps.apple.com/kr/app/id6814692486", "App Store"], ["store", P+"com.swing2app.v3.de40e4b35d93e45df848ead117f936856", "Google Play"]] },
-  { cat: "출시·공개용 앱", name: "사주뽑기 (구 띠링)", s: "store", one: "https://linkdole.github.io/a/saju/", d: "로또 추첨기식 오늘의 운세 + 2027 신년운세 (일진·당사주·주역)", n: "웹은 사주뽑기로 바뀜 · App Store는 아직 '띠링 · 오늘의 운세와 관상'(1.1.0 제출 때 이름 변경) · 1.1.0 심사 제출 준비 완료 · 구글 플레이 새 앱 등록 중", l: [["store", "https://apps.apple.com/kr/app/id6830185828", "App Store"], ["web", "https://ttiring.han0829.workers.dev", "웹"]] },
-  { cat: "출시·공개용 앱", name: "행운로또 생성기", s: "dev", d: "가족 생일·차량 번호 가중치로 5게임 추첨, 당첨 확인", n: "iOS 먼저 출시 예정, 이후 구글 플레이", l: [["text", "GitHub · lucky-lotto (주소 알려주세요)"]] },
+  { cat: "출시·공개용 앱", name: "월드뷰 WorldView", s: "store", st: { a: "on", g: "on" }, one: G+"a/worldview/", d: "세계 라이브 캠 앱(한국어·English·日本語·中文) — 유튜브 라이브·위성 사진, Windy 웹캠 6만7천여 곳 탐색(나라·테마 칩, 지역 검색, 🎲 아무 곳이나), 내 캠, 세계시계·날씨·지도", n: "App Store·Google Play 둘 다 출시 (12/27 확인) — 9개국(한국·일본·미국·캐나다·영국·호주·대만·홍콩·싱가포르)", l: [["web", G+"world/"], ["store", "https://apps.apple.com/kr/app/id6849860920", "App Store"], ["store", P+"com.linkclean.worldview", "Google Play"]] },
+  { cat: "링크클린 업무용", name: "링크클린 앱 (스토어)", s: "store", st: { a: "on", g: "on" }, one: G+"a/linkclean/", d: "제주 입주·이사·사무실·쓰레기집 청소 방문 견적 — 고객용 앱", n: "iOS 0.3 (12/28 두 스토어 관리 화면에서 확인)", l: [["store", "https://apps.apple.com/kr/app/id6814692486", "App Store"], ["store", P+"com.swing2app.v3.de40e4b35d93e45df848ead117f936856", "Google Play"]] },
+  { cat: "출시·공개용 앱", name: "사주뽑기 (구 띠링)", s: "store", st: { a: "on", g: "on" }, one: "https://linkdole.github.io/a/saju/", d: "로또 추첨기식 오늘의 운세 + 2027 신년운세 (일진·당사주·주역)", n: "iOS 1.1.0, 구글도 출시 (12/28 두 스토어 관리 화면에서 확인)", l: [["store", "https://apps.apple.com/kr/app/id6830185828", "App Store"], ["web", "https://ttiring.han0829.workers.dev", "웹"], ["store", P+"com.linkclean.ttiring", "Google Play"]] },
+  { cat: "출시·공개용 앱", name: "행운로또 생성기", s: "dev", st: { a: "review" }, d: "가족 생일·차량 번호 가중치로 5게임 추첨, 당첨 확인", n: "애플 1.0 심사 대기 중 — 12/22 연령 등급(모의 도박) 문제로 반려된 뒤 12/24 다시 제출 (12/28 확인)", l: [["text", "GitHub · lucky-lotto (주소 알려주세요)"]] },
   { cat: "출시·공개용 앱", name: "Jeju Live Weather (제주 5권역 날씨·CCTV)", s: "live", d: "제주 바다색 화면 + 날씨 따라 옷이 바뀌는 검은 고양이, 큰 기온·최저/최고·신호등, 바람·체감·강수·습도·자외선·미세먼지 6칸, 3D 이모티콘, 지금 하늘(공개 웹캠 사진)·구름·비 지도(실제 위성 구름·비 레이더·바람, Windy)·라이브, 비짓제주 공식 CCTV·나우제주 CCTV 버튼, 버스 길찾기·실시간 도착, 제주항 여객선 운항, 4개 국어 (12/27 v36)", l: [["web", G+"jeju/"]] },
-  { cat: "출시·공개용 앱", name: "엉뚱한 상식 (구 전문가 티내기)", s: "live", d: "엉뚱한 상식 카드 159장(길거리·생활/동물·인체/음식/과학·법률/🌍해외·문화/🚨해외·황당법/🏆기네스·황당기록) — 남보라 프리미엄 화면·말풍선 박사 아이콘, 카테고리 원형 배지·난이도 별, A·B·C 입체 보기, 정답 컨페티·오답 흔들림, 3지선다 미니 퀴즈, 핵심 해설 + 한 줄 아는 척 멘트, 전문가 레벨 5단계·연속 정답, ⭐ 저장함, 멘트 복사·친구 공유(카톡 앱 안에서도 문자·메일·복사), 인터넷 없이도 열림 · 구글 플레이 검토 중(12/24 제출)", l: [["web", G+"tinae/"]] },
-  { cat: "출시·공개용 앱", name: "1초문구", s: "live", d: "소상공인·1인 사업자용 문구 복사기 — 리뷰 답글·안내 문자·중고거래 12가지 + 안부·경조사 35가지(명절·계절 인사·축하·조의·감사·단체톡 공지) 상황 × 정중/친근/짧게/🗣️사투리(제주·강원·경상·전라·충청) 말투, 😊 이모티콘 켜기·끄기, 상황마다 25~125가지 조합, 상호명 자동 넣기(조사 맞춤), 1초 복사, ⭐ 즐겨찾기, 친구에게 알려 주기, 회원가입·외부 AI 없이 기기 안에서만 작동(인터넷 없이도 열림)", l: [["web", G+"mungu/"]] },
-  { cat: "출시·공개용 앱", name: "야옹 비행", s: "live", d: "고양이와 창밖 멍때리기 — 집중·멍때리기 선택, 도시 10곳 실사 창밖, 5~120분, 명상 소리 등 소리 11종, 도착하면 여권에 도장·탑승권 이미지 저장, 중간에 내리면 이어서 비행, 한국어·일본어 (링크돌이)", l: [["web", "https://linkdole.github.io/yaong/"]] },
+  { cat: "출시·공개용 앱", name: "엉뚱한 상식 (구 전문가 티내기)", s: "store", st: { g: "on" }, d: "엉뚱한 상식 카드 159장(길거리·생활/동물·인체/음식/과학·법률/🌍해외·문화/🚨해외·황당법/🏆기네스·황당기록) — 남보라 프리미엄 화면·말풍선 박사 아이콘, 카테고리 원형 배지·난이도 별, A·B·C 입체 보기, 정답 컨페티·오답 흔들림, 3지선다 미니 퀴즈, 핵심 해설 + 한 줄 아는 척 멘트, 전문가 레벨 5단계·연속 정답, ⭐ 저장함, 멘트 복사·친구 공유(카톡 앱 안에서도 문자·메일·복사), 인터넷 없이도 열림 · 구글 플레이 검토 중(12/24 제출)", n: "구글만 출시, 애플은 아직 등록 전 (12/28 두 스토어 관리 화면에서 확인)", l: [["web", G+"tinae/"], ["store", P+"com.linkclean.tinae", "Google Play"]] },
+  { cat: "출시·공개용 앱", name: "1초문구", s: "live", st: { g: "draft" }, d: "소상공인·1인 사업자용 문구 복사기 — 리뷰 답글·안내 문자·중고거래 12가지 + 안부·경조사 35가지(명절·계절 인사·축하·조의·감사·단체톡 공지) 상황 × 정중/친근/짧게/🗣️사투리(제주·강원·경상·전라·충청) 말투, 😊 이모티콘 켜기·끄기, 상황마다 25~125가지 조합, 상호명 자동 넣기(조사 맞춤), 1초 복사, ⭐ 즐겨찾기, 친구에게 알려 주기, 회원가입·외부 AI 없이 기기 안에서만 작동(인터넷 없이도 열림)", l: [["web", G+"mungu/"]] },
+  { cat: "출시·공개용 앱", name: "야옹 비행", s: "store", st: { a: "on", g: "on" }, one: G+"a/yaong/", d: "고양이와 창밖 멍때리기 — 집중·멍때리기 선택, 도시 10곳 실사 창밖, 5~120분, 명상 소리 등 소리 11종, 도착하면 여권에 도장·탑승권 이미지 저장, 중간에 내리면 이어서 비행, 한국어·일본어 (링크돌이)", n: "한국·일본 출시, iOS 1.0.0 (12/28 두 스토어 관리 화면에서 확인)", l: [["web", "https://linkdole.github.io/yaong/"], ["store", "https://apps.apple.com/kr/app/id6851908588", "App Store"], ["store", P+"com.linkclean.yaong", "Google Play"]] },
   { cat: "출시·공개용 앱", name: "오늘의 발자취", s: "live", d: "걸은 날마다 도장 하나 — 산책 시작하기·마치기를 누르면 고양이 4마리 중 고른 친구가 한 칸 걸어가 폴짝(가만히 두면 하품·낮잠), 기분 5가지·짧은 메모, 월별 발자취 달력, 풍경 선물 12가지, 190번째부터 30번마다 추억 엽서(사진 저장), 서버·로그인 없음 (링크돌이)", l: [["web", "https://linkdole.github.io/walkday/"]] },
   { cat: "출시·공개용 앱", name: "그대로 한 장 (구 오늘의 한 컷)", s: "live", d: "필터 없이 하루 사진 한 장 — 하루 한 번 카메라로 찍은 사진 1장과 한 줄 메모, 폴라로이드 사진첩·달력 보기, 이미지 저장, 파일 백업·복원, 한국어·일본어, 서버·로그인 없음 (링크돌이)", l: [["web", "https://linkdole.github.io/onecut/"], ["web", "https://linkdole.github.io/onecut/ja/", "일본어판"]] },
-  { cat: "출시·공개용 앱", name: "안부 콕 (げんき？)", s: "live", d: "큰 초록 버튼 하나로 부모님과 가족이 안부를 주고받는 앱 — 삐삐 소리와 큰 글씨 카드, 오늘 안부 확인 배지, 정해진 시간 없이 언제든 보내기, 초대 링크로 바로 연결, 소식이 없으면 알려 주기(선택), 휴대폰 옮기기, 도움 요청, 한국어·일본어 (링크돌이)", n: "v14 · 알림 서버 연결됨, 앱을 닫아도 알림 · 개인정보 처리방침 있음 · 체험은 주소 뒤에 ?demo=1", l: [["web", "https://linkdole.github.io/anbukok/"], ["web", "https://linkdole.github.io/anbukok/?lang=ja", "일본어"]] },
+  { cat: "출시·공개용 앱", name: "안부 콕 (げんき？)", s: "live", st: { g: "review" }, d: "큰 초록 버튼 하나로 부모님과 가족이 안부를 주고받는 앱 — 삐삐 소리와 큰 글씨 카드, 오늘 안부 확인 배지, 정해진 시간 없이 언제든 보내기, 초대 링크로 바로 연결, 소식이 없으면 알려 주기(선택), 휴대폰 옮기기, 도움 요청, 한국어·일본어 (링크돌이)", n: "v14 · 알림 서버 연결됨, 앱을 닫아도 알림 · 개인정보 처리방침 있음 · 체험은 주소 뒤에 ?demo=1", l: [["web", "https://linkdole.github.io/anbukok/"], ["web", "https://linkdole.github.io/anbukok/?lang=ja", "일본어"]] },
   { cat: "출시·공개용 앱", name: "이거 뭐야? (これなに？)", s: "live", d: "어르신이 고지서·약봉투·수상한 문자를 찍으면 쉬운 말 3줄과 안심/확인 필요/사기 주의 신호등으로 알려 주고, 가족에게 물어보면 자녀가 버튼 하나로 답장 — 소리로 읽어주기, 큰 글씨, 한국어·일본어 (링크돌이)", n: "v5 (12/26) · 실제 AI 풀이·가족 연결·앱을 닫아도 알림 · 한 사람 하루 10장, 전체 200장 · 개인정보 처리방침 있음 · 체험은 주소 뒤에 ?demo=1", l: [["web", "https://linkdole.github.io/igeo/"], ["web", "https://linkdole.github.io/igeo/?lang=ja", "일본어"]] },
   { cat: "출시·공개용 앱", name: "앵무쌤 3개국어", s: "live", d: "일본어·중국어·영어 기초 회화 — 5단계 50세트를 3개 국어 나란히 보기, 큰 한글 발음·발음 가리기, 듣기·느리게 듣기, 따라 말하기 O/X, 못 외운 것만 모아보기(무료), AI 실시간 대화는 각자 Gemini API 키로 사용(틀린 표현 바로 교정, 10번이면 새 대화), 서버·로그인 없음 (링크돌이)", l: [["web", "https://linkdole.github.io/aengmu/"]] },
   { cat: "출시·공개용 앱", name: "안심체크 3분", s: "live", d: "숙소·화장실 숨은 카메라 점검 보조 — 3단계 빠른 점검(Wi-Fi·블루투스 의심 이름 확인 → 렌즈 반사 찾기 → 13곳 점검표·양면거울 테스트), 한국어·일본어 (링크돌이)", n: "자기장은 참고용 보조도구로 분리 · 주변 기기 자동 읽기는 앱으로 묶을 때 연결", l: [["web", "https://linkdole.github.io/ansim/"], ["web", "https://linkdole.github.io/ansim/ja/", "일본어판"]] },
@@ -240,7 +246,7 @@ const apps = [
 
   { cat: "개인용 도구", name: "방재 합격노트", s: "live", d: "방재안전직 9급 공부 앱 — 안전관리론·재난관리론·국어·영어 핵심 요약(2024~2026 기출 반영), ★ 꼭 외울 줄 형광 표시·가리고 외우기, OX 퀴즈 507문제, 2026.12 최신 법령(생명안전기본법·재난안전법·산안법 개정) 반영, 적중 예상문제(4지선다) 413문제, 교재식 자세한 설명(공부 카드 196개 — 안전보건표지·기상특보·센다이 프레임워크, 국어 논리·어문규정, 영어 실무 어휘·빈출 문법 보강), 영어 독해 실전(지문 해석·근거 표시), 2024~2026 기출 복원 240문제(전체 합본·섞어 풀기), 숫자 암기 쪽지(주제별 메모지·가리고 외우기·한 장씩), D-day, 인터넷 없이 사용", l: [["web", G+"bangjae/"]] },
   { cat: "개인용 도구", name: "경찰 합격노트", s: "live", d: "딸 경찰공무원(순경 공채) 공부 앱 — 2024~2026 순경 1·2차 6회 기출 복원 257문항(헌법·형사법·경찰학), 공부 카드 155개 전부에 교재식 자세한 설명, OX 428문제, 적중 예상문제 77문제, 2026.12 최신 개정(친족상도례·형소법 검찰청 폐지·집시법) 반영, 적중 예상문제 61문제, 숫자 암기 쪽지 21장, 영어·한국사 자격·순환식 체력·면접 합격 로드맵, 인터넷 없이 사용", l: [["web", G+"police/"]] },
-  { cat: "개인용 도구", name: "약챙김", s: "live", d: "부모님용 큰 글씨 알리미 — 🇯🇵 일본어판 のんだよ(일본 휴대폰은 자동 전환·LINE 보내기), 📞 가족 원터치 전화(최대 4명), 📩 약 먹었어요 가족 문자, 💾 기록 백업·복원, 오프라인 작동, 아침·점심·저녁 약 원터치 체크, 오늘 할 일·병원 일정, 🎤 말로 메모, 🔊 소리로 읽어 주기, 지우기 전 한 번 더 확인, 글자 크게/보통", l: [["web", G+"ttobak/"],["web", G+"ttobak/ja/", "일본어판"]] },
+  { cat: "개인용 도구", name: "약챙김", s: "store", st: { a: "on", g: "on" }, one: G+"a/yakchaenggim/", d: "부모님용 큰 글씨 알리미 — 🇯🇵 일본어판 のんだよ(일본 휴대폰은 자동 전환·LINE 보내기), 📞 가족 원터치 전화(최대 4명), 📩 약 먹었어요 가족 문자, 💾 기록 백업·복원, 오프라인 작동, 아침·점심·저녁 약 원터치 체크, 오늘 할 일·병원 일정, 🎤 말로 메모, 🔊 소리로 읽어 주기, 지우기 전 한 번 더 확인, 글자 크게/보통", n: "iOS 1.0.1 (12/28 두 스토어 관리 화면에서 확인)", l: [["web", G+"ttobak/"],["web", G+"ttobak/ja/", "일본어판"], ["store", "https://apps.apple.com/kr/app/id6849577317", "App Store"], ["store", P+"com.linkclean.yakchaenggim", "Google Play"]] },
   { cat: "개인용 도구", name: "끼리 Kkiri (우리끼리 위치·추억 지도)", s: "live", d: "가족 방(초대 코드 6자리)별 실시간 위치 지도 — 일반·위성 지도, 낮·밤 지도, 내 얼굴 사진·3D 이모티콘, 속도·정지/걷기/차량·배터리(⚡충전), 오늘 발자취, 다녀온 동네 색칠, 장소 무제한 등록과 체류 시간·사진 추억 앨범, 가는 중 도착 예정, 같이 있음 표시, 하루 이동 기록 365일, 7일 운전 요약, 거리뷰, 배터리 부족 알림, 도착·출발 알림, 2초 길게 누르는 SOS, 빠른 한마디, 그룹 전환 (링크돌이)", n: "v8.9(옛 이름 곁) · 지도에 가게·관광지·도로 번호 · 나침반 · 냥이·풍선 글씨 이모티콘 · 초대장으로 초대하기 · 도시·나라 도착 소식 · 앱을 닫아도 위치 공유(안드로이드 설치 가능, 아이폰은 TestFlight 가족 시험판) · 둘러보기는 주소 뒤에 ?demo=1", l: [["web", "https://linkdole.github.io/kkiri/"], ["web", "https://linkdole.github.io/kkiri-app/", "안드로이드"]] },
   { cat: "개인용 도구", name: "오늘 뭐먹지?", s: "live", d: "제주 단골 식당·카페 기록", l: [["web", G+"mwomeokji/"]] },
   { cat: "개인용 도구", name: "스마트 차계부", s: "live", d: "주유·정비 기록, 실연비, 한 달 요약·통계, 오피넷 주유소 가격", l: [["web", G+"car-ledger/"]] },
@@ -387,6 +393,8 @@ function chipOf(k, u, lab){
   const tag = k === "store" ? (lab || "스토어") : (lab || "PWA");
   return `<span class="chip2 ${k}"><a href="${u}" target="_blank" rel="noopener">${esc(tag)}</a><button type="button" class="cp" data-u="${esc(u)}" aria-label="${esc(tag)} 주소 복사">복사</button></span>`;
 }
+const STW = { on: "출시", review: "심사 중", draft: "준비 중" };
+function stores(a){ return a.st ? `<span class="sts">${[["a", "애플"], ["g", "구글"]].filter(([k]) => a.st[k]).map(([k, t]) => `<i class="${a.st[k]}">${t} ${STW[a.st[k]]}</i>`).join("")}</span>` : ""; }
 function card(a){
   const st = S[a.s]; const L = a.l || [];
   const first = L.find(([k]) => k !== "text");
@@ -397,7 +405,7 @@ function card(a){
   const memos = L.filter(([k]) => k === "text").map(([, u]) => `<p class="memo">${esc(u)}</p>`).join("");
   const isOpen = open.has(a.name);
   return `<div class="row ${a.s==="merged"?"merged":""} ${isOpen?"open":""}" style="--c:${st.c}" data-name="${esc(a.name)}">
-    <div class="rhead" role="button" aria-expanded="${isOpen}"><span class="name">${esc(a.name)}</span><span class="pill">${st.label}</span>${main}<span class="car" aria-hidden="true">▼</span></div>
+    <div class="rhead" role="button" aria-expanded="${isOpen}"><span class="name"><span>${esc(a.name)}</span>${stores(a)}</span>${a.s === "store" ? "" : `<span class="pill">${st.label}</span>`}${main}<span class="car" aria-hidden="true">▼</span></div>
     <div class="rbody">
       <p class="desc">${esc(a.d)}</p>
       ${a.n ? `<p class="note">${esc(a.n)}</p>` : ""}
@@ -419,7 +427,11 @@ function render(){
   let html = "";
   if (page) {
     const list = apps.filter(page.has);
-    html = page.flat ? sec("", list.sort(byState)) : cats.map(c => sec(esc(c), list.filter(a => a.cat === c))).join("");
+    if (page.id === "store") {
+      const on = k => a => a.st && a.st[k] === "on";
+      html = sec("애플·구글 둘 다 출시", list.filter(a => on("a")(a) && on("g")(a))) + sec("애플만 출시", list.filter(a => on("a")(a) && !on("g")(a))) + sec("구글만 출시", list.filter(a => !on("a")(a) && on("g")(a)))
+        + sec("심사 중 (출시 개수에는 안 넣음)", apps.filter(a => a.st && !on("a")(a) && !on("g")(a) && (a.st.a === "review" || a.st.g === "review")));
+    } else html = page.flat ? sec("", list.sort(byState)) : cats.map(c => sec(esc(c), list.filter(a => a.cat === c))).join("");
   } else if (q) {
     html = sec("찾은 앱", apps.filter(a => (a.name + a.d + (a.n || "") + a.cat).toLowerCase().includes(q)).sort(byState)) || `<p class="empty">찾는 앱이 없어요. 다른 이름으로 찾아보세요.</p>`;
   }
