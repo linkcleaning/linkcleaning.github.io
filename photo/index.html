@@ -896,7 +896,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v13';
+const VERSION = 'v14';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2039,7 +2039,7 @@ async function stageRun(k, lv, c) {
   if (k === 'color') {
     if (COLOR.failed || !(await colorAllowed())) return { c, ai: false };
     try { const r = await ddColorize(c, lv, stageMsg); return { c: r, ai: true }; }
-    catch (e) { console.error('컬러 복원 실패', e); COLOR.failed = true; COLOR.err = String(e && e.message || e).slice(0, 80); store('ms_color_err', COLOR.err); toast('컬러 복원이 안 돼 흑백으로 살렸어요 · ' + COLOR.err); return { c, ai: false }; }
+    catch (e) { console.error('컬러 복원 실패', e); COLOR.failed = !!COLOR.sess; /* 받기 실패면 다음 사진에서 다시 시도 */ COLOR.err = String(e && e.message || e).slice(0, 80); store('ms_color_err', COLOR.err); toast('컬러 복원이 안 돼 흑백으로 살렸어요 · ' + COLOR.err); return { c, ai: false }; }
   }
   await nextPaint();
   return { c: LOCAL_FX[k](c, lv, S.diag, S.tone), ai: false };
@@ -2137,9 +2137,25 @@ function loadScript(src) { return new Promise((res, rej) => { if (document.query
 async function colorCached() { try { const c = await caches.open('ms-models'); return !!(await c.match(COLOR_URL)); } catch (e) { return false; } }
 async function colorModelBytes(onProg) {
   let cache = null; try { cache = await caches.open('ms-models'); const hit = await cache.match(COLOR_URL); if (hit) return await hit.arrayBuffer(); } catch (e) {}
-  const res = await fetch(COLOR_URL); if (!res.ok) throw new Error('download ' + res.status);
-  const total = +res.headers.get('content-length') || 130e6, rd = res.body.getReader(), parts = []; let got = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg && onProg(Math.min(99, got / total * 100)); }
+  // 끊기면 끊긴 곳부터 이어받기 (최대 8번)
+  const parts = []; let got = 0, total = 0, tries = 0;
+  while (true) {
+    let res;
+    try {
+      res = await fetch(COLOR_URL, got ? { headers: { Range: `bytes=${got}-` }, cache: 'no-store' } : { cache: 'no-store' });
+      if (!res.ok) throw new Error('download ' + res.status);
+      if (got && res.status !== 206) { parts.length = 0; got = 0; } // 이어받기를 지원 안 하면 처음부터
+      if (!total) total = +res.headers.get('content-length') || 130e6;
+      const rd = res.body.getReader();
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg && onProg(Math.min(99, got / total * 100)); }
+      break;
+    } catch (e) {
+      if (++tries > 8) throw e;
+      console.warn('받기 끊김, 이어받기', tries, got, e);
+      onProg && onProg(Math.min(99, got / (total || 130e6) * 100));
+      await sleep(1200 * tries);
+    }
+  }
   const blob = new Blob(parts);
   try { cache && await cache.put(COLOR_URL, new Response(blob, { headers: { 'content-type': 'application/octet-stream' } })); } catch (e) { console.warn('모델 보관 실패', e); }
   return await blob.arrayBuffer();
