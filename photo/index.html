@@ -983,7 +983,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v49';
+const VERSION = 'v50';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3596,7 +3596,12 @@ function showErr(e) {
     el.textContent = `오류 ${VERSION}: ${m}${line ? ' (' + line + ')' : ''}`;
   } catch (_) {}
 }
-window.addEventListener('error', e => showErr(e));
+window.addEventListener('error', e => {
+  // 사파리 메뉴·번역·확장 프로그램 등 바깥 스크립트 오류(Script error.)는 앱 문제가 아니라서 숨김
+  const f = e && e.filename || '';
+  if (!e || !e.message || /^Script error\.?$/i.test(e.message) || (f && !f.startsWith(location.origin))) { console.warn('외부 오류 무시', e && e.message); return; }
+  showErr(e);
+});
 window.addEventListener('unhandledrejection', e => showErr(e.reason || e));
 (async function init() {
   applyTheme(); setupPWA();
