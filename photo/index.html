@@ -100,6 +100,9 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .big-shutter:active::after{transform:scale(.88)}
 .shoot-l{color:#fff;font-weight:800;font-size:20px;margin-top:2px}
 .shoot-sub{color:#c9d6d4;font-size:14px;margin-top:2px}
+.scan-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe8e6;font-size:13.5px;font-weight:700}
+.scan-link svg{width:16px;height:16px}
+label.lens-btn{cursor:pointer}
 .lens-btn{display:block;margin:0 auto;width:min(250px,64vw);aspect-ratio:1;border-radius:50%;padding:0;background:none;border:0;position:relative;transition:transform .12s;animation:lensGlow 2.6s ease-in-out infinite}
 .lens-btn img{width:100%;height:100%;display:block;border-radius:50%}
 .lens-btn:active{transform:scale(.93)}
@@ -436,12 +439,12 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <div id="scanHome" class="stack">
       <div class="ba-hero"><img src="hero_color.jpg" alt="흑백 옛날 사진이 컬러로 복원된 모습"><span class="bl b1">흑백 사진</span><span class="bl b2">컬러 복원</span></div>
       <div class="shoot">
-        <button class="lens-btn" id="btnShutterHome" aria-label="사진 찍기"><img src="lens.png" alt=""></button>
-        <button class="hidden" id="btnScanCam"></button>
+        <label class="lens-btn" aria-label="사진 찍기"><img src="lens.png" alt=""><input type="file" accept="image/*" capture="environment" class="hidden" id="inCamNative"></label>
+        <button class="hidden" id="btnShutterHome"></button>
         <div class="shoot-l">사진 찍기</div>
-        <div class="shoot-sub">옛날 사진을 찍으면 알아서 복원해요</div>
+        <div class="shoot-sub">평소처럼 찍기만 하면 사진만 잘라서 복원해요</div>
+        <button class="scan-link" id="btnScanCam"><i data-lucide="scan-line"></i><span>자동 스캔으로 찍기</span></button>
         <div class="shoot-eng" id="engTxt"></div>
-      </div>
       </div>
       <label class="btn sec block nowrap"><i data-lucide="images"></i><span>앨범·카톡 사진 불러오기</span><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
       <button class="hidden" id="btnTips"></button>
@@ -923,7 +926,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v31';
+const VERSION = 'v32';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1842,6 +1845,14 @@ function galleryPrep(c) {
   const src = fitCanvas(c, 2400), r = detectQuad(src, 384);
   if (r.ok && quadArea(r.q) >= src.width * src.height * .35) return { src, q: r.q, warped: warp(src, r.q) };
   return { src, q: insetCorners(src, 0), warped: copyCanvas(src) }; // 이미 디지털 사진이면 그대로
+}
+// 아이폰 기본 카메라로 찍은 사진: 사진 부분을 찾아 펴고, 못 찾으면 사진 내용만 잘라 씀
+async function loadCameraShot(f) {
+  loading(true, '사진 부분을 찾는 중'); await nextPaint();
+  try {
+    const src = fitCanvas(await blobToCanvas(f), 2400), r = detectQuad(src, 480), q = r.ok ? r.q : contentQuad(src);
+    S.src = src; S.mode = 'single'; S.quads = [q]; S.sel = 0; S.fine = 0; S.ratio = 'orig'; loading(false); autoFinishFrom(warp(src, q));
+  } catch (e) { console.error(e); loading(false); toast('사진을 열 수 없어요. 다시 찍어 주세요'); }
 }
 async function loadGallery(files) {
   files = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
@@ -3312,10 +3323,13 @@ function setupPWA() {
 
 /* ================= 연결 ================= */
 function bind() {
+  $$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab));
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
   $$('input[data-load]').forEach(inp => inp.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f, inp.dataset.load); }));
   initEditor(); initCompare(); initFocusTap(); initDetail();
   $('#btnGlare').onclick = openGlare;
   $('#inGalleryMulti').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
+  $('#inCamNative').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadCameraShot(f); });
   $('#inGalleryRestore').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; loadGallery(f); });
   $('#btnRestoreCam').onclick = startScan;
   $('#btnScanCam').onclick = startScan; $('#btnShutterHome').onclick = startScan;
@@ -3389,8 +3403,6 @@ function bind() {
   $$('#sortChips .chip').forEach(c => c.onclick = () => { S.af.sort = c.dataset.sort; $$('#sortChips .chip').forEach(x => x.classList.toggle('on', x === c)); renderArchive(); });
   let qT; $('#arcQ').addEventListener('input', e => { S.af.q = e.target.value; clearTimeout(qT); qT = setTimeout(renderArchive, 200); });
 
-  $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
-  $$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab));
   $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet,#demoSheet,#tipsSheet,#coachSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
 
   $('#btnSettings').onclick = () => {
@@ -3418,6 +3430,17 @@ function bind() {
   document.addEventListener('gesturestart', e => e.preventDefault());
 }
 
+// 오류가 나면 화면에 짧게 보여 줌 (캡처해서 보내 주시면 바로 고칠 수 있게)
+function showErr(e) {
+  try {
+    const m = (e && (e.message || e.reason && e.reason.message)) || String(e), line = e && (e.lineno || (e.error && e.error.lineno)) || '';
+    console.error(e); let el = $('#errBar');
+    if (!el) { el = document.createElement('div'); el.id = 'errBar'; el.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 6px);z-index:999;background:#B3261E;color:#fff;font-size:12px;padding:6px 10px;border-radius:10px;word-break:break-all'; el.onclick = () => el.remove(); document.body.appendChild(el); }
+    el.textContent = `오류 ${VERSION}: ${m}${line ? ' (' + line + ')' : ''}`;
+  } catch (_) {}
+}
+window.addEventListener('error', e => showErr(e));
+window.addEventListener('unhandledrejection', e => showErr(e.reason || e));
 (async function init() {
   applyTheme(); setupPWA();
   $('#verTag').textContent = VERSION; $('#aboutTxt').textContent = `기억사진관 버전 ${VERSION}`;
@@ -3430,8 +3453,8 @@ function bind() {
     const now = Date.now(); tapN = now - tapT < 700 ? tapN + 1 : 1; tapT = now;
     if (tapN >= 5) { tapN = 0; const on = !store('ms_dev'); store('ms_dev', on); $('#aiCard').classList.toggle('hidden', !on); toast(on ? 'AI 설정을 열었어요' : 'AI 설정을 숨겼어요'); }
   };
-  bind(); buildSliders(); updateModeUI(); go('scan'); icons();
-  await loadAll(); renderHome();
+  for (const f of [bind, buildSliders, updateModeUI, () => go('scan'), icons]) { try { f(); } catch (e) { showErr(e); } }
+  try { await loadAll(); renderHome(); } catch (e) { showErr(e); }
 })();
 </script>
 </body>
