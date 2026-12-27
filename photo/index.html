@@ -123,19 +123,20 @@ label.lens-btn{cursor:pointer}
 .camhelp svg{width:18px;height:18px;color:#F2964F}
 #tipsSheet .scrim{z-index:84}#tipsSheet .sheet{z-index:85}
 .chase{margin:6px 2px 0}
-.ch-track{position:relative;height:110px}
-.ch-road{position:absolute;left:0;right:0;bottom:10px;height:9px;border-radius:99px;background:var(--line);overflow:hidden}
-.ch-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#D9691F,#F2964F);border-radius:99px}
-.ch-dots{position:absolute;left:0;right:0;bottom:13px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 8px,transparent 8px 16px)}
-.ch-who{position:absolute;bottom:15px;transform:translateX(-50%);transition:left .2s linear;z-index:1}
-.chase .cat{width:96px;display:block}.chase .mouse{width:72px;display:block}
-.chase .run{animation:chbob .3s infinite alternate ease-in-out;transform-origin:50% 90%}
-@keyframes chbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
-.chase .leg{animation:chleg .16s infinite alternate}
-@keyframes chleg{to{transform:rotate(18deg)}}
-.chase .sweat{animation:chsw .5s infinite}
-@keyframes chsw{0%{opacity:0;transform:translate(0,0)}60%{opacity:1}100%{opacity:0;transform:translate(-8px,-8px)}}
-.chase.caught .run{animation:none}.chase.caught .mouse{animation:chhop .45s 3 ease-out}@keyframes chhop{50%{transform:translateY(-16px) rotate(-6deg)}}.ch-bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#14262A;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;display:none}.chase.caught .ch-bub{display:block}
+.ch-track{position:relative;height:96px}
+.ch-trail{position:absolute;left:0;right:0;bottom:34px;height:14px}
+.ch-dot{position:absolute;bottom:0;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a7d85 0 18%,#1d1e22 42%);transform:translateX(-50%) scale(0);animation:chpop .35s cubic-bezier(.3,1.6,.6,1) forwards}
+@keyframes chpop{to{transform:translateX(-50%) scale(1)}}
+.ch-who{position:absolute;bottom:8px;transform:translateX(-50%);transition:left .25s linear;z-index:1}
+.chase .crow{width:104px;display:block;animation:crbob .5s ease-in-out infinite alternate}
+@keyframes crbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+.chase .cr-wing{transform-origin:52px 52px;animation:crflap .22s ease-in-out infinite alternate}
+@keyframes crflap{from{transform:rotate(-8deg)}to{transform:rotate(38deg)}}
+.chase .cr-sweat{animation:crsw 1s ease-in infinite}
+@keyframes crsw{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(-6px,10px)}}
+.chase.caught .crow{animation:none}.chase.caught .cr-wing{animation:none;transform:rotate(-20deg)}.chase.caught .cr-sweat{display:none}
+.chase.caught .cr-lid{d:path("M90 44 Q99 38 108 44")}
+.ch-bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#14262A;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;display:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}.chase.caught .ch-bub{display:block}
 .ch-msg{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:2px}
 .ch-msg b{color:var(--accent);font-variant-numeric:tabular-nums}
 .cmp.revealing .divider{width:4px;margin-left:-2px;background:#F2964F;box-shadow:0 0 18px 6px rgba(242,150,79,.75)}
@@ -559,9 +560,26 @@ details.tips[open] .chev{transform:rotate(90deg)}
           <span class="tag" style="right:10px" id="tagR">복원 후</span>
         </div>
         <div class="chase hidden" id="chase">
-          <div class="ch-track"><div class="ch-road"><div class="ch-fill" id="chFill"></div></div><div class="ch-dots"></div>
-            <div class="ch-who" id="chMouse" style="left:4%;z-index:2"><span class="ch-bub">잡았다!</span><img class="mouse run" src="chase_mouse.png" alt=""></div>
-            <div class="ch-who" id="chCat" style="left:22%"><img class="cat run" src="chase_cat.png" alt=""></div>
+          <div class="ch-track"><div class="ch-trail" id="chTrail"></div>
+            <div class="ch-who" id="chCrow" style="left:8%"><span class="ch-bub">도착!</span><svg class="crow" viewBox="0 0 140 100" aria-hidden="true">
+              <g class="cr-body">
+                <path d="M22 54 L2 44 L6 58 L0 68 L24 64 Z" fill="#26272B" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+                <ellipse cx="62" cy="58" rx="40" ry="30" fill="#2E3035" stroke="#111" stroke-width="3.5"/>
+                <ellipse cx="54" cy="66" rx="22" ry="12" fill="#3A3D43"/>
+                <circle cx="92" cy="44" r="25" fill="#2E3035" stroke="#111" stroke-width="3.5"/>
+                <path d="M86 20 q2 -10 8 -12 M93 20 q6 -9 12 -8" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M113 40 Q136 44 136 50 Q126 56 112 54 Z" fill="#E0A24A" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M113 50 L132 50" stroke="#111" stroke-width="2"/>
+                <ellipse cx="99" cy="42" rx="8" ry="6.5" fill="#fff" stroke="#111" stroke-width="2.4"/>
+                <circle cx="102" cy="43" r="3.2" fill="#111"/>
+                <path class="cr-lid" d="M90 39 Q99 33 108 39" stroke="#111" stroke-width="3.4" fill="#2E3035"/>
+                <path d="M70 66 q12 8 24 2" stroke="#D9691F" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <path d="M78 70 l-4 10" stroke="#D9691F" stroke-width="5" stroke-linecap="round"/>
+                <g class="cr-feet"><path d="M58 86 l-3 7 M64 86 l0 7" stroke="#C98436" stroke-width="3.5" stroke-linecap="round"/></g>
+                <path class="cr-sweat" d="M80 22 q-6 10 0 13 q6 -3 0 -13z" fill="#BFE6F5" stroke="#7FB9CF" stroke-width="1.5"/>
+              </g>
+              <g class="cr-wing"><path d="M52 50 Q30 20 8 26 Q22 40 26 52 Q40 60 60 58 Z" fill="#1F2024" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></g>
+            </svg></div>
           </div>
           <div class="ch-msg"><span id="chTxt">복원하는 중</span><b id="chPct">0%</b></div>
         </div>
@@ -939,7 +957,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v38';
+const VERSION = 'v39';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2310,18 +2328,20 @@ function tweenCompare(from, to, ms) {
 // 고양이가 도망가고 생쥐가 쫓는 진행 막대 (생쥐 위치 = 진행률)
 const CH = { p: 0, target: 0, t: 0, on: false };
 function chaseDraw() {
-  const p = CH.p, m = 10 + p * .7, c = Math.min(86, m + 26 - (p > 85 ? (p - 85) * 1.2 : 0));
-  $('#chMouse').style.left = m + '%'; $('#chCat').style.left = c + '%'; $('#chFill').style.width = p + '%'; $('#chPct').textContent = Math.round(p) + '%';
+  const p = CH.p, x = 12 + p * .74; // 까마귀 위치 = 진행률
+  $('#chCrow').style.left = x + '%'; $('#chPct').textContent = Math.round(p) + '%';
+  const want = Math.floor(p / 9), tr = $('#chTrail');
+  while (tr.children.length < want) { const k = tr.children.length, dt = document.createElement('span'); dt.className = 'ch-dot'; dt.style.left = (6 + k * 6.6) + '%'; tr.appendChild(dt); }
 }
 function chaseStart() {
-  CH.p = 0; CH.target = 25; CH.on = true; const el = $('#chase'); el.classList.remove('hidden', 'caught'); $('#chTxt').textContent = '먼지와 바랜 색을 걷어 내는 중'; chaseDraw();
+  CH.p = 0; CH.target = 25; CH.on = true; const el = $('#chase'); el.classList.remove('hidden', 'caught'); $('#chTrail').innerHTML = ''; $('#chTxt').textContent = '먼지와 바랜 색을 걷어 내는 중'; chaseDraw();
   clearInterval(CH.t); CH.t = setInterval(() => { const gap = CH.target - CH.p; CH.p = Math.min(100, CH.p + Math.max(.15, gap * .08) * (gap > 0 ? 1 : 0)); chaseDraw(); }, 90);
 }
 function chaseSet(target, txt) { if (!CH.on) return; CH.target = Math.max(CH.target, target); if (txt) $('#chTxt').textContent = txt; }
 function chaseDone() {
   return new Promise(res => {
-    if (!CH.on) return res(); CH.target = 100; $('#chTxt').textContent = '거의 다 잡았다!';
-    const w = setInterval(() => { CH.p = Math.min(100, CH.p + 3); chaseDraw(); if (CH.p >= 100) { clearInterval(w); clearInterval(CH.t); $('#chase').classList.add('caught'); $('#chTxt').textContent = '잡았다! 복원 끝'; setTimeout(res, 650); } }, 40);
+    if (!CH.on) return res(); CH.target = 100; $('#chTxt').textContent = '거의 다 왔어요!';
+    const w = setInterval(() => { CH.p = Math.min(100, CH.p + 3); chaseDraw(); if (CH.p >= 100) { clearInterval(w); clearInterval(CH.t); $('#chase').classList.add('caught'); $('#chTxt').textContent = '도착! 복원 끝'; setTimeout(res, 650); } }, 40);
   });
 }
 function chaseHide() { CH.on = false; clearInterval(CH.t); setTimeout(() => $('#chase').classList.add('hidden'), 1800); }
