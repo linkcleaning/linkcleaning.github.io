@@ -163,6 +163,7 @@ label.lens-btn{cursor:pointer}
 .cstep span{font-size:14px;color:var(--muted);line-height:1.4}
 .color-fail{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(179,38,30,.12);color:var(--danger);font-size:13.5px;font-weight:600;line-height:1.45}
 #btnColorize{margin-top:10px}
+.more-save{display:block;margin:-2px auto 0;min-height:36px;padding:0 12px;color:var(--muted);font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
 .mini-stats>div{padding:0 2px;min-width:0}
 .mini-stats>div+div{border-left:1px solid var(--line)}
@@ -578,6 +579,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <button class="btn sec" id="btnSaveArchive"><i data-lucide="archive"></i>보관함에 저장</button>
         <button class="btn sec" id="btnDownloadImg"><i data-lucide="download"></i>사진 저장</button>
       </div>
+      <button class="more-save" id="btnSaveMore">원본 · 전후 비교 이미지로 저장</button>
       <button class="btn pri block" data-go="motion"><i data-lucide="clapperboard"></i>움직이는 사진 만들기</button>
       <details class="card tips mt8" id="manualBox">
         <summary><span style="display:flex;align-items:center;gap:8px"><i data-lucide="sliders-horizontal" style="width:20px;height:20px;color:var(--brand)"></i>직접 고르기 · 밝기 조절 <span class="lbl">(안 해도 돼요)</span></span><i data-lucide="chevron-right" class="chev"></i></summary>
@@ -934,7 +936,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v35';
+const VERSION = 'v36';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2164,6 +2166,7 @@ function renderDiag() {
   $('#diagRec').innerHTML = `사진 상태를 보고 알아서 고쳤어요 <b>${names.map(esc).join(' · ')}</b>`;
   updateColorUI();
 }
+function prepSaveBlob() { const ref = S.final; if (!ref) return; setTimeout(() => { if (S.final !== ref) return; canvasToBlob(ref, 'image/jpeg', .95).then(b => { if (S.final === ref) S.saveBlob = { ref, blob: b }; }); }, 400); }
 // 컬러가 안 입혀졌으면: 이유를 보여 주고 [컬러로 바꾸기] 버튼
 function updateColorUI() {
   const done = !!S.p.color && !S.colorFail && S.aiUsed;
@@ -2206,7 +2209,7 @@ async function runPipeline() {
       if (rv && k !== 'color') chaseSet(CH.target + 8);
       const r = await stageRun(k, lv, c); c = r.c; ai = ai || r.ai; if (!r.fail) S.cache.set(key, r);
     }
-    S.presetCv = c; S.aiUsed = ai; if (rv) cmpPos = 100; applyAdjust(); updateColorUI();
+    S.presetCv = c; S.aiUsed = ai; if (rv) cmpPos = 100; applyAdjust(); updateColorUI(); prepSaveBlob();
     if (rv) { await chaseDone(); chaseHide(); await playReveal(); }
   } catch (e) { console.error(e); toast('복원 중 문제가 생겼어요'); }
   finally {
@@ -2237,7 +2240,7 @@ async function stageRun(k, lv, c) {
   await nextPaint();
   return { c: LOCAL_FX[k](c, lv, S.diag, S.tone), ai: false };
 }
-function applyAdjust() { if (!S.presetCv) return; S.final = fxAdjust(S.presetCv, S.adj); renderCompare(); MOTION.dirty = true; renderHome(); }
+function applyAdjust() { if (!S.presetCv) return; S.final = fxAdjust(S.presetCv, S.adj); renderCompare(); MOTION.dirty = true; renderHome(); prepSaveBlob(); }
 let cmpPos = 50;
 function tweenCompare(from, to, ms) {
   return new Promise(res => {
@@ -3417,7 +3420,17 @@ function bind() {
   $('#btnUndo').onclick = () => { const h = S.hist.pop(); if (!h) return; S.p = h.p; S.tone = h.tone; S.adj = h.adj; renderPresets(); buildSliders(); updateUndo(); runPipeline(); };
   $('#btnAdjReset').onclick = () => { pushHist(); S.adj = { ...ADJ_DEFAULT }; buildSliders(); applyAdjust(); };
   $('#btnSaveArchive').onclick = () => saveCurrent(false);
-  $('#btnDownloadImg').onclick = () => actionSheet('무엇을 저장할까요', [
+  // 사진 저장: 바로 아이폰 공유 창 → [이미지 저장] 한 번이면 사진 앱에 들어감
+  $('#btnDownloadImg').onclick = () => {
+    if (!S.final) return;
+    const name = `기억사진관_${stamp()}.jpg`, ready = S.saveBlob && S.saveBlob.ref === S.final ? S.saveBlob.blob : null;
+    const go = blob => {
+      try { const file = new File([blob], name, { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).then(() => toast('저장했어요 · 사진 앱에서 볼 수 있어요')).catch(e => { if (!e || e.name !== 'AbortError') downloadBlob(blob, name); }); return; } } catch (e) {}
+      downloadBlob(blob, name);
+    };
+    if (ready) go(ready); else canvasToBlob(S.final, 'image/jpeg', .95).then(go);
+  };
+  $('#btnSaveMore').onclick = () => actionSheet('다른 형태로 저장', [
     { label: '복원된 사진', desc: 'JPG 고화질', icon: 'image', fn: async () => { downloadBlob(await canvasToBlob(S.final, 'image/jpeg', .95), `기억사진관_${stamp()}.jpg`); } },
     { label: '원본 스캔', desc: '복원하기 전 그대로', icon: 'scan-line', fn: async () => { downloadBlob(await canvasToBlob(S.scanned, 'image/jpeg', .95), `기억사진관_${stamp()}_원본.jpg`); } },
     { label: '복원 전후 비교 이미지', desc: '나란히 붙인 한 장', icon: 'columns-2', fn: async () => { downloadBlob(await canvasToBlob(makeCompareImage(S.scanned, S.final), 'image/jpeg', .92), `기억사진관_${stamp()}_전후.jpg`); } }
