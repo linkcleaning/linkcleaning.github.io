@@ -89,7 +89,11 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .ba-hero{height:128px}.ba-hero img{display:block;height:100%;width:auto}
 .ba-hero .bl{position:absolute;bottom:8px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
 .ba-hero .b1{right:calc(50% + 8px);background:rgba(60,45,30,.8);color:#fff}.ba-hero .b2{left:calc(50% + 8px);background:#D9691F;color:#fff}
-.shoot{background:radial-gradient(circle at 50% 38%,#1d3134 0,#0b1314 70%);border-radius:22px;padding:10px 12px 12px;text-align:center}
+.shoot{background:radial-gradient(circle at 50% 36%,#FFFFFF 0,#F3ECDF 72%);border:1px solid var(--line);border-radius:22px;padding:10px 12px 12px;text-align:center}
+.shoot .shoot-l{color:var(--ink)}.shoot .shoot-sub{color:var(--muted)}.shoot .shoot-eng{color:var(--muted)}
+.shoot .scan-link{background:var(--tint);color:var(--brand)}
+[data-theme=dark] .cmp{background:#0d1415}
+[data-theme=dark] .shoot{background:radial-gradient(circle at 50% 38%,#1d3134 0,#0b1314 70%);border-color:transparent}
 .vf{position:relative;width:100%;height:clamp(120px,19vh,200px);border-radius:12px;background:radial-gradient(circle at 50% 40%,#22302f,#0b1314);display:grid;place-items:center}
 .vf p{color:#d9e4e2;font-size:17px;font-weight:700;line-height:1.45;margin:0}
 .vf .c{position:absolute;width:34px;height:34px;border:4px solid #F2964F}
@@ -265,7 +269,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card
 .pv-crop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.55);pointer-events:none;transition:all .25s}
 
 /* 비교 */
-.cmp{position:relative;border-radius:10px;overflow:hidden;touch-action:pan-y;background:#0d1415;-webkit-user-select:none;user-select:none;width:fit-content;max-width:100%;margin:0 auto}
+.cmp{position:relative;border-radius:10px;overflow:hidden;touch-action:pan-y;background:#E9E3D7;-webkit-user-select:none;user-select:none;width:fit-content;max-width:100%;margin:0 auto}
 .cmp canvas,.cmp>img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100svh - 330px);min-height:0}
 .demo-cmp>img{max-height:min(46svh,420px)}
 .cmp .before{position:absolute;inset:0;pointer-events:none}
@@ -930,7 +934,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v33';
+const VERSION = 'v34';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1168,14 +1172,14 @@ function fxMono(src, k) {
   const g = new Uint8ClampedArray(d.length);
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     let x = clamp((L[i] - lo) / (hi - lo), 0, 1);
-    x = Math.pow(x, .72);
+    x = Math.pow(x, .66);
     x = lerp(x, x * x * (3 - 2 * x), .06 + .02 * k);
     g[p] = g[p + 1] = g[p + 2] = x * 255; g[p + 3] = 255;
   }
   const bl = IP.blur(g, w, h, Math.max(3, Math.round(Math.max(w, h) / 70))), cl = [0, .1, .14, .2][k];
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     const v = g[p], y = clamp(v + cl * (v - bl[p]) * (1 - Math.abs(v - 128) / 160), 0, 255);
-    const o = 34 + y * (210 / 255);
+    const o = 40 + y * (208 / 255);
     d[p] = o + 3; d[p + 1] = o + 1; d[p + 2] = o - 4;
   }
   ctx2(c).putImageData(id, 0, 0); return c;
@@ -3325,7 +3329,7 @@ function go(tab) {
 
 /* ================= 테마 · PWA ================= */
 function applyTheme() {
-  const t = store('ms_theme') || 'auto', dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const t = store('ms_theme2') || 'light', dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   $('#themeMeta').setAttribute('content', dark ? '#0F1A1B' : '#F4F1EA');
   $$('#themeChips .chip').forEach(c => c.classList.toggle('on', c.dataset.t === t));
@@ -3438,7 +3442,7 @@ function bind() {
     const c = AI.cfg(); $('#keyGemini').value = c.gemini || ''; $('#keyReplicate').value = c.replicate || ''; $('#gemModel').value = c.gemModel || ''; $('#repProxy').value = c.proxy || '';
     $('#swAI').classList.toggle('on', !!c.on); applyTheme(); showLastBackup(); openSheet('#settings');
   };
-  $$('#themeChips .chip').forEach(c => c.onclick = () => { store('ms_theme', c.dataset.t); applyTheme(); });
+  $$('#themeChips .chip').forEach(c => c.onclick = () => { store('ms_theme2', c.dataset.t); applyTheme(); });
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
   $('#swAI').onclick = e => e.currentTarget.classList.toggle('on');
   $('#btnKeySave').onclick = () => {
