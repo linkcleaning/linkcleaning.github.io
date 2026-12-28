@@ -987,7 +987,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v53';
+const VERSION = 'v54';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1361,10 +1361,11 @@ function frameSharp(c) {
 }
 function diagnose(c) {
   const s = fitCanvas(c, 400), d = getData(s).data, w = s.width, h = s.height, n = w * h;
-  let sat = 0, rb = 0, yel = 0, cm = 0, a1 = 0, a2 = 0, b1 = 0, b2 = 0, l1 = 0, l2 = 0, la = 0, lb = 0; const hist = new Uint32Array(256);
+  let hx = 0, hy = 0, hn = 0, sat = 0, rb = 0, yel = 0, cm = 0, a1 = 0, a2 = 0, b1 = 0, b2 = 0, l1 = 0, l2 = 0, la = 0, lb = 0; const hist = new Uint32Array(256);
   for (let p = 0; p < d.length; p += 4) {
     const r = d[p], g = d[p + 1], b = d[p + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), Lp = IP.lum(r, g, b);
     sat += mx ? (mx - mn) / mx : 0; rb += r - b; yel += (r + g) / 2 - b; hist[Lp | 0]++;
+    if (mx - mn > 18) { const hu = Math.atan2(1.732 * (g - b), 2 * r - g - b); hx += Math.cos(hu); hy += Math.sin(hu); hn++; }
     if (Lp > 35 && Lp < 225) { const x1 = r - b, x2 = g - b; a1 += x1; a2 += x1 * x1; b1 += x2; b2 += x2 * x2; l1 += Lp; l2 += Lp * Lp; la += x1 * Lp; lb += x2 * Lp; cm++; }
   }
   sat /= n; rb /= n; yel /= n; cm = cm || 1;
@@ -1374,7 +1375,9 @@ function diagnose(c) {
   let p1 = 0, p99 = 255, acc = 0;
   for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * .01) { p1 = i; break; } }
   acc = 0; for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * .01) { p99 = i; break; } }
-  const toned = sat < .1 || (sat < .8 && sdRB < 12 && sdGB < 9);
+  // 색이 있어도 모든 색이 한 방향(갈색·누런색)뿐이면 세피아 — 그늘·바랜 정도 때문에 잔차가 커도 컬러로 착각하지 않게
+  const hueR = hn ? Math.hypot(hx, hy) / hn : 1;
+  const toned = sat < .1 || (sat < .8 && sdRB < 12 && sdGB < 9) || (sat < .45 && hueR > .975);
   const kind = toned ? (rb > 9 ? '세피아' : '흑백') : '컬러';
   const fade = Math.round(clamp((235 - (p99 - p1)) / 1.35, 0, 100));
   const yellow = Math.round(clamp((yel - 4) / 40 * 100, 0, 100));
