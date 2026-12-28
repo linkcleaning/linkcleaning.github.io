@@ -239,6 +239,10 @@ label.lens-btn{cursor:pointer}
 .slide-grid button.on{border-color:var(--accent)}
 .slide-grid .no{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:none;place-items:center}
 .slide-grid button.on .no{display:grid}
+.kp2{line-height:1.25;word-break:keep-all;gap:8px;min-height:64px}
+.fix-wrap{position:relative;border-radius:12px;overflow:hidden;background:#222;touch-action:none}
+.fix-wrap canvas{display:block;width:100%;height:auto}
+#fixMask{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:auto}
 .kakao-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:18px;background:#FEE500;color:#191600;font-size:17px;font-weight:800;box-shadow:0 6px 16px -10px rgba(120,100,0,.6)}
 .kakao-btn img{width:32px;height:32px}
 .kakao-btn:active{transform:scale(.98)}
@@ -669,6 +673,10 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <button class="btn sec" id="btnDownloadImg"><i data-lucide="download"></i>사진 저장</button>
       </div>
       <button class="more-save" id="btnSaveMore">원본 · 전후 비교 이미지로 저장</button>
+      <div class="grid2 mt8">
+        <button class="btn sec kp2" id="btnFix"><i data-lucide="eraser"></i><span>자국·얼룩<br>손으로 지우기</span></button>
+        <button class="btn sec kp2" id="btnPrint"><i data-lucide="printer"></i><span>인화용으로<br>저장</span></button>
+      </div>
       <button class="btn pri block" data-go="motion"><i data-lucide="clapperboard"></i>움직이는 사진 만들기</button>
       <details class="card tips mt8" id="manualBox">
         <summary><span style="display:flex;align-items:center;gap:8px"><i data-lucide="sliders-horizontal" style="width:20px;height:20px;color:var(--brand)"></i>직접 고르기 · 밝기 조절 <span class="lbl">(안 해도 돼요)</span></span><i data-lucide="chevron-right" class="chev"></i></summary>
@@ -1024,6 +1032,20 @@ details.tips[open] .chev{transform:rotate(90deg)}
   </div>
 </div>
 
+<!-- 자국·얼룩 지우기 -->
+<div id="fixSheet" class="hidden">
+  <div class="scrim" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><h2>자국·얼룩 지우기</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
+    <p class="lbl" style="margin:0 0 8px;word-break:keep-all">접힌 자국·긁힌 선·얼룩 위를 손가락으로 칠하면 주변 색으로 메워져요</p>
+    <div class="fix-wrap"><canvas id="fixCv"></canvas><canvas id="fixMask"></canvas></div>
+    <div class="chips mt8" id="fixSize"><button class="chip" data-r="3">가늘게</button><button class="chip on" data-r="6">보통</button><button class="chip" data-r="12">굵게</button></div>
+    <div class="grid2 mt8"><button class="btn sec" id="fixUndo"><i data-lucide="undo-2"></i>되돌리기</button><button class="btn pri" id="fixApply"><i data-lucide="sparkles"></i>칠한 곳 지우기</button></div>
+    <button class="btn sec block mt8" id="fixDone"><i data-lucide="check"></i>다 했어요</button>
+  </div>
+</div>
+
 <!-- 이름 적기 -->
 <div id="nameSheet" class="hidden">
   <div class="scrim" data-close></div>
@@ -1083,7 +1105,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v67';
+const VERSION = 'v68';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1138,7 +1160,7 @@ function loading(on, msg = '처리 중', sub = '', bar = false) {
   if (on) { $('#loadMsg').textContent = msg; $('#loadSub').textContent = sub; $('#loadBarW').classList.toggle('hidden', !bar); $('#loadBar').style.width = '0%'; }
 }
 const setBar = p => { $('#loadBar').style.width = clamp(p, 0, 100).toFixed(1) + '%'; };
-function lockScroll() { document.body.classList.toggle('lock', $$('#detail,#settings,#actSheet,#confirmSheet,#batchSheet,#glareSheet,#vidSheet,#slideSheet,#portSheet,#nameSheet,#viewSheet,#demoSheet,#tipsSheet,#coachSheet').some(e => !e.classList.contains('hidden'))); }
+function lockScroll() { document.body.classList.toggle('lock', $$('#detail,#settings,#actSheet,#confirmSheet,#batchSheet,#glareSheet,#vidSheet,#slideSheet,#fixSheet,#portSheet,#nameSheet,#viewSheet,#demoSheet,#tipsSheet,#coachSheet').some(e => !e.classList.contains('hidden'))); }
 function openSheet(id) { $(id).classList.remove('hidden'); lockScroll(); }
 function closeSheet(id) { $(id).classList.add('hidden'); lockScroll(); $$(id + ' video').forEach(v => v.pause()); }
 function askConfirm(msg, sub = '', ok = '확인', danger = false) {
@@ -3535,6 +3557,83 @@ function detailShare() {
   if (r.video) items.push({ label: '추억 영상', icon: 'film', fn: () => shareBlob(r.video, `${n}.${extOf(r.videoType || '')}`, r.title || '기억사진관') });
   actionSheet('무엇을 보낼까요', items);
 }
+/* ===== 인화용 저장 ===== */
+const PRINTS = [
+  { k: '4x6', label: '4×6 (10×15cm)', desc: '한국 사진관 기본 크기', w: 1800, h: 1200 },
+  { k: 'L', label: 'L판 (8.9×12.7cm)', desc: '일본 기본 인화 크기', w: 1500, h: 1050 },
+  { k: '5x7', label: '5×7 (13×18cm)', desc: '액자용 · 2L판', w: 2100, h: 1500 },
+  { k: 'sq', label: '정사각 (10×10cm)', desc: '앨범·SNS용', w: 1200, h: 1200 }];
+function makePrint(src, P0) {
+  const land = src.width >= src.height, W = land ? Math.max(P0.w, P0.h) : Math.min(P0.w, P0.h), H = land ? Math.min(P0.w, P0.h) : Math.max(P0.w, P0.h);
+  const c = mkCanvas(W, H), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  const m = Math.round(Math.min(W, H) * .035), k = Math.min((W - m * 2) / src.width, (H - m * 2) / src.height), w = src.width * k, h = src.height * k; // 사진 전체가 잘리지 않게 + 흰 테두리
+  x.imageSmoothingQuality = 'high'; x.drawImage(src, (W - w) / 2, (H - h) / 2, w, h); return c;
+}
+function openPrint() {
+  if (!S.final) return;
+  actionSheet('인화용으로 저장 — 사진이 잘리지 않게 흰 테두리를 넣어요', PRINTS.map(P0 => ({ label: P0.label, desc: P0.desc, icon: 'printer', fn: async () => { downloadBlob(await canvasToBlob(makePrint(S.final, P0), 'image/jpeg', .95), `기억사진관_인화_${P0.k}_${stamp()}.jpg`); toast('사진관이나 편의점 인화기에 이 파일을 보내면 돼요'); } })));
+}
+/* ===== 자국·얼룩 손으로 지우기 (주변 색으로 메우기) ===== */
+const FX = { base: null, hist: [], r: 6, drawing: false, last: null };
+function openFix() {
+  if (!S.presetCv) return;
+  FX.base = fitCanvas(S.presetCv, 1600); if (FX.base === S.presetCv) { const c = mkCanvas(FX.base.width, FX.base.height); c.getContext('2d').drawImage(FX.base, 0, 0); FX.base = c; }
+  FX.hist = [];
+  const cv = $('#fixCv'), mk = $('#fixMask'); cv.width = mk.width = FX.base.width; cv.height = mk.height = FX.base.height;
+  cv.getContext('2d').drawImage(FX.base, 0, 0); mk.getContext('2d').clearRect(0, 0, mk.width, mk.height);
+  openSheet('#fixSheet');
+}
+function fixPt(e) { const mk = $('#fixMask'), r = mk.getBoundingClientRect(); return { x: (e.clientX - r.left) * mk.width / r.width, y: (e.clientY - r.top) * mk.height / r.height, s: mk.width / r.width }; }
+function fixStroke(a, b) { const x = $('#fixMask').getContext('2d'); x.strokeStyle = '#ff3b30'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = FX.r * 2 * b.s; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+// 칠한 곳을 바깥에서부터 한 겹씩 주변 색의 평균으로 채우고(양파 껍질 방식), 살짝 고르게 다듬은 뒤 입자를 맞춤
+function inpaint(cv, mask) {
+  const W = cv.width, H = cv.height, x = cv.getContext('2d'), md = mask.getContext('2d').getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1; const M = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) if (md[i * 4 + 3] > 20) { M[i] = 1; const px = i % W, py = (i / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+  if (x1 < 0) return false;
+  // 칠한 곳 가장자리 1~2px 더 넓혀서 자국 테두리까지
+  const pad = 2; for (let k = 0; k < pad; k++) { const N = M.slice(); for (let yy = Math.max(1, y0 - 1); yy <= Math.min(H - 2, y1 + 1); yy++) for (let xx = Math.max(1, x0 - 1); xx <= Math.min(W - 2, x1 + 1); xx++) { const i = yy * W + xx; if (!M[i] && (M[i - 1] || M[i + 1] || M[i - W] || M[i + W])) N[i] = 1; } M.set(N); x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(W - 1, x1 + 1); y1 = Math.min(H - 1, y1 + 1); }
+  const bx = Math.max(0, x0 - 6), by = Math.max(0, y0 - 6), bw = Math.min(W, x1 + 7) - bx, bh = Math.min(H, y1 + 7) - by;
+  const id = x.getImageData(bx, by, bw, bh), d = id.data, m = new Uint8Array(bw * bh);
+  for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) m[yy * bw + xx] = M[(yy + by) * W + xx + bx];
+  let left = 0; for (const v of m) left += v;
+  const nb = [[-1, 0, 1], [1, 0, 1], [0, -1, 1], [0, 1, 1], [-1, -1, .7], [1, -1, .7], [-1, 1, .7], [1, 1, .7]];
+  let guard = 0;
+  while (left > 0 && guard++ < 4000) {
+    const fill = [];
+    for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) {
+      const i = yy * bw + xx; if (!m[i]) continue; let r = 0, g = 0, b = 0, ws = 0;
+      for (const [dx, dy, w] of nb) { const X = xx + dx, Y = yy + dy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const j = Y * bw + X; if (m[j]) continue; r += d[j * 4] * w; g += d[j * 4 + 1] * w; b += d[j * 4 + 2] * w; ws += w; }
+      if (ws >= 1.7) fill.push(i, r / ws, g / ws, b / ws);
+    }
+    if (!fill.length) break;
+    for (let k = 0; k < fill.length; k += 4) { const i = fill[k]; d[i * 4] = fill[k + 1]; d[i * 4 + 1] = fill[k + 2]; d[i * 4 + 2] = fill[k + 3]; m[i] = 0; left--; }
+  }
+  // 메운 곳만 두 번 부드럽게 + 주변과 같은 고운 입자
+  const filled = new Uint8Array(bw * bh); for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) filled[yy * bw + xx] = M[(yy + by) * W + xx + bx];
+  // 여러 번 고르게 → 줄무늬 없이 매끈하게
+  for (let pass = 0; pass < 24; pass++) { const src = d.slice(); for (let yy = 1; yy < bh - 1; yy++) for (let xx = 1; xx < bw - 1; xx++) { const i = yy * bw + xx; if (!filled[i]) continue; for (let c = 0; c < 3; c++) { let s = 0; for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) s += src[((yy + dy) * bw + xx + dx) * 4 + c]; d[i * 4 + c] = s / 5; } } }
+  for (let i = 0; i < bw * bh; i++) if (filled[i]) { const n = (Math.random() - .5) * 6; d[i * 4] += n; d[i * 4 + 1] += n; d[i * 4 + 2] += n; }
+  x.putImageData(id, bx, by); return true;
+}
+function initFix() {
+  $('#btnFix').onclick = openFix; $('#btnPrint').onclick = openPrint;
+  const mk = $('#fixMask');
+  mk.addEventListener('pointerdown', e => { e.preventDefault(); mk.setPointerCapture(e.pointerId); FX.drawing = true; FX.last = fixPt(e); fixStroke(FX.last, FX.last); });
+  mk.addEventListener('pointermove', e => { if (!FX.drawing) return; e.preventDefault(); const p = fixPt(e); fixStroke(FX.last, p); FX.last = p; });
+  const end = () => { FX.drawing = false; }; mk.addEventListener('pointerup', end); mk.addEventListener('pointercancel', end);
+  $('#fixSize').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; FX.r = +b.dataset.r; $$('#fixSize .chip').forEach(x => x.classList.toggle('on', x === b)); };
+  $('#fixApply').onclick = () => {
+    const cv = $('#fixCv'), snap = mkCanvas(cv.width, cv.height); snap.getContext('2d').drawImage(cv, 0, 0);
+    if (!inpaint(cv, mk)) { toast('지울 곳을 손가락으로 먼저 칠해 주세요'); return; }
+    FX.hist.push(snap); if (FX.hist.length > 10) FX.hist.shift(); mk.getContext('2d').clearRect(0, 0, mk.width, mk.height); toast('지웠어요. 더 있으면 또 칠해 주세요');
+  };
+  $('#fixUndo').onclick = () => { const mx = mk.getContext('2d'); if (FX.hist.length) { const h = FX.hist.pop(); $('#fixCv').getContext('2d').drawImage(h, 0, 0); } mx.clearRect(0, 0, mk.width, mk.height); };
+  $('#fixDone').onclick = () => {
+    if (FX.hist.length) { const c = mkCanvas($('#fixCv').width, $('#fixCv').height); c.getContext('2d').drawImage($('#fixCv'), 0, 0); S.presetCv = c; S.saveBlob = null; applyAdjust(); toast('자국을 지운 사진으로 바꿨어요'); }
+    closeSheet('#fixSheet');
+  };
+}
 /* ===== 추억 영상 (보관 사진 3~5장 슬라이드) ===== */
 const VS = { blob: null, name: '' }, SL = { pick: [], list: [], need: 3 };
 async function openSlides() {
@@ -3881,6 +3980,7 @@ async function quickStart(file, kind) {
   } catch (e) { console.error(e); loading(false); toast('사진을 열 수 없어요'); }
 }
 function initFeatures() {
+  initFix();
   $$('[data-quick]').forEach(inp => inp.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; quickStart(f, inp.dataset.quick); }));
   $('#dNames').onclick = toggleNameMode;
   $('#dTags').addEventListener('click', e => { const b = e.target.closest('[data-fi]'); if (b) openNameFor(+b.dataset.fi); });
@@ -4182,7 +4282,7 @@ function bind() {
   $$('#sortChips .chip').forEach(c => c.onclick = () => { S.af.sort = c.dataset.sort; $$('#sortChips .chip').forEach(x => x.classList.toggle('on', x === c)); renderArchive(); });
   let qT; $('#arcQ').addEventListener('input', e => { S.af.q = e.target.value; clearTimeout(qT); qT = setTimeout(renderArchive, 200); });
 
-  $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet,#slideSheet,#portSheet,#nameSheet,#viewSheet,#demoSheet,#tipsSheet,#coachSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet,#slideSheet,#fixSheet,#portSheet,#nameSheet,#viewSheet,#demoSheet,#tipsSheet,#coachSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
 
   $('#btnSettings').onclick = () => {
     const c = AI.cfg(); $('#keyGemini').value = c.gemini || ''; $('#keyReplicate').value = c.replicate || ''; $('#gemModel').value = c.gemModel || ''; $('#repProxy').value = c.proxy || '';
