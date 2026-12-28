@@ -209,7 +209,7 @@ label.lens-btn{cursor:pointer}
 .mini-btn[disabled]{opacity:.35;pointer-events:none}
 
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.feat3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.feat3{display:grid;grid-template-columns:1fr;gap:8px}
 .feat{word-break:keep-all;text-align:center;padding:0 6px}
 .kp small{font-weight:600;opacity:.75;margin-left:2px}
 .name-done{position:absolute;right:8px;top:8px;z-index:3;background:var(--brand);color:var(--on-brand);font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
@@ -217,10 +217,10 @@ label.lens-btn{cursor:pointer}
 .feat svg{width:24px;height:24px;color:var(--brand)}
 .feat.on{background:var(--brand);color:var(--on-brand)}.feat.on svg{color:var(--on-brand)}
 .tags{position:absolute;inset:0;pointer-events:none}
-.tag{position:absolute;transform:translate(-50%,0);background:rgba(20,20,20,.72);color:#fff;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.ntag{position:absolute;transform:translate(-50%,0);background:rgba(20,20,20,.42);color:rgba(255,255,255,.9);font-size:10px;font-weight:600;padding:1px 6px;letter-spacing:-.2px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .facebox{position:absolute;border:2.5px dashed #FFC56B;border-radius:50%;pointer-events:auto;cursor:pointer;background:rgba(255,197,107,.12)}
 .facebox.named{border-style:solid;border-color:#7FD3C9}
-.tags.edit .tag{pointer-events:none}
+.tags.edit .ntag{pointer-events:none}
 .port-wrap{position:relative;background:#e9e4da;border-radius:14px;padding:12px;display:grid;place-items:center}
 #portCv{max-width:100%;max-height:46vh;display:block;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
 .port-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(240,235,225,.75);font-weight:700;border-radius:14px}
@@ -670,7 +670,6 @@ details.tips[open] .chev{transform:rotate(90deg)}
       </div>
       <button class="more-save" id="btnSaveMore">원본 · 전후 비교 이미지로 저장</button>
       <button class="btn pri block" data-go="motion"><i data-lucide="clapperboard"></i>움직이는 사진 만들기</button>
-      <button class="btn sec block mt8 kp" id="btnPortraitR"><i data-lucide="user-round"></i>인물 사진 깔끔하게 <small>(배경 정돈 · 액자)</small></button>
       <details class="card tips mt8" id="manualBox">
         <summary><span style="display:flex;align-items:center;gap:8px"><i data-lucide="sliders-horizontal" style="width:20px;height:20px;color:var(--brand)"></i>직접 고르기 · 밝기 조절 <span class="lbl">(안 해도 돼요)</span></span><i data-lucide="chevron-right" class="chev"></i></summary>
 
@@ -818,7 +817,6 @@ details.tips[open] .chev{transform:rotate(90deg)}
       <button class="btn pri" id="dSave"><i data-lucide="check"></i>기록 저장</button>
     </div>
     <div class="feat3 mt8">
-      <button class="feat" id="dPortrait"><i data-lucide="user-round"></i><span>인물 사진 깔끔하게</span></button>
       <label class="feat"><i data-lucide="image-plus"></i><span id="dBackTxt2">뒷면 찍어 붙이기</span><input type="file" accept="image/*" class="hidden" id="dBackIn2"></label>
     </div>
     <button class="kakao-btn mt8" id="dKakao"><img src="ic_talk.png" alt=""><span>카톡으로 보내기</span></button>
@@ -1085,7 +1083,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v66';
+const VERSION = 'v67';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3657,12 +3655,12 @@ function renderTags() {
   const boxes = r.faces.map(f => { const cx = R.x + f.x * R.w, cy = R.y + f.y * R.h, w = f.w * R.w, h = f.h * R.h; return { cx, cy, w, h, x0: cx - w * .8, x1: cx + w * .8, y0: cy - h * 1.05, y1: cy + h * .55 }; });
   const hit = (a, i) => boxes.some((b, j) => j !== i && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0);
   box.innerHTML = r.faces.map((f, i) => {
-    const B = boxes[i], d = Math.max(30, Math.max(B.w, B.h) * 1.1), tw = Math.max(40, (f.name || '').length * 13 + 18), th = 22;
+    const B = boxes[i], d = Math.max(30, Math.max(B.w, B.h) * 1.1), tw = Math.max(32, (f.name || '').length * 10.5 + 14), th = 17;
     let pos = '';
     if (f.name) {
       const cands = [[B.cx, B.cy + B.h * .55 + 2], [B.cx, B.cy - B.h * 1.1 - th], [B.cx, B.cy + B.h * .18]]; // 턱 아래 → 머리 위 → 얼굴 아래쪽 안
       let c = cands.find(([x, y]) => !hit({ x0: x - tw / 2, x1: x + tw / 2, y0: y, y1: y + th }, i) && y > R.y - 4 && y + th < R.y + R.h + 4) || cands[2];
-      pos = `<div class="tag" style="left:${c[0]}px;top:${c[1]}px">${esc(f.name)}</div>`;
+      pos = `<div class="ntag" style="left:${c[0]}px;top:${c[1]}px">${esc(f.name)}</div>`;
     }
     return (edit ? `<div class="facebox ${f.name ? 'named' : ''}" data-fi="${i}" style="left:${B.cx - d / 2}px;top:${B.cy - d / 2}px;width:${d}px;height:${d}px"></div>` : '') + pos;
   }).join('');
@@ -3894,13 +3892,13 @@ function initFeatures() {
   $('#dBackIn2').closest('label').addEventListener('click', e => { if (D.rec && D.rec.back) { e.preventDefault(); $('#viewImg').src = dUrl(D.rec.back); openSheet('#viewSheet'); } });
   $('#dBackIn2').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; attachBack(f); });
   $('#dBackIn3').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; attachBack(f); });
-  $('#dPortrait').onclick = openPortrait;
+  
   $('#portFaces').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; P.sel = +b.dataset.i; $$('#portFaces .chip').forEach(x => x.classList.toggle('on', x === b)); renderPortrait(); };
   $('#portBg').onclick = e => { const b = e.target.closest('[data-bg]'); if (!b) return; P.bg = b.dataset.bg; $$('#portBg .chip').forEach(x => x.classList.toggle('on', x === b)); renderPortrait(); };
   $('#portFrame').onclick = e => { const b = e.target.closest('[data-fr]'); if (!b) return; P.fr = b.dataset.fr; $$('#portFrame .chip').forEach(x => x.classList.toggle('on', x === b)); renderPortrait(); };
   $('#portDown').onclick = async () => { if (P.out) downloadBlob(await canvasToBlob(P.out, 'image/jpeg', .93), portName()); };
   $('#portShare').onclick = async () => { if (P.out) shareBlob(await canvasToBlob(P.out, 'image/jpeg', .93), portName(), '인물 사진'); };
-  $('#btnPortraitR').onclick = openPortraitFromRestore;
+  
   $('#dNameDone').onclick = e => { e.stopPropagation(); toggleNameMode(); };
   $('#qSlide').onclick = openSlides;
   $('#qTimeline').onclick = () => { S.af.sort = 'year'; S.af.dec = 'all'; $$('#sortChips .chip').forEach(x => x.classList.toggle('on', x.dataset.sort === 'year')); go('archive'); renderArchive(); };
