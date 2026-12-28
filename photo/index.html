@@ -983,7 +983,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v51';
+const VERSION = 'v52';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1032,7 +1032,7 @@ const fmtSec = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 async function fontsReady() { try { await Promise.all([document.fonts.load('48px "Nanum Pen Script"'), document.fonts.load('40px "Black Han Sans"')]); } catch (e) {} }
 
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2700); }
+function toast(msg, ms = 2700) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 function loading(on, msg = '처리 중', sub = '', bar = false) {
   $('#loading').classList.toggle('hidden', !on);
   if (on) { $('#loadMsg').textContent = msg; $('#loadSub').textContent = sub; $('#loadBarW').classList.toggle('hidden', !bar); $('#loadBar').style.width = '0%'; }
@@ -1533,27 +1533,115 @@ function quadLooksLikePhoto(q, mt, w, h, k, needCover = true) {
   return texIn / inQ > .45 && (!needCover || texIn / tot > .6);
 }
 function detectQuad(src, size = 320) {
-  const sm = Math.max(src.width, src.height) <= size ? src : fitCanvas(src, size), w = sm.width, h = sm.height, d = getData(sm).data;
+  const sm = Math.max(src.width, src.height) <= size ? src : fitCanvas(src, size), w = sm.width, h = sm.height, d = getData(sm).data, k = src.width / w;
   const mt = maskTexture(d, w, h);
   const a = quadFromMask(maskBorderDiff(d, w, h), w, h, src);
   if (a.full) return a;
-  if (a.ok && quadLooksLikePhoto(a.q, mt, w, h, src.width / w)) return a;
-  a.ok = false;
-  const b = quadFromMask(mt, w, h, src, 1.2);
-  if (b.ok) {
-    const k = src.width / w, q0 = b.q.map(p => ({ x: p.x / k, y: p.y / k }));
-    // 무늬(사람)만 잡혀 사진 여백이 잘린 경우: 바깥으로 넓혀 가며 끝까지 곧게 이어진 진짜 종이 가장자리를 찾음
-    const ex = expandQuad(q0, d, w, h);
-    b.q = (ex || snapQuad(q0, d, w, h)).map(p => ({ x: clamp(p.x * k, 0, src.width), y: clamp(p.y * k, 0, src.height) }));
-  }
-  return b.ok ? b : a;
+  const G = gradField(d, w, h), toS = q => q.map(p => ({ x: p.x / k, y: p.y / k })), toB = q => q.map(p => ({ x: clamp(p.x * k, 0, src.width), y: clamp(p.y * k, 0, src.height) }));
+  // 후보 여러 개(테두리 차이·무늬·색 없는 부분)를 만들고, 네 변이 '곧은 종이 가장자리'에 가장 잘 맞는 것을 고름
+  const cands = [];
+  const add = (r, refine) => { if (!r || !r.ok) return; const q0 = toS(r.q); const qs = [q0]; if (refine) { const ex = expandQuad(q0, d, w, h, G); if (ex) qs.push(ex); qs.push(snapQuad(q0, d, w, h)); } for (const q of qs) if (niceQuad(q) && quadArea(q) < w * h * .9 && quadArea(q) > w * h * .06) cands.push({ q, r, sc: edgeScore(q, G, w, h) }); };
+  if (a.ok && quadLooksLikePhoto(a.q, mt, w, h, k)) add(a, false);
+  add(quadFromMask(mt, w, h, src, 1.2), true);
+  const mn = maskNeutral(d, w, h); if (mn) add(quadFromMask(mn, w, h, src, 1.25), true);
+
+  if (false) {}
+  for (const q of houghQuads(G, d, w, h)) cands.push({ q, r: { rect: 1, sup: 1 }, sc: edgeScore(q, G, w, h) });
+  // 옛날 사진은 대부분 흑백·세피아 → 안쪽이 색 없는 후보에 가산점 (가방·이불처럼 색 있는 물건을 사진으로 착각하지 않게)
+  for (const c of cands) { c.neu = c.neu ?? neutralFrac(c.q, d, w, h); c.edge = c.sc; c.sc = c.edge * .55 + c.neu * .3 + Math.sqrt(quadArea(c.q) / (w * h)) * .15; }
+  if (!cands.length) { a.ok = false; return a; }
+  cands.sort((x, y) => y.sc - x.sc);
+  const best = cands[0]; if (best.edge < .45 || best.sc < .55) { a.ok = false; a.guess = toB(best.q); return a; }
+  return { ok: true, full: false, rect: best.r.rect, sup: best.r.sup, edge: best.edge, q: toB(best.q) };
 }
-// 사진 가장자리 = 변 전체에 걸쳐 '끊김 없이' 이어지는 곧은 밝기 경계. 바깥 방향으로 넓게 찾아 가장 꾸준한 선을 고름
-function expandQuad(q, d, w, h) {
+// 곧은 선(허프 변환)을 찾아 가로 2개 × 세로 2개로 네모 후보를 만듦 — 어수선한 바닥에서도 종이 테두리를 잡도록
+function houghQuads(G, d, w, h) {
+  const nT = 90, diag = Math.ceil(Math.hypot(w, h)), acc = new Float32Array(nT * diag * 2), cs = [], sn = [];
+  for (let t = 0; t < nT; t++) { const a = t * Math.PI / nT; cs.push(Math.cos(a)); sn.push(Math.sin(a)); }
+  for (let y = 2; y < h - 2; y += 1) for (let x = 2; x < w - 2; x += 1) {
+    const i = y * w + x, gx = G.gx[i], gy = G.gy[i], m = Math.hypot(gx, gy); if (m < 60) continue;
+    const th = Math.atan2(gy, gx); let t0 = Math.round(((th % Math.PI) + Math.PI) % Math.PI / Math.PI * nT);
+    for (let dt = -2; dt <= 2; dt++) { const t = (t0 + dt + nT) % nT, r = Math.round(x * cs[t] + y * sn[t]) + diag; acc[t * diag * 2 + r] += Math.min(m, 300) / 300; }
+  }
+  const peaks = [];
+  for (let k = 0; k < 24; k++) {
+    let bi = -1, bv = 0; for (let i = 0; i < acc.length; i++) if (acc[i] > bv) { bv = acc[i]; bi = i; }
+    if (bi < 0 || bv < Math.min(w, h) * .12) break;
+    const t = (bi / (diag * 2)) | 0, r = bi % (diag * 2) - diag; peaks.push({ t, r });
+    for (let dt = -4; dt <= 4; dt++) for (let dr = -10; dr <= 10; dr++) { const tt = t + dt, rr = r + dr; let T = tt, R = rr; if (T < 0) { T += nT; R = -R; } if (T >= nT) { T -= nT; R = -R; } const j = T * diag * 2 + R + diag; if (j >= 0 && j < acc.length) acc[j] = 0; }
+  }
+  const toLine = pk => { const a = pk.t * Math.PI / nT, c = Math.cos(a), s2 = Math.sin(a); return { c: [c * pk.r, s2 * pk.r], v: [-s2, c], t: pk.t, r: pk.r }; };
+  const L = peaks.map(toLine);
+  // 화면 끝도 선으로 (사진이 화면 밖으로 살짝 나간 경우)
+  L.push({ c: [0, 1], v: [1, 0], t: 45, r: 1, edge: 1 }, { c: [0, h - 2], v: [1, 0], t: 45, r: h - 2, edge: 1 }, { c: [1, 0], v: [0, 1], t: 0, r: 1, edge: 1 }, { c: [w - 2, 0], v: [0, 1], t: 0, r: w - 2, edge: 1 });
+  const hor = L.filter(l => Math.abs(l.v[1]) < .6), ver = L.filter(l => Math.abs(l.v[0]) < .6), out = [];
+  for (let i = 0; i < hor.length; i++) for (let j = i + 1; j < hor.length; j++) for (let k = 0; k < ver.length; k++) for (let m = k + 1; m < ver.length; m++) {
+    if ((hor[i].edge && hor[j].edge) || (ver[k].edge && ver[m].edge)) continue;
+    const par = (A, B) => Math.abs(A.v[0] * B.v[1] - A.v[1] * B.v[0]) < .3; // 마주 보는 변은 거의 평행
+    if (!par(hor[i], hor[j]) || !par(ver[k], ver[m])) continue;
+    const P = [lineHit(hor[i], ver[k]), lineHit(hor[i], ver[m]), lineHit(hor[j], ver[m]), lineHit(hor[j], ver[k])];
+    if (P.some(p => !p || p.x < -2 || p.y < -2 || p.x > w + 1 || p.y > h + 1)) continue;
+    const cx = P.reduce((a, p) => a + p.x, 0) / 4, cy = P.reduce((a, p) => a + p.y, 0) / 4;
+    P.sort((p, r) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(r.y - cy, r.x - cx));
+    let st = 0; for (let z = 1; z < 4; z++) if (P[z].x + P[z].y < P[st].x + P[st].y) st = z;
+    const q = [0, 1, 2, 3].map(z => P[(st + z) % 4]), ar = quadArea(q) / (w * h);
+    if (ar < .08 || ar > .92 || !niceQuad(q)) continue;
+    if (Math.min(dist(q[0], q[1]), dist(q[2], q[3])) < w * .2 || Math.min(dist(q[1], q[2]), dist(q[3], q[0])) < h * .15) continue;
+    out.push(q);
+  }
+  if (out.length > 400) { out.forEach(q => q._e = edgeScore(q, G, w, h)); out.sort((x, y) => y._e - x._e); out.length = 400; }
+  return out;
+}
+function neutralFrac(q, d, w, h) {
+  let x0 = w, y0 = h, x1 = 0, y1 = 0; for (const p of q) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+  let n = 0, k = 0;
+  for (let y = Math.max(0, y0 | 0); y < Math.min(h, y1); y += 3) for (let x = Math.max(0, x0 | 0); x < Math.min(w, x1); x += 3) {
+    if (!ptInQuad({ x, y }, q)) continue; const p = (y * w + (x | 0)) * 4, r = d[p], g = d[p + 1], b = d[p + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    n++; if ((mx - mn) / (mx + 25) * 255 < 45) k++;
+  }
+  return n ? k / n : 0;
+}
+function gradField(d, w, h) {
   const n = w * h, gx = new Float32Array(n), gy = new Float32Array(n), L = new Float32Array(n);
   for (let i = 0, p = 0; i < n; i++, p += 4) L[i] = .299 * d[p] + .587 * d[p + 1] + .114 * d[p + 2];
   blur1(L, w, h, 1);
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; gx[i] = (L[i + 1] - L[i - 1]) * 2 + L[i - w + 1] - L[i - w - 1] + L[i + w + 1] - L[i + w - 1]; gy[i] = (L[i + w] - L[i - w]) * 2 + L[i + w - 1] - L[i - w - 1] + L[i + w + 1] - L[i + w - 1]; }
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; gx[i] = (L[i + 1] - L[i - 1]) * 2 + L[i - w + 1] - L[i - w - 1] + L[i + w + 1] - L[i + w - 1]; gy[i] = (L[i + w] - L[i - w]) * 2 + L[i + w - 1] - L[i - w - 1] + L[i + w + 1] - L[i - w + 1]; }
+  return { gx, gy };
+}
+// 네 변이 얼마나 '끊김 없는 경계' 위에 있는지 (0~1). 화면 끝에 붙은 변은 경계가 안 보이니 반쯤 인정
+function edgeScore(q, G, w, h) {
+  let tot = 0;
+  for (let sd = 0; sd < 4; sd++) {
+    const a = q[sd], b = q[(sd + 1) % 4], len = dist(a, b) || 1, ux = (b.x - a.x) / len, uy = (b.y - a.y) / len; let hit = 0, c = 0;
+    for (let t = .06; t <= .94; t += .02) {
+      const fx = a.x + (b.x - a.x) * t, fy = a.y + (b.y - a.y) * t; c++;
+      if (fx < 3 || fy < 3 || fx > w - 4 || fy > h - 4) { hit += .5; continue; }
+      let mx = 0; for (let o = -1; o <= 1; o++) { const x = Math.round(fx - uy * o), y = Math.round(fy + ux * o), i = y * w + x; mx = Math.max(mx, Math.abs(G.gx[i] * -uy + G.gy[i] * ux)); }
+      if (mx > 36) hit++;
+    }
+    tot += hit / c;
+  }
+  return tot / 4;
+}
+// 흑백·세피아 옛날 사진은 색이 거의 없음 — 피부·이불·가방처럼 색 있는 바닥과 구분
+function maskNeutral(d, w, h) {
+  const n = w * h, C = new Float32Array(n), L = new Float32Array(n);
+  for (let i = 0, p = 0; i < n; i++, p += 4) { const r = d[p], g = d[p + 1], b = d[p + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); C[i] = (mx - mn) / (mx + 25) * 255; L[i] = mx; }
+  blur1(C, w, h, 3); blur1(L, w, h, 3);
+  const hist = new Uint32Array(256); for (let i = 0; i < n; i++) hist[clamp(C[i], 0, 255) | 0]++;
+  const th = otsu(hist, n); if (th < 14) return null;
+  let m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = C[i] < th && L[i] > 60 ? 1 : 0;
+  m = morphR(m, w, h, 3, true);
+  const out = new Uint8Array(n), st = [];
+  for (let x = 0; x < w; x++) st.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) st.push(y * w, y * w + w - 1);
+  while (st.length) { const i = st.pop(); if (out[i] || m[i]) continue; out[i] = 1; const x = i % w; if (x > 0) st.push(i - 1); if (x < w - 1) st.push(i + 1); if (i >= w) st.push(i - w); if (i < n - w) st.push(i + w); }
+  for (let i = 0; i < n; i++) m[i] = out[i] ? 0 : 1;
+  m = morphR(m, w, h, 6, false); m = morphR(m, w, h, 6, true);
+  return m;
+}
+// 사진 가장자리 = 변 전체에 걸쳐 '끊김 없이' 이어지는 곧은 밝기 경계. 바깥 방향으로 넓게 찾아 가장 꾸준한 선을 고름
+function expandQuad(q, d, w, h, G) {
+  G = G || gradField(d, w, h); const gx = G.gx, gy = G.gy;
   const cx = q.reduce((a, p) => a + p.x, 0) / 4, cy = q.reduce((a, p) => a + p.y, 0) / 4, lines = [], T = 36;
   for (let sd = 0; sd < 4; sd++) {
     const a = q[sd], b = q[(sd + 1) % 4], len = dist(a, b) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -1996,6 +2084,10 @@ async function loadCameraShot(f) {
     const src = fitCanvas(await blobToCanvas(f), 2400), r = detectQuad(src, 480), q = r.ok ? r.q : contentQuad(src);
     const multi = pickMulti(src, r.ok ? r.q : insetCorners(src, 0));
     if (multi) { S.src = src; S.mode = 'album'; S.quads = multi; S.sel = 0; S.glare = false; S.autoC = true; loading(false); await processBatch(); toast(`사진 ${multi.length}장을 찾았어요. 누르면 하나씩 복원해요`); return; }
+    if (!r.ok && !r.full) { // 사진 테두리가 확실하지 않으면 엉뚱하게 자르지 말고 모서리를 직접 맞추게
+      S.src = src; S.mode = 'single'; S.quads = [r.guess || q]; S.sel = 0; S.fine = 0; S.ratio = 'orig'; loading(false); go('scan'); openEditor();
+      toast('사진 테두리가 잘 안 보여요. 네 모서리를 사진 끝에 맞춰 주세요', 4000); return;
+    }
     S.src = src; S.mode = 'single'; S.quads = [q]; S.sel = 0; S.fine = 0; S.ratio = 'orig'; loading(false); autoFinishFrom(warp(src, q));
   } catch (e) { console.error(e); loading(false); toast('사진을 열 수 없어요. 다시 찍어 주세요'); }
 }
