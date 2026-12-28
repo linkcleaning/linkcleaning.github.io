@@ -188,7 +188,7 @@ label.lens-btn{cursor:pointer}
 .ab-t small{font-size:12.5px;color:var(--muted);margin-top:1px}
 .ab-mini{width:26px;height:26px;margin-right:4px;vertical-align:-7px}
 .quick2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.quick{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.quick{display:flex;align-items:center;justify-content:center;gap:8px;word-break:keep-all;padding:0 10px;min-height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
 .quick svg{width:18px;height:18px;color:var(--brand);flex:none}
 .ab-go{width:20px;height:20px;color:var(--muted);flex:none}
 .mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
@@ -209,7 +209,10 @@ label.lens-btn{cursor:pointer}
 .mini-btn[disabled]{opacity:.35;pointer-events:none}
 
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.feat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.feat3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.feat{word-break:keep-all;text-align:center;padding:0 6px}
+.kp small{font-weight:600;opacity:.75;margin-left:2px}
+.name-done{position:absolute;right:8px;top:8px;z-index:3;background:var(--brand);color:var(--on-brand);font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .feat{background:var(--card);border-radius:16px;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:700;color:var(--ink);border:1.5px solid var(--line);cursor:pointer}
 .feat svg{width:24px;height:24px;color:var(--brand)}
 .feat.on{background:var(--brand);color:var(--on-brand)}.feat.on svg{color:var(--on-brand)}
@@ -228,6 +231,14 @@ label.lens-btn{cursor:pointer}
 .name-row{display:flex;gap:12px;align-items:center}
 #nameFace{width:84px;height:84px;border-radius:16px;flex:none;background:#ddd}
 #nameIn{flex:1;font-size:20px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+.tl-hint{display:flex;gap:8px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:12px;background:#FFF3E3;color:#7A4A12;font-size:14px;font-weight:600;word-break:keep-all}
+.tl-hint svg{width:18px;height:18px;flex:none}
+.slide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:52vh;overflow:auto}
+.slide-grid button{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;padding:0;border:3px solid transparent}
+.slide-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.slide-grid button.on{border-color:var(--accent)}
+.slide-grid .no{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:none;place-items:center}
+.slide-grid button.on .no{display:grid}
 .kakao-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:18px;background:#FEE500;color:#191600;font-size:17px;font-weight:800;box-shadow:0 6px 16px -10px rgba(120,100,0,.6)}
 .kakao-btn img{width:32px;height:32px}
 .kakao-btn:active{transform:scale(.98)}
@@ -510,8 +521,8 @@ details.tips[open] .chev{transform:rotate(90deg)}
       </div>
       <label class="album-btn"><span class="ab-t"><b><img class="ab-mini" src="ic_album.png" alt="">앨범에서 사진 불러오기</b><small>휴대폰에 있는 사진 · 여러 장도 한 번에</small></span><i data-lucide="chevron-right" class="ab-go"></i><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
       <div class="quick2">
-        <label class="quick"><i data-lucide="frame"></i>영정 사진만 만들기<input type="file" accept="image/*" class="hidden" data-quick="portrait"></label>
-        <label class="quick"><i data-lucide="tag"></i>얼굴에 이름만 붙이기<input type="file" accept="image/*" class="hidden" data-quick="names"></label>
+        <button class="quick" id="qSlide"><i data-lucide="film"></i><span>추억 영상 만들기</span></button>
+        <button class="quick" id="qTimeline"><i data-lucide="calendar-days"></i><span>날짜별로 모아보기</span></button>
       </div>
       <button class="hidden" id="btnTips"></button>
       <input type="file" accept="image/*" capture="environment" class="hidden" data-load="single" id="inCamFallback">
@@ -659,6 +670,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       </div>
       <button class="more-save" id="btnSaveMore">원본 · 전후 비교 이미지로 저장</button>
       <button class="btn pri block" data-go="motion"><i data-lucide="clapperboard"></i>움직이는 사진 만들기</button>
+      <button class="btn sec block mt8 kp" id="btnPortraitR"><i data-lucide="user-round"></i>인물 사진 깔끔하게 <small>(배경 정돈 · 액자)</small></button>
       <details class="card tips mt8" id="manualBox">
         <summary><span style="display:flex;align-items:center;gap:8px"><i data-lucide="sliders-horizontal" style="width:20px;height:20px;color:var(--brand)"></i>직접 고르기 · 밝기 조절 <span class="lbl">(안 해도 돼요)</span></span><i data-lucide="chevron-right" class="chev"></i></summary>
 
@@ -739,6 +751,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       <div class="search"><i data-lucide="search"></i><input id="arcQ" type="search" placeholder="제목·장소·가족 이름으로 찾기" autocomplete="off"></div>
       <div class="chips" id="decChips"></div>
       <div class="chips" id="sortChips"><button class="chip on" data-sort="recent">최근 저장순</button><button class="chip" data-sort="year">연도순 · 연대표</button></div>
+      <div class="tl-hint hidden" id="tlHint"><i data-lucide="pencil-line"></i><span>사진 뒷면에 날짜를 적으면 연도별로 자동 정리돼요</span></div>
     </div>
     <div class="card empty hidden mt8" id="arcEmpty">
       <div class="ei"><i data-lucide="book-image"></i></div>
@@ -778,7 +791,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <div class="sheet-h"><h2 id="dHead">추억</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
     <div class="flip" id="dFlip"><div class="flip-in">
       <div class="face front">
-        <div class="ph" id="dPh"><img id="dImg" alt=""><div class="tags" id="dTags"></div><span class="hold-tip hidden" id="dHoldTip">누르고 있으면 복원 전</span></div>
+        <div class="ph" id="dPh"><img id="dImg" alt=""><div class="tags" id="dTags"></div><button class="name-done hidden" id="dNameDone">✓ 이름 다 적었어요</button><span class="hold-tip hidden" id="dHoldTip">누르고 있으면 복원 전</span></div>
         <div class="cap" id="dCap"></div><div class="sub" id="dSub"></div>
       </div>
       <div class="face back paper">
@@ -789,6 +802,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
           <div><div class="fl"><i data-lucide="map-pin"></i>장소</div><input data-f="place" placeholder="제주 한림" maxlength="30"></div>
         </div>
         <div class="fl"><i data-lucide="users"></i>함께한 가족</div><input data-f="people" placeholder="엄마, 아빠, 나" maxlength="60">
+        <button class="pbtn mt8" id="dNames" style="width:100%"><i data-lucide="tag"></i><span id="dNamesTxt">사진 속 얼굴에 이름 붙이기</span></button>
         <div class="fl"><i data-lucide="notebook-pen"></i>뒷면 이야기</div><textarea data-f="memo" placeholder="이날 있었던 이야기를 적어 두세요"></textarea>
         <div class="media-row">
           <button class="pbtn" id="dRec"><i data-lucide="mic"></i><span id="dRecTxt">목소리로 남기기</span></button>
@@ -804,8 +818,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
       <button class="btn pri" id="dSave"><i data-lucide="check"></i>기록 저장</button>
     </div>
     <div class="feat3 mt8">
-      <button class="feat" id="dPortrait"><i data-lucide="frame"></i><span>영정 사진</span></button>
-      <button class="feat" id="dNames"><i data-lucide="tag"></i><span id="dNamesTxt">얼굴에 이름</span></button>
+      <button class="feat" id="dPortrait"><i data-lucide="user-round"></i><span>인물 사진 깔끔하게</span></button>
       <label class="feat"><i data-lucide="image-plus"></i><span id="dBackTxt2">뒷면 찍어 붙이기</span><input type="file" accept="image/*" class="hidden" id="dBackIn2"></label>
     </div>
     <button class="kakao-btn mt8" id="dKakao"><img src="ic_talk.png" alt=""><span>카톡으로 보내기</span></button>
@@ -988,7 +1001,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
   <div class="scrim" data-close></div>
   <div class="sheet">
     <div class="grab"></div>
-    <div class="sheet-h"><h2>영정 사진 만들기</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
+    <div class="sheet-h"><h2>인물 사진 깔끔하게</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
     <div class="port-wrap"><canvas id="portCv"></canvas><div class="port-busy hidden" id="portBusy">만드는 중…</div></div>
     <div class="lbl mt8" id="portFaceLbl">누구로 만들까요</div>
     <div class="chips face-chips" id="portFaces"></div>
@@ -998,6 +1011,18 @@ details.tips[open] .chev{transform:rotate(90deg)}
     <div class="chips" id="portFrame"><button class="chip on" data-fr="ribbon">검은 리본 액자</button><button class="chip" data-fr="wood">나무 액자</button><button class="chip" data-fr="none">액자 없이</button></div>
     <div class="grid2 mt8"><button class="btn sec" id="portDown"><i data-lucide="download"></i>저장</button><button class="btn pri" id="portShare"><i data-lucide="share-2"></i>보내기</button></div>
     <p class="port-note">사진이 작게 찍힌 분은 크게 키우면서 조금 흐려질 수 있어요</p>
+  </div>
+</div>
+
+<!-- 추억 영상(슬라이드) -->
+<div id="slideSheet" class="hidden">
+  <div class="scrim" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><h2>추억 영상 만들기</h2><button class="icon-btn" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>
+    <p class="lbl" style="margin:0 0 8px">영상에 넣을 사진을 순서대로 눌러 주세요 (3~5장)</p>
+    <div class="slide-grid" id="slideGrid"></div>
+    <button class="btn pri block mt8" id="slideGo" disabled><i data-lucide="film"></i><span id="slideGoTxt">사진을 골라 주세요</span></button>
   </div>
 </div>
 
@@ -1060,7 +1085,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v64';
+const VERSION = 'v65';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1115,7 +1140,7 @@ function loading(on, msg = '처리 중', sub = '', bar = false) {
   if (on) { $('#loadMsg').textContent = msg; $('#loadSub').textContent = sub; $('#loadBarW').classList.toggle('hidden', !bar); $('#loadBar').style.width = '0%'; }
 }
 const setBar = p => { $('#loadBar').style.width = clamp(p, 0, 100).toFixed(1) + '%'; };
-function lockScroll() { document.body.classList.toggle('lock', $$('#detail,#settings,#actSheet,#confirmSheet,#batchSheet,#glareSheet,#vidSheet,#portSheet,#nameSheet,#viewSheet,#demoSheet,#tipsSheet,#coachSheet').some(e => !e.classList.contains('hidden'))); }
+function lockScroll() { document.body.classList.toggle('lock', $$('#detail,#settings,#actSheet,#confirmSheet,#batchSheet,#glareSheet,#vidSheet,#slideSheet,#portSheet,#nameSheet,#viewSheet,#demoSheet,#tipsSheet,#coachSheet').some(e => !e.classList.contains('hidden'))); }
 function openSheet(id) { $(id).classList.remove('hidden'); lockScroll(); }
 function closeSheet(id) { $(id).classList.add('hidden'); lockScroll(); $$(id + ' video').forEach(v => v.pause()); }
 function askConfirm(msg, sub = '', ok = '확인', danger = false) {
@@ -3422,6 +3447,7 @@ async function renderArchive() {
     $('#arcEmptyD').textContent = none ? '복원한 사진을 보관하면 뒷면에 날짜와 이야기를 적을 수 있어요' : '다른 이름이나 연대로 찾아보세요';
     $('#arcEmptyBtn').classList.toggle('hidden', !none);
   }
+  { const lack = list.length && list.some(r => !decadeOf(r)); $('#tlHint').classList.toggle('hidden', !(S.af.sort === 'year' && lack)); }
   if (S.af.sort === 'year') {
     const groups = new Map();
     f.slice().sort((a, b) => (parseInt(a.year, 10) || 9999) - (parseInt(b.year, 10) || 9999)).forEach(r => { const d = decadeOf(r), k = d ? d + '년대' : '연도 미상'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
@@ -3436,7 +3462,7 @@ function dUrl(b) { const u = URL.createObjectURL(b); D.urls.push(u); return u; }
 async function openDetail(id) {
   const rec = await DB.get(id); if (!rec) return;
   D.urls.forEach(u => URL.revokeObjectURL(u)); D.urls = [];
-  D.rec = rec; D.back = undefined; D.voice = undefined; D.nameMode = false; $('#dNames').classList.remove('on'); $('#dNamesTxt').textContent = '얼굴에 이름'; $('#dTags').innerHTML = '';
+  D.rec = rec; D.back = undefined; D.voice = undefined; D.nameMode = false; $('#dNames').classList.remove('on'); $('#dNamesTxt').textContent = '사진 속 얼굴에 이름 붙이기'; $('#dNameDone').classList.add('hidden'); $('#dTags').innerHTML = '';
   $('#dImg').src = dUrl(rec.image); D.imgU = $('#dImg').src; D.origU = rec.original ? dUrl(rec.original) : null;
   $('#dHoldTip').classList.toggle('hidden', !D.origU);
   $$('#detail [data-f]').forEach(i => i.value = rec[i.dataset.f] || '');
@@ -3511,6 +3537,78 @@ function detailShare() {
   if (r.video) items.push({ label: '추억 영상', icon: 'film', fn: () => shareBlob(r.video, `${n}.${extOf(r.videoType || '')}`, r.title || '기억사진관') });
   actionSheet('무엇을 보낼까요', items);
 }
+/* ===== 추억 영상 (보관 사진 3~5장 슬라이드) ===== */
+const VS = { blob: null, name: '' }, SL = { pick: [], list: [], need: 3 };
+async function openSlides() {
+  const list = (await loadAll()).filter(r => r.image);
+  if (!list.length) {
+    actionSheet('먼저 사진을 복원하거나 불러오면 추억 영상을 만들 수 있어요', [
+      { label: '사진 찍기', desc: '옛날 사진을 찍어서 복원', icon: 'camera', fn: () => $('#inCamNative').click() },
+      { label: '앨범에서 불러오기', desc: '휴대폰에 있는 사진', icon: 'images', fn: () => $('#inGalleryMulti').click() }]);
+    return;
+  }
+  SL.list = list.slice(0, 60); SL.pick = []; SL.need = Math.min(3, list.length);
+  $('#slideGrid').innerHTML = SL.list.map(r => `<button data-id="${r.id}"><img src="${dUrl(r.thumb || r.image)}" alt=""><span class="no"></span></button>`).join('');
+  slideMarks(); openSheet('#slideSheet');
+}
+function slideMarks() {
+  $$('#slideGrid [data-id]').forEach(b => { const k = SL.pick.indexOf(b.dataset.id); b.classList.toggle('on', k >= 0); b.querySelector('.no').textContent = k >= 0 ? k + 1 : ''; });
+  const n = SL.pick.length, ok = n >= SL.need && n <= 5; $('#slideGo').disabled = !ok;
+  $('#slideGoTxt').textContent = ok ? `${n}장으로 영상 만들기` : `${SL.need - n}장 더 골라 주세요`;
+}
+function drawCover(x, img, W, H, z, ox, oy) {
+  const k = Math.max(W / img.width, H / img.height) * z, w = img.width * k, h = img.height * k;
+  x.drawImage(img, (W - w) / 2 + ox * (w - W) / 2, (H - h) / 2 + oy * (h - H) / 2, w, h);
+}
+async function makeSlideshow() {
+  const recs = SL.pick.map(id => SL.list.find(r => r.id === id)).filter(Boolean); if (!recs.length) return;
+  if (pickMime(false) === null) { toast('이 브라우저는 영상 녹화를 지원하지 않아요'); return; }
+  closeSheet('#slideSheet'); loading(true, '추억 영상을 만드는 중', '화면을 끄거나 다른 앱으로 가지 마세요', true);
+  let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; }
+  const W = 1080, H = 1350, cv = mkCanvas(W, H); cv.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1'; document.body.appendChild(cv);
+  const x = cv.getContext('2d');
+  try {
+    await fontsReady();
+    const imgs = []; for (const r of recs) imgs.push(fitCanvas(await blobToCanvas(r.image), 1600));
+    // 배경: 사진을 크게 흐리게 깐 위에 사진을 액자처럼
+    const bgs = imgs.map(im => { const b = mkCanvas(W / 6, H / 6), bx = b.getContext('2d'); bx.filter = 'blur(6px) brightness(.75) saturate(.8)'; drawCover(bx, im, b.width, b.height, 1.15, 0, 0); return b; });
+    const PER = 3.2, FADE = .8, DUR = imgs.length * PER + .6, moves = [[0, -.4, .3, .2], [-.3, .3, .3, -.2], [.3, .2, -.2, -.3], [0, .3, 0, -.3], [-.2, -.2, .3, .3]];
+    const frame = t => {
+      const i = Math.min(imgs.length - 1, Math.floor(t / PER)), local = t - i * PER;
+      const drawOne = (k, a, lt) => {
+        if (k < 0 || k >= imgs.length || a <= 0) return; const im = imgs[k], m = moves[k % moves.length], p = clamp(lt / (PER + FADE), 0, 1), e = p * p * (3 - 2 * p);
+        x.globalAlpha = a; x.imageSmoothingQuality = 'high'; x.drawImage(bgs[k], 0, 0, W, H);
+        const pad = 70, bw = W - pad * 2, bh = H - pad * 2 - 140, kk = Math.min(bw / im.width, bh / im.height) * (1 + .06 * e), w = im.width * kk, h = im.height * kk, cx = W / 2 + (m[0] + (m[2] - m[0]) * e) * 14, cy = pad + bh / 2 + 10 + (m[1] + (m[3] - m[1]) * e) * 14;
+        x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = '#FBF8F1'; x.fillRect(cx - w / 2 - 16, cy - h / 2 - 16, w + 32, h + 32); x.restore();
+        x.drawImage(im, cx - w / 2, cy - h / 2, w, h);
+        const r = recs[k], cap = [r.title, r.year && r.year + '년', r.place].filter(Boolean).join(' · ');
+        if (cap) { x.fillStyle = '#fff'; x.font = '62px "Nanum Pen Script", cursive'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 12; x.fillText(cap.slice(0, 26), W / 2, H - 80); x.shadowBlur = 0; }
+        x.globalAlpha = 1;
+      };
+      x.fillStyle = '#1b1712'; x.fillRect(0, 0, W, H);
+      drawOne(i, 1, local);
+      if (local > PER - FADE && i + 1 < imgs.length) drawOne(i + 1, (local - (PER - FADE)) / FADE, local - PER);
+      if (t > DUR - .6) { x.fillStyle = `rgba(27,23,18,${clamp((t - (DUR - .6)) / .6, 0, 1)})`; x.fillRect(0, 0, W, H); }
+      if (t < .5) { x.fillStyle = `rgba(27,23,18,${1 - t / .5})`; x.fillRect(0, 0, W, H); }
+    };
+    frame(0);
+    const stream = cv.captureStream(30), tracks = [...stream.getVideoTracks()]; let dest = null, rec, mime, withAudio = false;
+    if (ac) { dest = ac.createMediaStreamDestination(); tracks.push(...dest.stream.getAudioTracks()); }
+    try { mime = pickMime(!!ac); rec = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime, videoBitsPerSecond: 7e6 } : { videoBitsPerSecond: 7e6 }); withAudio = !!ac; }
+    catch (e) { mime = pickMime(false); rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 7e6 } : { videoBitsPerSecond: 7e6 }); }
+    const chunks = []; rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+    const done = new Promise(r => { rec.onstop = r; }); rec.start(200);
+    if (withAudio) playMusicBox(ac, dest, DUR + .1);
+    const t0 = performance.now();
+    await new Promise(res => { const tick = now => { const t = (now - t0) / 1000; if (t >= DUR) { frame(DUR); res(); return; } frame(t); setBar(t / DUR * 100); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+    await sleep(160); rec.stop(); await done; stream.getTracks().forEach(tr => tr.stop());
+    const type = (rec.mimeType || mime || 'video/webm').split(';')[0], blob = new Blob(chunks, { type }); if (!blob.size) throw new Error('빈 영상');
+    VS.blob = blob; VS.name = `기억사진관_추억영상_${stamp()}.${extOf(type)}`;
+    const v = $('#vsVideo'); v.src = URL.createObjectURL(blob); openSheet('#vidSheet'); v.play().catch(() => {});
+    toast(`${recs.length}장으로 추억 영상을 만들었어요`);
+  } catch (e) { console.error(e); toast('영상 만들기에 실패했어요. 사파리나 크롬에서 다시 해 주세요'); }
+  finally { cv.remove(); loading(false); try { ac && ac.close(); } catch (e) {} }
+}
 /* ===== 얼굴 상자 찾기 (보관함 사진용) ===== */
 async function faceBoxesOf(img) {
   const fm = await withTimeout(loadFaceMesh(), 30000), W = img.width, H = img.height, found = [];
@@ -3567,7 +3665,7 @@ async function ensureFaces(r) {
 }
 async function toggleNameMode() {
   const r = D.rec; if (!r) return;
-  if (D.nameMode) { D.nameMode = false; $('#dNames').classList.remove('on'); $('#dNamesTxt').textContent = '얼굴에 이름'; renderTags(); return; }
+  if (D.nameMode) { D.nameMode = false; $('#dNames').classList.remove('on'); $('#dNamesTxt').textContent = '사진 속 얼굴에 이름 붙이기'; $('#dNameDone').classList.add('hidden'); renderTags(); return; }
   if (!r.faces) {
     loading(true, '얼굴 찾는 중', '처음 한 번은 10초쯤 걸려요');
     try { await ensureFaces(r); } catch (e) { loading(false); toast('얼굴 찾기를 불러오지 못했어요. 인터넷을 확인해 주세요'); return; }
@@ -3575,7 +3673,7 @@ async function toggleNameMode() {
   }
   if (!r.faces.length) { toast('얼굴을 찾지 못했어요. 얼굴이 아주 작거나 옆모습이면 어려워요'); return; }
   $('#dFlip').classList.remove('on'); $('#dFlipTxt').textContent = '뒷면 쓰기';
-  D.nameMode = true; $('#dNames').classList.add('on'); $('#dNamesTxt').textContent = '다 적었어요'; renderTags();
+  D.nameMode = true; $('#dNames').classList.add('on'); $('#dNamesTxt').textContent = '이름 붙이는 중…'; $('#dNameDone').classList.remove('hidden'); renderTags();
   toast('동그라미를 눌러 이름을 적어 주세요');
 }
 const NAME_QUICK = ['할머니', '할아버지', '엄마', '아빠', '큰이모', '이모', '고모', '삼촌', '나'];
@@ -3629,14 +3727,23 @@ async function segMask(cv) {
 const P = { src: null, faces: [], sel: 0, bg: 'gray', fr: 'ribbon', masks: {}, out: null, busy: false, again: false };
 async function openPortrait() {
   const r = D.rec; if (!r) return;
-  loading(true, '영정 사진 준비 중', '얼굴을 찾고 있어요');
-  try {
-    P.src = fitCanvas(await blobToCanvas(r.image), 2400); P.masks = {};
-    try { await ensureFaces(r); } catch (e) { r.faces = r.faces || null; }
-    P.faces = (r.faces || []).slice();
-    P.sel = P.faces.reduce((bi, f, i, a) => f.w > a[bi].w ? i : bi, 0);
-  } catch (e) { loading(false); toast('사진을 열 수 없어요'); return; }
-  loading(false);
+  loading(true, '인물 사진 준비 중', '얼굴을 찾고 있어요');
+  let src;
+  try { src = fitCanvas(await blobToCanvas(r.image), 2400); try { await ensureFaces(r); } catch (e) {} }
+  catch (e) { loading(false); toast('사진을 열 수 없어요'); return; }
+  loading(false); openPortraitFor(src, (r.faces || []).slice(), r.title);
+}
+// 복원 화면에서 바로: 방금 복원한 사진으로
+async function openPortraitFromRestore() {
+  if (!S.final) return;
+  loading(true, '인물 사진 준비 중', '얼굴을 찾고 있어요 · 처음 한 번은 10초쯤 걸려요');
+  const src = fitCanvas(S.final, 2400);
+  if (S.pFacesFor !== S.final) { try { S.pFaces = await faceBoxesOf(fitCanvas(S.final, 1280)); } catch (e) { S.pFaces = []; } S.pFacesFor = S.final; }
+  loading(false); openPortraitFor(src, S.pFaces.slice(), '');
+}
+function openPortraitFor(src, faces, title) {
+  P.src = src; P.masks = {}; P.faces = faces; P.title = title || ''; P.out = null;
+  P.sel = P.faces.length ? P.faces.reduce((bi, f, i, a) => f.w > a[bi].w ? i : bi, 0) : 0;
   const fc = $('#portFaces'); fc.innerHTML = '';
   $('#portFaceLbl').classList.toggle('hidden', P.faces.length < 2); fc.classList.toggle('hidden', P.faces.length < 2);
   P.faces.forEach((f, i) => { const b = document.createElement('button'); b.className = 'chip' + (i === P.sel ? ' on' : ''); b.dataset.i = i; b.appendChild(faceThumb(P.src, f, 104)); if (f.name) { const sp = document.createElement('span'); sp.textContent = f.name; sp.style.cssText = 'padding:0 8px 0 4px;font-size:14px'; b.appendChild(sp); } fc.appendChild(b); });
@@ -3736,7 +3843,7 @@ async function renderPortrait() {
   } catch (e) { console.error(e); toast('영정 사진을 만들지 못했어요'); }
   finally { P.busy = false; $('#portBusy').classList.add('hidden'); if (P.again) { P.again = false; renderPortrait(); } }
 }
-function portName() { const r = D.rec, f = P.faces[P.sel]; return '영정사진_' + (safeName((f && f.name) || r.title || '') || stamp()) + '.jpg'; }
+function portName() { const f = P.faces[P.sel]; return '인물사진_' + (safeName((f && f.name) || P.title || '') || stamp()) + '.jpg'; }
 // 복원 없이 바로: 앨범 사진을 보관함에 그대로 넣고 그 기능을 바로 엶
 async function quickStart(file, kind) {
   if (!file) return; loading(true, '사진 여는 중');
@@ -3764,7 +3871,13 @@ function initFeatures() {
   $('#portBg').onclick = e => { const b = e.target.closest('[data-bg]'); if (!b) return; P.bg = b.dataset.bg; $$('#portBg .chip').forEach(x => x.classList.toggle('on', x === b)); renderPortrait(); };
   $('#portFrame').onclick = e => { const b = e.target.closest('[data-fr]'); if (!b) return; P.fr = b.dataset.fr; $$('#portFrame .chip').forEach(x => x.classList.toggle('on', x === b)); renderPortrait(); };
   $('#portDown').onclick = async () => { if (P.out) downloadBlob(await canvasToBlob(P.out, 'image/jpeg', .93), portName()); };
-  $('#portShare').onclick = async () => { if (P.out) shareBlob(await canvasToBlob(P.out, 'image/jpeg', .93), portName(), '영정 사진'); };
+  $('#portShare').onclick = async () => { if (P.out) shareBlob(await canvasToBlob(P.out, 'image/jpeg', .93), portName(), '인물 사진'); };
+  $('#btnPortraitR').onclick = openPortraitFromRestore;
+  $('#dNameDone').onclick = e => { e.stopPropagation(); toggleNameMode(); };
+  $('#qSlide').onclick = openSlides;
+  $('#qTimeline').onclick = () => { S.af.sort = 'year'; S.af.dec = 'all'; $$('#sortChips .chip').forEach(x => x.classList.toggle('on', x.dataset.sort === 'year')); go('archive'); renderArchive(); };
+  $('#slideGrid').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; const id = b.dataset.id, k = SL.pick.indexOf(id); if (k >= 0) SL.pick.splice(k, 1); else if (SL.pick.length < 5) SL.pick.push(id); else { toast('최대 5장까지 고를 수 있어요'); return; } slideMarks(); };
+  $('#slideGo').onclick = makeSlideshow;
 }
 function initDetail() {
   initFeatures();
@@ -3787,9 +3900,10 @@ function initDetail() {
   $('#dDown').onclick = detailDownload; $('#dShare').onclick = detailShare;
   // 카톡으로 보내기: 복원된 사진을 바로 공유 창에 올림 → 목록에서 카카오톡을 누르고 받을 사람 고르기
   $('#dKakao').onclick = async () => { const r = D.rec; if (!r) return; toast('공유 창에서 카카오톡을 눌러 주세요'); await shareBlob(r.image, '기억사진관_' + (safeName(r.title || r.year) || stamp()) + '.jpg', r.title || '기억사진관'); };
-  $('#dVid').onclick = () => { if (!D.rec.video) return; const v = $('#vsVideo'); v.src = dUrl(D.rec.video); openSheet('#vidSheet'); v.play().catch(() => {}); };
-  $('#vsDown').onclick = () => downloadBlob(D.rec.video, `기억사진관_${safeName(D.rec.title) || stamp()}.${extOf(D.rec.videoType || '')}`);
-  $('#vsShare').onclick = () => shareBlob(D.rec.video, `기억사진관_${safeName(D.rec.title) || stamp()}.${extOf(D.rec.videoType || '')}`);
+  $('#dVid').onclick = () => { if (!D.rec.video) return; VS.blob = null; const v = $('#vsVideo'); v.src = dUrl(D.rec.video); openSheet('#vidSheet'); v.play().catch(() => {}); };
+  const vsFile = () => VS.blob ? [VS.blob, VS.name] : [D.rec.video, `기억사진관_${safeName(D.rec.title) || stamp()}.${extOf(D.rec.videoType || '')}`];
+  $('#vsDown').onclick = () => { const [b, n] = vsFile(); downloadBlob(b, n); };
+  $('#vsShare').onclick = () => { const [b, n] = vsFile(); shareBlob(b, n); };
   $('#dEdit').onclick = async () => {
     const r = D.rec; loading(true, '복원 스튜디오로 옮기는 중');
     try {
@@ -4042,7 +4156,7 @@ function bind() {
   $$('#sortChips .chip').forEach(c => c.onclick = () => { S.af.sort = c.dataset.sort; $$('#sortChips .chip').forEach(x => x.classList.toggle('on', x === c)); renderArchive(); });
   let qT; $('#arcQ').addEventListener('input', e => { S.af.q = e.target.value; clearTimeout(qT); qT = setTimeout(renderArchive, 200); });
 
-  $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet,#portSheet,#nameSheet,#viewSheet,#demoSheet,#tipsSheet,#coachSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => { const sh = b.closest('#detail,#settings,#actSheet,#batchSheet,#glareSheet,#vidSheet,#slideSheet,#portSheet,#nameSheet,#viewSheet,#demoSheet,#tipsSheet,#coachSheet'); if (sh) { if (sh.id === 'detail' && D.recorder) D.recorder.stop(); if (D.audio) D.audio.pause(); closeSheet('#' + sh.id); } }));
 
   $('#btnSettings').onclick = () => {
     const c = AI.cfg(); $('#keyGemini').value = c.gemini || ''; $('#keyReplicate').value = c.replicate || ''; $('#gemModel').value = c.gemModel || ''; $('#repProxy').value = c.proxy || '';
