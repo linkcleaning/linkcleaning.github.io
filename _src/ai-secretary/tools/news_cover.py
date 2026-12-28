@@ -21,7 +21,7 @@ def ek_B(p, t, s):  # 이케이클린: 크림 바탕 + 둥근 사진 + 물방울
     mk = b64(R + 'brand-style/ekclean/ek-mark.svg'.replace('.svg', '.svg')) if False else 'data:image/svg+xml;base64,' + base64.b64encode(open(R + 'brand-style/ekclean/ek-mark.svg', 'rb').read()).decode()
     return f"""<div style="position:absolute;inset:0;background:#F7F4EC"></div>
 <img src="{mk}" style="position:absolute;left:64px;top:56px;height:64px">
-<div style="position:absolute;left:128px;top:66px;font-size:30px;font-weight:800;color:#5F7F5B">이케이클린 <span style="color:#D9735B">·</span> 서귀포 여성기업</div>
+<div style="position:absolute;left:128px;top:64px;font-size:32px;font-weight:900;color:#5F7F5B">이케이클린<span style="font-size:20px;font-weight:500;color:#9A8F84;margin-left:14px;letter-spacing:1px">서귀포 여성기업</span></div>
 <div style="position:absolute;left:64px;top:128px;font-size:78px;font-weight:900;color:#1d1d1f;letter-spacing:-2px">{t}</div>
 <div class=ph style="background-image:url({p});left:64px;right:64px;top:262px;bottom:64px;border-radius:36px"></div>
 <div style="position:absolute;left:96px;bottom:92px;background:rgba(255,255,255,.92);border-radius:999px;padding:10px 24px;font-size:26px;font-weight:700;color:#4b5a48">{s}</div>"""
