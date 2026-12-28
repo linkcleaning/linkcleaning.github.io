@@ -102,6 +102,11 @@ function datesShort(){
   let prevM = null;
   return pq.dates.map(d => { const x = new Date(d + 'T00:00'), m = x.getMonth()+1; const s = (m === prevM ? '' : `${m}월 `) + `${x.getDate()}일`; prevM = m; return s; }).join(', ');
 }
+// 사진용: 한 줄로 "12월 17일(목), 28일(월)" — 같은 달은 월 생략, 날짜마다 끊기지 않게
+function datesCard(){
+  let prevM = null;
+  return pq.dates.map(d => { const x = new Date(d + 'T00:00'), m = x.getMonth()+1; const t = (m === prevM ? '' : `${m}월 `) + `${x.getDate()}일(${WD[x.getDay()]})`; prevM = m; return `<span class="nw">${t}</span>`; }).join(', ');
+}
 const whenTxt = () => mdw(pq.workDate);
 // 문자용 날짜: "26년 8월10일/월" (대표님 문자 그대로)
 const ymdw = d => { if(!d) return ''; const x = new Date(d + 'T00:00'); return `${String(x.getFullYear()).slice(2)}년 ${x.getMonth()+1}월${x.getDate()}일/${WD[x.getDay()]}`; };
@@ -162,7 +167,7 @@ function cardHTML(){
     return `
       <div class="pc-top"><div><div class="pc-co">${esc(p.name)}</div><div class="pc-tag">작업 일정 안내</div></div>${ch}</div>
       ${pq.honor.trim() ? `<div class="pc-to big">${esc(pq.honor.trim())},</div>` : ''}
-      <div class="pc-sdates">${ds.length ? ds.map(d => `<div class="pc-sd"><span>📅</span><b>${mdw(d)}</b>${pq.stime.trim() ? `<i>${esc(pq.stime.trim())}</i>` : ''}</div>`).join('')
+      <div class="pc-sdates">${ds.length ? `<div class="pc-sd one"><span>📅</span><div><b>${datesCard()}</b>${pq.stime.trim() ? `<i>${esc(pq.stime.trim())}</i>` : ''}</div></div>`
         : '<div class="pc-sd empty">날짜를 추가해 주세요</div>'}</div>
       <div class="pc-say">${ds.length > 1 ? '위 날짜에' : '이날'} ${pq.swork.trim() ? `<b>${esc(pq.swork.trim())}</b> ` : ''}하려고 합니다.</div>
       ${pq.smemo.trim() ? `<div class="pc-memo">${esc(pq.smemo.trim())}</div>` : ''}
