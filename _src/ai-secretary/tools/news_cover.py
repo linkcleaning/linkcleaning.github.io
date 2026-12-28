@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""카카오 소식 표지 (12/29 대표님 확정: 링크클린=A, 이케이클린=B)
+"""카카오 소식 표지 (12/29 대표님 확정: 링크클린=A, 이케이클린=B — 이케이는 캐릭터 대신 물방울 e 마크, 임시)
 사용: python3 news_cover.py lc|ek 사진경로 "제목" "부제" 출력.png
 - 사진은 반드시 '청소 후' 밝은 사진. 더러운 Before 는 표지에 쓰지 않는다(안쪽 장으로).
 - 제목 한 줄(12자 안팎), 부제 한 줄. 사람 얼굴·차 번호판·건물 이름 간판 보이면 쓰지 말 것.
@@ -17,14 +17,14 @@ def lc_A(p, t, s):  # 링크클린: 사진 크게 + 아래 흰 띠 + 주황 바
 <div style="font-size:88px;font-weight:900;color:#1d1d1f;letter-spacing:-3px;line-height:1">{t}</div>
 <div style="font-size:34px;color:#6b6b70;margin-top:20px">{s}</div>
 <div style="position:absolute;right:64px;bottom:46px;font-size:30px;font-weight:800;color:#0F5E5A">링크클린</div></div>"""
-def ek_B(p, t, s):  # 이케이클린: 크림 바탕 + 둥근 사진 + 작은 캐릭터
-    ch = b64(R + 'char/ekclean-3d/ek3d-thumb-clean.png')
+def ek_B(p, t, s):  # 이케이클린: 크림 바탕 + 둥근 사진 + 물방울 e 마크(12/29 캐릭터 대신, 임시 확정)
+    mk = b64(R + 'brand-style/ekclean/ek-mark.svg'.replace('.svg', '.svg')) if False else 'data:image/svg+xml;base64,' + base64.b64encode(open(R + 'brand-style/ekclean/ek-mark.svg', 'rb').read()).decode()
     return f"""<div style="position:absolute;inset:0;background:#F7F4EC"></div>
-<div style="position:absolute;left:64px;top:62px;font-size:30px;font-weight:800;color:#D9735B">이케이클린 · 서귀포 여성기업</div>
-<div style="position:absolute;left:64px;top:108px;font-size:80px;font-weight:900;color:#1d1d1f;letter-spacing:-2px">{t}</div>
-<div class=ph style="background-image:url({p});left:64px;right:64px;top:250px;bottom:64px;border-radius:36px"></div>
-<div style="position:absolute;left:96px;bottom:92px;background:rgba(255,255,255,.92);border-radius:999px;padding:10px 24px;font-size:26px;font-weight:700;color:#4b5a48">{s}</div>
-<img src="{ch}" style="position:absolute;right:46px;bottom:34px;height:250px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))">"""
+<img src="{mk}" style="position:absolute;left:64px;top:56px;height:64px">
+<div style="position:absolute;left:128px;top:66px;font-size:30px;font-weight:800;color:#5F7F5B">이케이클린 <span style="color:#D9735B">·</span> 서귀포 여성기업</div>
+<div style="position:absolute;left:64px;top:128px;font-size:78px;font-weight:900;color:#1d1d1f;letter-spacing:-2px">{t}</div>
+<div class=ph style="background-image:url({p});left:64px;right:64px;top:262px;bottom:64px;border-radius:36px"></div>
+<div style="position:absolute;left:96px;bottom:92px;background:rgba(255,255,255,.92);border-radius:999px;padding:10px 24px;font-size:26px;font-weight:700;color:#4b5a48">{s}</div>"""
 if __name__ == '__main__':
     brand, photo, title, sub, out = sys.argv[1:6]
     body = (lc_A if brand == 'lc' else ek_B)(b64(photo), title, sub)
