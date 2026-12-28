@@ -107,7 +107,7 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(en
 .scan-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe8e6;font-size:13.5px;font-weight:700}
 .scan-link svg{width:16px;height:16px}
 label.lens-btn{cursor:pointer}
-.lens-btn{display:block;margin:0 auto;width:min(190px,48vw,21vh);aspect-ratio:1;border-radius:50%;padding:0;background:none;border:0;position:relative;transition:transform .12s;animation:lensGlow 2.6s ease-in-out infinite}
+.lens-btn{display:block;margin:0 auto;width:min(170px,44vw,17vh);aspect-ratio:1;border-radius:50%;padding:0;background:none;border:0;position:relative;transition:transform .12s;animation:lensGlow 2.6s ease-in-out infinite}
 .lens-btn img{width:100%;height:100%;display:block;border-radius:50%}
 .lens-btn .iris{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .iris .bl{transform-box:view-box;transform-origin:50px 50px;animation:irisShut 4.2s ease-in-out infinite}
@@ -176,7 +176,7 @@ label.lens-btn{cursor:pointer}
 .ba-hero2{display:flex;justify-content:center;gap:12px;background:var(--card);border-radius:22px;padding:10px 10px 6px}
 .ba-hero2 figure{margin:0;text-align:center}
 .ba-hero2 figure{flex:0 1 auto;min-width:0}
-.ba-hero2 img{display:block;height:min(25vh,calc((100vw - 66px)/2*714/516));width:auto;max-width:100%;aspect-ratio:516/714;object-fit:contain;border-radius:10px}
+.ba-hero2 img{display:block;height:min(21vh,calc((100vw - 66px)/2*714/516));width:auto;max-width:100%;aspect-ratio:516/714;object-fit:contain;border-radius:10px}
 .ba-hero2 figcaption{margin-top:5px;font-size:14.5px;font-weight:700;color:var(--muted)}
 .ba-hero2 figcaption.aft{color:var(--accent)}
 .album-btn{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px -10px rgba(14,90,96,.35);cursor:pointer;transition:transform .12s}
@@ -187,6 +187,9 @@ label.lens-btn{cursor:pointer}
 .ab-t b{font-size:16.5px;color:var(--ink);white-space:nowrap}
 .ab-t small{font-size:12.5px;color:var(--muted);margin-top:1px}
 .ab-mini{width:26px;height:26px;margin-right:4px;vertical-align:-7px}
+.quick2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.quick{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.quick svg{width:18px;height:18px;color:var(--brand);flex:none}
 .ab-go{width:20px;height:20px;color:var(--muted);flex:none}
 .mini-stats{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px;text-align:center}
 .mini-stats>div{padding:0 2px;min-width:0}
@@ -506,6 +509,10 @@ details.tips[open] .chev{transform:rotate(90deg)}
         <div class="shoot-eng" id="engTxt"></div>
       </div>
       <label class="album-btn"><span class="ab-t"><b><img class="ab-mini" src="ic_album.png" alt="">앨범에서 사진 불러오기</b><small>휴대폰에 있는 사진 · 여러 장도 한 번에</small></span><i data-lucide="chevron-right" class="ab-go"></i><input type="file" accept="image/*" multiple class="hidden" id="inGalleryMulti"></label>
+      <div class="quick2">
+        <label class="quick"><i data-lucide="frame"></i>영정 사진만 만들기<input type="file" accept="image/*" class="hidden" data-quick="portrait"></label>
+        <label class="quick"><i data-lucide="tag"></i>얼굴에 이름만 붙이기<input type="file" accept="image/*" class="hidden" data-quick="names"></label>
+      </div>
       <button class="hidden" id="btnTips"></button>
       <input type="file" accept="image/*" capture="environment" class="hidden" data-load="single" id="inCamFallback">
       <input type="file" accept="image/*" class="hidden" data-load="album" id="inAlbumFallback">
@@ -1053,7 +1060,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v62';
+const VERSION = 'v64';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3638,7 +3645,15 @@ async function openPortrait() {
 function portCropRect() {
   const W = P.src.width, H = P.src.height, f = P.faces[P.sel];
   if (!f) { const cw = Math.min(W, H * .75); return { x: (W - cw) / 2, y: 0, w: cw, h: cw * 4 / 3 }; }
-  const fw = f.w * W, fh = f.h * H, cw = Math.max(fw * 3, fh * 2.5), cx = f.x * W, top = f.y * H - fh * 1.45;
+  const fw = f.w * W, fh = f.h * H, cx = f.x * W, top = f.y * H - fh * 1.45;
+  let cw = Math.max(fw * 3, fh * 2.5);
+  // 바로 앞(아래)에 다른 분 얼굴이 있으면 그 얼굴 위에서 끊기게 좁혀 자르기 (가슴 위까지만)
+  for (const o of P.faces) {
+    if (o === f || o.y <= f.y + f.h * .4) continue;
+    const ox = o.x * W, ow = o.w * W, otop = (o.y - o.h * .75) * H;
+    if (Math.abs(ox - cx) > (cw / 2 + ow * .5)) continue;
+    cw = Math.max(fw * 2.1, Math.min(cw, (otop - top) * .75));
+  }
   return { x: cx - cw / 2, y: top, w: cw, h: cw * 4 / 3 };
 }
 function portBgFill(x, W, H) {
@@ -3696,6 +3711,16 @@ async function renderPortrait() {
       eg.addColorStop(0, '#000'); eg.addColorStop(.82, '#000'); eg.addColorStop(1, 'rgba(0,0,0,0)');
       mx.save(); mx.scale(1, sy); mx.fillStyle = eg; mx.fillRect(0, 0, OW, OH / sy); mx.restore();
       mx.fillStyle = '#000'; mx.fillRect(OW * .2, OH * .8, OW * .6, OH * .2); // 어깨 아래는 끝까지
+      // 다른 분 얼굴·몸이 겹쳐 들어오면 지우기 (단체 사진에서 앞줄·옆 사람)
+      const me = P.faces[P.sel];
+      if (me) for (const [j, f] of P.faces.entries()) {
+        if (j === P.sel) continue;
+        const fx = (f.x * P.src.width - R.x) * k, fy = (f.y * P.src.height - R.y) * k, fw = f.w * P.src.width * k, fh = f.h * P.src.height * k;
+        if (fx < -fw * 2 || fx > OW + fw * 2 || fy < -fh * 2 || fy > OH + fh * 2) continue;
+        mx.save(); mx.globalCompositeOperation = 'destination-out'; mx.filter = 'blur(6px)'; mx.fillStyle = '#000';
+        mx.beginPath(); mx.ellipse(fx, fy - fh * .15, fw * .85, fh * .95, 0, 0, Math.PI * 2); mx.fill();
+        mx.restore();
+      }
       if (m) { // 사람 모양 가장자리를 또렷하게
         const md = m.getContext('2d'), id = md.getImageData(0, 0, OW, OH), dd = id.data;
         for (let i = 3; i < dd.length; i += 4) dd[i] = clamp((dd[i] - 70) * 2.4, 0, 255);
@@ -3712,7 +3737,18 @@ async function renderPortrait() {
   finally { P.busy = false; $('#portBusy').classList.add('hidden'); if (P.again) { P.again = false; renderPortrait(); } }
 }
 function portName() { const r = D.rec, f = P.faces[P.sel]; return '영정사진_' + (safeName((f && f.name) || r.title || '') || stamp()) + '.jpg'; }
+// 복원 없이 바로: 앨범 사진을 보관함에 그대로 넣고 그 기능을 바로 엶
+async function quickStart(file, kind) {
+  if (!file) return; loading(true, '사진 여는 중');
+  try {
+    const c = fitCanvas(await blobToCanvas(file), 2400), rec = newRec();
+    rec.image = await canvasToBlob(c, 'image/jpeg', .92); rec.thumb = await canvasToBlob(fitCanvas(c, 700), 'image/jpeg', .85);
+    await DB.put(rec); loading(false); await renderArchive(); go('archive'); await openDetail(rec.id);
+    if (kind === 'portrait') openPortrait(); else toggleNameMode();
+  } catch (e) { console.error(e); loading(false); toast('사진을 열 수 없어요'); }
+}
 function initFeatures() {
+  $$('[data-quick]').forEach(inp => inp.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; quickStart(f, inp.dataset.quick); }));
   $('#dNames').onclick = toggleNameMode;
   $('#dTags').addEventListener('click', e => { const b = e.target.closest('[data-fi]'); if (b) openNameFor(+b.dataset.fi); });
   $('#dImg').addEventListener('load', renderTags); window.addEventListener('resize', renderTags);
