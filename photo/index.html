@@ -988,7 +988,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v58';
+const VERSION = 'v59';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2085,7 +2085,8 @@ function openBatch() {
 // 앨범(갤러리) 사진: 종이 사진을 찍어 둔 것이면 테두리를 펴고, 이미 디지털 사진이면 그대로 씀
 function galleryPrep(c) {
   const src = fitCanvas(c, 2400), r = detectQuad(src, 384);
-  if (r.ok && quadArea(r.q) >= src.width * src.height * .35) return { src, q: r.q, warped: warp(src, r.q) };
+  // 앨범 사진은 대부분 이미 사진만 있음 → 테두리가 아주 또렷할 때만 자르고, 애매하면 그대로 (사람 사이 선을 테두리로 착각해 잘리지 않게)
+  if (r.ok && (r.edge == null || r.edge >= .7) && quadArea(r.q) >= src.width * src.height * .35) return { src, q: r.q, warped: warp(src, r.q) };
   return { src, q: insetCorners(src, 0), warped: copyCanvas(src) }; // 이미 디지털 사진이면 그대로
 }
 // 아이폰 기본 카메라로 찍은 사진: 사진 부분을 찾아 펴고, 못 찾으면 사진 내용만 잘라 씀
@@ -2480,7 +2481,7 @@ async function stageRun(k, lv, c) {
     if (COLOR.failed) { S.colorFail = '방금 컬러 도구에 문제가 있었어요' + (COLOR.err ? ' (' + COLOR.err + ')' : ''); return { c, ai: false, fail: true }; }
     if (!(await colorAllowed())) { S.colorFail = '컬러 도구 받기를 건너뛰었어요'; return { c, ai: false, fail: true }; }
     try { const r = await ddColorize(c, lv, stageMsg, S.scanned && Math.abs(S.scanned.width / S.scanned.height - c.width / c.height) < .02 ? S.scanned : null); return { c: r, ai: true }; }
-    catch (e) { console.error('컬러 복원 실패', e); S.colorFail = String(e && e.message || e).slice(0, 80); COLOR.failed = !!COLOR.sess; COLOR.err = String(e && e.message || e).slice(0, 80); /* 받기 실패면 다음 사진에서 다시 시도 */ COLOR.err = String(e && e.message || e).slice(0, 80); store('ms_color_err', COLOR.err); if (/graph|protobuf/i.test(COLOR.err)) { try { caches.open('ms-models').then(c2 => c2.delete(COLOR_URL)); } catch (_) {} COLOR.sess = null; COLOR.loading = null; COLOR.failed = false; } S.colorFail = colorErrKo(COLOR.err); return { c, ai: false, fail: true }; }
+    catch (e) { console.error('컬러 복원 실패', e); S.colorFail = String(e && e.message || e).slice(0, 80); COLOR.failed = !!COLOR.sess && !/색 결과가 비어/.test(String(e && e.message)); COLOR.err = String(e && e.message || e).slice(0, 80); /* 받기 실패면 다음 사진에서 다시 시도 */ COLOR.err = String(e && e.message || e).slice(0, 80); store('ms_color_err', COLOR.err); if (/graph|protobuf/i.test(COLOR.err)) { try { caches.open('ms-models').then(c2 => c2.delete(COLOR_URL)); } catch (_) {} COLOR.sess = null; COLOR.loading = null; COLOR.failed = false; } S.colorFail = colorErrKo(COLOR.err); return { c, ai: false, fail: true }; }
   }
   await nextPaint();
   return { c: LOCAL_FX[k](c, lv, S.diag, S.tone), ai: false };
@@ -2671,6 +2672,11 @@ const srgbToLin = v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.
 const linToSrgb = v => v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055;
 const LIN = new Float32Array(256).map((_, i) => srgbToLin(i / 255));
 const fLab = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, fInv = t => t > .206893 ? t * t * t : (t - 16 / 116) / 7.787;
+function f16ToF32(u) {
+  const o = new Float32Array(u.length);
+  for (let i = 0; i < u.length; i++) { const h = u[i], sg = h & 0x8000 ? -1 : 1, e = (h >> 10) & 31, f = h & 1023; o[i] = e === 0 ? sg * f * 5.960464477539063e-8 : e === 31 ? (f ? NaN : sg * Infinity) : sg * (1 + f / 1024) * Math.pow(2, e - 15); }
+  return o;
+}
 async function ddColorize(src, lv, onStage, modelSrc) {
   const sess = await colorSession(p => onStage && onStage('컬러 도구 받는 중 ' + Math.round(p) + '%'));
   onStage && onStage('색을 입히는 중');
@@ -2687,7 +2693,11 @@ async function ddColorize(src, lv, onStage, modelSrc) {
   try { out = await sess.run(feeds); }
   catch (e) { store('ms_color5_stage', null); throw e; }
   store('ms_color5_stage', null); store('ms_color5_crash', null); store('ms_color_err', null);
-  const ab = new Float32Array(out[Object.keys(out)[0]].data), amt = [0, 1, 1.3, 1.5][lv] || 1.3;
+  const T0 = out[Object.keys(out)[0]], raw = T0.data;
+  // fp16 결과가 숫자 비트(Uint16)로 올 때는 실제 소수로 풀어 줌 (안 풀면 색이 0이나 엉뚱하게 나옴)
+  const ab = (raw instanceof Uint16Array || T0.type === 'float16') && !(typeof Float16Array !== 'undefined' && raw instanceof Float16Array) ? f16ToF32(raw) : new Float32Array(raw), amt = [0, 1, 1.3, 1.5][lv] || 1.3;
+  { let sA = 0; for (let i = 0; i < ab.length; i += 37) sA += Math.abs(ab[i]); COLOR.abMean = sA / Math.ceil(ab.length / 37); COLOR.abType = (T0.type || '') + '/' + (raw && raw.constructor && raw.constructor.name); store('ms_color_dbg', COLOR.abMean.toFixed(2) + ' ' + COLOR.abType); }
+  if (!(COLOR.abMean > .8)) throw new Error('색 결과가 비어 있어요 (' + (COLOR.abMean || 0).toFixed(2) + ' ' + COLOR.abType + ')');
   // 색 얼룩을 부드럽게 (손으로 칠한 듯 뭉친 색 정리)
   for (const off of [0, N * N]) { const ch = ab.subarray(off, off + N * N); blur1(ch, N, N, 3); blur1(ch, N, N, 3); }
   // ab(512) → 원본 크기로 쌍선형 확대, 원본 밝기(L)와 합치기
@@ -2728,6 +2738,7 @@ function colorErrKo(m) {
   m = String(m || '');
   if (/download|Load failed|network|fetch|Failed to fetch|NetworkError/i.test(m)) return '컬러 도구를 받다가 인터넷이 끊겼어요. 와이파이에서 [컬러로 다시 해 보기]를 눌러 주세요';
   if (/memory|메모리|allocation|out of/i.test(m)) return '폰 메모리가 부족했어요. 다른 앱을 닫고 다시 해 보세요';
+  if (/색 결과가 비어/.test(m)) return '색이 거의 안 나왔어요. 이 화면을 캡처해 보내 주세요 ' + (m.match(/\(.*\)/) || [''])[0];
   if (/graph|protobuf|session|backend/i.test(m)) return '컬러 도구 파일이 망가졌어요. 다시 받아서 해 볼게요 (' + m.slice(0, 40) + ')';
   return '알 수 없는 문제 (' + m.slice(0, 60) + ')';
 }
