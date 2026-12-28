@@ -988,7 +988,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v59';
+const VERSION = 'v60';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2695,11 +2695,11 @@ async function ddColorize(src, lv, onStage, modelSrc) {
   store('ms_color5_stage', null); store('ms_color5_crash', null); store('ms_color_err', null);
   const T0 = out[Object.keys(out)[0]], raw = T0.data;
   // fp16 결과가 숫자 비트(Uint16)로 올 때는 실제 소수로 풀어 줌 (안 풀면 색이 0이나 엉뚱하게 나옴)
-  const ab = (raw instanceof Uint16Array || T0.type === 'float16') && !(typeof Float16Array !== 'undefined' && raw instanceof Float16Array) ? f16ToF32(raw) : new Float32Array(raw), amt = [0, 1, 1.3, 1.5][lv] || 1.3;
+  const ab = (raw instanceof Uint16Array || T0.type === 'float16') && !(typeof Float16Array !== 'undefined' && raw instanceof Float16Array) ? f16ToF32(raw) : new Float32Array(raw), amt = [0, 1.4, 2, 2.4][lv] || 2;
   { let sA = 0; for (let i = 0; i < ab.length; i += 37) sA += Math.abs(ab[i]); COLOR.abMean = sA / Math.ceil(ab.length / 37); COLOR.abType = (T0.type || '') + '/' + (raw && raw.constructor && raw.constructor.name); store('ms_color_dbg', COLOR.abMean.toFixed(2) + ' ' + COLOR.abType); }
   if (!(COLOR.abMean > .8)) throw new Error('색 결과가 비어 있어요 (' + (COLOR.abMean || 0).toFixed(2) + ' ' + COLOR.abType + ')');
   // 색 얼룩을 부드럽게 (손으로 칠한 듯 뭉친 색 정리)
-  for (const off of [0, N * N]) { const ch = ab.subarray(off, off + N * N); blur1(ch, N, N, 3); blur1(ch, N, N, 3); }
+  for (const off of [0, N * N]) { const ch = ab.subarray(off, off + N * N); blur1(ch, N, N, 6); blur1(ch, N, N, 6); blur1(ch, N, N, 4); } // 얼룩 대신 얼굴·옷 전체에 고르게 번지게
   // ab(512) → 원본 크기로 쌍선형 확대, 원본 밝기(L)와 합치기
   const c = copyCanvas(src), id = getData(c), d = id.data, w = c.width, h = c.height;
   const sx = (N - 1) / Math.max(1, w - 1), sy = (N - 1) / Math.max(1, h - 1);
@@ -2715,7 +2715,7 @@ async function ddColorize(src, lv, onStage, modelSrc) {
       // 자연스럽게: ① 빨간 피부는 살구빛 쪽으로 ② 진한 색은 부드럽게 눌러 줌 ③ 흰 옷·하이라이트와 아주 어두운 곳은 색을 빼 줌
       let C = Math.hypot(A, B), hA = Math.atan2(B, A);
       if (C > 4 && hA > .1 && hA < .95) hA += (.98 - hA) * .4;
-      C = 40 * Math.tanh(C / 40);
+      C = 46 * Math.tanh(C / 46);
       // 살색 쪽(주황~살구) 색이면 밝은 얼굴에서도 최소한의 혈색을 남김
       const skin = C > 2 && hA > .45 && hA < 1.35 ? smooth(30, 45, L) * (1 - smooth(96, 100, L)) : 0;
       C = Math.max(C * smooth(4, 18, L) * (1 - .55 * smooth(94, 100, L)), skin * Math.min(20, C * 2.6));
