@@ -6389,7 +6389,7 @@ export default function App() {
     if (golden?.source === 'agent' && golden.date === today) return;
     const keywords = agent.golden.slice(0, 3).map((g) => ({ kw: g.kw, reason: g.reason }));
     const titles = agent.blog
-      ? [{ title: agent.blog.title, intro: agent.blog.body.split(/\n\s*\n/)[0].slice(0, 220) }, ...makeLocalTitles(keywords.slice(1), today, null, settings, 'agent')]
+      ? [{ title: agent.blog.title, intro: String(agent.blog.body || agent.blog.note || '').split(/\n\s*\n/)[0].slice(0, 220) }, ...makeLocalTitles(keywords.slice(1), today, null, settings, 'agent')]
       : makeLocalTitles(keywords, today, null, settings, 'agent');
     setGolden({ date: today, source: 'agent', keywords, titles });
   }, [agent, today, golden, settings, setGolden]);
