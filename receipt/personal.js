@@ -88,7 +88,7 @@ sec.innerHTML = `
   <div class="card">
     <h2>미리보기 <small style="color:var(--sub);font-weight:500;font-size:12px">(손님에게 가는 사진)</small></h2>
     <div class="pc-wrap" id="p_wrap"><div class="pc" id="p_card"></div></div>
-    <p class="hint" style="text-align:center;margin:10px 0 0"><b>보내기</b>를 누르면 이 사진과 글이 함께 갑니다.</p>
+    <p class="hint" style="text-align:center;margin:10px 0 0"><b>보내기</b>를 누르면 이 사진만 갑니다. 글만 보낼 때는 <b>💬문자</b>를 누르세요.</p>
   </div>`;
 E$('main').appendChild(sec);
 const bar = K.makeBar('barPq');
@@ -255,7 +255,7 @@ const file = () => pq.mode !== 'quote'
   : `견적_${(pq.workDate||pq.date||'').replace(/-/g,'')}_${K.safeName(pq.work || pq.customer || '손님')}.png`;
 const q = a => bar.querySelector(`[data-a=${a}]`);
 q('png').onclick   = e => valid() && K.busy(e.target, async () => { hist.save(pq); K.dl(await cardPNG(), file()); });
-q('share').onclick = e => valid() && K.busy(e.target, async () => { hist.save(pq); await K.share(await cardPNG(), file(), 'image/png', msg()); });   // 사진 + 글 함께
+q('share').onclick = e => valid() && K.busy(e.target, async () => { hist.save(pq); await K.share(await cardPNG(), file(), 'image/png'); });   // 사진만 (내용은 사진에 다 있음)
 q('msg').onclick   = () => valid() && K.openMsg({ title: pq.mode !== 'quote' ? '📅 일정 안내 보내기' : '💰 견적·계약 안내 보내기', styles:false, build: msg, image: cardPNG, imageName: file() });
 q('new').onclick   = () => { if(confirm('새로 작성할까요?')) { const m = pq.mode, h = pq.honor; pq = blank(); pq.mode = m; pq.honor = h; bind(); window.scrollTo(0,0); } };
 
