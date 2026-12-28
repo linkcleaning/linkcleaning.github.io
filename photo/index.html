@@ -988,7 +988,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v60';
+const VERSION = 'v61';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1249,8 +1249,8 @@ function autoRecipe(d) {
   p.tone = 2;
   if (d.kind !== '컬러') {
     // 흑백·세피아: 가짜 갈색 칠 대신 깨끗한 흑백으로. 진짜 컬러는 AI가 있을 때만
-    p.mono = 2; p.tone = 0; p.yellow = 0; p.fade = 0; if (p.hd) p.hd = d.sharp < 35 ? 2 : 1;
-    p.color = 2;
+    p.mono = 2; p.tone = 0; p.yellow = 0; p.fade = 0; p.hd = d.sharp < 35 ? 2 : 1; // 흑백은 늘 또렷하게 마무리
+    p.color = 0; // 기본은 '최고 화질 흑백'. 컬러는 원할 때만 버튼으로 (휴대폰 컬러 도구는 색이 연함)
   }
   return { p, tone: 'natural' };
 }
@@ -1399,7 +1399,6 @@ function diagnose(c) {
   if (expo !== '적당' || p99 - p1 < 125) rec.push('light');
   if (kind === '컬러') { if (yellow > 30) rec.push('yellow'); if (fade > 22) rec.push('fade'); }
   if (sharp < 50 || fade > 32) rec.push('hd');
-  if (kind !== '컬러') rec.push('color');
   return { kind, fade, yellow, sharp, dust, rec, expo, mean: Math.round(mean) };
 }
 
@@ -2417,7 +2416,8 @@ function prepSaveBlob() { const ref = S.final; if (!ref) return; setTimeout(() =
 function updateColorUI() {
   const done = !!S.p.color && !S.colorFail && S.aiUsed;
   $('#btnColorize').classList.toggle('hidden', done || !S.scanned);
-  $('#btnColorize span').textContent = S.p.color ? '컬러로 다시 해 보기' : (S.diag && S.diag.kind === '컬러' ? '색을 새로 입혀 보기' : '컬러로 바꾸기');
+  $('#btnColorize span').textContent = S.p.color ? '컬러로 다시 해 보기' : (S.diag && S.diag.kind === '컬러' ? '색을 새로 입혀 보기' : '컬러도 살짝 입혀 보기');
+  $('#btnColorize').classList.toggle('pri', !!(S.diag && S.diag.kind === '컬러')); $('#btnColorize').classList.toggle('sec', !(S.diag && S.diag.kind === '컬러'));
   $('#colorFail').classList.toggle('hidden', !S.colorFail);
   $('#colorFail').textContent = S.colorFail ? '컬러가 안 입혀졌어요 · ' + S.colorFail : '';
 }
