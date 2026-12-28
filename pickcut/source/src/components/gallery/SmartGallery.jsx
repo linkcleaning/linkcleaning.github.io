@@ -18,7 +18,7 @@ import { dayKey, formatCapture } from '../../lib/exif';
 import ConfirmButton from '../common/ConfirmButton';
 import LibraryImportSheet from './LibraryImportSheet';
 import { isNative } from '../../lib/nativeBridge';
-import { createSamplePhotos } from '../../lib/samplePhotos';
+import { createSamplePhotos, SAMPLE_COUNT, SAMPLE_PLACE } from '../../lib/samplePhotos';
 
 // 탭 목록. 탭을 추가하려면 여기 한 줄 + usePhotoLibrary의 lists에 목록 추가
 const TABS = [
@@ -36,6 +36,7 @@ export default function SmartGallery({ library, watermark, onOpenEditor }) {
   const [confirmClear, setConfirmClear] = useState(false); // '비우기' 두 번 눌러야 실행
   const [tab, setTab] = useState('best');
   const [selected, setSelected] = useState(null); // 바텀 시트에 띄울 사진
+  const [sampleLoading, setSampleLoading] = useState(false); // 샘플 사진 받는 중
   const [exporting, setExporting] = useState(false);   // 내보내기 시트 열림
   const [wmOpen, setWmOpen] = useState(false);         // 로고 설정 시트 열림
   const fileInputRef = useRef(null);
@@ -143,7 +144,13 @@ export default function SmartGallery({ library, watermark, onOpenEditor }) {
           <EmptyState
             onPick={openPicker}
             maxPhotos={maxPhotos}
-            onSample={async () => addFiles(await createSamplePhotos())}
+            onSample={async () => {
+              setSampleLoading(true);
+              const files = await createSamplePhotos();
+              setSampleLoading(false);
+              addFiles(files);
+            }}
+            sampleLoading={sampleLoading}
           />
         ) : tab === 'similar' ? (
           <SimilarGroups
@@ -342,7 +349,7 @@ function groupByDay(list) {
 }
 
 /** 사진이 하나도 없을 때 보여주는 안내 화면 */
-function EmptyState({ onPick, onSample, maxPhotos }) {
+function EmptyState({ onPick, onSample, sampleLoading, maxPhotos }) {
   return (
     <div className="flex flex-col items-center py-14 text-center">
       <div className="mb-5 grid h-24 w-24 place-items-center rounded-3xl border border-line bg-panel text-4xl">
@@ -361,10 +368,10 @@ function EmptyState({ onPick, onSample, maxPhotos }) {
       <button onClick={onPick} className="mt-6 rounded-full bg-mark px-6 py-3 font-bold text-ink active:opacity-80">
         {isNative ? '사진첩에서 불러오기' : '사진 고르기'}
       </button>
-      {/* 개발·시연용: 실제 사진 없이 흔들림/어두움/연사 샘플 8장으로 체험 */}
+      {/* 체험용: 천지연폭포에서 같은 자리로 여러 장 찍은 실제 사진으로 체험 */}
       {!isNative && (
-        <button onClick={onSample} className="mt-3 text-sm text-white/60 underline underline-offset-4">
-          샘플 사진 8장으로 체험하기
+        <button onClick={onSample} disabled={sampleLoading} className="mt-3 text-sm text-white/60 underline underline-offset-4 disabled:no-underline">
+          {sampleLoading ? '샘플 사진 받는 중…' : `샘플 사진 ${SAMPLE_COUNT}장(${SAMPLE_PLACE})으로 체험하기`}
         </button>
       )}
     </div>
