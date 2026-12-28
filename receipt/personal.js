@@ -186,7 +186,14 @@ function render(){
   sel.innerHTML = accts().length ? accts().map(a => `<option value="${a.id}">${esc(a.bank)} ${esc(a.account)} (${esc(a.holder)})</option>`).join('') : '<option value="">설정에서 계좌를 추가해 주세요</option>';
   if(c) sel.value = c.id;
   E$('#p_card').innerHTML = cardHTML();
+  fitCard();
 }
+// 화면 폭에 맞춰 540px 카드를 통째로 줄여 보여 줌 (글자가 다음 줄로 안 넘어가게)
+function fitCard(){
+  const w = E$('#p_wrap').clientWidth; if(!w) return;
+  E$('#p_card').style.zoom = Math.min(1, w / 540);
+}
+addEventListener('resize', fitCard);
 K.onRerender(render);
 
 async function cardPNG(){
@@ -247,6 +254,6 @@ q('share').onclick = e => valid() && K.busy(e.target, async () => { hist.save(pq
 q('msg').onclick   = () => valid() && K.openMsg({ title: pq.mode !== 'quote' ? '📅 일정 안내 보내기' : '💰 견적·계약 안내 보내기', styles:false, build: msg, image: cardPNG, imageName: file() });
 q('new').onclick   = () => { if(confirm('새로 작성할까요?')) { const m = pq.mode, h = pq.honor; pq = blank(); pq.mode = m; pq.honor = h; bind(); window.scrollTo(0,0); } };
 
-K.addTab('personal', sec, bar, () => { pq.date = today(); bind(); });
+K.addTab('personal', sec, bar, () => { pq.date = today(); bind(); setTimeout(fitCard, 0); });
 bind();
 })();
