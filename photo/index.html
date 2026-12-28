@@ -217,7 +217,7 @@ label.lens-btn{cursor:pointer}
 .feat svg{width:24px;height:24px;color:var(--brand)}
 .feat.on{background:var(--brand);color:var(--on-brand)}.feat.on svg{color:var(--on-brand)}
 .tags{position:absolute;inset:0;pointer-events:none}
-.tag{position:absolute;transform:translate(-50%,0);background:rgba(20,20,20,.78);color:#fff;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,0);background:rgba(20,20,20,.72);color:#fff;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .facebox{position:absolute;border:2.5px dashed #FFC56B;border-radius:50%;pointer-events:auto;cursor:pointer;background:rgba(255,197,107,.12)}
 .facebox.named{border-style:solid;border-color:#7FD3C9}
 .tags.edit .tag{pointer-events:none}
@@ -1085,7 +1085,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v65';
+const VERSION = 'v66';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3653,10 +3653,18 @@ function renderTags() {
   const box = $('#dTags'), r = D.rec; if (!box) return;
   if (!r || !r.faces) { box.innerHTML = ''; return; }
   const R = dImgRect(), edit = !!D.nameMode; box.classList.toggle('edit', edit);
+  // 얼굴 상자(머리카락까지)들 — 이름표가 다른 분 얼굴·머리에 겹치지 않게 자리 고르기
+  const boxes = r.faces.map(f => { const cx = R.x + f.x * R.w, cy = R.y + f.y * R.h, w = f.w * R.w, h = f.h * R.h; return { cx, cy, w, h, x0: cx - w * .8, x1: cx + w * .8, y0: cy - h * 1.05, y1: cy + h * .55 }; });
+  const hit = (a, i) => boxes.some((b, j) => j !== i && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0);
   box.innerHTML = r.faces.map((f, i) => {
-    const cx = R.x + f.x * R.w, cy = R.y + f.y * R.h, d = Math.max(30, Math.max(f.w * R.w, f.h * R.h) * 1.1);
-    return (edit ? `<div class="facebox ${f.name ? 'named' : ''}" data-fi="${i}" style="left:${cx - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px"></div>` : '')
-      + (f.name ? `<div class="tag" style="left:${cx}px;top:${cy + d * .5 + 2}px">${esc(f.name)}</div>` : '');
+    const B = boxes[i], d = Math.max(30, Math.max(B.w, B.h) * 1.1), tw = Math.max(40, (f.name || '').length * 13 + 18), th = 22;
+    let pos = '';
+    if (f.name) {
+      const cands = [[B.cx, B.cy + B.h * .55 + 2], [B.cx, B.cy - B.h * 1.1 - th], [B.cx, B.cy + B.h * .18]]; // 턱 아래 → 머리 위 → 얼굴 아래쪽 안
+      let c = cands.find(([x, y]) => !hit({ x0: x - tw / 2, x1: x + tw / 2, y0: y, y1: y + th }, i) && y > R.y - 4 && y + th < R.y + R.h + 4) || cands[2];
+      pos = `<div class="tag" style="left:${c[0]}px;top:${c[1]}px">${esc(f.name)}</div>`;
+    }
+    return (edit ? `<div class="facebox ${f.name ? 'named' : ''}" data-fi="${i}" style="left:${B.cx - d / 2}px;top:${B.cy - d / 2}px;width:${d}px;height:${d}px"></div>` : '') + pos;
   }).join('');
 }
 async function ensureFaces(r) {
@@ -3752,22 +3760,30 @@ function openPortraitFor(src, faces, title) {
 function portCropRect() {
   const W = P.src.width, H = P.src.height, f = P.faces[P.sel];
   if (!f) { const cw = Math.min(W, H * .75); return { x: (W - cw) / 2, y: 0, w: cw, h: cw * 4 / 3 }; }
-  const fw = f.w * W, fh = f.h * H, cx = f.x * W, top = f.y * H - fh * 1.45;
-  let cw = Math.max(fw * 3, fh * 2.5);
+  const fw = f.w * W, fh = f.h * H, cx = f.x * W, top = f.y * H - fh * 1.5;
+  let cw = Math.max(fw * 3.5, fh * 2.9); // 얼굴이 화면 폭의 1/3쯤 — 사진관 영정 비율
   // 바로 앞(아래)에 다른 분 얼굴이 있으면 그 얼굴 위에서 끊기게 좁혀 자르기 (가슴 위까지만)
   for (const o of P.faces) {
-    if (o === f || o.y <= f.y + f.h * .4) continue;
-    const ox = o.x * W, ow = o.w * W, otop = (o.y - o.h * .75) * H;
-    if (Math.abs(ox - cx) > (cw / 2 + ow * .5)) continue;
-    cw = Math.max(fw * 2.1, Math.min(cw, (otop - top) * .75));
+    if (o === f) continue;
+    const ox = o.x * W, ow = o.w * W, oh = o.h * H, otop = (o.y - o.h * .75) * H;
+    if (o.y > f.y + f.h * .4) { // 앞(아래)에 있는 분: 그 머리 위에서 끊기
+      if (Math.abs(ox - cx) > (cw / 2 + ow * .5)) continue;
+      cw = Math.max(fw * 2.2, Math.min(cw, (otop - top) * .75));
+    } else if (Math.abs(o.y - f.y) * H < oh * 1.2) { // 옆에 나란히 있는 분: 그 얼굴이 안 들어오게 폭 줄이기
+      const gap = Math.abs(ox - cx) - ow * .75; if (gap > 0) cw = Math.max(fw * 2.2, Math.min(cw, gap * 2));
+    }
   }
   return { x: cx - cw / 2, y: top, w: cw, h: cw * 4 / 3 };
 }
-function portBgFill(x, W, H) {
-  if (P.bg === 'white') { x.fillStyle = '#F6F5F1'; x.fillRect(0, 0, W, H); return; }
-  const g = x.createRadialGradient(W * .5, H * .38, W * .1, W * .5, H * .5, W * .85);
-  if (P.bg === 'blue') { g.addColorStop(0, '#DCEBF5'); g.addColorStop(1, '#9FC0DA'); } else { g.addColorStop(0, '#E2E1DE'); g.addColorStop(1, '#8F8E8B'); }
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
+function portBgFill(x, W, H, tint) {
+  const t = tint || [200, 200, 200], lum = (t[0] + t[1] + t[2]) / 3 || 1, mix = (c, a) => Math.round(c * (1 - a) + a * 128);
+  const warm = c => [t[0] / lum * c, t[1] / lum * c, t[2] / lum * c].map(v => Math.round(clamp(v, 0, 255)));
+  let c0, c1;
+  if (P.bg === 'white') { c0 = warm(246); c1 = warm(228); }
+  else if (P.bg === 'blue') { c0 = [214, 230, 242]; c1 = [150, 184, 210]; }
+  else { c0 = warm(214); c1 = warm(128); }
+  const g = x.createRadialGradient(W * .5, H * .36, W * .08, W * .5, H * .5, W * .9);
+  g.addColorStop(0, `rgb(${c0})`); g.addColorStop(1, `rgb(${c1})`); x.fillStyle = g; x.fillRect(0, 0, W, H);
 }
 function drawFrame(base) {
   if (P.fr === 'none') return base;
@@ -3809,38 +3825,50 @@ async function renderPortrait() {
       x.putImageData(id, 0, 0);
     }
     let base = crop;
+    const me = P.faces[P.sel], W0 = P.src.width, H0 = P.src.height;
+    const toC = f => ({ x: (f.x * W0 - R.x) * k, y: (f.y * H0 - R.y) * k, w: f.w * W0 * k, h: f.h * H0 * k });
     if (P.bg !== 'orig') {
       let m = P.masks[P.sel]; if (m === undefined) { m = await segMask(crop); P.masks[P.sel] = m; }
-      // 사람 모양 × 가운데 사람만 남기는 둥근 범위 (옆 사람 어깨가 덜 들어오게)
+      // 고른 분의 '상반신 모양'(머리 + 목 + 넓어지는 어깨)만 남김 — 옆·앞사람 팔과 머리가 끼지 않게
       const mk = mkCanvas(OW, OH), mx = mk.getContext('2d');
-      // 가운데 사람(머리~어깨)을 감싸는 세로 타원 — 위는 머리카락까지, 아래는 화면 끝까지
-      const rx = OW * .5, ry = OH * .62, sy = ry / rx, cy = OH * .6, eg = mx.createRadialGradient(OW / 2, cy / sy, 0, OW / 2, cy / sy, rx);
-      eg.addColorStop(0, '#000'); eg.addColorStop(.82, '#000'); eg.addColorStop(1, 'rgba(0,0,0,0)');
-      mx.save(); mx.scale(1, sy); mx.fillStyle = eg; mx.fillRect(0, 0, OW, OH / sy); mx.restore();
-      mx.fillStyle = '#000'; mx.fillRect(OW * .2, OH * .8, OW * .6, OH * .2); // 어깨 아래는 끝까지
-      // 다른 분 얼굴·몸이 겹쳐 들어오면 지우기 (단체 사진에서 앞줄·옆 사람)
-      const me = P.faces[P.sel];
-      if (me) for (const [j, f] of P.faces.entries()) {
-        if (j === P.sel) continue;
-        const fx = (f.x * P.src.width - R.x) * k, fy = (f.y * P.src.height - R.y) * k, fw = f.w * P.src.width * k, fh = f.h * P.src.height * k;
-        if (fx < -fw * 2 || fx > OW + fw * 2 || fy < -fh * 2 || fy > OH + fh * 2) continue;
-        mx.save(); mx.globalCompositeOperation = 'destination-out'; mx.filter = 'blur(6px)'; mx.fillStyle = '#000';
-        mx.beginPath(); mx.ellipse(fx, fy - fh * .15, fw * .85, fh * .95, 0, 0, Math.PI * 2); mx.fill();
-        mx.restore();
-      }
-      if (m) { // 사람 모양 가장자리를 또렷하게
-        const md = m.getContext('2d'), id = md.getImageData(0, 0, OW, OH), dd = id.data;
-        for (let i = 3; i < dd.length; i += 4) dd[i] = clamp((dd[i] - 70) * 2.4, 0, 255);
-        md.putImageData(id, 0, 0);
-        mx.globalCompositeOperation = 'destination-in'; mx.filter = 'blur(1.5px)'; mx.drawImage(m, 0, 0); mx.filter = 'none';
+      if (me) {
+        const F = toC(me), chin = F.y + F.h * .5;
+        mx.fillStyle = '#000'; mx.filter = 'blur(14px)';
+        mx.beginPath(); mx.ellipse(F.x, F.y - F.h * .15, F.w * .8, F.h * 1.05, 0, 0, Math.PI * 2); mx.fill();
+        mx.beginPath(); mx.moveTo(F.x - F.w * .55, chin - F.h * .2); mx.lineTo(F.x + F.w * .55, chin - F.h * .2);
+        mx.lineTo(F.x + F.w * 1.75, chin + F.h * .75); mx.lineTo(F.x + F.w * 2.1, OH + 20); mx.lineTo(F.x - F.w * 2.1, OH + 20); mx.lineTo(F.x - F.w * 1.75, chin + F.h * .75); mx.closePath(); mx.fill();
+        mx.filter = 'none';
+        // 다른 분 얼굴이 들어오면 지우기
+        for (const [jx, f] of P.faces.entries()) {
+          if (jx === P.sel) continue; const G = toC(f);
+          if (G.x < -G.w * 2 || G.x > OW + G.w * 2 || G.y < -G.h * 2 || G.y > OH + G.h * 2) continue;
+          mx.save(); mx.globalCompositeOperation = 'destination-out'; mx.filter = 'blur(10px)'; mx.beginPath(); mx.ellipse(G.x, G.y - G.h * .12, G.w * .9, G.h, 0, 0, Math.PI * 2); mx.fill(); mx.restore();
+        }
+      } else { const eg = mx.createRadialGradient(OW / 2, OH * .55, OW * .2, OW / 2, OH * .55, OW * .62); eg.addColorStop(0, '#000'); eg.addColorStop(.8, '#000'); eg.addColorStop(1, 'rgba(0,0,0,0)'); mx.fillStyle = eg; mx.fillRect(0, 0, OW, OH); }
+      if (m) { // 사람 모양(복사본으로 — 원본 마스크는 그대로 둬서 다시 그려도 가장자리가 거칠어지지 않게)
+        const mm = mkCanvas(OW, OH), md = mm.getContext('2d'); md.drawImage(m, 0, 0);
+        const id = md.getImageData(0, 0, OW, OH), dd = id.data; for (let q = 3; q < dd.length; q += 4) dd[q] = clamp((dd[q] - 40) * 1.6, 0, 255); md.putImageData(id, 0, 0);
+        mx.globalCompositeOperation = 'destination-in'; mx.filter = 'blur(2.5px)'; mx.drawImage(mm, 0, 0); mx.filter = 'none'; mx.globalCompositeOperation = 'source-over';
       }
       const person = mkCanvas(OW, OH), px = person.getContext('2d'); px.drawImage(crop, 0, 0); px.globalCompositeOperation = 'destination-in'; px.drawImage(mk, 0, 0);
-      base = mkCanvas(OW, OH); const bx = base.getContext('2d'); portBgFill(bx, OW, OH); bx.drawImage(person, 0, 0);
-      if (!m) toast('사람 모양을 못 찾아 둥글게 처리했어요');
+      // 배경색을 사진 색감(세피아·흑백)에 맞춤
+      let tr = 0, tg = 0, tb = 0, tn = 0; { const cd = x.getImageData(0, 0, OW, OH).data; for (let q = 0; q < cd.length; q += 4 * 97) { tr += cd[q]; tg += cd[q + 1]; tb += cd[q + 2]; tn++; } }
+      const tint = [tr / tn, tg / tn, tb / tn];
+      base = mkCanvas(OW, OH); const bx = base.getContext('2d'); portBgFill(bx, OW, OH, tint);
+      // 옛날 사진 같은 고운 입자
+      { const id = bx.getImageData(0, 0, OW, OH), dd = id.data; for (let q = 0; q < dd.length; q += 4) { const nz = (Math.random() - .5) * 7; dd[q] += nz; dd[q + 1] += nz; dd[q + 2] += nz; } bx.putImageData(id, 0, 0); }
+      // 가장자리 살짝 그림자(사진관 조명 느낌)
+      bx.save(); bx.globalAlpha = .35; bx.filter = 'blur(18px)'; bx.drawImage(mk, 8, 16); bx.restore();
+      bx.globalCompositeOperation = 'destination-over'; bx.globalCompositeOperation = 'source-over';
+      bx.drawImage(person, 0, 0);
+      if (!m) toast('사람 모양을 못 찾아 부드럽게 처리했어요');
+    } else {
+      // 원래 배경: 바깥만 은은하게 어둡게(비네트)
+      const vg = x.createRadialGradient(OW / 2, OH * .45, OW * .35, OW / 2, OH * .5, OW * .85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = vg; x.fillRect(0, 0, OW, OH);
     }
     P.out = drawFrame(base);
     const cv = $('#portCv'); cv.width = P.out.width; cv.height = P.out.height; cv.getContext('2d').drawImage(P.out, 0, 0);
-  } catch (e) { console.error(e); toast('영정 사진을 만들지 못했어요'); }
+  } catch (e) { console.error(e); toast('인물 사진을 만들지 못했어요'); }
   finally { P.busy = false; $('#portBusy').classList.add('hidden'); if (P.again) { P.again = false; renderPortrait(); } }
 }
 function portName() { const f = P.faces[P.sel]; return '인물사진_' + (safeName((f && f.name) || P.title || '') || stamp()) + '.jpg'; }
