@@ -983,7 +983,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v50';
+const VERSION = 'v51';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1540,8 +1540,45 @@ function detectQuad(src, size = 320) {
   if (a.ok && quadLooksLikePhoto(a.q, mt, w, h, src.width / w)) return a;
   a.ok = false;
   const b = quadFromMask(mt, w, h, src, 1.2);
-  if (b.ok) { const k = src.width / w; b.q = snapQuad(b.q.map(p => ({ x: p.x / k, y: p.y / k })), d, w, h).map(p => ({ x: clamp(p.x * k, 0, src.width), y: clamp(p.y * k, 0, src.height) })); }
+  if (b.ok) {
+    const k = src.width / w, q0 = b.q.map(p => ({ x: p.x / k, y: p.y / k }));
+    // 무늬(사람)만 잡혀 사진 여백이 잘린 경우: 바깥으로 넓혀 가며 끝까지 곧게 이어진 진짜 종이 가장자리를 찾음
+    const ex = expandQuad(q0, d, w, h);
+    b.q = (ex || snapQuad(q0, d, w, h)).map(p => ({ x: clamp(p.x * k, 0, src.width), y: clamp(p.y * k, 0, src.height) }));
+  }
   return b.ok ? b : a;
+}
+// 사진 가장자리 = 변 전체에 걸쳐 '끊김 없이' 이어지는 곧은 밝기 경계. 바깥 방향으로 넓게 찾아 가장 꾸준한 선을 고름
+function expandQuad(q, d, w, h) {
+  const n = w * h, gx = new Float32Array(n), gy = new Float32Array(n), L = new Float32Array(n);
+  for (let i = 0, p = 0; i < n; i++, p += 4) L[i] = .299 * d[p] + .587 * d[p + 1] + .114 * d[p + 2];
+  blur1(L, w, h, 1);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; gx[i] = (L[i + 1] - L[i - 1]) * 2 + L[i - w + 1] - L[i - w - 1] + L[i + w + 1] - L[i + w - 1]; gy[i] = (L[i + w] - L[i - w]) * 2 + L[i + w - 1] - L[i - w - 1] + L[i + w + 1] - L[i + w - 1]; }
+  const cx = q.reduce((a, p) => a + p.x, 0) / 4, cy = q.reduce((a, p) => a + p.y, 0) / 4, lines = [], T = 36;
+  for (let sd = 0; sd < 4; sd++) {
+    const a = q[sd], b = q[(sd + 1) % 4], len = dist(a, b) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    let nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len; if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
+    const base = Math.atan2(b.y - a.y, b.x - a.x), maxOff = Math.min(len * .7, Math.hypot(w, h) * .5), cand = [];
+    for (let off = -len * .04; off <= maxOff; off += 1) {
+      const px = mx + nx * off, py = my + ny * off; if (px < 0 || py < 0 || px >= w || py >= h) break;
+      for (let da = -.3; da <= .3001; da += .02) {
+        const an = base + da, ux = Math.cos(an), uy = Math.sin(an), nnx = -uy, nny = ux;
+        // 선의 길이: 반대쪽 두 변 사이를 다 덮도록 (넓힐수록 길어짐) — 화면 안의 점만
+        let hit = 0, c = 0, sum = 0;
+        for (let t = -.46; t <= .46; t += .02) { const x = Math.round(px + ux * len * t), y = Math.round(py + uy * len * t); if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue; const i = y * w + x, gv = Math.abs(gx[i] * nnx + gy[i] * nny); c++; sum += Math.min(gv, 200); if (gv > T) hit++; }
+        if (c < 30) continue;
+        const sc = hit / c - Math.abs(da) * .25, last = cand[cand.length - 1];
+        if (!last || last.off !== off) cand.push({ sc, off, c: [px, py], v: [ux, uy] }); else if (sc > last.sc) Object.assign(last, { sc, c: [px, py], v: [ux, uy] });
+      }
+    }
+    const top = cand.reduce((m, x) => Math.max(m, x.sc), 0); if (top < .6) return null;
+    // 가장 꾸준한 선과 거의 비슷하면, 처음 찾은 네모에 가장 가까운 선 (그림자·이불 무늬 선으로 넘어가지 않게)
+    lines.push(cand.find(x => x.sc >= Math.max(.6, top - .12)));
+  }
+  const o = [0, 1, 2, 3].map(i => lineHit(lines[(i + 3) % 4], lines[i]));
+  if (o.some(p => !p || p.x < -w * .03 || p.y < -h * .03 || p.x > w * 1.03 || p.y > h * 1.03)) return null;
+  if (!niceQuad(o) || quadArea(o) < quadArea(q) * .95) return null;
+  return o;
 }
 // 각 변을 근처에서 가장 또렷한 '곧은 종이 가장자리'에 붙이기 (스캔 앱처럼)
 function snapQuad(q, d, w, h) {
@@ -1639,6 +1676,7 @@ function quadFromMask(m, w, h, src, rectMax = 1.12) {
   } catch (e) { console.warn(e); return fallback; }
 }
 // 반듯한 사각형인지 (각이 55~125°, 볼록) — 세모 같은 오검출 거르기
+function ptInQuad(pt, q) { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const a = q[i], b = q[j]; if ((a.y > pt.y) !== (b.y > pt.y) && pt.x < (b.x - a.x) * (pt.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
 function niceQuad(q) {
   let sign = 0;
   for (let i = 0; i < 4; i++) {
