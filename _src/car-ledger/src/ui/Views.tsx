@@ -243,8 +243,9 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
       })}
 
       <div className="card stack">
-        <span className="label">이번 달 주유비</span>
-        <Flip text={fmt(cur.fuelCost)} unit="원" />
+        <span className="label">이번 달 주유량</span>
+        <Flip text={fmt(cur.volume, 1)} unit={unitOf(v)} />
+        <div className="sub" style={{ marginTop: 0 }}>{cur.avgUnitPrice ? `평균 ${fmt(cur.avgUnitPrice)}원/${unitOf(v)}` : '아직 주유 없음'}</div>
         {tank >= 0 ? (
           <>
             <div className="tankbar" aria-label="예상 남은 연료">
@@ -255,7 +256,7 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
             <div className="sub">마지막 주유 {since === 0 ? '오늘' : `${since}일 전`}</div>
           </>
         ) : (
-          <div className="sub">{cur.volume ? `${fmt(cur.volume, 1)}${unitOf(v)} · 평균 ${fmt(cur.avgUnitPrice)}원` : '아직 주유 없음'}</div>
+          <div className="sub">눌러서 주유를 기록해 보세요</div>
         )}
         <hr className="stk-line" />
         <button className="stk tap" onClick={hasCons ? goManage : () => onAdd('maint')}>
