@@ -276,17 +276,65 @@ function range(p: Period): [string, string] {
   return [`${y - 1}-01-01`, `${y - 1}-12-31`];
 }
 
+/** 업무사용비율 계기판 — 빛나는 빨강→초록 띠, 눈금, 빨간 바늘 */
 function Gauge({ ratio, center, sub }: { ratio: number; center: string; sub: string }) {
-  const r = 54;
-  const len = Math.PI * r;
+  const cx = 100, cy = 100, R = 78;
+  const A0 = -125, A1 = 125;
+  const pt = (r: number, deg: number) => {
+    const t = (deg * Math.PI) / 180;
+    return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+  };
+  const arc = (r: number, d0: number, d1: number) => {
+    const [x0, y0] = pt(r, d0);
+    const [x1, y1] = pt(r, d1);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${d1 - d0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  };
+  // 빨강 → 주황 → 노랑 → 초록
+  const stops: [number, number[]][] = [[0, [232, 52, 40]], [0.35, [246, 140, 30]], [0.6, [246, 206, 40]], [1, [110, 200, 60]]];
+  const col = (f: number) => {
+    let i = 0;
+    while (i < stops.length - 2 && f > stops[i + 1][0]) i++;
+    const [f0, c0] = stops[i], [f1, c1] = stops[i + 1];
+    const k = Math.max(0, Math.min(1, (f - f0) / (f1 - f0)));
+    return `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * k)).join(',')})`;
+  };
+  const N = 48;
+  const seg = Array.from({ length: N }, (_, i) => {
+    const d0 = A0 + ((A1 - A0) * i) / N, d1 = A0 + ((A1 - A0) * (i + 1)) / N + 0.6;
+    return <path key={i} d={arc(R, d0, d1)} stroke={col(i / (N - 1))} strokeWidth="11" fill="none" />;
+  });
+  const ticks = Array.from({ length: 41 }, (_, i) => {
+    const d = A0 + ((A1 - A0) * i) / 40, major = i % 4 === 0;
+    const [x0, y0] = pt(R - 12, d), [x1, y1] = pt(R - (major ? 22 : 17), d);
+    return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#e9eef0" strokeOpacity={major ? 0.9 : 0.45} strokeWidth={major ? 2 : 1} strokeLinecap="round" />;
+  });
+  const f = Math.max(0, Math.min(1, ratio));
+  const nd = A0 + (A1 - A0) * f;
+  const [nx, ny] = pt(R - 14, nd);
+  const [bx, by] = pt(12, nd + 180);
   return (
-    <svg viewBox="0 0 140 84" width="140" height="84" role="img" aria-label={`업무 사용 비율 ${Math.round(ratio * 100)}%`}>
-      <path d="M16 74 A54 54 0 0 1 124 74" fill="none" stroke="var(--line)" strokeWidth="12" strokeLinecap="round" />
-      <path d="M16 74 A54 54 0 0 1 124 74" fill="none" stroke="var(--leaf)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${len * Math.min(1, ratio)} ${len}`} />
-      <text x="70" y="62" textAnchor="middle" style={{ font: '400 24px var(--num)', fill: 'var(--ink)' }}>
+    <svg viewBox="0 0 200 200" className="ugauge" role="img" aria-label={`업무 사용 비율 ${Math.round(ratio * 100)}%`}>
+      <defs>
+        <radialGradient id="ug-face" cx="50%" cy="40%" r="62%">
+          <stop offset="0" stopColor="#3a4246" />
+          <stop offset="1" stopColor="#1b2023" />
+        </radialGradient>
+        <filter id="ug-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+      </defs>
+      <circle cx={cx} cy={cy} r="97" fill="#14181a" />
+      <circle cx={cx} cy={cy} r="93" fill="url(#ug-face)" />
+      <g filter="url(#ug-glow)" opacity=".85">{seg}</g>
+      <g>{seg}</g>
+      {ticks}
+      <line x1={bx} y1={by} x2={nx} y2={ny} stroke="#e8321e" strokeWidth="3.4" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 3px rgba(232,50,30,.8))' }} />
+      <circle cx={cx} cy={cy} r="13" fill="#2a3134" stroke="#0e1112" strokeWidth="2" />
+      <circle cx={cx} cy={cy} r="7" fill="#3c4447" />
+      <text x={cx} y="146" textAnchor="middle" style={{ font: '400 26px var(--num)', fill: '#fff' }}>
         {center}
       </text>
-      <text x="70" y="80" textAnchor="middle" style={{ font: '600 10px var(--sans)', fill: 'var(--muted)' }}>
+      <text x={cx} y="164" textAnchor="middle" style={{ font: '700 10.5px var(--sans)', fill: '#b9c3c6' }}>
         {sub}
       </text>
     </svg>
