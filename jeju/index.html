@@ -37,12 +37,12 @@
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 /* 날씨 따라 바뀌는 하늘 */
-/* 제주 바다 톤: 깊은 오션 블루 → 에메랄드 (날씨 따라 채도·밝기만 달라짐) */
-body.sky-clear {--sky1:#0a3d62;--sky2:#0e7c7b;--sky3:#2bb3a3}
-body.sky-cloudy{--sky1:#22445c;--sky2:#2f6f73;--sky3:#5a9e97}
-body.sky-rain  {--sky1:#1c3346;--sky2:#28545d;--sky3:#3f7f7c}
-body.sky-snow  {--sky1:#28506e;--sky2:#3f8a91;--sky3:#8cc9c1}
-body.sky-night {--sky1:#06162c;--sky2:#0b3a4a;--sky3:#13625f}
+/* 밝은 하늘 톤 (12/30 "너무 어둡다" → 밝게): 날씨 따라 채도·밝기만 달라짐 */
+body.sky-clear {--sky1:#2a8fd6;--sky2:#41acd9;--sky3:#7fd0dc}
+body.sky-cloudy{--sky1:#5b88ab;--sky2:#6fa1b4;--sky3:#a5c9cf}
+body.sky-rain  {--sky1:#4f7896;--sky2:#6592a4;--sky3:#97bcc2}
+body.sky-snow  {--sky1:#6a9cc6;--sky2:#88bad3;--sky3:#c4e2ea}
+body.sky-night {--sky1:#23467a;--sky2:#2f6688;--sky3:#5a97a3}
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--page)}
@@ -58,8 +58,8 @@ a{color:inherit;text-decoration:none}
 
 /* ===== 상단 (투명 유리) ===== */
 .top{position:sticky;top:0;z-index:50;padding-top:var(--safe-t)}
-.top.scrolled{background:rgba(10,61,98,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 rgba(15,23,42,.06)}
-body.sky-night .top.scrolled{background:rgba(6,22,44,.85)}
+.top.scrolled{background:rgba(42,120,180,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 rgba(15,23,42,.06)}
+body.sky-night .top.scrolled{background:rgba(35,70,122,.88)}
 header{display:flex;align-items:center;gap:10px;padding:10px 16px 6px;color:var(--fg)}
 .brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .brand img{width:28px;height:28px;border-radius:8px;flex:none}
@@ -357,7 +357,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 </main>
 
 
-<script src="/v.js" data-v="v37" defer></script>
+<script src="/v.js" data-v="v38" defer></script>
 <script>
 "use strict";
 
@@ -1093,7 +1093,7 @@ function renderSky(){
   ["sky-clear","sky-cloudy","sky-rain","sky-snow","sky-night"].forEach(function(c){ b.classList.remove(c); });
   b.classList.add("sky-"+sky);
   b.classList.toggle("windy", effWind(d)>=7);
-  var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute("content", {clear:"#0a3d62",cloudy:"#22445c",rain:"#1c3346",snow:"#28506e",night:"#06162c"}[sky]);
+  var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute("content", {clear:"#2a8fd6",cloudy:"#5b88ab",rain:"#4f7896",snow:"#6a9cc6",night:"#23467a"}[sky]);
   /* 비·눈 효과 */
   var fx=$("fx"), html="";
   if(sky==="rain") for(var i=0;i<14;i++) html+='<span class="drop" style="left:'+(5+i*6.6)+'%;animation-duration:'+(0.7+(i%4)*0.15)+'s;animation-delay:'+(i*0.13)+'s"></span>';
