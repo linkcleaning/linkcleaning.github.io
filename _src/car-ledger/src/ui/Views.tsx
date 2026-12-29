@@ -91,6 +91,28 @@ function fuelGap(dates: string[]) {
 
 type Flag = { key: string; tone: 'warn' | 'ok'; title: string; sub: string; go?: string; onTap?: () => void; rank: number };
 
+/** 스플릿 플랩(넘김) 숫자판 */
+function Flip({ text, unit, size = 'm', accentLast, label }: { text: string; unit?: string; size?: 'l' | 'm'; accentLast?: boolean; label?: string }) {
+  const chars = text.split('');
+  return (
+    <div className={`flip flip-${size}`} role="img" aria-label={label ?? `${text}${unit ?? ''}`}>
+      {chars.map((c, i) => {
+        const narrow = c === ',' || c === '.';
+        return (
+          <span key={`${i}-${c}`} className={`ft${narrow ? ' sep' : ''}${accentLast && i === chars.length - 1 ? ' hot' : ''}`} style={{ animationDelay: `${i * 45}ms` }}>
+            <b>{c}</b>
+          </span>
+        );
+      })}
+      {unit ? (
+        <span className="ft unit-t">
+          <b>{unit}</b>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 const man = (n: number) => `${fmt(n / 10000, n % 10000 ? 1 : 0)}만`;
 
 function BudgetRing({ used, budget, onTap }: { used: number; budget?: number; onTap: () => void }) {
@@ -210,16 +232,13 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
         <div className="hero-top">
           <div style={{ minWidth: 0 }}>
             <span className="label">{m}월 차량비</span>
-            <div className="num-hero">
-              {fmt(cur.total)}
-              <span className="unit">원</span>
-            </div>
             <div className="delta">
               {prev.total || cur.total ? (diff === 0 ? '지난달과 같아요' : `지난달보다 ${fmt(Math.abs(diff))}원 ${diff > 0 ? '더 씀' : '덜 씀'}`) : '이번 달 첫 기록을 남겨 보세요'}
             </div>
           </div>
           <BudgetRing used={cur.total} budget={budget || undefined} onTap={() => { setBudgetText(budget || ''); setBudgetOpen(true); }} />
         </div>
+        <Flip size="l" text={fmt(cur.total)} unit="원" />
         <div className="hero-row">
           <span className="hero-pill">주유 {cur.fuelCount}회</span>
           <span className="hero-pill">정비 {cur.maintCount}건</span>
@@ -248,10 +267,7 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
 
       <div className="card">
         <span className="label">이번 달 주유비</span>
-        <div className="num-card">
-          {wonShort(cur.fuelCost)}
-          <span className="unit">원</span>
-        </div>
+        <Flip text={fmt(cur.fuelCost)} unit="원" />
         {tank >= 0 ? (
           <>
             <div className="tankbar" aria-label="예상 남은 연료">
@@ -288,11 +304,7 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
       </div>
       <button className="card tap" onClick={editVehicle}>
         <span className="label">누적 주행거리</span>
-        <div className="odo" aria-label={`${fmt(v.currentMileage || 0)}km`}>
-          {odo.split('').map((c, i) => (
-            <i key={i} className={i === odo.length - 1 ? 't' : ''}>{c}</i>
-          ))}
-        </div>
+        <Flip text={odo} unit="km" accentLast label={`${fmt(v.currentMileage || 0)}km`} />
         <div className="sub">{cur.distance ? `이번 달 +${fmt(cur.distance)}km` : '눌러서 수정'}</div>
       </button>
       <button className="card tap" onClick={hasCons ? goManage : () => onAdd('maint')}>
