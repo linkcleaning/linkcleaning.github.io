@@ -5,9 +5,8 @@ import { TripRow, unclassified } from './Trips';
 import {
   addMonths, consumables, officialCheck, daysBetween, effUnit, entriesOf, fmt, fuelSegments, monthSum, thisYm, todayStr, unitOf, weekday, wonShort, ymLabel, ymOf,
 } from '../calc';
-import { IKindIcon, ILeft, IRight, IX } from './icons';
+import { IKindIcon, ILeft, IRight, IX, MaintIcon } from './icons';
 import { NumField, Sheet } from './common';
-import { EffDial } from './EffDial';
 
 export type Kind = Entry['kind'];
 
@@ -39,9 +38,15 @@ export function EntryRow({ e, v, onOpen }: { e: Entry; v: Vehicle; onOpen: (e: E
   }
   return (
     <button className="row" onClick={() => onOpen(e)}>
-      <span className={`ico ${e.kind}`}>
-        <IKindIcon kind={e.kind} />
-      </span>
+      {e.kind === 'maint' ? (
+        <span className="ico mimg">
+          <MaintIcon cat={e.log.category} size={30} />
+        </span>
+      ) : (
+        <span className={`ico ${e.kind}`}>
+          <IKindIcon kind={e.kind} />
+        </span>
+      )}
       <span className="row-main">
         <span className="row-title" style={{ display: 'block' }}>
           {title}
@@ -110,6 +115,31 @@ function BudgetRing({ used, budget, onTap }: { used: number; budget?: number; on
         )}
       </svg>
     </button>
+  );
+}
+
+function EffGauge({ eff, official }: { eff: number; official: number }) {
+  const max = Math.max(official * 1.5, eff * 1.2, 8);
+  const W = 140, cx = 70, cy = 58, r = 50;
+  const pt = (f: number, rr = r) => {
+    const a = Math.PI * (1 - Math.max(0, Math.min(1, f)));
+    return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
+  };
+  const len = Math.PI * r;
+  const f = eff / max;
+  const [nx, ny] = pt(f, r - 14);
+  const [o1x, o1y] = pt(official / max, r - 8);
+  const [o2x, o2y] = pt(official / max, r + 8);
+  const color = !official ? 'var(--brand)' : eff / official >= 0.9 ? 'var(--leaf)' : eff / official >= 0.75 ? 'var(--accent)' : 'var(--danger)';
+  return (
+    <svg viewBox={`0 0 ${W} 90`} className="effg" aria-hidden="true">
+      <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="var(--line)" strokeWidth="9" strokeLinecap="round" />
+      {eff > 0 && <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${Math.min(1, f) * len} ${len}`} />}
+      {official > 0 && <line x1={o1x} y1={o1y} x2={o2x} y2={o2y} stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />}
+      {eff > 0 && <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />}
+      <circle cx={cx} cy={cy} r="5" fill="var(--ink)" />
+      <text x={cx} y={cy + 28} textAnchor="middle" fontSize="21" fontWeight="800" fill="var(--ink)" fontFamily="var(--num)">{eff ? fmt(eff, 1) : '-'}</text>
+    </svg>
   );
 }
 
@@ -237,7 +267,7 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
       </div>
       <div className="card">
         <span className="label">최근 실연비</span>
-        <EffDial eff={recentEff} official={off.state === 'suspect' ? 0 : v.officialEfficiency || 0} unit={effUnit(v)} />
+        <EffGauge eff={recentEff} official={off.state === 'suspect' ? 0 : v.officialEfficiency || 0} />
         <div className="sub">
           {off.state === 'suspect' ? (
             <span className="state">

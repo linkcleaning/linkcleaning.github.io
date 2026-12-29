@@ -4,10 +4,10 @@ import { FUEL_LABEL, type Vehicle } from '../types';
 import { consumables, fmt } from '../calc';
 import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, shareOrDownload, type Backup } from '../backup';
 import { Confirm } from './common';
-import { ICar, IDownload, IPlus, IUpload } from './icons';
+import { ICar, IDownload, IPlus, IUpload, MaintIcon } from './icons';
 import { CloudBackupCard } from './CloudBackup';
 
-export const APP_VERSION = 'v14';
+export const APP_VERSION = 'v15';
 
 export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestore }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void; onRestore: () => void }) {
   const cons = consumables(v, ledger.maint);
@@ -91,7 +91,7 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestor
         {cons.map((c) => (
           <div key={c.category} style={{ padding: '9px 0', borderTop: '1px solid var(--line)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <b style={{ fontSize: 14 }}>{c.name}</b>
+              <b style={{ fontSize: 14, display: 'flex', alignItems: 'center', gap: 8 }}><MaintIcon cat={c.category} size={26} />{c.name}</b>
               {c.hasRecord ? (
                 <span className="state">
                   <i className={`dot ${c.status}`} />

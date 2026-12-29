@@ -4,7 +4,7 @@ import { uid } from '../store';
 import { FUEL_LABEL, MAINT_LABEL, OTHER_LABEL, type FuelType, type MaintenanceCategory, type MaintenanceLog, type OtherExpenseCategory, type OtherExpenseLog, type Vehicle } from '../types';
 import { nextDueFor, OFFICIAL_PRESETS, todayStr } from '../calc';
 import { NumField, Sheet, TextField, TwoTap } from './common';
-import { ICamera, ITrash } from './icons';
+import { ICamera, ITrash, MaintIcon } from './icons';
 
 const MAINT_ORDER: MaintenanceCategory[] = [
   'engine_oil', 'aircon_filter', 'tire_rotation', 'tire_replace', 'brake_pad', 'wiper', 'battery', 'inspection',
@@ -82,8 +82,9 @@ export function MaintSheet({ ledger, vehicle, editing, onClose, onSaved }: { led
     >
       <div className="catgrid">
         {MAINT_ORDER.map((c) => (
-          <button key={c} type="button" className={`cat${cat === c ? ' on' : ''}`} onClick={() => setCat(c)}>
-            {MAINT_LABEL[c]}
+          <button key={c} type="button" className={`cat mcat${cat === c ? ' on' : ''}`} onClick={() => setCat(c)}>
+            <MaintIcon cat={c} size={40} />
+            <span>{MAINT_LABEL[c]}</span>
           </button>
         ))}
       </div>

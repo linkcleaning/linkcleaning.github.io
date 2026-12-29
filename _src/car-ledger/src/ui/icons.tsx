@@ -129,3 +129,8 @@ export const IReset = (p: P) => (
 );
 export const IKindIcon = ({ kind, size = 18 }: { kind: 'fuel' | 'maint' | 'other'; size?: number }) =>
   kind === 'fuel' ? <IFuel size={size} /> : kind === 'maint' ? <IWrench size={size} /> : <IReceipt size={size} />;
+
+/** 정비 항목 그림 아이콘 (public/maint/*.webp) */
+export const MaintIcon = ({ cat, size = 28 }: { cat: string; size?: number }) => (
+  <img className="micon" src={`./maint/${cat}.webp`} width={size} height={size} alt="" draggable={false} />
+);
