@@ -184,8 +184,8 @@ export default function App() {
             <div className="rows">
               {ledger.vehicles.map((x) => (
                 <button key={x.id} className="row" onClick={() => { ledger.setSelectedId(x.id); close(); }}>
-                  <span className="ico fuel" style={x.id === v?.id ? { background: 'var(--brand)', color: 'var(--on-brand)' } : undefined}>
-                    <ICar size={18} />
+                  <span className={`ico vimg${x.id === v?.id ? ' on' : ''}`}>
+                    <img className={x.photo ? 'vp' : ''} src={x.photo || './car-van.webp'} alt="" />
                   </span>
                   <span className="row-main">
                     <span className="row-title" style={{ display: 'block' }}>

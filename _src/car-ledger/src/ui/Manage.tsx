@@ -4,10 +4,10 @@ import { FUEL_LABEL, type Vehicle } from '../types';
 import { consumables, fmt } from '../calc';
 import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, shareOrDownload, type Backup } from '../backup';
 import { Confirm } from './common';
-import { ICar, IDownload, IPlus, IUpload, MaintIcon } from './icons';
+import { IDownload, IPlus, IUpload, MaintIcon } from './icons';
 import { CloudBackupCard } from './CloudBackup';
 
-export const APP_VERSION = 'v26';
+export const APP_VERSION = 'v27';
 
 export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestore }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void; onRestore: () => void }) {
   const cons = consumables(v, ledger.maint);
@@ -62,8 +62,8 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestor
         <div className="rows">
           {ledger.vehicles.map((x) => (
             <div key={x.id} className="row">
-              <button className="ico fuel" onClick={() => ledger.setSelectedId(x.id)} aria-label={`${x.name} 선택`} style={x.id === v.id ? { background: 'var(--brand)', color: 'var(--on-brand)' } : undefined}>
-                <ICar size={18} />
+              <button className={`ico vimg${x.id === v.id ? ' on' : ''}`} onClick={() => ledger.setSelectedId(x.id)} aria-label={`${x.name} 선택`}>
+                <img className={x.photo ? 'vp' : ''} src={x.photo || './car-van.webp'} alt="" />
               </button>
               <button className="row-main" style={{ textAlign: 'left' }} onClick={() => ledger.setSelectedId(x.id)}>
                 <span className="row-title" style={{ display: 'block' }}>
