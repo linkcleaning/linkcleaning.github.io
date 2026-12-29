@@ -143,6 +143,8 @@ export interface TripLog {
   user?: string; // 사용자(운전자)
   memo?: string;
   sourceFuelId?: string; // 주유 트립에서 만들어진 기록
+  odoPhotoStart?: string; // 출발 계기판 사진(작게)
+  odoPhotoEnd?: string; // 도착 계기판 사진(작게)
   createdAt: string;
 }
 export const PURPOSE_LABEL: Record<TripPurpose, string> = { business: '업무', commute: '출퇴근', personal: '개인' };

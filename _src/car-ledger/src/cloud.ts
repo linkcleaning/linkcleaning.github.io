@@ -57,7 +57,7 @@ function payload(): Backup | null {
   const b = buildBackup();
   const n = b.vehicles.length + b.fuelLogs.length + b.maintenanceLogs.length + b.otherExpenseLogs.length;
   if (!n) return null;
-  return { ...b, maintenanceLogs: b.maintenanceLogs.map(({ receiptImageUrl: _r, ...m }) => m) };
+  return { ...b, maintenanceLogs: b.maintenanceLogs.map(({ receiptImageUrl: _r, ...m }) => m), tripLogs: (b.tripLogs ?? []).map(({ odoPhotoStart: _a, odoPhotoEnd: _b, ...t }) => t) };
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;

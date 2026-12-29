@@ -11,7 +11,7 @@ const MAINT_ORDER: MaintenanceCategory[] = [
   'brake_fluid', 'transmission_oil', 'spark_plug', 'coolant', 'wash_detail', 'other',
 ];
 
-async function compressImage(file: File, max = 1100, q = 0.7): Promise<string> {
+export async function compressImage(file: File, max = 1100, q = 0.7): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => {
