@@ -558,11 +558,11 @@ export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: 
                 {Array.from({ length: 31 }, (_, i) => i + 1).map((dd) => {
                   const ks = byDay.get(dd);
                   const date = `${ym}-${String(dd).padStart(2, '0')}`;
-                  if (dd > days) return <span key={dd} />;
+                  if (dd > days) return null;
                   return (
-                    <button key={dd} className={`strip-day${date === today ? ' today' : ''}`} onClick={() => ks && jump(dd)} aria-label={`${dd}일`}>
-                      <i>{dd % 5 === 0 || dd === 1 ? dd : '·'}</i>
-                      {ks && [...ks].map((k) => <span key={k} className={`pip ${k}`} />)}
+                    <button key={dd} className={`strip-day${date === today ? ' today' : ''}${ks ? ' has' : ''}`} onClick={() => ks && jump(dd)} aria-label={`${dd}일${ks ? ' 기록 있음' : ''}`}>
+                      <i className={ks ? `on ${[...ks][0]}` : ''}>{dd}</i>
+                      <span className="pips">{ks && [...ks].slice(1).map((k) => <span key={k} className={`pip ${k}`} />)}</span>
                     </button>
                   );
                 })}
