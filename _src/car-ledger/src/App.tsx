@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, Fragment } from 'react';
 import { useLedger } from './store';
 import type { Entry, FuelLog, MaintenanceLog, OtherExpenseLog, TripLog, Vehicle } from './types';
-import { TripSheet } from './ui/Trips';
+import { getPending, TripSheet } from './ui/Trips';
 import { FUEL_LABEL } from './types';
 import { fmt, officialCheck } from './calc';
 import { Home, Records } from './ui/Views';
@@ -148,11 +148,8 @@ export default function App() {
       {v && (tab === 'home' || tab === 'records') && (
         <div className="quick">
           <div className="quick-in">
-            <button className="main" onClick={() => setOpen({ t: 'fuel' })}>
-              <img className="q-ico" src="./quick/fuel.webp" alt="" /> 주유 기록
-            </button>
             <button className="side" onClick={() => setOpen({ t: 'trip' })} aria-label="운행 기록">
-              <img className="q-ico" src="./quick/trip.webp" alt="" /> 운행
+              <img className="q-ico" src="./quick/trip.webp" alt="" /> {v && getPending(v.id) ? <>운행 중<i className="q-live" /></> : '운행'}
             </button>
             <button className="side" onClick={() => setOpen({ t: 'maint' })} aria-label="정비 기록">
               <img className="q-ico" src="./quick/maint.webp" alt="" /> 정비
@@ -167,10 +164,18 @@ export default function App() {
       <nav className="tabbar">
         <div className="tabbar-in">
           {TABS.map(({ id, label }) => (
-            <button key={id} className={`tab${tab === id ? ' on' : ''}`} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}>
-              <img className="tab-ico" src={`./tab/${id}.webp`} alt="" draggable={false} />
-              {label}
-            </button>
+            <Fragment key={id}>
+              <button className={`tab${tab === id ? ' on' : ''}`} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}>
+                <img className="tab-ico" src={`./tab/${id}.webp`} alt="" draggable={false} />
+                {label}
+              </button>
+              {id === 'records' && (
+                <button className="tab tab-fuel" onClick={() => v && setOpen({ t: 'fuel' })} aria-label="주유 기록 넣기" disabled={!v}>
+                  <img className="tab-ico" src="./quick/fuel.webp" alt="" draggable={false} />
+                  주유
+                </button>
+              )}
+            </Fragment>
           ))}
         </div>
       </nav>

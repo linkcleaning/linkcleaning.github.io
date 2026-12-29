@@ -45,9 +45,31 @@ function tripFromFuel(f: FuelLog, purpose: TripPurpose, user?: string): TripLog 
   };
 }
 
+/* ───────── 출발 → 도착 (계기판 숫자 두 번으로 자동 계산) ───────── */
+export type PendingTrip = { vehicleId: string; odoStart: number; date: string; time: string; purpose?: TripPurpose; from?: string };
+const PKEY = 'smart_car_trip_pending';
+export function getPending(vehicleId: string): PendingTrip | null {
+  try {
+    const all = JSON.parse(localStorage.getItem(PKEY) || '{}') as Record<string, PendingTrip>;
+    return all[vehicleId] ?? null;
+  } catch {
+    return null;
+  }
+}
+function setPending(vehicleId: string, p: PendingTrip | null) {
+  try {
+    const all = JSON.parse(localStorage.getItem(PKEY) || '{}') as Record<string, PendingTrip>;
+    if (p) all[vehicleId] = p;
+    else delete all[vehicleId];
+    localStorage.setItem(PKEY, JSON.stringify(all));
+  } catch {
+    /* 무시 */
+  }
+}
+
 /* ───────── 운행 기록 입력 ───────── */
 export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledger: Ledger; vehicle: Vehicle; editing?: TripLog; onClose: () => void; onSaved: (m: string) => void }) {
-  const [purpose, setPurpose] = useState<TripPurpose | undefined>(editing ? editing.purpose : 'business');
+  const [purpose, setPurpose] = useState<TripPurpose | undefined>(editing ? editing.purpose : (getPending(vehicle.id)?.purpose ?? 'business'));
   const [date, setDate] = useState(editing?.date ?? todayStr());
   const [from, setFrom] = useState(editing?.from ?? '');
   const [to, setTo] = useState(editing?.to ?? '');
@@ -56,6 +78,10 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
   const [o2, setO2] = useState<number | ''>(editing?.odoEnd ?? '');
   const [memo, setMemo] = useState(editing?.memo ?? '');
   const [showOdo, setShowOdo] = useState(Boolean(editing?.odoStart));
+  const pending = editing ? null : getPending(vehicle.id);
+  const [mode, setMode] = useState<'depart' | 'arrive' | 'manual'>(editing ? 'manual' : pending ? 'arrive' : 'depart');
+  const [startOdo, setStartOdo] = useState<number | ''>(vehicle.currentMileage || '');
+  const [endOdo, setEndOdo] = useState<number | ''>('');
   const places = useMemo(() => {
     const m = new Map<string, number>();
     ledger.trips.filter((t) => t.vehicleId === vehicle.id).forEach((t) => [t.from, t.to].forEach((p) => p && m.set(p, (m.get(p) ?? 0) + 1)));
@@ -84,6 +110,38 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
     onSaved(editing ? '운행 기록을 고쳤어요' : `${purpose ? PURPOSE_LABEL[purpose] : '미분류'} 운행 ${fmt(finalKm)}km 기록했어요`);
   };
 
+  const bumpMileage = (n: number) => {
+    if (n > (vehicle.currentMileage || 0)) ledger.saveVehicle({ ...vehicle, currentMileage: n });
+  };
+  const depart = () => {
+    const n = Number(startOdo);
+    const now = new Date();
+    setPending(vehicle.id, { vehicleId: vehicle.id, odoStart: n, date: todayStr(), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`, purpose, from: from.trim() || undefined });
+    bumpMileage(n);
+    onSaved(`출발 ${fmt(n)}km 저장했어요 · 도착하면 '운행'을 눌러 주세요`);
+  };
+  const arriveKm = pending && endOdo !== '' && Number(endOdo) > pending.odoStart ? Number(endOdo) - pending.odoStart : 0;
+  const arrive = () => {
+    if (!pending || !arriveKm) return;
+    ledger.saveTrip({
+      id: uid('tr'),
+      vehicleId: vehicle.id,
+      date: pending.date,
+      from: pending.from,
+      to: to.trim() || undefined,
+      km: arriveKm,
+      odoStart: pending.odoStart,
+      odoEnd: Number(endOdo),
+      purpose,
+      user: ledger.settings.driver || undefined,
+      memo: memo.trim() || undefined,
+      createdAt: new Date().toISOString(),
+    });
+    bumpMileage(Number(endOdo));
+    setPending(vehicle.id, null);
+    onSaved(`${purpose ? PURPOSE_LABEL[purpose] : '미분류'} 운행 ${fmt(arriveKm)}km 기록했어요`);
+  };
+
   const Place = ({ label, value, set }: { label: string; value: string; set: (v: string) => void }) => (
     <div>
       <TextField label={label} value={value} onChange={set} placeholder={label === '출발' ? '예: 사무실' : '예: 노형동 현장'} />
@@ -98,6 +156,66 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
       )}
     </div>
   );
+
+  if (mode === 'depart')
+    return (
+      <Sheet
+        title="운행 출발"
+        sub="지금 계기판 누적 거리만 넣고 출발하세요"
+        onClose={onClose}
+        foot={
+          <button className="btn primary" disabled={!startOdo} onClick={depart}>
+            출발 · 갔다 와서 도착 거리 넣기
+          </button>
+        }
+      >
+      <div className="purpose3">
+        {PURPOSES.map((p) => (
+          <button key={p} type="button" className={`pp ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)}>
+            <i />
+            {PURPOSE_LABEL[p]}
+          </button>
+        ))}
+      </div>
+        <NumField big label="출발 계기판 (누적 주행거리)" unit="km" value={startOdo} onChange={setStartOdo} placeholder="0" />
+        <p className="hint">앱에 있는 누적 거리를 미리 넣어 뒀어요. 계기판과 다르면 고쳐 주세요.</p>
+        <Place label="출발" value={from} set={setFrom} />
+        <button className="more" onClick={() => setMode('manual')}>
+          지난 운행 직접 넣기 ›
+        </button>
+      </Sheet>
+    );
+  if (mode === 'arrive' && pending)
+    return (
+      <Sheet
+        title="운행 도착"
+        sub={`출발 ${fmt(pending.odoStart)}km · ${pending.date === todayStr() ? '오늘' : `${Number(pending.date.slice(5, 7))}/${Number(pending.date.slice(8))}`} ${pending.time}${pending.from ? ` · ${pending.from}` : ''}`}
+        onClose={onClose}
+        foot={
+          <>
+            <TwoTap label="출발 취소" armedLabel="한 번 더" icon={false} className="btn danger" onConfirm={() => { setPending(vehicle.id, null); onSaved('출발 기록을 지웠어요'); }} />
+            <button className="btn primary" disabled={!arriveKm} onClick={arrive}>
+              {arriveKm ? `도착 · ${fmt(arriveKm)}km 저장` : '도착 저장'}
+            </button>
+          </>
+        }
+      >
+      <div className="purpose3">
+        {PURPOSES.map((p) => (
+          <button key={p} type="button" className={`pp ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)}>
+            <i />
+            {PURPOSE_LABEL[p]}
+          </button>
+        ))}
+      </div>
+        <NumField big label="도착 계기판 (누적 주행거리)" unit="km" value={endOdo} onChange={setEndOdo} placeholder={String(pending.odoStart)} autoFocus />
+        <p className="hint">
+          {endOdo !== '' && !arriveKm ? `출발(${fmt(pending.odoStart)}km)보다 큰 숫자를 넣어 주세요.` : arriveKm ? `주행 거리 ${fmt(arriveKm)}km가 자동으로 들어가요.` : '계기판의 누적 거리를 그대로 넣으면 주행 거리는 자동으로 계산돼요.'}
+        </p>
+        <Place label="도착" value={to} set={setTo} />
+        <TextField label="메모" value={memo} onChange={setMemo} placeholder="예: 견적 방문" />
+      </Sheet>
+    );
 
   return (
     <Sheet
