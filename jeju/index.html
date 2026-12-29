@@ -180,6 +180,9 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .mtabs button{font:inherit;font-size:12.5px;font-weight:900;padding:8px 4px;border-radius:12px;background:#eef4fa;color:var(--sub);border:1px solid #dbe7f3;white-space:nowrap}
 .mtabs button.on{background:#0f4c81;color:#fff;border-color:#0f4c81}
 .player.tall{aspect-ratio:4/3.4}
+.chip{position:relative}
+.chip .here{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#ff7a1a;box-shadow:0 0 0 3px rgba(255,122,26,.3);animation:herePulse 2s ease-in-out infinite}
+@keyframes herePulse{50%{box-shadow:0 0 0 6px rgba(255,122,26,0)}}
 .player.n6{aspect-ratio:auto;background:transparent;padding:4px 14px 14px}
 .n6sum{border-radius:18px;padding:13px 13px;display:flex;gap:11px;align-items:center;margin-bottom:12px}
 .n6sum img{width:60px;height:60px;flex:none;position:static;object-fit:contain;background:none;filter:drop-shadow(0 6px 8px rgba(20,40,80,.2));animation:n6bob 3s ease-in-out infinite}
@@ -354,7 +357,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 </main>
 
 
-<script src="/v.js" data-v="v36" defer></script>
+<script src="/v.js" data-v="v37" defer></script>
 <script>
 "use strict";
 
@@ -473,11 +476,11 @@ function routeToName(nameKo){
 var HUB = { north:"its", east:"its", south:"its", west:"its", halla:"hallaNP" };
 var WINDY_KEY = "SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5";
 
-var REGIONS = [
-  { id:"north", lat:33.5071, lon:126.4934 },
+var REGIONS = [               /* 동·서·남·북 순서 + 한라산 */
   { id:"east",  lat:33.4581, lon:126.9425 },
-  { id:"south", lat:33.2541, lon:126.5601 },
   { id:"west",  lat:33.3941, lon:126.2397 },
+  { id:"south", lat:33.2541, lon:126.5601 },
+  { id:"north", lat:33.5071, lon:126.4934 },
   { id:"halla", lat:33.3617, lon:126.5292 }
 ];
 
@@ -1112,7 +1115,7 @@ function renderChips(){
   var t=T(), box=$("chips");
   box.innerHTML=REGIONS.map(function(r){
     var d=state.data[r.id], w=wmo(d?d.code:null,d?d.day:1);
-    return '<button class="chip'+(state.sel===r.id?" on":"")+'" role="tab" aria-selected="'+(state.sel===r.id)+'" data-r="'+r.id+'">'+
+    return '<button class="chip'+(state.sel===r.id?" on":"")+'" role="tab" aria-selected="'+(state.sel===r.id)+'" data-r="'+r.id+'">'+(state.here===r.id?'<span class="here" aria-label="📍"></span>':'')+
       '<span class="ci">'+w.i+'</span><b>'+esc(t.regions[r.id])+'</b><span class="cs">'+esc(t.short[r.id])+'</span><span class="ct">'+fT(d&&d.temp)+'°</span></button>';
   }).join("");
   box.querySelectorAll(".chip").forEach(function(b){ b.onclick=function(){ select(b.getAttribute("data-r")); }; });
@@ -1284,11 +1287,30 @@ function renderFoot(){
 }
 
 function select(id){
+  state.userPicked=true;
   if(state.sel===id) return;
   state.sel=id;
   render(true);
   window.scrollTo({top:0,behavior:"smooth"});
   var chip=document.querySelector('.chip[data-r="'+id+'"]'); 
+}
+
+/* 들어오면 지금 있는 곳의 권역을 자동으로 보여 줘요 (제주 밖이거나 위치를 허용하지 않으면 북부) */
+function regionAt(lat,lon){
+  if(lat<33.10||lat>33.60||lon<126.10||lon>127.00) return null;           /* 제주도 밖 */
+  var km=function(a,b,c,d){ var x=(d-b)*Math.cos((a+c)/2*Math.PI/180)*111.3, y=(c-a)*111.3; return Math.sqrt(x*x+y*y); };
+  if(km(lat,lon,33.3617,126.5292)<9) return "halla";                      /* 한라산 둘레 약 9km 안 */
+  var best=null,bd=1e9;
+  REGIONS.forEach(function(r){ if(r.id==="halla") return; var d=km(lat,lon,r.lat,r.lon); if(d<bd){bd=d;best=r.id;} });
+  return best;
+}
+function locateMe(){
+  if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var id=regionAt(pos.coords.latitude,pos.coords.longitude); if(!id) return;
+    state.here=id;
+    if(!state.userPicked && state.sel!==id){ state.sel=id; render(true); } else render(false);
+  },function(){},{enableHighAccuracy:false,timeout:8000,maximumAge:10*60*1000});
 }
 function finishBoot(){
   if(!document.body.classList.contains("booting")) return;
@@ -1309,6 +1331,7 @@ function init(){
   render(true);
   fetchWeather();
   fetchLive(); fetchAir();
+  locateMe();
   setTimeout(finishBoot,12000);
   setInterval(function(){ if(!document.hidden){ fetchWeather(); fetchLive(); fetchAir(); } },10*60*1000);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&state.at&&Date.now()-state.at>10*60*1000) fetchWeather(); });
