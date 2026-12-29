@@ -23,7 +23,7 @@
   --tabbar-h: 62px;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   :root {
     --surface-100: #0f1a1b;
     --surface-card: #182628;
@@ -87,7 +87,7 @@ input, select, textarea { font: inherit; color: inherit; min-width: 0; max-width
 .sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 .hero-row { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
 .hero-pill { background: rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .hero-pill { background: rgba(0, 0, 0, 0.14); } }
+@media not all { .hero-pill { background: rgba(0, 0, 0, 0.14); } }
 .delta { font-size: 13px; font-weight: 600; margin-top: 2px; opacity: 0.92; }
 .section-title { display: flex; align-items: center; justify-content: space-between; margin: 18px 4px 8px; font-size: 14px; font-weight: 700; }
 .section-title button { font-size: 12.5px; font-weight: 600; color: var(--brand); }
@@ -449,3 +449,18 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 /* v28 업무사용비율 계기판 */
 .ugauge { display: block; width: 150px; height: 150px; flex: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
 @media (max-width: 380px) { .ugauge { width: 132px; height: 132px; } }
+
+/* v29 밝은 색으로: 남색 띠 걷어내고 밝은 바탕 (폰이 다크 모드여도 밝게) */
+.top { background: var(--surface-card); box-shadow: 0 4px 14px rgba(20,38,42,.07); }
+.top .brandmark b { color: var(--ink); text-shadow: none; }
+.top .brandmark img { box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.top .carchip { background: var(--surface-100); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.top .carchip::before, .top .carchip::after { box-shadow: none; opacity: .7; }
+.tabbar { background: var(--surface-card); box-shadow: 0 -1px 0 var(--line), 0 -4px 14px rgba(20,38,42,.06); }
+.tab { color: var(--muted); }
+.tab.on { color: var(--brand); }
+.tab-ico { opacity: .55; filter: saturate(.4); }
+.tab.on .tab-ico { opacity: 1; filter: none; }
+.quick { background: var(--surface-card); box-shadow: 0 -4px 14px rgba(20,38,42,.07); }
+.quick .side { background: var(--surface-100); color: var(--ink); }
+.quick + .tabbar { box-shadow: 0 -1px 0 var(--line); }
