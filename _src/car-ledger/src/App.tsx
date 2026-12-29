@@ -100,9 +100,12 @@ export default function App() {
         <header className="top">
           <div className="brandmark">
             <img src="./app-logo-v9.png" alt="" />
-            <b>
-              <em>스마트</em>차계부
-            </b>
+            <span className="bm-text">
+              <b>
+                <em>스마트</em>차계부
+              </b>
+              <small>Smart Car Ledger</small>
+            </span>
           </div>
           {v && (
             <button className="carchip" onClick={() => setOpen({ t: 'cars' })} aria-label="차량 바꾸기">
