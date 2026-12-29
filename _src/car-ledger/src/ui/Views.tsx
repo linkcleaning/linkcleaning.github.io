@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import type { Ledger } from '../store';
 import { MAINT_LABEL, OTHER_LABEL, PURPOSE_LABEL, type Entry, type TripLog, type Vehicle } from '../types';
 import { TripRow, unclassified } from './Trips';
@@ -141,11 +141,6 @@ function BudgetRing({ used, budget, onTap }: { used: number; budget?: number; on
   );
 }
 
-const CONS_ICON: Record<string, ReactNode> = {
-  oil: <path d="M3 15h11l3-3h3v3l-2 2H5z M8 12V9h3" />,
-  tire: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></>,
-  bat: <><rect x="4" y="8" width="16" height="11" rx="2" /><path d="M8 8V5h2v3M14 8V5h2v3M8 13h3M14 13h3M15.5 11.5v3" /></>,
-};
 
 export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, editVehicle }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; onAdd: (t: 'fuel' | 'maint') => void; goRecords: () => void; goManage: () => void; goReport: () => void; editVehicle: () => void }) {
   const d = useVehicleData(ledger, v)!;
@@ -196,11 +191,10 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
 
   const odo = String(Math.round(v.currentMileage || 0)).padStart(6, '0');
   const consIcons = [
-    { k: 'oil', name: '엔진오일', st: cons.find((c) => c.category === 'engine_oil') },
-    { k: 'tire', name: '타이어', st: [cons.find((c) => c.category === 'tire_rotation'), cons.find((c) => c.category === 'tire_replace')].filter((c) => c?.hasRecord).sort((x, y) => (x!.status === 'over' ? -1 : y!.status === 'over' ? 1 : x!.status === 'soon' ? -1 : 1))[0] },
-    { k: 'bat', name: '배터리', st: cons.find((c) => c.category === 'battery') },
+    { k: 'engine_oil', name: '엔진오일', st: cons.find((c) => c.category === 'engine_oil') },
+    { k: 'tire_rotation', name: '타이어', st: [cons.find((c) => c.category === 'tire_rotation'), cons.find((c) => c.category === 'tire_replace')].filter((c) => c?.hasRecord).sort((x, y) => (x!.status === 'over' ? -1 : y!.status === 'over' ? 1 : x!.status === 'soon' ? -1 : 1))[0] },
+    { k: 'battery', name: '배터리', st: cons.find((c) => c.category === 'battery') },
   ];
-  const consColor = (st?: { hasRecord: boolean; status: string }) => (!st?.hasRecord ? 'color-mix(in srgb, var(--muted) 45%, transparent)' : st.status === 'over' ? 'var(--danger)' : st.status === 'soon' ? 'var(--accent)' : 'var(--leaf)');
 
   return (
     <div className="grid">
@@ -287,9 +281,9 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
         <span className="label">소모품</span>
         <div className="consi">
           {consIcons.map((x) => (
-            <svg key={x.k} viewBox="0 0 24 24" fill="none" stroke={consColor(x.st)} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label={x.name}>
-              {CONS_ICON[x.k]}
-            </svg>
+            <span key={x.k} className={`cimg ${!x.st?.hasRecord ? 'none' : x.st.status}`} aria-label={`${x.name} ${!x.st?.hasRecord ? '기록 없음' : x.st.status === 'over' ? '교체 시기 지남' : x.st.status === 'soon' ? '곧 교체' : '양호'}`}>
+              <MaintIcon cat={x.k} size={34} />
+            </span>
           ))}
         </div>
         <div className="sub">
