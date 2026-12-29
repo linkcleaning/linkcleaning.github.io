@@ -12,7 +12,7 @@ import { MaintSheet, OtherSheet, VehicleSheet } from './ui/OtherSheets';
 import { Sheet } from './ui/common';
 import { RestoreSheet } from './ui/CloudBackup';
 import { backupNow, scheduleBackup } from './cloud';
-import { ICar, IChart, IDown, IFuel, IHome, IList, IPlus, IReceipt, IWrench } from './ui/icons';
+import { ICar, IChart, IDown, IHome, IList, IPlus } from './ui/icons';
 
 type Tab = 'home' | 'records' | 'stats' | 'manage';
 type Open =
@@ -146,21 +146,16 @@ export default function App() {
         <div className="quick">
           <div className="quick-in">
             <button className="main" onClick={() => setOpen({ t: 'fuel' })}>
-              <IFuel size={19} /> 주유 기록
+              <img className="q-ico" src="./quick/fuel.webp" alt="" /> 주유 기록
             </button>
             <button className="side" onClick={() => setOpen({ t: 'trip' })} aria-label="운행 기록">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="6" cy="18" r="2.5" />
-                <circle cx="18" cy="6" r="2.5" />
-                <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
-              </svg>
-              운행
+              <img className="q-ico" src="./quick/trip.webp" alt="" /> 운행
             </button>
             <button className="side" onClick={() => setOpen({ t: 'maint' })} aria-label="정비 기록">
-              <IWrench size={17} /> 정비
+              <img className="q-ico" src="./quick/maint.webp" alt="" /> 정비
             </button>
             <button className="side" onClick={() => setOpen({ t: 'other' })} aria-label="기타 지출">
-              <IReceipt size={17} /> 기타
+              <img className="q-ico" src="./quick/other.webp" alt="" /> 기타
             </button>
           </div>
         </div>
