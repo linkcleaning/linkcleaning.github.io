@@ -106,6 +106,7 @@ export default function App() {
           </div>
           {v && (
             <button className="carchip" onClick={() => setOpen({ t: 'cars' })} aria-label="차량 바꾸기">
+              <img className={v.photo ? 'cc-photo' : 'cc-van'} src={v.photo || './car-van.webp'} alt="" />
               <span>{v.name}</span>
               <IDown size={15} />
             </button>
@@ -167,9 +168,9 @@ export default function App() {
 
       <nav className="tabbar">
         <div className="tabbar-in">
-          {TABS.map(({ id, label, Icon }) => (
+          {TABS.map(({ id, label }) => (
             <button key={id} className={`tab${tab === id ? ' on' : ''}`} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}>
-              <Icon size={22} />
+              <img className="tab-ico" src={`./tab/${id}.webp`} alt="" draggable={false} />
               {label}
             </button>
           ))}
