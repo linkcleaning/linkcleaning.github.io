@@ -9,6 +9,7 @@ import { PURPOSE_LABEL, type FuelLog, type TripLog, type TripPurpose, type Vehic
 import { addMonths, fmt, pad, thisYm, todayStr, weekday, ymLabel } from '../calc';
 import { NumField, Sheet, TextField, TwoTap } from './common';
 import { shareOrDownload } from '../backup';
+import { KindImg } from './icons';
 
 export const PURPOSES: TripPurpose[] = ['business', 'commute', 'personal'];
 export const PURPOSE_COLOR: Record<TripPurpose | 'none', string> = {
@@ -431,17 +432,17 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
 
       <div className="kpi3 wide">
         <div>
-          <span className="label">총 주행</span>
+          <span className="label tile-lab"><KindImg kind="trip" size={18} />총 주행</span>
           <b className="num">{fmt(total)}</b>
           <small>km</small>
         </div>
         <div>
-          <span className="label">기록 건수</span>
+          <span className="label tile-lab"><img className="kimg" src="./tab/records.webp" width={18} height={18} alt="" />기록 건수</span>
           <b className="num">{trips.length}</b>
           <small>건</small>
         </div>
         <div>
-          <span className="label">검토 필요</span>
+          <span className="label tile-lab"><img className="kimg" src="./tab/stats.webp" width={18} height={18} alt="" />검토 필요</span>
           <b className="num" style={{ color: none ? 'var(--accent)' : undefined }}>{fmt(none)}</b>
           <small>km</small>
         </div>
@@ -568,12 +569,8 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
 export function TripRow({ t, onOpen }: { t: TripLog; onOpen: (t: TripLog) => void }) {
   return (
     <button className="row" onClick={() => onOpen(t)}>
-      <span className="ico" style={{ background: 'color-mix(in srgb, ' + PURPOSE_COLOR[t.purpose ?? 'none'] + ' 16%, transparent)', color: PURPOSE_COLOR[t.purpose ?? 'none'] }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="6" cy="18" r="2.5" />
-          <circle cx="18" cy="6" r="2.5" />
-          <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
-        </svg>
+      <span className="ico mimg" style={{ background: 'color-mix(in srgb, ' + PURPOSE_COLOR[t.purpose ?? 'none'] + ' 16%, transparent)' }}>
+        <KindImg kind="trip" size={30} />
       </span>
       <span className="row-main">
         <span className="row-title" style={{ display: 'block' }}>

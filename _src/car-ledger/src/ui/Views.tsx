@@ -5,7 +5,7 @@ import { TripRow, unclassified } from './Trips';
 import {
   addMonths, consumables, officialCheck, daysBetween, effUnit, entriesOf, fmt, fuelSegments, monthSum, thisYm, todayStr, unitOf, weekday, wonShort, ymLabel, ymOf,
 } from '../calc';
-import { IKindIcon, ILeft, IRight, IX, MaintIcon } from './icons';
+import { ILeft, IRight, IX, KindImg, MaintIcon } from './icons';
 import { NumField, Sheet } from './common';
 import { EffDial } from './EffDial';
 
@@ -44,8 +44,8 @@ export function EntryRow({ e, v, onOpen }: { e: Entry; v: Vehicle; onOpen: (e: E
           <MaintIcon cat={e.log.category} size={30} />
         </span>
       ) : (
-        <span className={`ico ${e.kind}`}>
-          <IKindIcon kind={e.kind} />
+        <span className="ico mimg">
+          <KindImg kind={e.kind} size={30} />
         </span>
       )}
       <span className="row-main">
@@ -536,7 +536,10 @@ export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: 
                 ['trip', '운행', trips.filter((t) => ymOf(t.date) === ym).length, '건', `${fmt(tripKm)}km`],
               ] as const).map(([k, label, n, u, sub]) => (
                 <button key={k} onClick={() => setKind(kind === k ? 'all' : k)} style={{ background: kind === k ? 'var(--brand-tint)' : 'var(--surface-100)', borderRadius: 12, padding: '8px 8px', textAlign: 'left', minWidth: 0 }}>
-                  <span className="label">{label}</span>
+                  <span className="label tile-lab">
+                    <KindImg kind={k} size={18} />
+                    {label}
+                  </span>
                   <div className="num" style={{ fontSize: 20, lineHeight: '24px' }}>
                     {n}
                     <span className="unit">{u}</span>
@@ -602,6 +605,7 @@ export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: 
       <div className="chips hscroll" style={{ marginBottom: 4, flexWrap: 'nowrap', overflowX: 'auto' }}>
         {(['all', 'fuel', 'maint', 'other', 'trip'] as const).map((k) => (
           <button key={k} className={`chip${kind === k ? ' on' : ''}`} style={{ flex: 'none' }} onClick={() => setKind(k)}>
+            {k !== 'all' && <KindImg kind={k} size={20} />}
             {{ all: '전체', fuel: '주유', maint: '정비', other: '기타', trip: '운행' }[k]}
           </button>
         ))}

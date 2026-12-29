@@ -134,3 +134,8 @@ export const IKindIcon = ({ kind, size = 18 }: { kind: 'fuel' | 'maint' | 'other
 export const MaintIcon = ({ cat, size = 28 }: { cat: string; size?: number }) => (
   <img className="micon" src={`./maint/${cat}.webp`} width={size} height={size} alt="" draggable={false} />
 );
+
+/** 주유·정비·기타·운행 3D 그림 (public/quick/*.webp) */
+export const KindImg = ({ kind, size = 28 }: { kind: 'fuel' | 'maint' | 'other' | 'trip'; size?: number }) => (
+  <img className="kimg" src={`./quick/${kind}.webp`} width={size} height={size} alt="" draggable={false} />
+);

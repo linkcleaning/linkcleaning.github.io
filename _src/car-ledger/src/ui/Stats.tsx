@@ -26,9 +26,11 @@ export function Stats({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v: Veh
     <>
       <div className="seg wide2" style={{ marginBottom: 8 }}>
         <button className={mode === 'cost' ? 'on' : ''} onClick={() => setMode('cost')}>
+          <img className="kimg" src="./quick/other.webp" width={22} height={22} alt="" />
           지출 통계
         </button>
         <button className={mode === 'trip' ? 'on' : ''} onClick={() => setMode('trip')}>
+          <img className="kimg" src="./quick/trip.webp" width={22} height={22} alt="" />
           운행 보고서
         </button>
       </div>
