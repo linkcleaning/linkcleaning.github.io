@@ -198,6 +198,13 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
 
   return (
     <div className="grid">
+      <button className="card tap wide odo-top" onClick={editVehicle}>
+        <div className="odo-head">
+          <span className="label">누적 주행거리</span>
+          <span className="sub">{cur.distance ? `이번 달 +${fmt(cur.distance)}km` : '눌러서 수정'}</span>
+        </div>
+        <Flip size="l" text={odo} unit="km" accentLast label={`${fmt(v.currentMileage || 0)}km`} />
+      </button>
       <div className={`hero${v.photo ? ' has-photo' : ''}`} style={v.photo ? { backgroundImage: `url(${v.photo})` } : undefined}>
         <div className="hero-top">
           <div style={{ minWidth: 0 }}>
@@ -235,7 +242,7 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
         );
       })}
 
-      <div className="card">
+      <div className="card stack">
         <span className="label">이번 달 주유비</span>
         <Flip text={fmt(cur.fuelCost)} unit="원" />
         {tank >= 0 ? (
@@ -250,8 +257,53 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
         ) : (
           <div className="sub">{cur.volume ? `${fmt(cur.volume, 1)}${unitOf(v)} · 평균 ${fmt(cur.avgUnitPrice)}원` : '아직 주유 없음'}</div>
         )}
+        <hr className="stk-line" />
+        <button className="stk tap" onClick={hasCons ? goManage : () => onAdd('maint')}>
+        <span className="label">소모품</span>
+        <div className="consi">
+          {consIcons.map((x) => (
+            <span key={x.k} className={`cimg ${!x.st?.hasRecord ? 'none' : x.st.status}`} aria-label={`${x.name} ${!x.st?.hasRecord ? '기록 없음' : x.st.status === 'over' ? '교체 시기 지남' : x.st.status === 'soon' ? '곧 교체' : '양호'}`}>
+              <MaintIcon cat={x.k} size={30} />
+            </span>
+          ))}
+        </div>
+        <div className="sub">
+          {due.length ? (
+            <span className="state">
+              <i className={`dot ${due.some((c) => c.status === 'over') ? 'over' : 'soon'}`} />
+              {due[0].name} {due[0].status === 'over' ? '지남' : '곧 교체'}
+            </span>
+          ) : hasCons ? (
+            <span className="state">
+              <i className="dot ok" />
+              교체할 것 없음
+            </span>
+          ) : (
+            '오일 기록 넣기 →'
+          )}
+        </div>
+      </button>
+        <hr className="stk-line" />
+        <button className="stk tap" onClick={goReport}>
+          <span className="label">{m}월 운행 · 업무용</span>
+          <div className="stk-num">
+            <b>{fmt(tripMonth.work)}</b>
+            <span className="unit">km</span>
+            <span className="unit"> / {fmt(tripMonth.total)}km</span>
+          </div>
+          <div className="sub">
+            {review.km ? (
+              <span className="state">
+                <i className="dot soon" />
+                분류 안 됨 {fmt(review.km)}km ›
+              </span>
+            ) : (
+              '운행 보고서 ›'
+            )}
+          </div>
+        </button>
       </div>
-      <div className="card">
+      <div className="card gauge-card">
         <span className="label">최근 실연비</span>
         <EffDial eff={recentEff} official={off.state === 'suspect' ? 0 : v.officialEfficiency || 0} unit={effUnit(v)} />
         <div className="sub">
@@ -272,60 +324,6 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
           )}
         </div>
       </div>
-      <button className="card tap" onClick={editVehicle}>
-        <span className="label">누적 주행거리</span>
-        <Flip text={odo} unit="km" accentLast label={`${fmt(v.currentMileage || 0)}km`} />
-        <div className="sub">{cur.distance ? `이번 달 +${fmt(cur.distance)}km` : '눌러서 수정'}</div>
-      </button>
-      <button className="card tap" onClick={hasCons ? goManage : () => onAdd('maint')}>
-        <span className="label">소모품</span>
-        <div className="consi">
-          {consIcons.map((x) => (
-            <span key={x.k} className={`cimg ${!x.st?.hasRecord ? 'none' : x.st.status}`} aria-label={`${x.name} ${!x.st?.hasRecord ? '기록 없음' : x.st.status === 'over' ? '교체 시기 지남' : x.st.status === 'soon' ? '곧 교체' : '양호'}`}>
-              <MaintIcon cat={x.k} size={34} />
-            </span>
-          ))}
-        </div>
-        <div className="sub">
-          {due.length ? (
-            <span className="state">
-              <i className={`dot ${due.some((c) => c.status === 'over') ? 'over' : 'soon'}`} />
-              {due[0].name} {due[0].status === 'over' ? '지남' : '곧 교체'}
-            </span>
-          ) : hasCons ? (
-            <span className="state">
-              <i className="dot ok" />
-              교체할 것 없음
-            </span>
-          ) : (
-            '오일 기록 넣기 →'
-          )}
-        </div>
-      </button>
-
-      <button className="card tap wide" onClick={goReport}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-          <div style={{ minWidth: 0 }}>
-            <span className="label">{m}월 운행 · 업무용</span>
-            <div className="num-card">
-              {fmt(tripMonth.work)}
-              <span className="unit">km</span>
-              <span className="unit" style={{ marginLeft: 8 }}>/ 전체 {fmt(tripMonth.total)}km</span>
-            </div>
-            <div className="sub">
-              {review.km ? (
-                <span className="state">
-                  <i className="dot soon" />
-                  분류 안 된 주행 {fmt(review.km)}km · 눌러서 분류하기
-                </span>
-              ) : (
-                '운행 보고서 · 국세청 운행기록부로 내보내기'
-              )}
-            </div>
-          </div>
-          <IRight size={18} />
-        </div>
-      </button>
 
       {schedRest.length > 0 && (
         <div className="card wide">
