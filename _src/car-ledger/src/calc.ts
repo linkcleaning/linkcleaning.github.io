@@ -140,33 +140,92 @@ export function monthSum(ym: string, entries: Entry[], segments: ReturnType<type
 export type ConsumableState = {
   category: (typeof CONSUMABLES)[number]['category'];
   name: string;
-  hasRecord: boolean;
+  hasRecord: boolean; // 정비 기록이나 '이미 했어요' 표시가 있음
   lastDate?: string;
+  lastKm?: number;
   remainingKm: number;
   remainingDays: number;
   life: number; // 0~1 (1 = 새것)
   status: 'ok' | 'soon' | 'over';
+  everyKm: number;
+  months: number;
+  nextKm?: number;
+  unknown?: boolean; // 기록이 없어 언제 했는지 모름 → 한 번 정리 필요
+  assumed?: boolean; // 기록은 없지만 첫 교체 시기 전이라 출고 부품으로 봄
+  note?: string;
+};
+
+/** 차종별 정비 주기 — 스타리아 LPG는 현대 공식 정비표(US4) 기준 */
+export type SchedItem = { category: ConsumableState['category']; name: string; km: number; months: number; first?: number; firstMonths?: number; note?: string };
+const STARIA_LPG: SchedItem[] = [
+  { category: 'engine_oil', name: '엔진오일·오일필터', km: 15000, months: 12, note: '공식: 15,000km 또는 12개월' },
+  { category: 'inspection', name: 'LPG 누설 점검', km: 20000, months: 0, note: '공식: 최소 20,000km마다 누설 점검 장비로 점검' },
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, note: '공식: 12개월마다 점검' },
+  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12 },
+  { category: 'wiper', name: '와이퍼', km: 15000, months: 6, note: '권장 기준' },
+  { category: 'brake_pad', name: '브레이크 패드', km: 35000, months: 24, note: '점검 권장 기준(마모 따라 다름)' },
+  { category: 'brake_fluid', name: '브레이크액', km: 50000, months: 0, note: '공식: 50,000km마다 교체' },
+  { category: 'tire_replace', name: '타이어 교체', km: 50000, months: 48, note: '마모 상태 따라 다름' },
+  { category: 'battery', name: '배터리', km: 60000, months: 36, note: '권장 기준' },
+  { category: 'spark_plug', name: '점화플러그', km: 160000, months: 0, first: 160000, note: '공식: 160,000km마다 교체' },
+  { category: 'coolant', name: '냉각수', km: 40000, months: 24, first: 200000, firstMonths: 120, note: '공식: 첫 교체 20만km·10년, 이후 4만km·2년' },
+];
+export function isStariaLpg(v?: Vehicle) {
+  return Boolean(v && v.fuelType === 'lpg' && /스타리아|staria/i.test(`${v.name} ${(v as { maker?: string }).maker ?? ''} ${(v as { model?: string }).model ?? ''}`));
+}
+export function scheduleFor(v?: Vehicle): SchedItem[] {
+  return isStariaLpg(v) ? STARIA_LPG : CONSUMABLES;
+}
+
+/** '이미 했어요·넘기기' 표시 (차·항목별 마지막 표시 거리·날짜) */
+const MARK_KEY = 'smart_car_guide_marks';
+export function guideMarks(vid: string): Record<string, { km: number; date: string }> {
+  try {
+    return (JSON.parse(localStorage.getItem(MARK_KEY) || '{}')[vid] ?? {}) as Record<string, { km: number; date: string }>;
+  } catch {
+    return {};
+  }
+}
+export function setGuideMark(vid: string, category: string, km: number, date: string) {
+  try {
+    const all = JSON.parse(localStorage.getItem(MARK_KEY) || '{}');
+    all[vid] = { ...(all[vid] ?? {}), [category]: { km, date } };
+    localStorage.setItem(MARK_KEY, JSON.stringify(all));
+  } catch {
+    /* 무시 */
+  }
+}
+
+const addMonthsTo = (date: string, n: number) => {
+  const d = new Date(date + 'T00:00:00');
+  d.setMonth(d.getMonth() + n);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
 export function consumables(v: Vehicle | undefined, maint: MaintenanceLog[]): ConsumableState[] {
   if (!v) return [];
   const today = todayStr();
-  return CONSUMABLES.map((c) => {
-    const last = maint
-      .filter((m) => m.vehicleId === v.id && m.category === c.category)
-      .sort((a, b) => b.date.localeCompare(a.date))[0];
-    if (!last) {
-      return { category: c.category, name: c.name, hasRecord: false, remainingKm: 0, remainingDays: 0, life: 1, status: 'ok' as const };
+  const cur = v.currentMileage || 0;
+  const marks = guideMarks(v.id);
+  return scheduleFor(v).map((c) => {
+    const rec = maint.filter((m) => m.vehicleId === v.id && m.category === c.category).sort((a, b) => b.date.localeCompare(a.date))[0];
+    const mk = marks[c.category];
+    const recBase = rec ? { km: rec.odometer || 0, date: rec.date } : undefined;
+    const base = recBase && mk ? (mk.date > recBase.date || mk.km > recBase.km ? mk : recBase) : recBase ?? mk;
+    const basic = { category: c.category, name: c.name, everyKm: c.km, months: c.months, note: c.note };
+    if (!base) {
+      if (c.first && cur < c.first) {
+        const remainingKm = c.first - cur;
+        return { ...basic, hasRecord: false, assumed: true, nextKm: c.first, remainingKm, remainingDays: 99999, life: remainingKm / c.first, status: remainingKm <= 3000 ? ('soon' as const) : ('ok' as const) };
+      }
+      return { ...basic, hasRecord: false, unknown: true, remainingKm: 0, remainingDays: 0, life: 1, status: 'ok' as const };
     }
-    const nextKm = (last.odometer || 0) + c.km;
-    const d = new Date(last.date + 'T00:00:00');
-    d.setMonth(d.getMonth() + c.months);
-    const nextDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const remainingKm = nextKm - (v.currentMileage || 0);
-    const remainingDays = daysBetween(today, nextDate);
-    const life = Math.max(0, Math.min(1, Math.min(remainingKm / c.km, remainingDays / (c.months * 30.4))));
-    const status = remainingKm <= 0 || remainingDays <= 0 ? 'over' : life < 0.15 || remainingKm < 1500 || remainingDays < 30 ? 'soon' : 'ok';
-    return { category: c.category, name: c.name, hasRecord: true, lastDate: last.date, remainingKm, remainingDays, life, status };
+    const nextKm = (base.km || 0) + c.km;
+    const remainingKm = nextKm - cur;
+    const remainingDays = c.months ? daysBetween(today, addMonthsTo(base.date, c.months)) : 99999;
+    const life = Math.max(0, Math.min(1, Math.min(remainingKm / c.km, c.months ? remainingDays / (c.months * 30.4) : 1)));
+    const status = remainingKm <= 0 || remainingDays <= 0 ? 'over' : remainingKm <= 3000 || remainingDays <= 30 ? 'soon' : 'ok';
+    return { ...basic, hasRecord: true, lastDate: base.date, lastKm: base.km, nextKm, remainingKm, remainingDays, life, status };
   });
 }
 
