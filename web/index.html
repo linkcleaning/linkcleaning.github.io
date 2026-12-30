@@ -732,7 +732,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v59';
+const VERSION = 'v60';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -2327,13 +2327,13 @@ const openSnd = () => { $('sndN').textContent = ''; sTab = groupOf(pick.sound); 
 function drawNext(){ $('sNext').setAttribute('aria-pressed', chain); $('sNext').textContent = tr(chain ? '다음 곡으로 이어 듣기' : '한 곡만 반복') }
 $('sNext').onclick = () => { chain = !chain; write('yaong-chain', chain); drawNext(); T.bed.loop = !(chain && SOUNDS[pick.sound]?.music) };
 document.querySelectorAll('#sounds button').forEach(b => b.className = 'chip'); press($('sounds'), pick.sound);
-// 홈에서 소리를 누르면 5초 동안 미리 들려줌 (이륙하면 끊기지 않고 이어짐)
+// 소리 창을 여는 동안은 계속 들려주고, 창을 닫으면 멈춤 (이륙하면 끊기지 않고 이어짐)
 let tasteT; const untaste = () => { clearTimeout(tasteT); taste = false; $('sounds').querySelector('.play')?.classList.remove('play'); if (!run) hush() };
 onPick('sounds', async v => {
   if (!songOK(v)) return openPay();
   untaste(); pick.sound = v; drawSound(); if (v === 'off') return;
   taste = true; const b = $('sounds').querySelector(`[data-v=${v}]`); b.classList.add('play'); await playBed();
-  if (pick.sound !== v){ if (!run){ $('sounds').querySelector('.play')?.classList.remove('play') } return } if (!run && taste){ clearTimeout(tasteT); tasteT = setTimeout(untaste, 5000) }
+  if (pick.sound !== v){ if (!run){ $('sounds').querySelector('.play')?.classList.remove('play') } return } if (!run && taste && !$('sndD').open){ clearTimeout(tasteT); tasteT = setTimeout(untaste, 5000) }
 });
 $('sndW').onclick = () => { // 재생 방식을 바꿔 봄
   hush(); if (isIOS){ T.bed.pause(); T.bed = new Audio(); T.bed.loop = true; bedEvents(T.bed) } else { TAG = !TAG; write('yaong-sound-way', TAG ? 'tag' : 'web') } if (TAG){ T.open = false; unlockTag() } else { try { AC?.close() } catch {} AC = null; clips.clear() }
