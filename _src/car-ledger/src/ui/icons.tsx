@@ -147,5 +147,5 @@ export function carPic(name: string): string {
 }
 /** 옆모습 그림 (운행 길 그래프용) — w/h 비율과 그림 자체 기울기(도) */
 export function carSide(name: string): { src: string; ratio: number; tilt: number } {
-  return isTruck(name) ? { src: './car-truck.webp', ratio: 2.32, tilt: 0 } : { src: './car-van-side.webp', ratio: 1.98, tilt: -12 };
+  return isTruck(name) ? { src: './car-truck.webp', ratio: 2.32, tilt: 0 } : { src: './car-van-side.webp', ratio: 2.19, tilt: 0 };
 }
