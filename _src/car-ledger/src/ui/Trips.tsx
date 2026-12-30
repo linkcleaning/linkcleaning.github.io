@@ -70,7 +70,7 @@ function setPending(vehicleId: string, p: PendingTrip | null) {
 
 /* ───────── 📷 계기판 사진으로 누적 거리 읽기 ───────── */
 const ODO_API = 'https://linkclean-promo.han0829.workers.dev/api/odo-read';
-function OdoCamera({ hint, onRead }: { hint?: number; onRead: (odo: number, photo: string) => void }) {
+function OdoCamera({ hint, onRead, label = '계기판 찍어서 넣기' }: { hint?: number; onRead: (odo: number, photo: string) => void; label?: string }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -98,7 +98,7 @@ function OdoCamera({ hint, onRead }: { hint?: number; onRead: (odo: number, phot
     <div className="odocam">
       <input ref={ref} type="file" accept="image/*" capture="environment" hidden onChange={(e) => pick(e.target.files?.[0])} />
       <button type="button" className="btn odocam-btn" disabled={busy} onClick={() => ref.current?.click()}>
-        <span aria-hidden="true">📷</span> {busy ? '읽는 중…' : '계기판 찍어서 넣기'}
+        <span aria-hidden="true">📷</span> {busy ? '읽는 중…' : label}
       </button>
       {msg && <p className="hint">{msg}</p>}
     </div>
@@ -186,7 +186,7 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
 
   const Place = ({ label, value, set }: { label: string; value: string; set: (v: string) => void }) => (
     <div>
-      <TextField label={label} value={value} onChange={set} placeholder={label === '출발' ? '예: 사무실' : '예: 노형동 현장'} />
+      <TextField label={label} value={value} onChange={set} placeholder={label === '출발지' ? '예: 회사, 사무실, 거래처' : label === '출발' ? '예: 사무실' : '예: 노형동 현장'} />
       {places.length > 0 && !value && (
         <div className="chips hscroll" style={{ marginTop: 6, flexWrap: 'nowrap', overflowX: 'auto' }}>
           {places.map((p) => (
@@ -203,11 +203,11 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
     return (
       <Sheet
         title="운행 출발"
-        sub="지금 계기판 누적 거리만 넣고 출발하세요"
+        sub="출발 전 계기판 누적 거리를 입력해 주세요."
         onClose={onClose}
         foot={
           <button className="btn primary" disabled={!startOdo} onClick={depart}>
-            출발 · 갔다 와서 도착 거리 넣기
+            운행 시작하기 (도착 후 거리 입력)
           </button>
         }
       >
@@ -218,12 +218,12 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
           </button>
         ))}
       </div>
-        <OdoCamera hint={vehicle.currentMileage || undefined} onRead={(n, ph) => { setStartOdo(n); setPhoto1(ph); }} />
-        <NumField big label="출발 계기판 (누적 주행거리)" unit="km" value={startOdo} onChange={setStartOdo} placeholder="0" />
-        {photo1 ? <img className="odo-thumb" src={photo1} alt="출발 계기판 사진" /> : <p className="hint">앱에 있는 누적 거리를 미리 넣어 뒀어요. 계기판과 다르면 찍거나 고쳐 주세요.</p>}
-        <Place label="출발" value={from} set={setFrom} />
+        <OdoCamera label="계기판 촬영 (자동 입력)" hint={vehicle.currentMileage || undefined} onRead={(n, ph) => { setStartOdo(n); setPhoto1(ph); }} />
+        <NumField big label="출발 전 계기판 누적 거리" unit="km" value={startOdo} onChange={setStartOdo} placeholder="0" />
+        {photo1 ? <img className="odo-thumb" src={photo1} alt="출발 계기판 사진" /> : <p className="hint">이전 운행 기록 기준의 누적 거리입니다. 계기판과 다르면 수정해 주세요.</p>}
+        <Place label="출발지" value={from} set={setFrom} />
         <button className="more" onClick={() => setMode('manual')}>
-          지난 운행 직접 넣기 ›
+          지난 운행 직접 입력하기 ›
         </button>
       </Sheet>
     );
