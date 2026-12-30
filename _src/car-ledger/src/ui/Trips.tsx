@@ -211,11 +211,10 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
           </button>
         }
       >
-      <div className="purpose3">
+      <div className="purpose3 pics">
         {PURPOSES.map((p) => (
-          <button key={p} type="button" className={`pp ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)}>
-            <i />
-            {PURPOSE_LABEL[p]}
+          <button key={p} type="button" className={`pp pic ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)} aria-label={PURPOSE_LABEL[p]} aria-pressed={purpose === p}>
+            <img src={`./quick/pp-${p}.webp`} alt="" draggable={false} />
           </button>
         ))}
       </div>
@@ -243,11 +242,10 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
           </>
         }
       >
-      <div className="purpose3">
+      <div className="purpose3 pics">
         {PURPOSES.map((p) => (
-          <button key={p} type="button" className={`pp ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)}>
-            <i />
-            {PURPOSE_LABEL[p]}
+          <button key={p} type="button" className={`pp pic ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)} aria-label={PURPOSE_LABEL[p]} aria-pressed={purpose === p}>
+            <img src={`./quick/pp-${p}.webp`} alt="" draggable={false} />
           </button>
         ))}
       </div>
@@ -276,11 +274,10 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
         </>
       }
     >
-      <div className="purpose3">
+      <div className="purpose3 pics">
         {PURPOSES.map((p) => (
-          <button key={p} type="button" className={`pp ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)}>
-            <i />
-            {PURPOSE_LABEL[p]}
+          <button key={p} type="button" className={`pp pic ${p}${purpose === p ? ' on' : ''}`} onClick={() => setPurpose(p)} aria-label={PURPOSE_LABEL[p]} aria-pressed={purpose === p}>
+            <img src={`./quick/pp-${p}.webp`} alt="" draggable={false} />
           </button>
         ))}
       </div>
