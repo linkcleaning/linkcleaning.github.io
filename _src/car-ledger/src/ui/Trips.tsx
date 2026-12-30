@@ -444,63 +444,58 @@ function range(p: Period): [string, string] {
 
 /** 업무사용비율 계기판 — 빛나는 빨강→초록 띠, 눈금, 빨간 바늘 */
 function Gauge({ ratio, center, sub }: { ratio: number; center: string; sub: string }) {
-  const cx = 100, cy = 100, R = 78;
-  const A0 = -125, A1 = 125;
+  // 대표님이 주신 반원 계기판 그림 스타일 (초록 테두리·미색 판·빨간 구간·빨간 바늘)
+  const cx = 100, cy = 104, R = 74;
   const pt = (r: number, deg: number) => {
     const t = (deg * Math.PI) / 180;
     return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
   };
-  const arc = (r: number, d0: number, d1: number) => {
-    const [x0, y0] = pt(r, d0);
-    const [x1, y1] = pt(r, d1);
-    return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${d1 - d0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  const sector = (r0: number, r1: number, d0: number, d1: number) => {
+    const [a, b] = pt(r1, d0), [c, d] = pt(r1, d1), [e, f] = pt(r0, d1), [g, h] = pt(r0, d0);
+    return `M${a} ${b} A${r1} ${r1} 0 0 1 ${c} ${d} L${e} ${f} A${r0} ${r0} 0 0 0 ${g} ${h} Z`;
   };
-  // 빨강 → 주황 → 노랑 → 초록
-  const stops: [number, number[]][] = [[0, [232, 52, 40]], [0.35, [246, 140, 30]], [0.6, [246, 206, 40]], [1, [110, 200, 60]]];
-  const col = (f: number) => {
-    let i = 0;
-    while (i < stops.length - 2 && f > stops[i + 1][0]) i++;
-    const [f0, c0] = stops[i], [f1, c1] = stops[i + 1];
-    const k = Math.max(0, Math.min(1, (f - f0) / (f1 - f0)));
-    return `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * k)).join(',')})`;
-  };
-  const N = 48;
-  const seg = Array.from({ length: N }, (_, i) => {
-    const d0 = A0 + ((A1 - A0) * i) / N, d1 = A0 + ((A1 - A0) * (i + 1)) / N + 0.6;
-    return <path key={i} d={arc(R, d0, d1)} stroke={col(i / (N - 1))} strokeWidth="11" fill="none" />;
-  });
-  const ticks = Array.from({ length: 41 }, (_, i) => {
-    const d = A0 + ((A1 - A0) * i) / 40, major = i % 4 === 0;
-    const [x0, y0] = pt(R - 12, d), [x1, y1] = pt(R - (major ? 22 : 17), d);
-    return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#e9eef0" strokeOpacity={major ? 0.9 : 0.45} strokeWidth={major ? 2 : 1} strokeLinecap="round" />;
+  const ticks = [-66, -33, 0, 33, 66].map((d) => {
+    const [x0, y0] = pt(R - 8, d), [x1, y1] = pt(R - 20, d);
+    return <line key={d} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#3b3836" strokeWidth="4.2" strokeLinecap="round" />;
   });
   const f = Math.max(0, Math.min(1, ratio));
-  const nd = A0 + (A1 - A0) * f;
+  const nd = -90 + 180 * f;
   const [nx, ny] = pt(R - 14, nd);
-  const [bx, by] = pt(12, nd + 180);
+  const [n1x, n1y] = pt(5, nd - 90), [n2x, n2y] = pt(5, nd + 90);
   return (
-    <svg viewBox="0 0 200 200" className="ugauge" role="img" aria-label={`업무 사용 비율 ${Math.round(ratio * 100)}%`}>
+    <svg viewBox="0 0 200 168" className="ugauge" role="img" aria-label={`업무 사용 비율 ${Math.round(ratio * 100)}%`}>
       <defs>
-        <radialGradient id="ug-face" cx="50%" cy="40%" r="62%">
-          <stop offset="0" stopColor="#3a4246" />
-          <stop offset="1" stopColor="#1b2023" />
+        <linearGradient id="ug-rim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#79a796" />
+          <stop offset="1" stopColor="#5b8b79" />
+        </linearGradient>
+        <radialGradient id="ug-face" cx="50%" cy="85%" r="80%">
+          <stop offset="0" stopColor="#fbf6ef" />
+          <stop offset="1" stopColor="#f1e9de" />
         </radialGradient>
-        <filter id="ug-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="4" />
-        </filter>
+        <linearGradient id="ug-ndl" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f0444c" />
+          <stop offset="1" stopColor="#c81e2a" />
+        </linearGradient>
       </defs>
-      <circle cx={cx} cy={cy} r="97" fill="#14181a" />
-      <circle cx={cx} cy={cy} r="93" fill="url(#ug-face)" />
-      <g filter="url(#ug-glow)" opacity=".85">{seg}</g>
-      <g>{seg}</g>
+      {/* 테두리 (반원 + 아래 받침) */}
+      <path d={`M${cx - R - 14} ${cy + 6} A${R + 14} ${R + 14} 0 0 1 ${cx + R + 14} ${cy + 6} Q${cx + R + 14} ${cy + 14} ${cx + R + 6} ${cy + 14} L${cx + 26} ${cy + 14} Q${cx + 22} ${cy + 30} ${cx} ${cy + 30} Q${cx - 22} ${cy + 30} ${cx - 26} ${cy + 14} L${cx - R - 6} ${cy + 14} Q${cx - R - 14} ${cy + 14} ${cx - R - 14} ${cy + 6} Z`} fill="url(#ug-rim)" />
+      <path d={`M${cx - R - 12} ${cy + 2} A${R + 12} ${R + 12} 0 0 1 ${cx + R + 12} ${cy + 2}`} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="2" />
+      {/* 판 */}
+      <path d={`M${cx - R} ${cy + 2} A${R} ${R} 0 0 1 ${cx + R} ${cy + 2} Z`} fill="url(#ug-face)" />
+      {/* 빨간 구간 */}
+      <path d={sector(34, R, 32, 90)} fill="#f2575a" />
+      <path d={`M${cx + 34} ${cy} L${cx + R} ${cy} L${cx + R} ${cy + 2} L${cx + 34} ${cy + 2} Z`} fill="#f2575a" />
       {ticks}
-      <line x1={bx} y1={by} x2={nx} y2={ny} stroke="#e8321e" strokeWidth="3.4" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 3px rgba(232,50,30,.8))' }} />
-      <circle cx={cx} cy={cy} r="13" fill="#2a3134" stroke="#0e1112" strokeWidth="2" />
-      <circle cx={cx} cy={cy} r="7" fill="#3c4447" />
-      <text x={cx} y="146" textAnchor="middle" style={{ font: '400 26px var(--num)', fill: '#fff' }}>
+      {/* 바늘 */}
+      <path d={`M${n1x} ${n1y} L${nx} ${ny} L${n2x} ${n2y} Z`} fill="url(#ug-ndl)" style={{ filter: 'drop-shadow(1px 2px 1.5px rgba(0,0,0,.25))' }} />
+      <circle cx={cx} cy={cy + 2} r="17" fill="url(#ug-rim)" />
+      <circle cx={cx} cy={cy} r="9.5" fill="#3b3836" />
+      <circle cx={cx - 2.5} cy={cy - 3} r="3" fill="#fff" opacity=".18" />
+      <text x={cx} y="154" textAnchor="middle" style={{ font: '800 24px var(--num)', fill: 'var(--ink)' }}>
         {center}
       </text>
-      <text x={cx} y="164" textAnchor="middle" style={{ font: '700 10.5px var(--sans)', fill: '#b9c3c6' }}>
+      <text x={cx} y="167" textAnchor="middle" style={{ font: '700 10.5px var(--sans)', fill: 'var(--muted)' }}>
         {sub}
       </text>
     </svg>
