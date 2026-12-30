@@ -184,7 +184,8 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
     onSaved(`${purpose ? PURPOSE_LABEL[purpose] : '미분류'} 운행 ${fmt(arriveKm)}km 기록했어요`);
   };
 
-  const Place = ({ label, value, set }: { label: string; value: string; set: (v: string) => void }) => (
+  // 주의: 컴포넌트(<Place/>)로 쓰면 글자마다 새로 만들어져 아이폰 키보드가 닫힘 → 함수로 호출
+  const place = (label: string, value: string, set: (v: string) => void) => (
     <div>
       <TextField label={label} value={value} onChange={set} placeholder={label === '출발지' ? '예: 회사, 사무실, 거래처' : label === '출발' ? '예: 사무실' : '예: 노형동 현장'} />
       {places.length > 0 && !value && (
@@ -221,7 +222,7 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
         <OdoCamera label="계기판 촬영 (자동 입력)" hint={vehicle.currentMileage || undefined} onRead={(n, ph) => { setStartOdo(n); setPhoto1(ph); }} />
         <NumField big label="출발 전 계기판 누적 거리" unit="km" value={startOdo} onChange={setStartOdo} placeholder="0" />
         {photo1 ? <img className="odo-thumb" src={photo1} alt="출발 계기판 사진" /> : <p className="hint">이전 운행 기록 기준의 누적 거리입니다. 계기판과 다르면 수정해 주세요.</p>}
-        <Place label="출발지" value={from} set={setFrom} />
+        {place("출발지", from, setFrom)}
         <button className="more" onClick={() => setMode('manual')}>
           지난 운행 직접 입력하기 ›
         </button>
@@ -255,7 +256,7 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
         <p className="hint">
           {endOdo !== '' && !arriveKm ? `출발(${fmt(pending.odoStart)}km)보다 큰 숫자를 넣어 주세요.` : arriveKm ? `주행 거리 ${fmt(arriveKm)}km가 자동으로 들어가요.` : '계기판의 누적 거리를 그대로 넣으면 주행 거리는 자동으로 계산돼요.'}
         </p>
-        <Place label="도착" value={to} set={setTo} />
+        {place("도착", to, setTo)}
         <TextField label="메모" value={memo} onChange={setMemo} placeholder="예: 견적 방문" />
       </Sheet>
     );
@@ -298,8 +299,8 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
           {editing?.odoPhotoEnd ? <figure className="odo-fig"><img className="odo-thumb" src={editing.odoPhotoEnd} alt="도착 계기판" /><figcaption>도착 계기판</figcaption></figure> : <span />}
         </div>
       )}
-      <Place label="출발" value={from} set={setFrom} />
-      <Place label="도착" value={to} set={setTo} />
+      {place("출발", from, setFrom)}
+      {place("도착", to, setTo)}
       <div className="pair">
         <TextField label="날짜" type="date" value={date} onChange={setDate} />
         <TextField label="메모" value={memo} onChange={setMemo} placeholder="예: 견적 방문" />
