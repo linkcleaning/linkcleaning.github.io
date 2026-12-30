@@ -1,5 +1,5 @@
-const C = 'car-ledger-v47';
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(['./', './index.html', './g/plan.webp', './g/plan-n.webp']).catch(() => {}))); });
+const C = 'car-ledger-v48';
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(['./', './index.html', './g/plan.webp', './g/plan-n.webp', './sound/bap.m4a']).catch(() => {}))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const r = e.request;
@@ -10,6 +10,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (u.origin === location.origin || /fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/.test(u.hostname)) {
-    e.respondWith(caches.match(r).then((h) => h || fetch(r).then((res) => { if (res.ok && (u.origin !== location.origin || /\/assets\//.test(u.pathname) || /\.(png|svg|ico|webp)$/.test(u.pathname))) { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); } return res; })));
+    e.respondWith(caches.match(r).then((h) => h || fetch(r).then((res) => { if (res.ok && (u.origin !== location.origin || /\/assets\//.test(u.pathname) || /\.(png|svg|ico|webp|m4a)$/.test(u.pathname))) { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); } return res; })));
   }
 });

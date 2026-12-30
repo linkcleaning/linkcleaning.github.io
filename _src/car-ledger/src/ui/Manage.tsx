@@ -7,9 +7,9 @@ import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, s
 import { Confirm, NumField, TextField, Toggle } from './common';
 import { IDownload, IPlus, IUpload, MaintIcon } from './icons';
 import { CloudBackupCard } from './CloudBackup';
-import { clearRecording, hasAiVoice, hasRecording, playBap, prefetchVoice, record, setSoundOn, soundOn } from '../voice';
+import { clearRecording, hasRecording, playBap, prefetchVoice, record, setSoundOn, soundOn } from '../voice';
 
-export const APP_VERSION = 'v47';
+export const APP_VERSION = 'v48';
 
 /* 주유 버튼 '밥 주세요!' 소리 */
 function VoiceCard({ toast }: { toast: (m: string) => void }) {
@@ -39,12 +39,12 @@ function VoiceCard({ toast }: { toast: (m: string) => void }) {
   return (
     <div className="card wide">
       <span className="label">주유 버튼 소리</span>
-      <Toggle on={on} onChange={(x) => { setOn(x); setSoundOn(x); if (x) void prefetchVoice(); }} title="'밥 주세요!' 소리 켜기" desc={rec ? '지금: 내가 녹음한 목소리' : hasAiVoice() ? '지금: AI 아이 목소리' : '지금: 아이폰 기본 음성 (AI 목소리 받는 중)'} />
+      <Toggle on={on} onChange={(x) => { setOn(x); setSoundOn(x); if (x) void prefetchVoice(); }} title="'밥 주세요!' 소리 켜기" desc={rec ? '지금: 내가 녹음한 목소리' : '지금: 기본 목소리'} />
       <div className="row-btns" style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         <button className="btn ghost" onClick={() => playBap(true)}>▶ 들어보기</button>
         <button className={`btn ${busy ? 'danger' : 'primary'}`} onClick={start}>{busy ? '■ 녹음 끝내기' : rec ? '● 다시 녹음' : '● 내 목소리 녹음 (3초)'}</button>
         {rec && !busy && (
-          <button className="btn ghost" onClick={() => { clearRecording(); setRec(false); toast('녹음을 지웠어요. AI 아이 목소리로 돌아가요'); }}>
+          <button className="btn ghost" onClick={() => { clearRecording(); setRec(false); toast('녹음을 지웠어요. 기본 목소리로 돌아가요'); }}>
             녹음 지우기
           </button>
         )}

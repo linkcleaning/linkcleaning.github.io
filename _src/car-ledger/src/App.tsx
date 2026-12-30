@@ -218,7 +218,7 @@ export default function App() {
                 {label}
               </button>
               {id === 'records' && (
-                <button className="tab tab-fuel" onClick={() => { if (!v || pop) return; playBap(); setPop(Date.now()); setTimeout(() => setOpen({ t: 'fuel' }), 750); }} aria-label="주유 기록 넣기" disabled={!v}>
+                <button className="tab tab-fuel" onClick={() => { if (!v || pop) return; playBap(); setPop(Date.now()); setTimeout(() => setOpen({ t: "fuel" }), 850); }} aria-label="주유 기록 넣기" disabled={!v}>
                   <img className="tab-ico" src="./quick/fuel.webp" alt="" draggable={false} />
                   주유
                 </button>

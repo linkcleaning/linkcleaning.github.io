@@ -1,7 +1,7 @@
-/** 주유 버튼 '밥 주세요!' 소리 — 내 녹음 > AI 아이 목소리 > 아이폰 기본 음성 순서 */
-const AI_URL = 'https://linkclean-promo.han0829.workers.dev/api/voice?id=bap';
+/** 주유 버튼 소리 — 내 녹음 > 대표님이 고른 기본 소리(v48) > 아이폰 기본 음성 순서 */
+const BUNDLED = './sound/bap.m4a';
+let pre: HTMLAudioElement | null = null;
 const K_ON = 'scl-sound';
-const K_AI = 'scl-voice-ai';
 const K_REC = 'scl-voice-rec';
 
 const get = (k: string) => {
@@ -23,34 +23,21 @@ const set = (k: string, v: string | null) => {
 export const soundOn = () => get(K_ON) !== 'off';
 export const setSoundOn = (on: boolean) => set(K_ON, on ? 'on' : 'off');
 export const hasRecording = () => Boolean(get(K_REC));
-export const hasAiVoice = () => Boolean(get(K_AI));
 export const clearRecording = () => set(K_REC, null);
 export const saveRecording = (dataUrl: string) => set(K_REC, dataUrl);
 
-let loading: Promise<void> | null = null;
-/** AI 목소리를 한 번 받아 폰에 보관 */
+/** 기본 소리 파일을 미리 불러 두어 누르자마자 나오게 */
 export function prefetchVoice() {
-  if (!soundOn() || get(K_AI) || loading) return loading ?? Promise.resolve();
-  loading = fetch(AI_URL)
-    .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('audio') ? r.blob() : null))
-    .then(
-      (b) =>
-        b &&
-        new Promise<void>((res) => {
-          const fr = new FileReader();
-          fr.onload = () => {
-            set(K_AI, String(fr.result));
-            res();
-          };
-          fr.onerror = () => res();
-          fr.readAsDataURL(b);
-        }),
-    )
-    .catch(() => undefined)
-    .finally(() => {
-      loading = null;
-    }) as Promise<void>;
-  return loading;
+  try {
+    if (!pre) {
+      pre = new Audio(BUNDLED);
+      pre.preload = 'auto';
+      pre.load();
+    }
+  } catch {
+    /* 무시 */
+  }
+  return Promise.resolve();
 }
 
 function speakFallback() {
@@ -69,13 +56,13 @@ function speakFallback() {
 /** 주유 버튼 소리 (force: 설정에서 들어보기) */
 export function playBap(force = false) {
   if (!force && !soundOn()) return;
-  const src = get(K_REC) || get(K_AI);
-  if (!src) {
-    speakFallback();
-    void prefetchVoice();
-    return;
+  const rec = get(K_REC);
+  const a = rec ? new Audio(rec) : pre && pre.readyState >= 2 ? pre : new Audio(BUNDLED);
+  try {
+    a.currentTime = 0;
+  } catch {
+    /* 무시 */
   }
-  const a = new Audio(src);
   a.play().catch(() => speakFallback());
 }
 
