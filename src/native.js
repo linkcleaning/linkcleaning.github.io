@@ -4,7 +4,7 @@ import { App } from '@capacitor/app';
 import { LocalNotifications as LN } from '@capacitor/local-notifications';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { Purchases } from '@revenuecat/purchases-capacitor';
+import { NativePurchases } from '@capgo/native-purchases';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 const ID = 1; let last = '', q = Promise.resolve();
 const quiet = p => p.catch(() => {});
@@ -27,32 +27,24 @@ window.YaongApp = {
   back(fn){ App.addListener('backButton', () => { if (!fn()) App.minimizeApp() }) },
 };
 
-// ── 플러스(유료) 결제: RevenueCat. 공개 키를 넣기 전에는 결제 화면만 보이고 '준비 중'으로 나옴 ──
-const RC_KEY = { ios: '', android: '' }; // RevenueCat 공개 키 (appl_… / goog_…). 비밀 키가 아님
-const ENT = 'plus'; // RevenueCat 권한 이름
-const hasPlus = ci => !!ci?.entitlements?.active?.[ENT];
-let rcOn = null; const KIND = { MONTHLY:'month', ANNUAL:'year', LIFETIME:'life' };
-async function rc(){
-  if (rcOn) return rcOn; const key = RC_KEY[Capacitor.getPlatform()];
-  if (!key) throw new Error('nokey');
-  return rcOn = Purchases.configure({ apiKey: key }).catch(e => { rcOn = null; throw e });
-}
+// ── 플러스(유료) 결제: 애플·구글 결제를 바로 씀 (다른 회사 서버 없음). 한 번 사면 계속 쓰는 상품 하나 ──
+// 스토어에 상품을 등록하고 나면 true. 그 전에는 결제 화면만 보이고 '준비 중'으로 나옴
+const SELL = { ios: false, android: false }, PLUS = 'com.linkclean.yaong.plus';
+const own = async () => { // 스토어 계정에 구매 기록이 있는지 (환불된 것은 빠짐)
+  const { purchases } = await NativePurchases.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true });
+  return purchases.some(p => p.productIdentifier === PLUS && !p.revocationDate && (p.purchaseState == null || p.purchaseState === '1'));
+};
 window.YaongApp.store = {
-  ready: !!RC_KEY[Capacitor.getPlatform()],
-  async init(onChange){ // 켤 때 한 번: 지금 플러스인지 알려 주고, 바뀌면 다시 알려 줌
-    await rc(); Purchases.addCustomerInfoUpdateListener(ci => onChange(hasPlus(ci)));
-    const { customerInfo } = await Purchases.getCustomerInfo(); onChange(hasPlus(customerInfo));
+  ready: !!SELL[Capacitor.getPlatform()],
+  async init(onChange){ NativePurchases.addListener('transactionUpdated', () => own().then(onChange, () => {})); onChange(await own()) },
+  async offers(){ // [{kind:'life', price:'₩9,900'}]
+    const { products } = await NativePurchases.getProducts({ productIdentifiers: [PLUS], productType: 'inapp' });
+    return products.filter(p => p.identifier === PLUS).map(p => ({ kind: 'life', price: p.priceString, amount: p.price, cur: p.currencyCode, trial: 0 }));
   },
-  async offers(){ // [{kind:'month'|'year'|'life', price:'₩2,200', trial:7}]
-    await rc(); const o = (await Purchases.getOfferings()).current;
-    return (o?.availablePackages || []).filter(p => KIND[p.packageType]).map(p => ({ kind: KIND[p.packageType], id: p.identifier, price: p.product.priceString, amount: p.product.price, cur: p.product.currencyCode, trial: p.product.introPrice?.price === 0 ? p.product.introPrice.periodNumberOfUnits * ({DAY:1, WEEK:7, MONTH:30}[p.product.introPrice.periodUnit] || 1) : 0 }));
+  async buy(){ // true: 샀음, false: 사용자가 취소
+    try { const t = await NativePurchases.purchaseProduct({ productIdentifier: PLUS, productType: 'inapp' }); return t.purchaseState == null || t.purchaseState === '1' }
+    catch (e) { if (/cancel/i.test(e?.message || '')) return false; if (await own().catch(() => false)) return true; throw e }
   },
-  async buy(kind){ // true: 샀음, false: 사용자가 취소
-    await rc(); const o = (await Purchases.getOfferings()).current, p = o?.availablePackages.find(p => KIND[p.packageType] === kind);
-    if (!p) throw new Error('nopkg');
-    try { const { customerInfo } = await Purchases.purchasePackage({ aPackage: p }); return hasPlus(customerInfo) }
-    catch (e) { if (e?.code === '1' || e?.userCancelled) return false; throw e }
-  },
-  async restore(){ await rc(); const { customerInfo } = await Purchases.restorePurchases(); return hasPlus(customerInfo) },
+  async restore(){ await NativePurchases.restorePurchases(); return own() },
   platform: Capacitor.getPlatform(),
 };
