@@ -6,7 +6,6 @@ import {
   addMonths, consumables, officialCheck, daysBetween, effUnit, entriesOf, fmt, fuelSegments, monthSum, thisYm, todayStr, unitOf, weekday, wonShort, ymLabel, ymOf,
 } from '../calc';
 import { ILeft, IRight, IX, KindImg, MaintIcon } from './icons';
-import { NumField, Sheet } from './common';
 import { EffDial } from './EffDial';
 
 export type Kind = Entry['kind'];
@@ -114,38 +113,9 @@ function Flip({ text, unit, size = 'm', accentLast, label }: { text: string; uni
   );
 }
 
-const man = (n: number) => `${fmt(n / 10000, n % 10000 ? 1 : 0)}만`;
-
-function BudgetRing({ used, budget, onTap }: { used: number; budget?: number; onTap: () => void }) {
-  const r = 34;
-  const c = 2 * Math.PI * r;
-  const pct = budget ? used / budget : 0;
-  return (
-    <button className="bring" onClick={onTap} aria-label="월 예산 정하기">
-      <svg viewBox="0 0 84 84" width="84" height="84">
-        <circle cx="42" cy="42" r={r} fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="9" strokeDasharray={budget ? undefined : '4 5'} />
-        {budget ? <circle cx="42" cy="42" r={r} fill="none" stroke={pct > 1 ? 'var(--accent)' : 'currentColor'} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${Math.min(1, pct) * c} ${c}`} transform="rotate(-90 42 42)" /> : null}
-        {budget ? (
-          <>
-            <text x="42" y="44" textAnchor="middle" fill="currentColor" fontSize="17" fontWeight="800">{Math.round(pct * 100)}%</text>
-            <text x="42" y="58" textAnchor="middle" fill="currentColor" fontSize="9" opacity=".8">예산 {man(budget)}</text>
-          </>
-        ) : (
-          <>
-            <text x="42" y="40" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">월 예산</text>
-            <text x="42" y="55" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">정하기</text>
-          </>
-        )}
-      </svg>
-    </button>
-  );
-}
-
 
 export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, editVehicle }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; onAdd: (t: 'fuel' | 'maint') => void; goRecords: () => void; goManage: () => void; goReport: () => void; editVehicle: () => void }) {
   const d = useVehicleData(ledger, v)!;
-  const [budgetOpen, setBudgetOpen] = useState(false);
-  const [budgetText, setBudgetText] = useState<number | ''>(ledger.settings.budget || '');
   const ym = thisYm();
   const cur = monthSum(ym, d.entries, d.seg.segments);
   const prev = monthSum(addMonths(ym, -1), d.entries, d.seg.segments);
@@ -163,7 +133,6 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
   const mt = ledger.trips.filter((t) => t.vehicleId === v.id && ymOf(t.date) === ym);
   const tripMonth = { work: mt.filter((t) => t.purpose === 'business' || t.purpose === 'commute').reduce((a, t) => a + t.km, 0), total: mt.reduce((a, t) => a + t.km, 0) };
   const sched = upcoming(v);
-  const budget = ledger.settings.budget || 0;
 
   // 연료 게이지: 평소 주유 간격 대비 지난 날
   const gap = fuelGap(d.fuelMine.map((f) => f.date));
@@ -213,7 +182,6 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
               {prev.total || cur.total ? (diff === 0 ? '지난달과 같아요' : `지난달보다 ${fmt(Math.abs(diff))}원 ${diff > 0 ? '더 씀' : '덜 씀'}`) : '이번 달 첫 기록을 남겨 보세요'}
             </div>
           </div>
-          <BudgetRing used={cur.total} budget={budget || undefined} onTap={() => { setBudgetText(budget || ''); setBudgetOpen(true); }} />
         </div>
         <Flip size="l" text={fmt(cur.total)} unit="원" />
         <div className="hero-row">
@@ -361,37 +329,6 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
         )}
       </div>
 
-      {budgetOpen && (
-        <Sheet
-          title="월 예산"
-          sub="한 달 차량비(주유·정비·기타)를 얼마 안에서 쓸지 정해요"
-          onClose={() => setBudgetOpen(false)}
-          foot={
-            <>
-              {budget ? (
-                <button className="btn ghost" onClick={() => { ledger.setSettings({ budget: 0 }); setBudgetOpen(false); }}>
-                  예산 끄기
-                </button>
-              ) : null}
-              <button className="btn primary" disabled={!budgetText} onClick={() => { ledger.setSettings({ budget: Number(budgetText) || 0 }); setBudgetOpen(false); }}>
-                저장
-              </button>
-            </>
-          }
-        >
-          <NumField label="한 달 예산" unit="원" value={budgetText} onChange={setBudgetText} big autoFocus placeholder="300,000" />
-          <div className="chips" style={{ marginTop: 10 }}>
-            {[200000, 300000, 400000, 500000].map((n) => (
-              <button key={n} className={`chip${budgetText === n ? ' on' : ''}`} onClick={() => setBudgetText(n)}>
-                {man(n)}원
-              </button>
-            ))}
-          </div>
-          <p className="hint" style={{ marginTop: 10 }}>
-            {prev.total ? `지난달 차량비는 ${fmt(prev.total)}원이었어요.` : '정해 두면 홈 원형 게이지가 이번 달 쓴 비율을 보여 줘요.'}
-          </p>
-        </Sheet>
-      )}
     </div>
   );
 }
