@@ -29,7 +29,7 @@ window.YaongApp = {
 
 // ── 플러스(유료) 결제: 애플·구글 결제를 바로 씀 (다른 회사 서버 없음). 한 번 사면 계속 쓰는 상품 하나 ──
 // 스토어에 상품을 등록하고 나면 true. 그 전에는 결제 화면만 보이고 '준비 중'으로 나옴
-const SELL = { ios: false, android: false }, PLUS = 'com.linkclean.yaong.plus';
+const SELL = { ios: true, android: false }, PLUS = 'com.linkclean.yaong.plus';
 const own = async () => { // 스토어 계정에 구매 기록이 있는지 (환불된 것은 빠짐)
   const { purchases } = await NativePurchases.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true });
   return purchases.some(p => p.productIdentifier === PLUS && !p.revocationDate && (p.purchaseState == null || p.purchaseState === '1'));
