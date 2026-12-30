@@ -483,9 +483,9 @@ function Gauge({ ratio, center, sub }: { ratio: number; center: string; sub: str
       <path d={`M${cx - R - 12} ${cy + 2} A${R + 12} ${R + 12} 0 0 1 ${cx + R + 12} ${cy + 2}`} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="2" />
       {/* 판 */}
       <path d={`M${cx - R} ${cy + 2} A${R} ${R} 0 0 1 ${cx + R} ${cy + 2} Z`} fill="url(#ug-face)" />
-      {/* 빨간 구간 */}
-      <path d={sector(34, R, 32, 90)} fill="#f2575a" />
-      <path d={`M${cx + 34} ${cy} L${cx + R} ${cy} L${cx + R} ${cy + 2} L${cx + 34} ${cy + 2} Z`} fill="#f2575a" />
+      {/* 빨간 구간 — 업무 비율이 낮은 왼쪽 (높을수록 좋은 숫자라서) */}
+      <path d={sector(34, R, -90, -32)} fill="#f2575a" />
+      <path d={`M${cx - R} ${cy} L${cx - 34} ${cy} L${cx - 34} ${cy + 2} L${cx - R} ${cy + 2} Z`} fill="#f2575a" />
       {ticks}
       {/* 바늘 */}
       <path d={`M${n1x} ${n1y} L${nx} ${ny} L${n2x} ${n2y} Z`} fill="url(#ug-ndl)" style={{ filter: 'drop-shadow(1px 2px 1.5px rgba(0,0,0,.25))' }} />
