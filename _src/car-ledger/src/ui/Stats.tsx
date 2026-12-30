@@ -125,7 +125,7 @@ function LineChart({ pts, refValue, digits = 1, label }: { pts: { x: string; y: 
 
 function CostStats({ ledger, v }: { ledger: Ledger; v: Vehicle }) {
   const d = useVehicleData(ledger, v)!;
-  const [span, setSpan] = useState<6 | 12>(6);
+  const [span, setSpan] = useState<1 | 6 | 12>(1);
   const now = thisYm();
   const months = Array.from({ length: span }, (_, i) => monthSum(addMonths(now, i - span + 1), d.entries, d.seg.segments));
   const [sel, setSel] = useState(now);
@@ -163,6 +163,9 @@ function CostStats({ ledger, v }: { ledger: Ledger; v: Vehicle }) {
       <div className="card wide" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px' }}>
         <b style={{ fontSize: 14 }}>기간</b>
         <div className="seg">
+          <button className={span === 1 ? 'on' : ''} onClick={() => setSpan(1)}>
+            이번 달
+          </button>
           <button className={span === 6 ? 'on' : ''} onClick={() => setSpan(6)}>
             6개월
           </button>
@@ -173,20 +176,20 @@ function CostStats({ ledger, v }: { ledger: Ledger; v: Vehicle }) {
       </div>
 
       <div className="hero">
-        <span className="label">최근 {span}개월 차량비</span>
+        <span className="label">{span === 1 ? `${Number(now.slice(5))}월 차량비 · ${Number(now.slice(5))}월 1일부터 오늘까지` : `최근 ${span}개월 차량비`}</span>
         <div className="num-hero">
           {fmt(total)}
           <span className="unit">원</span>
         </div>
-        <div className="delta">월평균 {fmt(total / span)}원</div>
+        <div className="delta">{span === 1 ? `주유 ${fmt(selSum.volume, 1)}${unitOf(v)} · ${fmt(selSum.fuelCost)}원` : `월평균 ${fmt(total / span)}원`}</div>
       </div>
 
       <div className="card wide">
         <div className="card-title">
-          월별 지출 <small>막대를 누르면 그 달 내역</small>
+          {span === 1 ? '이번 달 내역' : <>월별 지출 <small>막대를 누르면 그 달 내역</small></>}
         </div>
-        <CostBars months={months} sel={sel} onSel={setSel} />
-        <div className="legend">
+        {span > 1 && <CostBars months={months} sel={sel} onSel={setSel} />}
+        {span > 1 && <div className="legend">
           <span>
             <i className="pip fuel" /> 주유
           </span>
@@ -196,14 +199,14 @@ function CostStats({ ledger, v }: { ledger: Ledger; v: Vehicle }) {
           <span>
             <i className="pip other" /> 기타
           </span>
-        </div>
-        <div style={{ marginTop: 10, background: 'var(--surface-100)', borderRadius: 12, padding: '4px 12px' }}>
+        </div>}
+        <div style={{ marginTop: span > 1 ? 10 : 4, background: 'var(--surface-100)', borderRadius: 12, padding: '4px 12px' }}>
           <div className="kv">
             <span>{ymLabel(selSum.ym)} 합계</span>
             <b>{fmt(selSum.total)}원</b>
           </div>
           <div className="kv">
-            <span>주유 {selSum.fuelCount}회</span>
+            <span>주유 {selSum.fuelCount}회 · {fmt(selSum.volume, 1)}{unitOf(v)}</span>
             <b>{fmt(selSum.fuelCost)}원</b>
           </div>
           <div className="kv">
@@ -234,12 +237,12 @@ function CostStats({ ledger, v }: { ledger: Ledger; v: Vehicle }) {
         <div className="sub">{fmt(dist)}km 주행</div>
       </div>
       <div className="card">
-        <span className="label">한 달 주유</span>
+        <span className="label">{span === 1 ? '이번 달 주유' : '한 달 주유'}</span>
         <div className="num-card">
-          {fmt(fuelCount / span, 1)}
+          {span === 1 ? fuelCount : fmt(fuelCount / span, 1)}
           <span className="unit">회</span>
         </div>
-        <div className="sub">총 {fuelCount}회</div>
+        <div className="sub">{span === 1 ? `${fmt(selSum.volume, 1)}${unitOf(v)} 넣음` : `총 ${fuelCount}회`}</div>
       </div>
       <div className="card">
         <span className="label">주유 1회 평균</span>
