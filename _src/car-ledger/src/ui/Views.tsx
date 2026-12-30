@@ -458,6 +458,8 @@ export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: 
   const sum = monthSum(ym, d.entries, d.seg.segments);
   const [fuelBump, bumpFuel] = useBounce(`fuel-${v.id}-${ym}`, sum.fuelCount);
   const [maintBump, bumpMaint] = useBounce(`maint-${v.id}-${ym}`, sum.maintCount);
+  const [etcBump, setEtcBump] = useState<Record<string, number>>({});
+  const bumpEtc = (k: string) => setEtcBump((m) => ({ ...m, [k]: (m[k] ?? 0) + 1 }));
   const trips = ledger.trips.filter((t) => t.vehicleId === v.id);
   const query = q.trim().toLowerCase();
   const textOf = (e: Entry) =>
@@ -555,18 +557,19 @@ export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: 
                 ['other', '기타', sum.otherCount, '건', `${wonShort(sum.otherCost)}원`],
                 ['trip', '운행', trips.filter((t) => ymOf(t.date) === ym).length, '건', `${fmt(tripKm)}km`],
               ] as const).map(([k, label, n, u, sub]) => (
-                <button key={k} className={`sumtile${k === 'fuel' || k === 'maint' ? ' has-mascot' : ''}`} onClick={() => { setKind(kind === k ? 'all' : k); if (k === 'fuel') bumpFuel(); if (k === 'maint') bumpMaint(); }} style={{ background: kind === k ? 'var(--brand-tint)' : 'var(--surface-100)', borderRadius: 12, padding: '8px 8px', textAlign: 'left', minWidth: 0 }}>
-                  {k === 'fuel' || k === 'maint' ? (
-                    <span key={k === 'fuel' ? fuelBump : maintBump} className={`mascot${(k === 'fuel' ? fuelBump : maintBump) ? ' bounce' : ''}`} aria-hidden="true">
-                      <img src={`./quick/mascot-${k}.webp`} alt="" draggable={false} />
-                      <i className="spark s1">✦</i>
-                      <i className="spark s2">✦</i>
-                    </span>
-                  ) : null}
-                  <span className="label tile-lab">
-                    {k === 'fuel' || k === 'maint' ? null : <KindImg kind={k} size={18} />}
-                    {label}
-                  </span>
+                <button key={k} className="sumtile has-mascot" onClick={() => { setKind(kind === k ? 'all' : k); if (k === 'fuel') bumpFuel(); else if (k === 'maint') bumpMaint(); else bumpEtc(k); }} style={{ background: kind === k ? 'var(--brand-tint)' : 'var(--surface-100)', borderRadius: 12, padding: '8px 8px', textAlign: 'left', minWidth: 0 }}>
+                  {(() => {
+                    const t = k === 'fuel' ? fuelBump : k === 'maint' ? maintBump : etcBump[k] ?? 0;
+                    const src = k === 'fuel' || k === 'maint' ? `./quick/mascot-${k}.webp` : `./quick/${k}.webp`;
+                    return (
+                      <span key={t} className={`mascot${t ? ' bounce' : ''}${k === 'fuel' || k === 'maint' ? '' : ' plain'}`} aria-hidden="true">
+                        <img src={src} alt="" draggable={false} />
+                        <i className="spark s1">✦</i>
+                        <i className="spark s2">✦</i>
+                      </span>
+                    );
+                  })()}
+                  <span className="label tile-lab">{label}</span>
                   <div className="num" style={{ fontSize: 20, lineHeight: '24px' }}>
                     {n}
                     <span className="unit">{u}</span>
