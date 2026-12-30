@@ -124,11 +124,13 @@ html[lang=ja] .fids .ln{font-size:14px!important}html[lang=ja] .fids .ct b{font-
 /* 첫 화면: 무슨 앱인지 한눈에 — 한 줄 소개와 비행기 창문 */
 .intro{text-align:center;margin-bottom:16px}.intro h2{font-size:27px;line-height:1.32;word-break:keep-all}.intro p{margin-top:7px;font-size:15.5px;line-height:1.4;color:#6d5444;word-break:keep-all}
 .ports{--pw:calc(var(--aw)*.285);display:flex;justify-content:center;gap:calc(var(--aw)*.022);margin-top:calc(var(--aw)*.03)}
-.ports span{flex:none;width:var(--pw);height:calc(var(--pw)*1.38);padding:calc(var(--pw)*.075);border-radius:44%/33%;background:linear-gradient(105deg,#b9a58a,#f3e8d3 28%,#e9dabf 66%,#b5a084);box-shadow:0 0 0 1px #8a735755,0 7px 16px #7a553a3d,inset 0 1.500px 2px #fffaf0,inset 0 -2px 4px #6b513a44}
+.ports .pw{flex:none;width:var(--pw);height:calc(var(--pw)*1.38);padding:calc(var(--pw)*.075);border-radius:44%/33%;background:linear-gradient(105deg,#b9a58a,#f3e8d3 28%,#e9dabf 66%,#b5a084);box-shadow:0 0 0 1px #8a735755,0 7px 16px #7a553a3d,inset 0 1.500px 2px #fffaf0,inset 0 -2px 4px #6b513a44}
 .ports i{position:relative;display:block;height:100%;border-radius:42%/32%;overflow:hidden;box-shadow:0 0 0 calc(var(--pw)*.022) #4a3c30,0 0 0 calc(var(--pw)*.05) #cdb898;transform:translateZ(0)}.ports img{display:block;width:100%;height:100%;object-fit:cover}
 .ports i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#fff0 22%,#ffffff4d 27%,#ffffff1f 38%,#fff0 40%,#fff0 47%,#ffffff2b 49%,#fff0 55%);box-shadow:inset 0 7px 10px #20150c80,inset 4px 0 7px #20150c44}
-.ports u{position:absolute;z-index:1;left:0;right:0;top:0;height:100%;background:linear-gradient(#cbb799,#e8dac0 82%,#f5ecd9 93%,#a8937a);box-shadow:0 3px 7px #20150c66;border-radius:0 0 40% 40%/0 0 7% 7%;transform:translateY(-3%)}.ports.hi u{animation:open 1.500s cubic-bezier(.5,0,.2,1) both}.ports u::after{content:"";position:absolute;left:32%;right:32%;bottom:4%;height:2.500%;border-radius:9px;background:#9a8468}
-.ports span:nth-child(1) u{--y:-93%;animation-delay:0s}.ports span:nth-child(2) u{--y:-84%;animation-delay:.35s}.ports span:nth-child(3) u{--y:-93%;animation-delay:.7s}@keyframes open{from{transform:translateY(-3%)}to{transform:translateY(var(--y))}}
+.ports u{position:absolute;z-index:1;left:0;right:0;top:0;height:100%;background:linear-gradient(#cbb799,#e8dac0 82%,#f5ecd9 93%,#a8937a);box-shadow:0 3px 7px #20150c66;border-radius:0 0 40% 40%/0 0 7% 7%;transform:translateY(-1%);transition:transform .7s cubic-bezier(.5,0,.3,1)}.ports .on u{transform:translateY(-92%);transition:transform 1.100s cubic-bezier(.4,0,.2,1)}.ports.peek .pw:not(.on) u{animation:peek 1.300s ease-in-out}.ports u::after{content:"";position:absolute;left:32%;right:32%;bottom:4%;height:2.500%;border-radius:9px;background:#9a8468}
+@keyframes peek{0%,100%{transform:translateY(-1%)}45%{transform:translateY(-15%)}}.ports .pw:nth-child(2) u{animation-delay:.12s!important}.ports .pw:nth-child(3) u{animation-delay:.24s!important}
+.ports .pw{position:relative}.hiB{position:absolute;z-index:5;left:50%;top:87%;translate:-50% 0;padding:8px 12px 7px;border-radius:16px;background:#fffaf1;color:#3f2a20;box-shadow:0 4px 12px #20150c4d;font:18px/1.2 var(--fd);white-space:nowrap;text-align:center;pointer-events:none;animation:hiB .3s .35s both}.hiB:lang(zh){font-family:'PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif;font-weight:600}@media(max-height:620px){.hiB{top:62%;font-size:16px;padding:6px 9px}}.cc .lg{font-size:17px;letter-spacing:-.05em}.hiB small{display:block;margin-top:2px;font:14px/1.3 var(--fb);color:#7d604b}.hiB.bye{opacity:0;transition:opacity .4s;animation:none}@keyframes hiB{from{opacity:0;transform:translateY(-8px) scale(.9)}}
+.pHint{height:20px;margin:9px 0 -29px;font:15px/20px var(--fb);color:#7d604b;text-align:center;transition:opacity .3s}.pHint.off{opacity:0}@media(max-height:620px){.pHint{display:none}}
 /* 캐리어: 누르면 굴러 나감 */
 .bag{position:relative;display:block;width:calc(var(--aw)*.58);margin:calc(var(--aw)*.1) auto 0;padding:0;background:none;border:0}.bag .car{position:relative;display:block;width:100%;transform-origin:50% 100%;animation:bagN 4.500s ease-in-out 2.200s infinite}.bag::after{content:"";position:absolute;left:6%;right:6%;bottom:-9px;height:20px;border-radius:50%;background:radial-gradient(closest-side,#7a4a2a80,#7a4a2a00)}.car>img{display:block;width:100%}.bag:active .car{filter:brightness(.95)}
 .stk{position:absolute;width:11.500%;aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;filter:drop-shadow(0 1px 1.200px #4a250f99)}.stk img{display:block;max-width:100%;max-height:100%}.stk:not(.ph){z-index:1}.stk.ph img{width:74%;height:74%;border-radius:50%;object-fit:cover;border:calc(var(--aw)*.006) solid #fff;box-sizing:border-box}
@@ -143,14 +145,21 @@ html[lang=ja] .fids .ln{font-size:14px!important}html[lang=ja] .fids .ct b{font-
 @keyframes bagN{0%,16%,100%{transform:none}3%{transform:rotate(-2.500deg)}7%{transform:rotate(2.200deg)}11%{transform:rotate(-1.200deg)}}
 .bag .say{position:relative;z-index:1;display:block;max-width:none;padding:0;width:calc(var(--aw)*.47);margin:0 0 0 calc(var(--aw)*.07);filter:drop-shadow(0 4px 7px #7a4a2a40);transition:opacity .2s}.bag .say img{display:block;width:100%;height:auto}
 .bag.away .say{opacity:0}.bag.away .car{animation:roll .85s cubic-bezier(.5,-.25,.8,.7) forwards}.bag.away::after{animation:roll .85s cubic-bezier(.5,-.25,.8,.7) forwards}@keyframes roll{to{transform:translateX(calc(var(--aw)*.95)) rotate(3deg)}}
-#home.s0 .stage{overflow:hidden;padding-bottom:14px}.intro h2{font-size:31px!important}html[lang=ja] .intro h2{font-size:24px!important}#home.sc .ttl{min-width:0}@media(max-width:374px){#home.sc .fly{display:none}html[lang=ja] #home.sc .top h1{font-size:17px}html[lang=ja] #home.sc .top p{font-size:12px}.intro h2{font-size:27px!important}}@media(max-height:620px){.who{font-size:22px;margin-bottom:10px}#home.sc .ride{margin-top:10px;min-height:56px}#home.sc .stage{padding-bottom:12px}.bag{width:calc(var(--aw)*.44);margin-top:12px}.stkN{margin-top:12px!important}.bag .say{width:calc(var(--aw)*.45);margin-left:calc(var(--aw)*.01)}#home:not(.s2) .bubble p{font-size:17px}}#home:not(.s0) :is(.intro,.ports,.bag),#home:not(.sc) :is(.who,.bubble,.cats,.ride),#home.sc :is(.lang,.intro){display:none!important}#home.sc #homeBack{display:block}
+#home.s0 .stage{overflow:hidden;padding-bottom:14px}.intro h2{font-size:31px!important}html[lang=ja] .intro h2{font-size:24px!important}#home.sc .ttl{min-width:0}@media(max-width:374px){#home.sc .fly{display:none}html[lang=ja] #home.sc .top h1{font-size:17px}html[lang=ja] #home.sc .top p{font-size:12px}.intro h2{font-size:27px!important}}@media(max-height:620px){.who{font-size:22px;margin-bottom:10px}#home.sc .ride{margin-top:10px;min-height:56px}#home.sc .stage{padding-bottom:12px}.bag{width:calc(var(--aw)*.44);margin-top:12px}.stkN{margin-top:12px!important}.bag .say{width:calc(var(--aw)*.45);margin-left:calc(var(--aw)*.01)}#home:not(.s2) .bubble p{font-size:17px}}#home:not(.s0) :is(.intro,.ports,.pHint,.bag),#home:not(.sc) :is(.who,.bubble,.cats,.ride),#home.sc :is(.lang,.intro){display:none!important}#home.sc #homeBack{display:block}
 .who{text-align:center;font-size:27px;margin-bottom:calc(var(--aw)*.09)}#home.sc .top{justify-content:flex-start;gap:4px;padding-left:8px}#home.sc .passbtn{margin-left:auto}#home.sc .stage{padding-bottom:calc(var(--aw)*.1)}#home.sc .bubble{display:block!important}
 #home.sc .cats{height:calc(var(--aw)*.68)}#home.sc .cat[aria-pressed=true] img{height:calc(var(--aw)*.55)}#home.sc .ride{margin-top:calc(var(--aw)*.09)}
-@media(prefers-reduced-motion:reduce){.ports u,.bag .car,.stk.new{animation:none!important}.ports u{transform:translateY(var(--y))}}
+@media(prefers-reduced-motion:reduce){.ports u,.bag .car,.stk.new,.hiB{animation:none!important}.ports u{transition:none!important}}
 @media(max-width:350px){.intro h2{font-size:23px}.intro p{font-size:14px}}html[lang=ja] .intro h2{font-size:23px}html[lang=ja] .intro p{font-size:13px;letter-spacing:-.03em}@media(max-width:375px){html[lang=ja] #home .top h1{font-size:20px}}
 #home:not(.s2) .bubble{display:none}
 /* 세계지도 */
 .mcard p,#map .tag,html[lang=ja] #home .tag{white-space:nowrap}html[lang=ja] #home .tag{font-size:13px}html[lang=ja] #home.s2 .top h1{font-size:20px}@media(max-width:350px){html[lang=ja] #home .top h1{font-size:18px!important}html[lang=ja] #home .passbtn{font-size:14px;padding:0 10px 0 8px;gap:5px}html[lang=ja] #home.s2 .tag{display:none}html[lang=ja] #home.s2 .top h1{font-size:16px!important}}.mcard h2,.mcard .cta small{white-space:nowrap}html[lang=ja] .mcard h2{font-size:18px}@media(max-width:350px){.mcard .st button{width:32px}.mcard .cta small{font-size:12px}html[lang=ja] .mcard .cta small{font-size:11px;letter-spacing:-.05em}}
+#city{position:relative;height:100%;overflow:hidden}#city .top{justify-content:flex-start;gap:4px;padding-left:8px}#city .top h1{flex:1;min-width:0;font-size:24px}html[lang=ja] #city .top h1{font-size:20px}#city .passbtn svg{width:20px;height:20px}
+.moods{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:8px 16px 4px}.moods button{position:relative;height:62px;border-radius:16px;overflow:hidden;color:#fff;font:16px/1.1 var(--fd);display:flex;align-items:flex-end;justify-content:center;padding:0 2px 9px;background:#6b5848}.moods img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}.moods button::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(#20150c1a,#20150cc4)}.moods span{position:relative;z-index:2;text-shadow:0 1px 3px #000a}.moods [aria-pressed=true]{outline:3px solid #e8a52f;outline-offset:2px}html[lang=ja] .moods button{font-size:15px}
+#city .top{background:none;border:0;box-shadow:none}#city .top::after{display:none}@media(max-width:374px){#city .top h1{font-size:20px}#city .passbtn{font-size:15px;padding:0 11px 0 9px;gap:5px}}#cRegs{padding:9px 16px 10px}#cRegs [aria-pressed=true]{background:#4a2c22;border-color:#4a2c22;color:#fff}
+.cgrid{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;grid-auto-rows:max(108px,calc((100% - 44px)/4));padding:4px 16px calc(76px + env(safe-area-inset-bottom))}
+.cc{position:relative;border-radius:18px;overflow:hidden;text-align:left;background:#cdb99f;box-shadow:0 4px 12px #7a553a33}.cc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}.cc::before{content:"";position:absolute;z-index:1;inset:42% 0 0;background:linear-gradient(#20150c00,#20150cd9)}.cc span{position:absolute;z-index:2;left:13px;right:9px;bottom:9px;color:#fff;font:20px/1.15 var(--fd);word-break:keep-all}.cc small{display:block;margin-top:2px;font:14px/1.3 var(--fb)}.cc[aria-pressed=true]{outline:4px solid #e8a52f;outline-offset:1px}
+#cUp{position:absolute;z-index:3;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;min-height:48px;padding:0 20px 0 15px;border-radius:24px;background:#4a2c22;color:#fff;font:17px/1 var(--fd);box-shadow:0 5px 16px #20150c59;transition:opacity .2s,visibility .2s}#cUp.off{opacity:0;visibility:hidden}#cUp svg{width:20px;height:20px}
+.cc i{position:absolute;z-index:2;top:9px;right:9px;width:32px;height:32px;border-radius:50%;background:#20150c99;display:grid;place-items:center}.cc i svg{width:17px;height:17px}.cc em{position:absolute;z-index:2;top:10px;left:10px;padding:6px 10px;border-radius:12px;background:#fffaf1;color:#3f2a20;font:14px/1 var(--fd)}
 #map .top{background:#fde9d8 url(assets/home-sky.webp) 50% 0/440px auto no-repeat;justify-content:flex-start;gap:4px;padding-left:8px}#map .top h1{font-size:23px}
 .mregs{flex:none;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}.mregs::-webkit-scrollbar{display:none}
 .mregs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--paper);border:1.5px solid var(--line);font:16px/1 var(--fd);white-space:nowrap}.mregs [aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
@@ -458,7 +467,7 @@ html[lang=ja] .alb figcaption,html[lang=ja] .alb button em{font-size:11px;letter
   <div class="scroll">
     <section class="stage" aria-label="동행 고양이 선택">
       <div class="intro"><h2>멍때리면서 세계여행</h2><p>집중할 때, 멍때리고 싶을 때 켜는 비행 타이머</p></div>
-      <div class="ports" id="ports" aria-hidden="true"><span><i><img src="assets/port-paris.webp" alt=""><u></u></i></span><span><i><img src="assets/port-dubai.webp" alt=""><u></u></i></span><span><i><img src="assets/port-tokyo.webp" alt=""><u></u></i></span></div>
+      <div class="ports" id="ports"></div><p class="pHint" id="pHint" aria-hidden="true">창문을 눌러 보세요</p>
       <button class="bag" id="bag" aria-label="공항가기"><span class="say"><img src="assets/airport.webp" width="900" height="262" alt=""></span><span class="car"><img src="assets/carrier.webp?50" alt=""><span id="stk"></span></span></button><div class="stkN" id="stkN" aria-live="polite"></div><button class="tiltB" id="tiltB" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(14 12 12)"/><path d="M3 9.500 1.500 12 3 14.500M21 9.500 22.500 12 21 14.500"/></svg><span>핸드폰 기울여 굴리기</span></button>
       <h2 class="who">누구와 함께 떠날까요?</h2>
       <div class="bubble" id="bubble" aria-live="polite"><b></b><p></p><i id="tail"></i></div>
@@ -467,7 +476,7 @@ html[lang=ja] .alb figcaption,html[lang=ja] .alb button em{font-size:11px;letter
     </section>
     <section class="sec go1"><button class="hero" id="hero"><img id="heroP" alt=""><span class="ht"><b id="heroN"></b><small id="heroS"></small></span></button><h2 class="goh sr">어디로 갈까요?</h2>
       <div class="fids"><p class="fh"><span class="fl" id="fidP"></span><b>YAONG AIR</b><em id="fidN"></em><time id="fidC"></time></p><button id="from"><span class="tm"><i>출발</i><em id="fdT"></em></span><span class="ct"><b id="fromB"></b><small id="fdE"></small></span><span class="gt" id="fdG"></span><span class="rm" id="fdR"></span></button><button id="toB"><span class="tm"><i>도착</i><em id="faT"></em></span><span class="ct"><b id="toN"></b><small id="faE"></small></span><span class="gt" id="faG"></span><span class="rm" id="faR"></span></button></div>
-      <div class="two2"><button class="mapb" id="mapB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></svg><span>세계지도에서 찾기</span></button><button class="mapb any" id="any"></button></div></section>
+      <div class="two2"><button class="mapb" id="mapB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/></svg><span>사진 보고 고르기</span></button><button class="mapb any" id="any"></button></div></section>
     <section class="sec go2"><div class="mode" id="mode" role="group" aria-label="비행 목적"><button data-v="focus">집중</button><button data-v="rest">멍때리기</button></div><div class="minh"><h2 id="howH"></h2><b id="minB"></b></div><div id="chips" hidden></div><div class="fine"><button id="minus" aria-label="1분 줄이기">−</button><input type="range" id="range" min="5" max="120" step="1" aria-label="비행 시간"><button id="plus" aria-label="1분 늘리기">+</button></div></section>
     <section class="sec go3"><button class="from" id="qS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg><b></b><span class="chg">바꾸기</span></button><div class="sounds" id="sounds" hidden></div></section>
     <a class="lang pv" id="pv">개인정보 안내</a>
@@ -500,6 +509,14 @@ html[lang=ja] .alb figcaption,html[lang=ja] .alb button em{font-size:11px;letter
 </main>
 
 <!-- ⑤ 세계지도로 고르기 -->
+<main class="view" id="city" hidden>
+  <header class="top"><button class="back" id="cityBack" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>어디로 갈까요?</h1><button class="passbtn" id="toMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></svg><span>지도로 보기</span></button></header>
+  <div class="moods" id="moods" role="group" aria-label="분위기"></div>
+  <div class="mregs" id="cRegs" role="group" aria-label="지역"></div>
+  <div class="cgrid" id="cGrid"></div>
+  <button class="off" id="cUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500"/></svg><span>위로</span></button>
+</main>
+
 <main class="view" id="map" hidden>
   <header class="top"><button class="back" id="mapBack" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>지도로 떠날 곳 고르기</h1><p class="tag">가고 싶은 도시의 창밖을 눌러 보세요</p></div></header>
   <div class="mregs" id="mRegs" role="group" aria-label="지역"></div>
@@ -746,7 +763,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v63';
+const VERSION = 'v64';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -1122,7 +1139,7 @@ const JA = {
   "{0}와 체크인하기": "{0}とチェックイン",
   "공항가기": "空港へ",
   "누구와 함께 떠날까요?": "だれと旅に出る？",
-  "세계지도에서 찾기": "世界地図でさがす",
+  "사진 보고 고르기": "写真でえらぶ", "지도로 보기": "地図で見る", "창문을 눌러 보세요": "窓をタップしてみてください", "{0} 창문": "{0}の窓", "바다": "海", "야경": "夜景", "산과 자연": "山と自然", "옛 유적": "遺跡", "전체": "すべて", "무료": "無料", "출발지": "出発地", "분위기": "雰囲気", "위로": "上へ",
   "멍때리면서 세계여행": "ぼーっとしながら世界旅行",
   "고양이와 함께": "ねこといっしょに",
   "집중할 때, 멍때리고 싶을 때 켜는 비행 타이머": "集中したいとき、ぼーっとしたいときのフライトタイマー",
@@ -1453,7 +1470,7 @@ const dur = m => m < 60 ? tr('{0}분',m) : tr('{0}시간',Math.floor(m/60)) + (m
 const press = (box,v) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v)));
 function theme(cat){ const c = CATS[cat], s = $('app').style; for (const k of ['c','on','soft','stamp']) s.setProperty('--'+k, c[k]) }
 function show(id){
-  for (const v of ['home','fly','arrive','pass','map']) $(v).hidden = v !== id;
+  for (const v of ['home','fly','arrive','pass','city','map']) $(v).hidden = v !== id;
   const col = id==='fly' ? '#8b7355' : id==='pass' ? '#fbf4e8' : CATS[pick.cat].soft;
   document.querySelector('meta[name=theme-color]').content = col;
   document.body.style.background = innerWidth < 560 ? {fly:'#7a644c', arrive:CATS[run?.cat || pick.cat].soft}[id] || '#fbf4e8' : ''; // 사파리 위아래 칸 색
@@ -1792,7 +1809,7 @@ addEventListener('pointermove', e => { if (drag){ const f = (v,m) => Math.max(-m
 for (const n of ['pointerup','pointercancel']) addEventListener(n, () => drag = null);
 const onPick = (box,fn) => $(box).addEventListener('click', e => { const b = e.target.closest('button'); if (b){ fn(b.dataset.v); persist() } });
 onPick('cats', v => { pick.cat = v; drawHome(true) });
-$('hero').onclick = $('toB').onclick = () => nav('#map');
+$('hero').onclick = $('toB').onclick = () => nav('#city');
 $('any').onclick = () => { const L = Object.keys(CITIES).filter(k => k !== pick.from && k !== pick.city && cityOK(k)); if (!L.length) return openPay(); pick.city = L[Math.random()*L.length|0]; drawHome(); persist() }; // 고양이가 아무 데나 골라 줌
 
 $('qS').onclick = () => openSnd();
@@ -1803,7 +1820,7 @@ $('from').onclick = () => { press($('fromL'), pick.from); openD($('fromD')) };
 $('fromX').onclick = () => $('fromD').close();
 onPick('fromL', v => {
   if (v === pick.city){ pick.city = CITIES[pick.from] && pick.from !== v ? pick.from : Object.keys(CITIES).find(k => k !== v) } // 출발지와 도착지가 같아지면 서로 바꿈
-  pick.from = v; lockFix(); $('fromD').close(); drawHome(); if (!$('map').hidden) mapFrom();
+  pick.from = v; lockFix(); $('fromD').close(); drawHome(); if (!$('map').hidden) mapFrom(); if (!$('city').hidden) drawCity(true);
 });
 const setMin = n => { pick.min = Math.max(5, Math.min(120, n)); drawHome(); persist() };
 onPick('chips', v => setMin(+v));
@@ -2444,9 +2461,24 @@ function rollIn(){ if (CALM.matches || !s0On() || roll.on) return; const M = rol
 function rollIdle(){ clearTimeout(idleT); idleT = setTimeout(() => { if (!CALM.matches && s0On() && !roll.on && !roll.drag0 && Math.abs(roll.to) < .05){ roll.v = (Math.random() < .5 ? -1 : 1)*(230+Math.random()*90); rollGo() } rollIdle() }, 5200+Math.random()*2200) }
 requestAnimationFrame(rollIn); rollIdle();
 // 창문 인사: 닫혀 있다가 차례로 열림. 앱을 켤 때는 시작 그림이 걷힌 뒤에 열리게 조금 기다림
-let hiT = 0; const hiAt = performance.now()+(window.YaongApp ? 1600 : 700); function winHi(wait = 600){ wait = Math.max(wait, hiAt-performance.now()); const w = $('ports'); clearTimeout(hiT); w.classList.remove('hi'); hiT = setTimeout(() => w.classList.add('hi'), wait) }
-winHi(); $('ports').onclick = () => winHi(450);
-document.addEventListener('visibilitychange', () => { if (document.hidden){ clearTimeout(hiT); $('ports').classList.remove('hi') } else winHi(800) });
+// 첫 화면 창문: 처음엔 모두 닫혀 있고, 누른 창문만 열리면서 그 나라 말로 인사. 다시 누르면 닫힘
+const HI = [LANG === 'ja' ? ['SEL','seoul'] : ['TYO','tokyo'], ['SHA','shanghai'], ['JFK','newyork']];
+$('ports').innerHTML = HI.map(([k,f]) => `<button class="pw" data-c="${k}" aria-pressed="false" aria-label="${tr('{0} 창문', CITIES[k].name)}"><i><img src="assets/port-${f}.webp" alt=""><u></u></i></button>`).join('');
+let hiT = 0, hiOff = 0;
+const hiHush = () => { if (speak.hi){ speak.hi = false; VOX?.cancel() } };
+function winHi(){ // 모두 닫고, 가리개를 살짝 들썩여 누를 수 있다는 걸 알려 줌
+  const w = $('ports'); clearTimeout(hiT); clearTimeout(hiOff); hiHush(); w.classList.remove('peek'); w.querySelectorAll('.hiB').forEach(b => b.remove());
+  w.querySelectorAll('.pw').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', false) }); $('pHint').classList.remove('off');
+  hiT = setTimeout(() => w.classList.add('peek'), 2600);
+}
+function hello(b){
+  const k = b.dataset.c, w = wordOf(k, 0), on = !b.classList.contains('on'); clearTimeout(hiT); clearTimeout(hiOff); hiHush();
+  $('ports').classList.remove('peek'); $('ports').querySelectorAll('.hiB').forEach(e => e.remove()); $('pHint').classList.add('off'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (!on) return;
+  const e = document.createElement('span'); e.className = 'hiB'; if (k === 'SHA') e.lang = 'zh-CN'; e.setAttribute('role','status'); e.innerHTML = `${w.o}${w.p ? `<small>${w.p}</small>` : ''}`; b.append(e); hiOff = setTimeout(() => { e.classList.add('bye'); hiOff = setTimeout(() => e.remove(), 450) }, 3600);
+  const v = voiceFor(k); if (!v) return; const u = new SpeechSynthesisUtterance(w.o); u.voice = v; u.lang = v.lang; u.rate = .85; speak.u = u; speak.hi = true; u.onend = () => speak.hi = false; VOX.cancel(); VOX.speak(u);
+}
+winHi(); $('ports').onclick = e => { const b = e.target.closest('.pw'); if (b) hello(b) };
+document.addEventListener('visibilitychange', () => { if (!$('home').hidden) winHi() });
 let rolled = 0;
 $('bag').addEventListener('pointerdown', e => { if (e.isPrimary && !CALM.matches) roll.drag0 = {x:e.clientX, y:e.clientY, from:roll.x, id:e.pointerId} });
 $('bag').addEventListener('pointermove', e => {
@@ -2605,14 +2637,14 @@ const nav = h => location.hash === h ? route() : location.hash = h;
 const back = () => { if (trail.length > 1) history.back(); else { clearHash(); route() } };
 function route(){
   if (run || !$('arrive').hidden) return; for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  const h = location.hash; if (h !== '#go') untaste(); if (h === '#passport') openPass(); else if (h === '#map') openMap(); else drawStep(h === '#go' ? 2 : h === '#cats' ? 1 : 0);
+  const h = location.hash; if (h !== '#go') untaste(); if (h === '#passport') openPass(); else if (h === '#city') openCityBook(); else if (h === '#map') openMap(); else drawStep(h === '#go' ? 2 : h === '#cats' ? 1 : 0);
 }
 addEventListener('hashchange', () => { const h = location.hash; if (trail.at(-2) === h) trail.pop(); else trail.push(h); route() });
-function drawStep(n){ bookRun++; fresh = null; $('home').classList.toggle('s2', n === 2); $('home').classList.toggle('sc', n === 1); $('home').classList.toggle('s0', !n); $('bag').classList.remove('away'); show('home'); drawHome(); if (!n){ drawBag(); winHi() } document.querySelector('#home .scroll').scrollTop = 0 }
+function drawStep(n){ bookRun++; fresh = null; $('home').classList.toggle('s2', n === 2); $('home').classList.toggle('sc', n === 1); $('home').classList.toggle('s0', !n); $('bag').classList.remove('away'); show('home'); drawHome(); winHi(); if (!n) drawBag(); document.querySelector('#home .scroll').scrollTop = 0 }
 function goHome(){ clearHash(); drawStep(0) }
 $('ride').onclick = () => nav('#go');
 $('bag').onclick = () => { if ($('bag').classList.contains('away')) return; if (CALM.matches) return nav('#cats'); $('bag').classList.add('away'); setTimeout(() => { if (!location.hash) nav('#cats') }, 850) }; // 캐리어가 굴러 나간 뒤 다음 화면
- $('homeBack').onclick = $('mapBack').onclick = back; $('mapB').onclick = () => nav('#map');
+ $('homeBack').onclick = $('mapBack').onclick = back; $('mapB').onclick = () => nav('#city'); $('cityBack').onclick = back; $('toMap').onclick = () => nav('#map');
 
 /* ═══════════ ④ 여권 ═══════════ */
 /* 여권책: 표지 → 안내/고양이 정보 → 도시 수집판 → 도시마다 한 장(처음 간 순서대로) */
@@ -2858,7 +2890,7 @@ function mapRegion(i){
 function mapPick(k){
   if (k === pick.from){ press($('fromL'), pick.from); return openD($('fromD')) }
   if (!cityOK(k)) return openPay(k);
-  mapSel = pick.city = k; const g = REGIONS[regionOf(k)]; if (pick.mode === 'focus' && (pick.min < g.rec[0] || pick.min > g.rec[1])) pick.min = g.rec[0]; persist(); mapCard(); $('mHint').style.opacity = 0; mapSee();
+  mapSel = k; toCity(k); mapCard(); $('mHint').style.opacity = 0; mapSee();
 }
 function mapSee(){ // 출발지와 도착지가 한눈에 들어오게
   const a = AT[pick.from], b = side(mapSel, a.x); glide(mapFit([a,b], 52, 92, 26), flyArc);
@@ -2896,6 +2928,34 @@ $('mBox').addEventListener('click', e => {
 function mapSize(){
   const b = $('mBox'); V.w = b.clientWidth; V.h = b.clientHeight; V.dpr = Math.min(devicePixelRatio || 1, 2.5); for (const id of ['mBase','mTop']){ $(id).width = V.w*V.dpr; $(id).height = V.h*V.dpr } hold2(); pinLay(); mapPaint();
 }
+/* ═══════════ 도시 사진첩: 분위기·지역으로 골라 봄 ═══════════ */
+const MOODS = {sea:['바다','OKA','OKA GUM HNL SPN CJU PUS CEB DPS BKI JTR SYD GIG CPT LIS FUK'], night:['야경','HKG','HKG SIN TYO SEL SHA LAS BUD KEF'], nature:['산과 자연','ZIN','ZIN ZRH CUZ UYU KEF DAD CTS CJU HNL AMM CPT'], old:['옛 유적','CAI','CAI CUZ SAI AMM FCO ATH JRS IST UKY PRG']}; // 이름, 표지, 도시(사진에 실제로 보이는 것만)
+const LOCKI = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2.500" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+let cTab = 'all';
+function toCity(k){ // 도착지를 정하고, 집중이면 거리에 맞는 시간으로
+  pick.city = k; const g = REGIONS[regionOf(k)]; if (pick.mode === 'focus' && (pick.min < g.rec[0] || pick.min > g.rec[1])) pick.min = g.rec[0]; persist();
+}
+function drawCity(keep){
+  const someLocked = Object.keys(CITIES).some(k => !cityOK(k)); if (cTab === 'free' && !someLocked) cTab = 'all';
+  if (!$('moods').innerHTML) $('moods').innerHTML = Object.entries(MOODS).map(([m,[n,c]]) => `<button data-v="${m}"><img src="${small(c)}" alt=""><span>${tr(n)}</span></button>`).join('');
+  $('cRegs').innerHTML = [['all',tr('전체')], ...(someLocked ? [['free',tr('무료')]] : []), ...REGIONS.map((g,i) => [i,tr2(g.name)])].map(([v,n]) => `<button data-v="${v}">${n}</button>`).join('');
+  press($('moods'), cTab); press($('cRegs'), cTab);
+  const all = REGIONS.flatMap(g => g.list), L = MOODS[cTab] ? MOODS[cTab][2].split(' ') : cTab === 'all' ? all : cTab === 'free' ? all.filter(cityOK) : REGIONS[cTab].list, y = $('cGrid').scrollTop;
+  $('cGrid').innerHTML = L.map(k => { const lk = !cityOK(k); return `<button class="cc" data-v="${k}" aria-pressed="${k === pick.city}"><img src="${small(k)}" alt="" loading="lazy" decoding="async">${k === pick.from ? `<em>${tr('출발지')}</em>` : ''}${lk ? `<i role="img" aria-label="${tr('잠김')}">${LOCKI}</i>` : ''}<span${[...CITIES[k].name].length > 6 ? ' class="lg"' : ''}>${CITIES[k].name}<small>${CITIES[k].sight}</small></span></button>` }).join('');
+  $('cGrid').scrollTop = keep ? y : 0;
+}
+let cTop = 0;
+function openCityBook(){ bookRun++; theme(pick.cat); show('city'); drawCity(true); $('cGrid').scrollTop = cTop; cShow() }
+const cShow = () => { const b = $('cRegs').querySelector('[aria-pressed=true]'); $('cRegs').scrollLeft = b ? b.offsetLeft-($('cRegs').clientWidth-b.offsetWidth)/2 : 0 };
+$('moods').onclick = $('cRegs').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v == null) return; const x = $('cRegs').scrollLeft; cTab = v === cTab ? 'all' : v; drawCity(); $('cRegs').scrollLeft = x; if (!MOODS[v]) cShow() };
+$('cGrid').addEventListener('scroll', () => { if (!$('city').hidden) cTop = $('cGrid').scrollTop; $('cUp').classList.toggle('off', $('cGrid').scrollTop < 160) }, {passive:true});
+$('cUp').onclick = () => $('cGrid').scrollTo({top:0, behavior:CALM.matches ? 'auto' : 'smooth'});
+$('cGrid').onclick = e => {
+  const k = e.target.closest('button')?.dataset.v; if (!k) return;
+  if (k === pick.from){ press($('fromL'), pick.from); return openD($('fromD')) }
+  if (!cityOK(k)) return openPay(k);
+  toCity(k); if (trail.at(-2) === '#go') back(); else nav('#go'); // 고르면 시간·소리 정하는 화면으로
+};
 async function openMap(){
   bookRun++; theme(pick.cat); show('map'); document.querySelector('meta[name=theme-color]').content = '#fdeedd'; mapSel = null; mapReg = -1; $('mCard').innerHTML = ''; press($('mRegs'), -1); $('mRegs').scrollLeft = 0; $('mHint').textContent = tr('지도를 밀거나 지역을 눌러 보세요'); $('mHint').style.opacity = 1;
   mcat.innerHTML = `<img src="${CAT_IMAGES[pick.cat]}" alt="">`; const b = $('mBox'); V.w = b.clientWidth; V.h = b.clientHeight; Object.assign(V, worldView()); mapSize();
@@ -2946,7 +3006,7 @@ function setPlus(v){
 function paintLocks(){
   for (const k in PIN) if (CITIES[k]) PIN[k].classList.toggle('lk', !cityOK(k));
   $('sounds').querySelectorAll('button').forEach(b => b.classList.toggle('lk', !songOK(b.dataset.v)));
-  if (!$('map').hidden) mapPaint();
+  if (!$('map').hidden) mapPaint(); if (!$('city').hidden) drawCity(true);
 }
 for (const k in PIN) if (CITIES[k]) PIN[k].querySelector('.w')?.insertAdjacentHTML('beforeend', `<i class="lkb" aria-label="${tr('잠김')}">🔒</i>`);
 $('payX').onclick = () => $('payD').close();
@@ -2990,7 +3050,7 @@ if (prev?.out){ const gone = Date.now()-prev.out; if (gone > 10000){ hold(prev, 
 if (prev && CATS[prev.cat] && CITIES[prev.city] && prev.ms > 0 && prev.end > 0){ run = prev; board() } // 새로고침해도 비행이 이어짐
 else route();
 document.fonts?.ready.then(() => { if (!$('home').hidden) drawHome() });
-addEventListener('resize', () => { if (!$('home').hidden) drawHome(); else if (!$('map').hidden) mapSize(); else if (run) film() });
+addEventListener('resize', () => { if (!$('home').hidden) drawHome(); else if (!$('map').hidden) mapSize(); else if (!$('city').hidden) return; else if (run) film() });
 
 APP?.back(() => { // 안드로이드 뒤로 가기: 열린 창 닫기 → 비행 중이면 내릴지 묻기 → 홈
   const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d){ d.close(); return true }
