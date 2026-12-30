@@ -1,4 +1,15 @@
-import { useCallback, useEffect, useState, Fragment } from 'react';
+import { useCallback, useEffect, useRef, useState, Fragment } from 'react';
+
+const AWAY_KEY = 'scl-away-at';
+const AWAY_MS = 10 * 60 * 1000;
+function awayLong(): boolean {
+  try {
+    const t = Number(localStorage.getItem(AWAY_KEY) || 0);
+    return t > 0 && Date.now() - t >= AWAY_MS;
+  } catch {
+    return false;
+  }
+}
 import { useLedger } from './store';
 import type { Entry, FuelLog, MaintenanceLog, OtherExpenseLog, TripLog, Vehicle } from './types';
 import { getPending, TripSheet } from './ui/Trips';
@@ -38,6 +49,7 @@ export default function App() {
   const v = ledger.vehicle;
   const [tab, setTab] = useState<Tab>(() => {
     const h = location.hash.slice(1) as Tab;
+    if (awayLong()) return 'home';
     return TABS.some((t) => t.id === h) ? h : 'home';
   });
   const [open, setOpen] = useState<Open>(null);
@@ -102,6 +114,25 @@ export default function App() {
     const onHide = () => document.visibilityState === 'hidden' && void backupNow();
     document.addEventListener('visibilitychange', onHide);
     return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+
+  // 한참(10분) 나갔다가 다시 들어오면 홈 맨 위로. 입력 중인 창이 열려 있으면 그대로 둠.
+  const openRef = useRef<Open>(null);
+  openRef.current = open;
+  useEffect(() => {
+    const on = () => {
+      if (document.visibilityState === 'hidden') {
+        try { localStorage.setItem(AWAY_KEY, String(Date.now())); } catch { /* 무시 */ }
+        return;
+      }
+      if (awayLong() && !openRef.current) {
+        setTab('home');
+        window.scrollTo(0, 0);
+      }
+      try { localStorage.removeItem(AWAY_KEY); } catch { /* 무시 */ }
+    };
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
   }, []);
 
   const close = useCallback(() => setOpen(null), []);
