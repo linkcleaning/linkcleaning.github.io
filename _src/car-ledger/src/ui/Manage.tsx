@@ -3,11 +3,55 @@ import type { Ledger } from '../store';
 import { FUEL_LABEL, type Vehicle } from '../types';
 import { consumables, fmt } from '../calc';
 import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, shareOrDownload, type Backup } from '../backup';
-import { Confirm } from './common';
+import { Confirm, Toggle } from './common';
 import { IDownload, IPlus, IUpload, MaintIcon } from './icons';
 import { CloudBackupCard } from './CloudBackup';
+import { clearRecording, hasAiVoice, hasRecording, playBap, prefetchVoice, record, setSoundOn, soundOn } from '../voice';
 
-export const APP_VERSION = 'v42';
+export const APP_VERSION = 'v43';
+
+/* 주유 버튼 '밥 주세요!' 소리 */
+function VoiceCard({ toast }: { toast: (m: string) => void }) {
+  const [on, setOn] = useState(soundOn());
+  const [rec, setRec] = useState(hasRecording());
+  const [busy, setBusy] = useState(false);
+  const stopRef = useRef<null | (() => void)>(null);
+  const start = async () => {
+    if (busy) {
+      stopRef.current?.();
+      return;
+    }
+    try {
+      setBusy(true);
+      stopRef.current = await record((ok) => {
+        setBusy(false);
+        stopRef.current = null;
+        setRec(hasRecording());
+        toast(ok ? '녹음했어요. 이제 주유를 누르면 이 목소리가 나와요' : '녹음이 안 됐어요. 다시 해 주세요');
+        if (ok) setTimeout(() => playBap(true), 200);
+      });
+    } catch {
+      setBusy(false);
+      toast('마이크를 쓸 수 없어요. 아이폰 설정에서 마이크 허용을 확인해 주세요');
+    }
+  };
+  return (
+    <div className="card wide">
+      <span className="label">주유 버튼 소리</span>
+      <Toggle on={on} onChange={(x) => { setOn(x); setSoundOn(x); if (x) void prefetchVoice(); }} title="'밥 주세요!' 소리 켜기" desc={rec ? '지금: 내가 녹음한 목소리' : hasAiVoice() ? '지금: AI 아이 목소리' : '지금: 아이폰 기본 음성 (AI 목소리 받는 중)'} />
+      <div className="row-btns" style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+        <button className="btn ghost" onClick={() => playBap(true)}>▶ 들어보기</button>
+        <button className={`btn ${busy ? 'danger' : 'primary'}`} onClick={start}>{busy ? '■ 녹음 끝내기' : rec ? '● 다시 녹음' : '● 내 목소리 녹음 (3초)'}</button>
+        {rec && !busy && (
+          <button className="btn ghost" onClick={() => { clearRecording(); setRec(false); toast('녹음을 지웠어요. AI 아이 목소리로 돌아가요'); }}>
+            녹음 지우기
+          </button>
+        )}
+      </div>
+      <p className="hint" style={{ marginTop: 8 }}>녹음 버튼을 누르고 "밥 주세요!"라고 말해 주세요. 3초 뒤 저절로 끝나요. 무음 모드에서는 소리가 안 날 수 있어요.</p>
+    </div>
+  );
+}
 
 export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestore }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void; onRestore: () => void }) {
   const cons = consumables(v, ledger.maint);
@@ -112,6 +156,7 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestor
       </div>
 
       <CloudBackupCard toast={toast} onRestore={onRestore} />
+      <VoiceCard toast={toast} />
 
       <div className="card wide" id="backup">
         <div className="card-title">

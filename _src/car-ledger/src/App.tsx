@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, Fragment } from 'react';
 import { useLedger } from './store';
 import type { Entry, FuelLog, MaintenanceLog, OtherExpenseLog, TripLog, Vehicle } from './types';
 import { getPending, TripSheet } from './ui/Trips';
+import { playBap, prefetchVoice } from './voice';
 import { FUEL_LABEL } from './types';
 import { fmt, officialCheck } from './calc';
 import { Home, Records } from './ui/Views';
@@ -41,6 +42,16 @@ export default function App() {
   });
   const [open, setOpen] = useState<Open>(null);
   const [msg, setMsg] = useState('');
+  const [pop, setPop] = useState(0);
+  useEffect(() => {
+    if (!pop) return;
+    const t = setTimeout(() => setPop(0), 1150);
+    return () => clearTimeout(t);
+  }, [pop]);
+  useEffect(() => {
+    const t = setTimeout(() => void prefetchVoice(), 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     history.replaceState(null, '', tab === 'home' ? location.pathname + location.search : `#${tab}`);
@@ -170,7 +181,7 @@ export default function App() {
                 {label}
               </button>
               {id === 'records' && (
-                <button className="tab tab-fuel" onClick={() => v && setOpen({ t: 'fuel' })} aria-label="주유 기록 넣기" disabled={!v}>
+                <button className="tab tab-fuel" onClick={() => { if (!v || pop) return; playBap(); setPop(Date.now()); setTimeout(() => setOpen({ t: 'fuel' }), 750); }} aria-label="주유 기록 넣기" disabled={!v}>
                   <img className="tab-ico" src="./quick/fuel.webp" alt="" draggable={false} />
                   주유
                 </button>
@@ -214,6 +225,12 @@ export default function App() {
         </Sheet>
       )}
 
+      {pop ? (
+        <div className="bap-pop" key={pop} aria-hidden="true">
+          <div className="bap-bubble">밥 주세요!</div>
+          <img src="./quick/mascot-fuel.webp" alt="" />
+        </div>
+      ) : null}
       {msg && (
         <div className="toast" role="status">
           {msg}
