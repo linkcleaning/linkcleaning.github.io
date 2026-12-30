@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Ledger } from '../store';
 import { uid } from '../store';
 import { FUEL_LABEL, MAINT_LABEL, OTHER_LABEL, type FuelType, type MaintenanceCategory, type MaintenanceLog, type OtherExpenseCategory, type OtherExpenseLog, type Vehicle } from '../types';
@@ -186,6 +186,39 @@ export function VehicleSheet({ ledger, editing, onClose, onSaved }: { ledger: Le
   const [ins, setIns] = useState(editing?.insuranceDate ?? '');
   const photoRef = useRef<HTMLInputElement>(null);
   const presets = OFFICIAL_PRESETS.filter((p) => p.match.test(name) && p.fuel === (editing?.fuelType ?? fuelType));
+  // 차 이름을 넣으면 공인 연비·연료탱크를 알아서 채움 (직접 고친 값은 건드리지 않음)
+  const auto = useRef<{ eff: number | ''; tank: number | '' }>({ eff: editing?.officialEfficiency || '', tank: editing?.tankCapacity || '' });
+  const [autoNote, setAutoNote] = useState('');
+  useEffect(() => {
+    const all = OFFICIAL_PRESETS.filter((p) => p.match.test(name));
+    if (!all.length) return;
+    let f = editing?.fuelType ?? fuelType;
+    if (!editing && !all.some((p) => p.fuel === f)) {
+      f = all[0].fuel as FuelType;
+      setFuelType(f);
+    }
+    const p = all.find((x) => x.fuel === f);
+    if (!p) return;
+    if (eff === '' || eff === auto.current.eff) {
+      setEff(p.value);
+      auto.current.eff = p.value;
+    }
+    if (p.tank && (tank === '' || tank === auto.current.tank)) {
+      setTank(p.tank);
+      auto.current.tank = p.tank;
+    }
+    setAutoNote(p.label);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, fuelType]);
+  const pick = (p: (typeof OFFICIAL_PRESETS)[number]) => {
+    setEff(p.value);
+    auto.current.eff = p.value;
+    if (p.tank) {
+      setTank(p.tank);
+      auto.current.tank = p.tank;
+    }
+    setAutoNote(p.label);
+  };
   const save = () => {
     const v: Vehicle = {
       id: editing?.id ?? uid('veh'),
@@ -268,7 +301,7 @@ export function VehicleSheet({ ledger, editing, onClose, onSaved }: { ledger: Le
           <span>공인 연비 바로 넣기 · {FUEL_LABEL[editing?.fuelType ?? fuelType]}</span>
           <div className="chips" style={{ marginTop: 6 }}>
             {presets.map((p) => (
-              <button key={p.label} type="button" className={`chip${Number(eff) === p.value ? ' on' : ''}`} style={{ background: Number(eff) === p.value ? undefined : 'var(--surface-100)' }} onClick={() => setEff(p.value)}>
+              <button key={p.label} type="button" className={`chip${Number(eff) === p.value ? ' on' : ''}`} style={{ background: Number(eff) === p.value ? undefined : 'var(--surface-100)' }} onClick={() => pick(p)}>
                 {p.label.replace(/^\S+ /, '')} {p.value}
               </button>
             ))}
@@ -279,6 +312,7 @@ export function VehicleSheet({ ledger, editing, onClose, onSaved }: { ledger: Le
         <NumField decimal label="공인 복합연비" unit={fuelType === 'electric' ? 'km/kWh' : 'km/L'} value={eff} onChange={setEff} />
         <NumField label="연료탱크 (선택)" unit={fuelType === 'electric' ? 'kWh' : 'L'} value={tank} onChange={setTank} />
       </div>
+      {autoNote && (Number(eff) > 0) && <p className="hint">{autoNote} 기준으로 채웠어요. 연식·변속기마다 조금 다를 수 있으니 등록증·가격표와 다르면 고쳐 주세요.</p>}
       <div className="pair">
         <TextField label="다음 정기검사일" type="date" value={insp} onChange={setInsp} />
         <TextField label="보험 만기일" type="date" value={ins} onChange={setIns} />

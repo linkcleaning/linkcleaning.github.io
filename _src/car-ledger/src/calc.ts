@@ -39,13 +39,20 @@ export function officialCheck(v: Vehicle | undefined, recentEff: number) {
   return { state: recentEff ? ('ok' as const) : ('none' as const), ratio: recentEff ? recentEff / off : 0 };
 }
 
-/** 차 이름으로 찾는 공인 복합연비 (현대 가격표·카탈로그 기준) */
-export const OFFICIAL_PRESETS: { match: RegExp; fuel: string; label: string; value: number }[] = [
-  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 투어러·라운지', value: 6.7 },
-  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 카고', value: 6.9 },
-  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 킨더', value: 6.2 },
+/** 차 이름으로 찾는 공인 복합연비·연료탱크 (현대 가격표·카탈로그 기준). 같은 차·유종 안에서 첫 줄이 기본값 */
+export const OFFICIAL_PRESETS: { match: RegExp; fuel: string; label: string; value: number; tank?: number }[] = [
+  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 투어러·라운지', value: 6.7, tank: 85 },
+  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 카고', value: 6.9, tank: 85 },
+  { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 킨더', value: 6.2, tank: 85 },
   { match: /스타리아/, fuel: 'diesel', label: '스타리아 디젤 2.2', value: 10.8 },
   { match: /스타리아/, fuel: 'hybrid', label: '스타리아 하이브리드 1.6T', value: 12.6 },
+  { match: /포터/, fuel: 'lpg', label: '포터2 LPG 2.5터보 수동', value: 7.0, tank: 75 },
+  { match: /포터/, fuel: 'lpg', label: '포터2 LPG 2.5터보 자동', value: 6.5, tank: 75 },
+  { match: /포터/, fuel: 'lpg', label: '포터2 LPG 더블캡 수동', value: 6.8, tank: 75 },
+  { match: /포터/, fuel: 'lpg', label: '포터2 LPG 4WD', value: 6.3, tank: 75 },
+  { match: /포터/, fuel: 'diesel', label: '포터2 디젤 2.5 수동', value: 9.5, tank: 65 },
+  { match: /포터/, fuel: 'diesel', label: '포터2 디젤 2.5 자동', value: 8.8, tank: 65 },
+  { match: /포터/, fuel: 'diesel', label: '포터2 디젤 4WD', value: 9.2, tank: 60 },
 ];
 
 export const unitOf = (v?: Vehicle) => (v?.fuelType === 'electric' ? 'kWh' : 'L');
