@@ -9,7 +9,7 @@ import { PURPOSE_LABEL, type FuelLog, type TripLog, type TripPurpose, type Vehic
 import { addMonths, fmt, pad, thisYm, todayStr, weekday, ymLabel } from '../calc';
 import { NumField, Sheet, TextField, TwoTap } from './common';
 import { shareOrDownload } from '../backup';
-import { KindImg } from './icons';
+import { KindImg, carPic } from './icons';
 import { compressImage } from './OtherSheets';
 
 export const PURPOSES: TripPurpose[] = ['business', 'personal']; // 출퇴근은 고르는 칸에서 뺌(예전 기록은 그대로 집계)
@@ -502,49 +502,73 @@ function Gauge({ ratio, center, sub }: { ratio: number; center: string; sub: str
   );
 }
 
-function CumChart({ trips, from, to }: { trips: TripLog[]; from: string; to: string }) {
-  const W = 320, H = 150, L = 34, B = 20, T = 8;
+/** 길 그래프 색 — 아래 업무·검토 필요·개인 정리와 같은 색 */
+const ROAD: Record<TripPurpose | 'none', string> = { business: '#5fa77f', commute: '#e3a33a', personal: '#7a4a35', none: '#ee7a4c' };
+
+function RoadChart({ trips, from, to, car }: { trips: TripLog[]; from: string; to: string; car: string }) {
+  const W = 340, H = 200, L = 34, B = 22, T = 62, Rgt = 22;
   const d0 = new Date(from + 'T00:00:00').getTime();
-  const d1 = Math.min(new Date(to + 'T00:00:00').getTime(), new Date(todayStr() + 'T00:00:00').getTime());
+  const end = to < todayStr() ? to : todayStr();
+  const d1 = new Date(end + 'T00:00:00').getTime();
   const span = Math.max(1, (d1 - d0) / 864e5);
   const sorted = trips.slice().sort((a, b) => a.date.localeCompare(b.date));
-  const keys: (TripPurpose | 'none')[] = ['business', 'commute', 'personal', 'none'];
-  // 날짜마다 누적
-  const pts: { x: number; acc: Record<string, number> }[] = [{ x: 0, acc: { business: 0, commute: 0, personal: 0, none: 0 } }];
-  const acc = { business: 0, commute: 0, personal: 0, none: 0 } as Record<string, number>;
+  const pts: { x: number; y: number; k: TripPurpose | 'none' }[] = [{ x: 0, y: 0, k: 'none' }];
+  let acc = 0;
   sorted.forEach((t) => {
-    acc[t.purpose ?? 'none'] += t.km;
-    pts.push({ x: Math.min(span, (new Date(t.date + 'T00:00:00').getTime() - d0) / 864e5), acc: { ...acc } });
+    acc += t.km;
+    pts.push({ x: Math.min(span, Math.max(0, (new Date(t.date + 'T00:00:00').getTime() - d0) / 864e5)), y: acc, k: t.purpose ?? 'none' });
   });
-  pts.push({ x: span, acc: { ...acc } });
-  const total = keys.reduce((a, k) => a + acc[k], 0) || 1;
-  const X = (x: number) => L + ((W - L - 6) * x) / span;
+  const last = pts[pts.length - 1];
+  if (last.x < span) pts.push({ x: span, y: acc, k: last.k });
+  const total = acc || 1;
+  const X = (x: number) => L + ((W - L - Rgt) * x) / span;
   const Y = (v: number) => T + (H - T - B) * (1 - v / total);
-  const stackAt = (p: (typeof pts)[number], upto: number) => keys.slice(0, upto + 1).reduce((a, k) => a + p.acc[k], 0);
-  const areas = keys.map((k, i) => {
-    const top = pts.map((p) => `${X(p.x)},${Y(stackAt(p, i))}`);
-    const bot = pts.map((p) => `${X(p.x)},${Y(i ? stackAt(p, i - 1) : 0)}`).reverse();
-    return <polygon key={k} points={[...top, ...bot].join(' ')} fill={PURPOSE_COLOR[k]} opacity={0.75} />;
-  });
+  const P = pts.map((p) => [X(p.x), Y(p.y)] as const);
+  const path = P.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  // 마지막 오르막 방향으로 차를 기울임
+  let j = P.length - 1;
+  while (j > 0 && P[j][1] === P[P.length - 1][1]) j--;
+  const [ex, ey] = P[P.length - 1];
+  const [px, py] = P[Math.max(0, j)];
+  const ang = j < P.length - 1 || ex !== px ? Math.max(-38, Math.min(0, (Math.atan2(ey - py, ex - px) * 180) / Math.PI)) : 0;
   const ticks = [0, 0.5, 1].map((f) => Math.round(total * f));
+  const mid = new Date(d0 + (d1 - d0) / 2);
+  const md = (d: string) => `${Number(d.slice(5, 7))}/${d.slice(8, 10)}`;
+  const midStr = `${mid.getMonth() + 1}/${pad(mid.getDate())}`;
+  const gid = 'rg' + from.replace(/-/g, '');
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="누적 주행거리">
+    <svg className="chart road" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`누적 주행거리 ${fmt(acc)}km`}>
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={ROAD[last.k]} stopOpacity=".22" />
+          <stop offset="1" stopColor={ROAD[last.k]} stopOpacity="0" />
+        </linearGradient>
+      </defs>
       {ticks.map((t) => (
         <g key={t}>
-          <line className="gridline" x1={L} x2={W} y1={Y(t)} y2={Y(t)} />
-          <text x={L - 4} y={Y(t) + 3} textAnchor="end">
+          <line className="gridline" x1={L} x2={W - Rgt} y1={Y(t)} y2={Y(t)} strokeDasharray="3 3" />
+          <text x={L - 5} y={Y(t) + 3} textAnchor="end">
             {t >= 1000 ? `${fmt(t / 1000, 1)}천` : t}
           </text>
         </g>
       ))}
-      {areas}
-      <polyline className="line" points={pts.map((p) => `${X(p.x)},${Y(stackAt(p, 3))}`).join(' ')} style={{ stroke: 'var(--ink)', strokeWidth: 2 }} />
-      <text x={L} y={H - 5}>
-        {from.slice(5).replace('-', '/')}
+      <path d={`${path} L${ex} ${Y(0)} L${P[0][0]} ${Y(0)} Z`} fill={`url(#${gid})`} />
+      {/* 길: 구간마다 그 운행의 색 */}
+      <path d={path} fill="none" stroke="rgba(60,40,25,.18)" strokeWidth="15" strokeLinejoin="round" strokeLinecap="round" transform="translate(0 2)" />
+      <path d={path} fill="none" stroke={ROAD[pts[1]?.k ?? 'none']} strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
+      {P.slice(1).map(([x, y], i) => (
+        <line key={i} x1={P[i][0]} y1={P[i][1]} x2={x} y2={y} stroke={ROAD[pts[i + 1].k]} strokeWidth="13" strokeLinecap="butt" />
+      ))}
+      <path d={path} fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="1.6" strokeDasharray="5 5" strokeLinejoin="round" />
+      <circle cx={ex} cy={ey} r="7.5" fill={ROAD[last.k]} stroke="#fff" strokeWidth="3" />
+      <image href={car} x={ex - 58} y={ey - 34} width="50" height="31" transform={`rotate(${ang} ${ex - 20} ${ey - 6})`} />
+      <text x={W - Rgt + 8} y="16" textAnchor="end" style={{ font: '800 17px var(--num)', fill: 'var(--ink)' }}>
+        {fmt(acc)}
+        <tspan style={{ font: '600 10px var(--sans)', fill: 'var(--muted)' }}> km</tspan>
       </text>
-      <text x={W} y={H - 5} textAnchor="end">
-        {(to < todayStr() ? to : todayStr()).slice(5).replace('-', '/')}
-      </text>
+      <text x={L} y={H - 5}>{md(from)}</text>
+      <text x={(L + W - Rgt) / 2} y={H - 5} textAnchor="middle">{midStr}</text>
+      <text x={W - Rgt + 8} y={H - 5} textAnchor="end">{md(end)}</text>
     </svg>
   );
 }
@@ -661,17 +685,14 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
         <div className="card-title">
           누적 주행거리 <small>{ymLabel(from.slice(0, 7))}부터</small>
         </div>
-        {total ? <CumChart trips={allForChart} from={from} to={to} /> : <div className="empty">이 기간 운행 기록이 없어요.</div>}
-        <div style={{ marginTop: 8 }}>
-          {([...(sum('commute') ? (['business', 'commute', 'personal'] as TripPurpose[]) : PURPOSES), undefined] as (TripPurpose | undefined)[]).map((p) => (
-            <div className="kv" key={p ?? 'none'}>
-              <span className="state" style={{ color: 'var(--ink)', fontSize: 14 }}>
-                <i className="dot" style={{ background: PURPOSE_COLOR[p ?? 'none'], borderRadius: 3 }} />
-                {p ? PURPOSE_LABEL[p] : '미분류'}
-              </span>
-              <span style={{ color: 'var(--muted)', fontSize: 13 }}>
+        {total ? <RoadChart trips={allForChart} from={from} to={to} car={carPic(v.name)} /> : <div className="empty">이 기간 운행 기록이 없어요.</div>}
+        <div className="road-legend">
+          {(sum('commute') ? (['business', undefined, 'personal', 'commute'] as (TripPurpose | undefined)[]) : (['business', undefined, 'personal'] as (TripPurpose | undefined)[])).map((p) => (
+            <div key={p ?? 'none'}>
+              <span><i style={{ background: ROAD[p ?? 'none'] }} />{p ? PURPOSE_LABEL[p] : '검토 필요'}</span>
+              <small>
                 {p ? cnt(p) : cnt(undefined) + fuelNotSorted.length}건 · <b>{fmt(p ? sum(p) : none)}</b> km
-              </span>
+              </small>
             </div>
           ))}
         </div>
