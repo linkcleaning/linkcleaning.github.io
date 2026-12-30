@@ -474,8 +474,8 @@ function Gauge({ ratio, center, sub }: { ratio: number; center: string; sub: str
           <stop offset="1" stopColor="#f1e9de" />
         </radialGradient>
         <linearGradient id="ug-ndl" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f0444c" />
-          <stop offset="1" stopColor="#c81e2a" />
+          <stop offset="0" stopColor="#4a4542" />
+          <stop offset="1" stopColor="#24201e" />
         </linearGradient>
       </defs>
       {/* 테두리 (반원 + 아래 받침) */}
@@ -524,21 +524,30 @@ function RoadChart({ trips, from, to, car }: { trips: TripLog[]; from: string; t
   const X = (x: number) => L + ((W - L - Rgt) * x) / span;
   const Y = (v: number) => T + (H - T - B) * (1 - v / total);
   const P = pts.map((p) => [X(p.x), Y(p.y)] as const);
+  const runs: { k: TripPurpose | 'none'; pts: (readonly [number, number])[] }[] = [];
+  for (let i = 1; i < P.length; i++) {
+    const k = pts[i].k;
+    const r = runs[runs.length - 1];
+    if (r && r.k === k) r.pts.push(P[i]);
+    else runs.push({ k, pts: [P[i - 1], P[i]] });
+  }
   const path = P.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-  // 차가 길 위에 올라타게: 차 길이만큼 뒤의 길 높이로 기울기를 잡음
+  // 차가 길 위에 올라타게: 끝에서 길을 따라 거슬러 올라가 앞바퀴·뒷바퀴 자리를 잡음
   const [ex, ey] = P[P.length - 1];
-  const yAt = (x: number) => {
-    for (let i = 1; i < P.length; i++) {
-      if (P[i][0] >= x) {
-        const [x0, y0] = P[i - 1], [x1, y1] = P[i];
-        return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
-      }
+  const back = (dist: number): [number, number] => {
+    let left = dist;
+    for (let i = P.length - 1; i > 0; i--) {
+      const [x1, y1] = P[i], [x0, y0] = P[i - 1];
+      const L2 = Math.hypot(x1 - x0, y1 - y0);
+      if (L2 >= left) return [x1 - ((x1 - x0) * left) / L2, y1 - ((y1 - y0) * left) / L2];
+      left -= L2;
     }
-    return ey;
+    return [P[0][0], P[0][1]];
   };
-  const CW = 58, fx = ex - 9, rx = fx - CW + 6;
-  const fy = yAt(fx), ry = yAt(rx);
-  const ang = Math.max(-30, Math.min(0, (Math.atan2(fy - ry, fx - rx) * 180) / Math.PI));
+  const CW = 58;
+  const F = back(10), Rr = back(10 + CW - 8);
+  const ang = Math.max(-55, Math.min(0, (Math.atan2(F[1] - Rr[1], F[0] - Rr[0]) * 180) / Math.PI));
+  const mx = (F[0] + Rr[0]) / 2, my = (F[1] + Rr[1]) / 2 - 5;
   const ticks = [0, 0.5, 1].map((f) => Math.round(total * f));
   const mid = new Date(d0 + (d1 - d0) / 2);
   const md = (d: string) => `${Number(d.slice(5, 7))}/${d.slice(8, 10)}`;
@@ -563,13 +572,12 @@ function RoadChart({ trips, from, to, car }: { trips: TripLog[]; from: string; t
       <path d={`${path} L${ex} ${Y(0)} L${P[0][0]} ${Y(0)} Z`} fill={`url(#${gid})`} />
       {/* 길: 구간마다 그 운행의 색 */}
       <path d={path} fill="none" stroke="rgba(60,40,25,.18)" strokeWidth="15" strokeLinejoin="round" strokeLinecap="round" transform="translate(0 2)" />
-      <path d={path} fill="none" stroke={ROAD[pts[1]?.k ?? 'none']} strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
-      {P.slice(1).map(([x, y], i) => (
-        <line key={i} x1={P[i][0]} y1={P[i][1]} x2={x} y2={y} stroke={ROAD[pts[i + 1].k]} strokeWidth="13" strokeLinecap="butt" />
+      {runs.map((r, i) => (
+        <polyline key={i} points={r.pts.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke={ROAD[r.k]} strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
       ))}
       <path d={path} fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="1.6" strokeDasharray="5 5" strokeLinejoin="round" />
       <circle cx={ex} cy={ey} r="7.5" fill={ROAD[last.k]} stroke="#fff" strokeWidth="3" />
-      <image href={car.src} x={fx - CW} y={fy - 4 - CW / car.ratio} width={CW} height={CW / car.ratio} transform={`rotate(${ang - car.tilt} ${fx} ${fy - 4})`} />
+      <image href={car.src} x={mx - CW / 2} y={my - CW / car.ratio} width={CW} height={CW / car.ratio} transform={`rotate(${ang - car.tilt} ${mx} ${my})`} />
       <text x={W - Rgt + 8} y="16" textAnchor="end" style={{ font: '800 17px var(--num)', fill: 'var(--ink)' }}>
         {fmt(acc)}
         <tspan style={{ font: '600 10px var(--sans)', fill: 'var(--muted)' }}> km</tspan>
