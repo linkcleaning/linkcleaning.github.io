@@ -398,7 +398,7 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
 
 /* ───────────────── 기록 ───────────────── */
 type RecKind = Kind | 'trip' | 'all';
-const KIND_COLOR: Record<string, string> = { fuel: 'var(--brand)', maint: 'var(--accent)', other: 'var(--other)', trip: 'var(--leaf)' };
+const KIND_COLOR: Record<string, string> = { fuel: 'var(--accent)', maint: '#8a5a3b', other: 'var(--other)', trip: 'var(--leaf)' };
 
 function Ring({ kinds }: { kinds: string[] }) {
   if (!kinds.length) return null;

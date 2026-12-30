@@ -59,7 +59,7 @@ export function StationPicker({ fuelType, recent, onPick, onClose }: { fuelType:
           L.marker([s.lat, s.lng], {
             icon: L.divIcon({
               className: '',
-              html: `<div style="transform:translate(-50%,-100%);background:${s.price && s.price === cheapest ? '#d9691f' : '#0e5a60'};color:#fff;border-radius:10px;padding:3px 7px;font:700 11px system-ui;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)">${label || (fuelType === 'electric' ? '충전' : '주유')}</div>`,
+              html: `<div style="transform:translate(-50%,-100%);background:${s.price && s.price === cheapest ? '#d9691f' : '#3b302a'};color:#fff;border-radius:10px;padding:3px 7px;font:700 11px system-ui;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)">${label || (fuelType === 'electric' ? '충전' : '주유')}</div>`,
             }),
           })
             .addTo(m)
