@@ -732,7 +732,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v58';
+const VERSION = 'v59';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -1369,10 +1369,10 @@ function hold(q, left){ // 15초도 안 탄 비행과 시험 비행은 남기지
 const persist = () => write(KEY, {logs:DB.logs, last:pick});
 
 /* ═══════════ 플러스(유료) ═══════════
-   무료: 도시 3곳·음악 5곡·자연 소리·타이머 전부. 이미 다녀온 도시(기록·타다 만 항공권)와 쓰던 음악 1곡은 계속 열림.
+   무료: 도시 10곳·음악 15곡·자연 소리·타이머 전부. 이미 다녀온 도시(기록·타다 만 항공권)와 쓰던 음악 1곡은 계속 열림.
    앱: RevenueCat 키를 넣은 빌드부터 잠김. 웹: WEB_LOCK을 true로 바꾸는 날부터 잠김(앱 1.2.0 출시일과 같은 날).
    주소 끝에 ?paytest=1 을 붙이면 미리 잠가 볼 수 있고, ?paytest=0 이면 풀림 */
-const WEB_LOCK = false, FREE_CITY = ['CJU','TYO','CDG'], FREE_SONG = ['gymnopedie','moonlight','air','turca','sakura'];
+const WEB_LOCK = false, FREE_CITY = ['CJU','SEL','TYO','OSA','TPE','BKK','HNL','CDG','LHR','JFK'], FREE_SONG = ['gymnopedie','moonlight','air','elise','nocturne','turca','entertainer','minute','king','fantaisie','arirang','sakura','avignon','greens','aloha'];
 { const t = new URLSearchParams(location.search).get('paytest'); if (t) write('yaong-paytest', t === '1' || null) }
 const STORE = window.YaongApp?.store, LOCK = (STORE ? STORE.ready : WEB_LOCK) || !!read('yaong-paytest', false);
 let plus = !!(STORE && read('yaong-plus', false)); // 마지막으로 확인한 구매 상태(인터넷이 없어도 열리게)
@@ -2858,7 +2858,7 @@ Object.assign(JA, {
   '구매 복원':'購入を復元', '이용약관':'利用規約', '개인정보':'プライバシー', '결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.':'購入を完了できませんでした。しばらくしてからもう一度お試しください。',
   '복원할 구매가 없어요.':'復元できる購入がありません。', '플러스가 열렸어요! 어디로 떠나 볼까요?':'プラスが使えるようになりました！どこへ行きましょう？',
   '구매를 복원했어요.':'購入を復元しました。', '가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'価格を読み込めませんでした。インターネット接続をご確認ください。',
-  '{0}곳 전부는 앱에서 열 수 있어요':'{0}都市すべてはアプリで楽しめます', '웹에서는 제주·도쿄·파리 3곳을 계속 무료로 다닐 수 있어요.':'ウェブでは済州・東京・パリの3都市をこれからも無料で楽しめます。',
+  '{0}곳 전부는 앱에서 열 수 있어요':'{0}都市すべてはアプリで楽しめます', '웹에서는 제주·도쿄·파리 등 10곳을 계속 무료로 다닐 수 있어요.':'ウェブでは済州・東京・パリなど10都市をこれからも無料で楽しめます。',
   '새 소식이 있어요':'お知らせ', '그동안 다녀온 도시와 도장, 듣던 음악은 그대로예요. 새로운 도시 {0}곳과 음악 전부는 플러스로 열 수 있어요.':'これまでに行った都市とスタンプ、聴いていた音楽はそのままです。まだ行っていない{0}都市と音楽すべては「プラス」で楽しめます。',
   '둘러보기':'見てみる', '확인':'OK', '잠김':'ロック中',
 });
@@ -2872,7 +2872,7 @@ function drawPay(){
   const ysub = y.trial ? tr('{0}일 무료 체험 · 월 {1}꼴', y.trial, per).replace(/ · /,'<br>') : save > 0 ? tr('월 {0}꼴 · {1}% 절약', per, save) : '';
   const row = (k, name, sub, p, tag) => `<button class="plan" data-k="${k}" aria-pressed="${paySel === k}">${tag ? `<em>${tag}</em>` : ''}<span><b>${name}</b><small>${sub}</small></span><strong>${p}</strong></button>`;
   $('payP').innerHTML = STORE ? row('month', tr('월간'), tr('매달'), m.price) + row('year', tr('연간'), ysub, y.price, tr('가장 알뜰해요')) + row('life', tr('평생 이용권'), tr('한 번 결제로 계속'), l.price)
-    : `<p class="pweb">${tr('{0}곳 전부는 앱에서 열 수 있어요', Object.keys(CITIES).length)}</p><div class="pstores"><a class="ghost" href="${LINKS.ios}" target="_blank" rel="noopener">App Store</a><a class="ghost" href="${LINKS.android}" target="_blank" rel="noopener">Google Play</a></div><p class="pn">${tr('웹에서는 제주·도쿄·파리 3곳을 계속 무료로 다닐 수 있어요.')}</p>`;
+    : `<p class="pweb">${tr('{0}곳 전부는 앱에서 열 수 있어요', Object.keys(CITIES).length)}</p><div class="pstores"><a class="ghost" href="${LINKS.ios}" target="_blank" rel="noopener">App Store</a><a class="ghost" href="${LINKS.android}" target="_blank" rel="noopener">Google Play</a></div><p class="pn">${tr('웹에서는 제주·도쿄·파리 등 10곳을 계속 무료로 다닐 수 있어요.')}</p>`;
   const sel = plan(paySel), go = $('payGo'); go.hidden = !STORE; $('payL').hidden = !STORE;
   go.disabled = payBusy || !STORE?.ready || (STORE.ready && !offers);
   go.textContent = !STORE?.ready ? tr('준비 중이에요') : paySel === 'year' && sel.trial ? tr('{0}일 무료로 시작하기', sel.trial) : tr({month:'월간으로 시작하기', year:'연간으로 시작하기', life:'평생 이용권 구매하기'}[paySel]);
