@@ -127,8 +127,8 @@ html[lang=ja] .fids .ln{font-size:14px!important}html[lang=ja] .fids .ct b{font-
 .ports span{flex:none;width:var(--pw);height:calc(var(--pw)*1.38);padding:calc(var(--pw)*.075);border-radius:44%/33%;background:linear-gradient(105deg,#b9a58a,#f3e8d3 28%,#e9dabf 66%,#b5a084);box-shadow:0 0 0 1px #8a735755,0 7px 16px #7a553a3d,inset 0 1.500px 2px #fffaf0,inset 0 -2px 4px #6b513a44}
 .ports i{position:relative;display:block;height:100%;border-radius:42%/32%;overflow:hidden;box-shadow:0 0 0 calc(var(--pw)*.022) #4a3c30,0 0 0 calc(var(--pw)*.05) #cdb898;transform:translateZ(0)}.ports img{display:block;width:100%;height:100%;object-fit:cover}
 .ports i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#fff0 22%,#ffffff4d 27%,#ffffff1f 38%,#fff0 40%,#fff0 47%,#ffffff2b 49%,#fff0 55%);box-shadow:inset 0 7px 10px #20150c80,inset 4px 0 7px #20150c44}
-.ports u{position:absolute;z-index:1;left:0;right:0;top:0;height:100%;background:linear-gradient(#cbb799,#e8dac0 82%,#f5ecd9 93%,#a8937a);box-shadow:0 3px 7px #20150c66;border-radius:0 0 40% 40%/0 0 7% 7%;transform:translateY(-93%);animation:open 1.300s cubic-bezier(.5,0,.2,1) both}.ports u::after{content:"";position:absolute;left:32%;right:32%;bottom:4%;height:2.500%;border-radius:9px;background:#9a8468}
-.ports span:nth-child(1) u{--y:-93%;animation-delay:.25s}.ports span:nth-child(2) u{--y:-84%;animation-delay:.5s}.ports span:nth-child(3) u{--y:-93%;animation-delay:.75s}@keyframes open{from{transform:translateY(-6%)}to{transform:translateY(var(--y))}}
+.ports u{position:absolute;z-index:1;left:0;right:0;top:0;height:100%;background:linear-gradient(#cbb799,#e8dac0 82%,#f5ecd9 93%,#a8937a);box-shadow:0 3px 7px #20150c66;border-radius:0 0 40% 40%/0 0 7% 7%;transform:translateY(-3%)}.ports.hi u{animation:open 1.500s cubic-bezier(.5,0,.2,1) both}.ports u::after{content:"";position:absolute;left:32%;right:32%;bottom:4%;height:2.500%;border-radius:9px;background:#9a8468}
+.ports span:nth-child(1) u{--y:-93%;animation-delay:0s}.ports span:nth-child(2) u{--y:-84%;animation-delay:.35s}.ports span:nth-child(3) u{--y:-93%;animation-delay:.7s}@keyframes open{from{transform:translateY(-3%)}to{transform:translateY(var(--y))}}
 /* 캐리어: 누르면 굴러 나감 */
 .bag{position:relative;display:block;width:calc(var(--aw)*.58);margin:calc(var(--aw)*.1) auto 0;padding:0;background:none;border:0}.bag .car{position:relative;display:block;width:100%;transform-origin:50% 100%;animation:bagN 4.500s ease-in-out 2.200s infinite}.bag::after{content:"";position:absolute;left:6%;right:6%;bottom:-9px;height:20px;border-radius:50%;background:radial-gradient(closest-side,#7a4a2a80,#7a4a2a00)}.car>img{display:block;width:100%}.bag:active .car{filter:brightness(.95)}
 .stk{position:absolute;width:11.500%;aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;filter:drop-shadow(0 1px 1.200px #4a250f99)}.stk img{display:block;max-width:100%;max-height:100%}.stk:not(.ph){z-index:1}.stk.ph img{width:74%;height:74%;border-radius:50%;object-fit:cover;border:calc(var(--aw)*.006) solid #fff;box-sizing:border-box}
@@ -732,7 +732,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v61';
+const VERSION = 'v62';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -2387,6 +2387,10 @@ const s0On = () => !$('home').hidden && $('home').classList.contains('s0') && !d
 function rollIn(){ if (CALM.matches || !s0On() || roll.on) return; const M = rollMax(); roll.x = -M; roll.v = 0; rollPut(); setTimeout(() => { if (!roll.on && !roll.drag0){ roll.v = 620; rollGo() } }, 380) }
 function rollIdle(){ clearTimeout(idleT); idleT = setTimeout(() => { if (!CALM.matches && s0On() && !roll.on && !roll.drag0 && Math.abs(roll.to) < .05){ roll.v = (Math.random() < .5 ? -1 : 1)*(230+Math.random()*90); rollGo() } rollIdle() }, 5200+Math.random()*2200) }
 requestAnimationFrame(rollIn); rollIdle();
+// 창문 인사: 닫혀 있다가 차례로 열림. 앱을 켤 때는 시작 그림이 걷힌 뒤에 열리게 조금 기다림
+let hiT = 0; const hiAt = performance.now()+(window.YaongApp ? 1600 : 700); function winHi(wait = 600){ wait = Math.max(wait, hiAt-performance.now()); const w = $('ports'); clearTimeout(hiT); w.classList.remove('hi'); hiT = setTimeout(() => w.classList.add('hi'), wait) }
+winHi(); $('ports').onclick = () => winHi(450);
+document.addEventListener('visibilitychange', () => { if (document.hidden){ clearTimeout(hiT); $('ports').classList.remove('hi') } else winHi(800) });
 let rolled = 0;
 $('bag').addEventListener('pointerdown', e => { if (e.isPrimary && !CALM.matches) roll.drag0 = {x:e.clientX, y:e.clientY, from:roll.x, id:e.pointerId} });
 $('bag').addEventListener('pointermove', e => {
@@ -2548,7 +2552,7 @@ function route(){
   const h = location.hash; if (h !== '#go') untaste(); if (h === '#passport') openPass(); else if (h === '#map') openMap(); else drawStep(h === '#go' ? 2 : h === '#cats' ? 1 : 0);
 }
 addEventListener('hashchange', () => { const h = location.hash; if (trail.at(-2) === h) trail.pop(); else trail.push(h); route() });
-function drawStep(n){ bookRun++; fresh = null; $('home').classList.toggle('s2', n === 2); $('home').classList.toggle('sc', n === 1); $('home').classList.toggle('s0', !n); $('bag').classList.remove('away'); show('home'); drawHome(); if (!n) drawBag(); document.querySelector('#home .scroll').scrollTop = 0 }
+function drawStep(n){ bookRun++; fresh = null; $('home').classList.toggle('s2', n === 2); $('home').classList.toggle('sc', n === 1); $('home').classList.toggle('s0', !n); $('bag').classList.remove('away'); show('home'); drawHome(); if (!n){ drawBag(); winHi() } document.querySelector('#home .scroll').scrollTop = 0 }
 function goHome(){ clearHash(); drawStep(0) }
 $('ride').onclick = () => nav('#go');
 $('bag').onclick = () => { if ($('bag').classList.contains('away')) return; if (CALM.matches) return nav('#cats'); $('bag').classList.add('away'); setTimeout(() => { if (!location.hash) nav('#cats') }, 850) }; // 캐리어가 굴러 나간 뒤 다음 화면
@@ -2852,7 +2856,7 @@ Object.assign(JA, {
   '한 번만 결제해요. 자동 결제가 없어요.':'一度だけのお支払いです。自動更新はありません。',
   '구매 복원':'購入を復元', '이용약관':'利用規約', '개인정보':'プライバシー', '결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.':'購入を完了できませんでした。しばらくしてからもう一度お試しください。',
   '복원할 구매가 없어요.':'復元できる購入がありません。', '플러스가 열렸어요! 어디로 떠나 볼까요?':'プラスが使えるようになりました！どこへ行きましょう？',
-  '구매를 복원했어요.':'購入を復元しました。', '가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'価格を読み込めませんでした。インターネット接続をご確認ください。',
+  '승인을 기다리고 있어요. 승인되면 저절로 열려요.':'承認を待っています。承認されると自動でひらきます。', '구매 기록을 확인하지 못했어요. 잠시 뒤 다시 해 주세요.':'購入の記録を確認できませんでした。しばらくしてからもう一度お試しください。', '구매를 복원했어요.':'購入を復元しました。', '지금은 스토어에서 가격을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.':'いまはストアから価格を読み込めません。しばらくしてからもう一度お試しください。',
   '{0}곳 전부는 앱에서 열 수 있어요':'{0}都市すべてはアプリで楽しめます', '웹에서는 제주·도쿄·파리 등 10곳을 계속 무료로 다닐 수 있어요.':'ウェブでは済州・東京・パリなど10都市をこれからも無料で楽しめます。',
   '새 소식이 있어요':'お知らせ', '그동안 다녀온 도시와 도장, 듣던 음악은 그대로예요. 새로운 도시 {0}곳과 음악 전부는 플러스로 열 수 있어요.':'これまでに行った都市とスタンプ、聴いていた音楽はそのままです。まだ行っていない{0}都市と音楽すべては「プラス」で楽しめます。',
   '둘러보기':'見てみる', '확인':'OK', '잠김':'ロック中',
@@ -2877,7 +2881,7 @@ function openPay(k){
   $('payH').textContent = tr('모든 도시로 떠나요'); $('payS').textContent = tr('{0}와 {1}곳 전부', Object.values(CATS).map(c => c.name).join('·'), n);
   $('payF').innerHTML = [tr('도시 {0}곳 전부 열기', n), tr('음악 {0}곡 전부 듣기', songs), tr('스티커북·여권 도장 전부'), tr('다녀온 도시·도장은 그대로')].map(t => `<li>${t}</li>`).join('');
   $('payE').textContent = ''; drawPay(); openD($('payD'));
-  if (STORE?.ready && !offers) STORE.offers().then(o => { offers = o.length ? o : null; if (!offers) $('payE').textContent = tr('가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); drawPay() }).catch(() => { $('payE').textContent = tr('가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); drawPay() });
+  if (STORE?.ready && !offers) STORE.offers().then(o => { offers = o.length ? o : null; if (!offers) $('payE').textContent = tr('지금은 스토어에서 가격을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.'); drawPay() }).catch(() => { $('payE').textContent = tr('지금은 스토어에서 가격을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.'); drawPay() });
 }
 function setPlus(v){
   v = !!v; if (v === plus) return; plus = v; write('yaong-plus', v); lockFix(); persist(); paintLocks();
@@ -2893,20 +2897,22 @@ $('payX').onclick = () => $('payD').close();
 $('payGo').onclick = async () => {
   if (payBusy || !STORE?.ready) return; payBusy = true; $('payE').textContent = ''; drawPay();
   try { if (await STORE.buy('life')){ setPlus(true); $('payD').close(); say(tr('플러스가 열렸어요! 어디로 떠나 볼까요?'), 5000) } }
-  catch { $('payE').textContent = tr('결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.') }
+  catch (e) { $('payE').textContent = tr(/pending/i.test(e?.message || '') ? '승인을 기다리고 있어요. 승인되면 저절로 열려요.' : '결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.') }
   payBusy = false; drawPay();
 };
 $('payR').onclick = async () => {
   if (payBusy || !STORE?.ready) return; payBusy = true; $('payE').textContent = ''; drawPay();
-  try { const ok = await STORE.restore(); setPlus(ok); if (ok){ $('payD').close(); say(tr('구매를 복원했어요.'), 4000) } else $('payE').textContent = tr('복원할 구매가 없어요.') }
-  catch { $('payE').textContent = tr('결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.') }
+  try { const ok = await STORE.restore(); if (ok){ setPlus(true); $('payD').close(); say(tr('구매를 복원했어요.'), 4000) } else $('payE').textContent = tr('복원할 구매가 없어요.') }
+  catch { $('payE').textContent = tr('구매 기록을 확인하지 못했어요. 잠시 뒤 다시 해 주세요.') }
   payBusy = false; drawPay();
 };
 $('payT').href = STORE?.platform === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : LANG === 'ja' ? 'terms.html#ja' : 'terms.html';
 $('payV').href = LANG === 'ja' ? 'ja/privacy.html' : 'privacy.html';
 $('payR').textContent = tr('구매 복원'); $('payT').textContent = tr('이용약관'); $('payV').textContent = tr('개인정보');
 paintLocks();
-if (STORE?.ready && plus) STORE.init(setPlus).catch(() => {}); // 플러스인 사람만 켤 때 확인(만료·해지 반영). 아니면 결제 화면을 열 때까지 아무것도 보내지 않음
+// 켤 때마다 구매 기록 확인: 다시 깔아도, 결제 중에 꺼졌어도, 부모 승인이 나중에 나도 저절로 열림. 잠그는 것은 환불이 확인됐을 때(false)만. 모르면(null) 그대로 둠
+const gotPlus = v => { if (v == null) return; const now = v && !plus; setPlus(v); if (now){ if ($('payD').open) $('payD').close(); if ($('noteD').open) $('noteD').close(); say(tr('플러스가 열렸어요! 어디로 떠나 볼까요?'), 5000) } };
+if (STORE?.ready) STORE.init(gotPlus).catch(() => {});
 // 원래 쓰던 사람에게 한 번만: 다녀온 곳은 그대로라고 먼저 알려 줌
 if (LOCK && !plus && DB.logs.length && !read('yaong-plus-note', false)) setTimeout(() => {
   if ($('home').hidden || document.querySelector('dialog[open]')) return; write('yaong-plus-note', true);
