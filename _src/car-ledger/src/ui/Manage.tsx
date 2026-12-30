@@ -5,11 +5,11 @@ import { FUEL_LABEL, type Vehicle } from '../types';
 import { consumables, fmt, isStariaLpg, setGuideMark, todayStr, type ConsumableState } from '../calc';
 import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, shareOrDownload, type Backup } from '../backup';
 import { Confirm, NumField, TextField, Toggle } from './common';
-import { IDownload, IPlus, IUpload, MaintIcon } from './icons';
+import { IDownload, IPlus, IUpload, MaintIcon, carPic } from './icons';
 import { CloudBackupCard } from './CloudBackup';
 import { clearRecording, hasRecording, playBap, prefetchVoice, record, setSoundOn, soundOn } from '../voice';
 
-export const APP_VERSION = 'v49';
+export const APP_VERSION = 'v50';
 
 /* 주유 버튼 '밥 주세요!' 소리 */
 function VoiceCard({ toast }: { toast: (m: string) => void }) {
@@ -196,7 +196,7 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestor
           {ledger.vehicles.map((x) => (
             <div key={x.id} className="row">
               <button className={`ico vimg${x.id === v.id ? ' on' : ''}`} onClick={() => ledger.setSelectedId(x.id)} aria-label={`${x.name} 선택`}>
-                <img className={x.photo ? 'vp' : ''} src={x.photo || './car-van.webp'} alt="" />
+                <img className={x.photo ? 'vp' : ''} src={x.photo || carPic(x.name)} alt="" />
               </button>
               <button className="row-main" style={{ textAlign: 'left' }} onClick={() => ledger.setSelectedId(x.id)}>
                 <span className="row-title" style={{ display: 'block' }}>

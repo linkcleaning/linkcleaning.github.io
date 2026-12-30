@@ -24,7 +24,7 @@ import { MaintSheet, OtherSheet, VehicleSheet } from './ui/OtherSheets';
 import { Sheet } from './ui/common';
 import { RestoreSheet } from './ui/CloudBackup';
 import { backupNow, scheduleBackup } from './cloud';
-import { ICar, IChart, IDown, IHome, IList, IPlus } from './ui/icons';
+import { ICar, IChart, IDown, IHome, IList, IPlus, carPic } from './ui/icons';
 
 type Tab = 'home' | 'records' | 'stats' | 'manage';
 type Open =
@@ -157,7 +157,7 @@ export default function App() {
           </div>
           {v && (
             <button className="carchip" onClick={() => setOpen({ t: 'cars' })} aria-label="차량 바꾸기">
-              <img className={v.photo ? 'cc-photo' : 'cc-van'} src={v.photo || './car-van.webp'} alt="" />
+              <img className={v.photo ? 'cc-photo' : 'cc-van'} src={v.photo || carPic(v.name)} alt="" />
               <span>{v.name}</span>
               <IDown size={15} />
             </button>
@@ -241,7 +241,7 @@ export default function App() {
               {ledger.vehicles.map((x) => (
                 <button key={x.id} className="row" onClick={() => { ledger.setSelectedId(x.id); close(); }}>
                   <span className={`ico vimg${x.id === v?.id ? ' on' : ''}`}>
-                    <img className={x.photo ? 'vp' : ''} src={x.photo || './car-van.webp'} alt="" />
+                    <img className={x.photo ? 'vp' : ''} src={x.photo || carPic(x.name)} alt="" />
                   </span>
                   <span className="row-main">
                     <span className="row-title" style={{ display: 'block' }}>

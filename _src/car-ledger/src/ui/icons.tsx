@@ -139,3 +139,8 @@ export const MaintIcon = ({ cat, size = 28 }: { cat: string; size?: number }) =>
 export const KindImg = ({ kind, size = 28 }: { kind: 'fuel' | 'maint' | 'other' | 'trip'; size?: number }) => (
   <img className="kimg" src={`./quick/${kind}.webp`} width={size} height={size} alt="" draggable={false} />
 );
+
+/** 차 이름으로 그림 고르기 — 포터·봉고 같은 트럭은 트럭 그림, 나머지는 승합 그림 */
+export function carPic(name: string): string {
+  return /포터|봉고|트럭|porter|bongo|truck|라보|다마스|마이티|카고/i.test(name) ? './car-truck.webp' : './car-van.webp';
+}
