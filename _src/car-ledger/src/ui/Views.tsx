@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Ledger } from '../store';
 import { MAINT_LABEL, OTHER_LABEL, PURPOSE_LABEL, type Entry, type TripLog, type Vehicle } from '../types';
 import { TripRow, unclassified } from './Trips';
@@ -414,6 +414,25 @@ function Ring({ kinds }: { kinds: string[] }) {
   );
 }
 
+/* ───────── 주유·정비 칸 한 줄 멘트 + 통통 모션 (스타리아 콘셉트) ───────── */
+const fuelTalk = (n: number) => (n === 0 ? '아직 배가 안 고파요!' : n <= 2 ? '든든하게 밥 먹었어요' : n <= 4 ? '씽씽 달릴 준비 완료!' : '이번 달 대식가 모드!');
+const maintTalk = (n: number) => (n === 0 ? '튼튼하게 달리는 중!' : n <= 2 ? '살짝 점검 완료!' : '단골 정비소 되겠어요');
+/** 새 기록이 늘었는지 보고(달별로 기억) 통통 튀게 함 */
+function useBounce(key: string, n: number) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let seen = -1;
+    try {
+      seen = Number(localStorage.getItem('scl-seen-' + key) ?? -1);
+      localStorage.setItem('scl-seen-' + key, String(n));
+    } catch {
+      /* 무시 */
+    }
+    if (seen >= 0 && n > seen) setTick((t) => t + 1);
+  }, [key, n]);
+  return [tick, () => setTick((t) => t + 1)] as const;
+}
+
 export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; onOpenTrip: (t: TripLog) => void }) {
   const d = useVehicleData(ledger, v)!;
   const [ym, setYm] = useState(thisYm());
@@ -437,6 +456,8 @@ export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: 
   const [q, setQ] = useState('');
   const [day, setDay] = useState('');
   const sum = monthSum(ym, d.entries, d.seg.segments);
+  const [fuelBump, bumpFuel] = useBounce(`fuel-${v.id}-${ym}`, sum.fuelCount);
+  const [maintBump, bumpMaint] = useBounce(`maint-${v.id}-${ym}`, sum.maintCount);
   const trips = ledger.trips.filter((t) => t.vehicleId === v.id);
   const query = q.trim().toLowerCase();
   const textOf = (e: Entry) =>
@@ -534,9 +555,16 @@ export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: 
                 ['other', '기타', sum.otherCount, '건', `${wonShort(sum.otherCost)}원`],
                 ['trip', '운행', trips.filter((t) => ymOf(t.date) === ym).length, '건', `${fmt(tripKm)}km`],
               ] as const).map(([k, label, n, u, sub]) => (
-                <button key={k} onClick={() => setKind(kind === k ? 'all' : k)} style={{ background: kind === k ? 'var(--brand-tint)' : 'var(--surface-100)', borderRadius: 12, padding: '8px 8px', textAlign: 'left', minWidth: 0 }}>
+                <button key={k} className={`sumtile${k === 'fuel' || k === 'maint' ? ' has-mascot' : ''}`} onClick={() => { setKind(kind === k ? 'all' : k); if (k === 'fuel') bumpFuel(); if (k === 'maint') bumpMaint(); }} style={{ background: kind === k ? 'var(--brand-tint)' : 'var(--surface-100)', borderRadius: 12, padding: '8px 8px', textAlign: 'left', minWidth: 0 }}>
+                  {k === 'fuel' || k === 'maint' ? (
+                    <span key={k === 'fuel' ? fuelBump : maintBump} className={`mascot${(k === 'fuel' ? fuelBump : maintBump) ? ' bounce' : ''}`} aria-hidden="true">
+                      <img src={`./quick/mascot-${k}.webp`} alt="" draggable={false} />
+                      <i className="spark s1">✦</i>
+                      <i className="spark s2">✦</i>
+                    </span>
+                  ) : null}
                   <span className="label tile-lab">
-                    <KindImg kind={k} size={18} />
+                    {k === 'fuel' || k === 'maint' ? null : <KindImg kind={k} size={18} />}
                     {label}
                   </span>
                   <div className="num" style={{ fontSize: 20, lineHeight: '24px' }}>
@@ -544,6 +572,8 @@ export function Records({ ledger, v, onOpen, onOpenTrip }: { ledger: Ledger; v: 
                     <span className="unit">{u}</span>
                   </div>
                   <div className="sub" style={{ marginTop: 0, fontSize: 11.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</div>
+                  {k === 'fuel' && <span className="talk fuel">{fuelTalk(n)}</span>}
+                  {k === 'maint' && <span className="talk maint">{maintTalk(n)}</span>}
                 </button>
               ))}
             </div>
