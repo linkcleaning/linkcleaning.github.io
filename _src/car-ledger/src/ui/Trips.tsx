@@ -9,7 +9,7 @@ import { PURPOSE_LABEL, type FuelLog, type TripLog, type TripPurpose, type Vehic
 import { addMonths, fmt, pad, thisYm, todayStr, weekday, ymLabel } from '../calc';
 import { NumField, Sheet, TextField, TwoTap } from './common';
 import { shareOrDownload } from '../backup';
-import { KindImg, carPic } from './icons';
+import { KindImg, carSide } from './icons';
 import { compressImage } from './OtherSheets';
 
 export const PURPOSES: TripPurpose[] = ['business', 'personal']; // 출퇴근은 고르는 칸에서 뺌(예전 기록은 그대로 집계)
@@ -505,7 +505,7 @@ function Gauge({ ratio, center, sub }: { ratio: number; center: string; sub: str
 /** 길 그래프 색 — 아래 업무·검토 필요·개인 정리와 같은 색 */
 const ROAD: Record<TripPurpose | 'none', string> = { business: '#5fa77f', commute: '#e3a33a', personal: '#7a4a35', none: '#ee7a4c' };
 
-function RoadChart({ trips, from, to, car }: { trips: TripLog[]; from: string; to: string; car: string }) {
+function RoadChart({ trips, from, to, car }: { trips: TripLog[]; from: string; to: string; car: { src: string; ratio: number; tilt: number } }) {
   const W = 340, H = 200, L = 34, B = 22, T = 62, Rgt = 22;
   const d0 = new Date(from + 'T00:00:00').getTime();
   const end = to < todayStr() ? to : todayStr();
@@ -525,12 +525,20 @@ function RoadChart({ trips, from, to, car }: { trips: TripLog[]; from: string; t
   const Y = (v: number) => T + (H - T - B) * (1 - v / total);
   const P = pts.map((p) => [X(p.x), Y(p.y)] as const);
   const path = P.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-  // 마지막 오르막 방향으로 차를 기울임
-  let j = P.length - 1;
-  while (j > 0 && P[j][1] === P[P.length - 1][1]) j--;
+  // 차가 길 위에 올라타게: 차 길이만큼 뒤의 길 높이로 기울기를 잡음
   const [ex, ey] = P[P.length - 1];
-  const [px, py] = P[Math.max(0, j)];
-  const ang = j < P.length - 1 || ex !== px ? Math.max(-38, Math.min(0, (Math.atan2(ey - py, ex - px) * 180) / Math.PI)) : 0;
+  const yAt = (x: number) => {
+    for (let i = 1; i < P.length; i++) {
+      if (P[i][0] >= x) {
+        const [x0, y0] = P[i - 1], [x1, y1] = P[i];
+        return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+      }
+    }
+    return ey;
+  };
+  const CW = 58, fx = ex - 9, rx = fx - CW + 6;
+  const fy = yAt(fx), ry = yAt(rx);
+  const ang = Math.max(-30, Math.min(0, (Math.atan2(fy - ry, fx - rx) * 180) / Math.PI));
   const ticks = [0, 0.5, 1].map((f) => Math.round(total * f));
   const mid = new Date(d0 + (d1 - d0) / 2);
   const md = (d: string) => `${Number(d.slice(5, 7))}/${d.slice(8, 10)}`;
@@ -561,7 +569,7 @@ function RoadChart({ trips, from, to, car }: { trips: TripLog[]; from: string; t
       ))}
       <path d={path} fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="1.6" strokeDasharray="5 5" strokeLinejoin="round" />
       <circle cx={ex} cy={ey} r="7.5" fill={ROAD[last.k]} stroke="#fff" strokeWidth="3" />
-      <image href={car} x={ex - 58} y={ey - 34} width="50" height="31" transform={`rotate(${ang} ${ex - 20} ${ey - 6})`} />
+      <image href={car.src} x={fx - CW} y={fy - 4 - CW / car.ratio} width={CW} height={CW / car.ratio} transform={`rotate(${ang - car.tilt} ${fx} ${fy - 4})`} />
       <text x={W - Rgt + 8} y="16" textAnchor="end" style={{ font: '800 17px var(--num)', fill: 'var(--ink)' }}>
         {fmt(acc)}
         <tspan style={{ font: '600 10px var(--sans)', fill: 'var(--muted)' }}> km</tspan>
@@ -685,7 +693,7 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
         <div className="card-title">
           누적 주행거리 <small>{ymLabel(from.slice(0, 7))}부터</small>
         </div>
-        {total ? <RoadChart trips={allForChart} from={from} to={to} car={carPic(v.name)} /> : <div className="empty">이 기간 운행 기록이 없어요.</div>}
+        {total ? <RoadChart trips={allForChart} from={from} to={to} car={carSide(v.name)} /> : <div className="empty">이 기간 운행 기록이 없어요.</div>}
         <div className="road-legend">
           {(sum('commute') ? (['business', undefined, 'personal', 'commute'] as (TripPurpose | undefined)[]) : (['business', undefined, 'personal'] as (TripPurpose | undefined)[])).map((p) => (
             <div key={p ?? 'none'}>

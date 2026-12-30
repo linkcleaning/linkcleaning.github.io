@@ -9,7 +9,7 @@ import { IDownload, IPlus, IUpload, MaintIcon, carPic } from './icons';
 import { CloudBackupCard } from './CloudBackup';
 import { clearRecording, hasRecording, playBap, prefetchVoice, record, setSoundOn, soundOn } from '../voice';
 
-export const APP_VERSION = 'v56';
+export const APP_VERSION = 'v57';
 
 /* 주유 버튼 '밥 주세요!' 소리 */
 function VoiceCard({ toast }: { toast: (m: string) => void }) {

@@ -141,6 +141,11 @@ export const KindImg = ({ kind, size = 28 }: { kind: 'fuel' | 'maint' | 'other' 
 );
 
 /** 차 이름으로 그림 고르기 — 포터·봉고 같은 트럭은 트럭 그림, 나머지는 승합 그림 */
+const isTruck = (name: string) => /포터|봉고|트럭|porter|bongo|truck|라보|다마스|마이티|카고/i.test(name);
 export function carPic(name: string): string {
-  return /포터|봉고|트럭|porter|bongo|truck|라보|다마스|마이티|카고/i.test(name) ? './car-truck.webp' : './car-van.webp';
+  return isTruck(name) ? './car-truck.webp' : './car-van.webp';
+}
+/** 옆모습 그림 (운행 길 그래프용) — w/h 비율과 그림 자체 기울기(도) */
+export function carSide(name: string): { src: string; ratio: number; tilt: number } {
+  return isTruck(name) ? { src: './car-truck.webp', ratio: 2.32, tilt: 0 } : { src: './car-van-side.webp', ratio: 1.98, tilt: -12 };
 }
