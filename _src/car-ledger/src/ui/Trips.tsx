@@ -12,7 +12,7 @@ import { shareOrDownload } from '../backup';
 import { KindImg } from './icons';
 import { compressImage } from './OtherSheets';
 
-export const PURPOSES: TripPurpose[] = ['business', 'commute', 'personal'];
+export const PURPOSES: TripPurpose[] = ['business', 'personal']; // 출퇴근은 고르는 칸에서 뺌(예전 기록은 그대로 집계)
 export const PURPOSE_COLOR: Record<TripPurpose | 'none', string> = {
   business: 'var(--leaf)',
   commute: 'var(--accent)',
@@ -637,7 +637,7 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
             {fmt(workKm)}
             <span className="unit">km</span>
           </div>
-          <div className="sub">업무용 사용거리 (출퇴근 포함)</div>
+          <div className="sub">업무용 사용거리</div>
           {rate > 0 && (
             <div className="sub" style={{ marginTop: 2 }}>
               요율 {fmt(rate)}원/km → <b style={{ color: 'var(--ink)' }}>{fmt(workKm * rate)}원</b>
@@ -671,7 +671,7 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
         </div>
         {total ? <CumChart trips={allForChart} from={from} to={to} /> : <div className="empty">이 기간 운행 기록이 없어요.</div>}
         <div style={{ marginTop: 8 }}>
-          {([...PURPOSES, undefined] as (TripPurpose | undefined)[]).map((p) => (
+          {([...(sum('commute') ? (['business', 'commute', 'personal'] as TripPurpose[]) : PURPOSES), undefined] as (TripPurpose | undefined)[]).map((p) => (
             <div className="kv" key={p ?? 'none'}>
               <span className="state" style={{ color: 'var(--ink)', fontSize: 14 }}>
                 <i className="dot" style={{ background: PURPOSE_COLOR[p ?? 'none'], borderRadius: 3 }} />
