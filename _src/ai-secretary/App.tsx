@@ -6174,6 +6174,7 @@ export default function App() {
   const secJobs = secJobsFor(today);
   const secDone = secJobs.filter((jb) => secJobState(jb, agentStatus, agent, today) === 'done').length;
   const secPct = secJobs.length ? Math.round((secDone / secJobs.length) * 100) : 0;
+  const [doneOpen, setDoneOpen] = useState(false); // 12/30 대표님: 오늘 끝난 일을 누르면 무슨 일이 끝났는지 바로 보이게
   const [carryN, setCarryN] = useState(0);
   useEffect(() => { fetchAgentJson<CarryData>('carry.json').then((d) => setCarryN(((d && d.for && d.for <= today && d.items) || []).filter((x) => x.state !== 'done' && !['paused', 'draft', 'closed'].includes(x.state as string) && !(x as { decide?: string }).decide).length)); }, [today]);
   const secRemain = Math.max(0, secJobs.length - secDone) + carryN;
@@ -6720,11 +6721,47 @@ export default function App() {
                 style={{ transition: 'stroke-dashoffset .8s ease' }}
               />
             </svg>
-            <button onClick={() => window.scrollTo({ top: 520, behavior: 'smooth' })} className="absolute inset-0 flex flex-col items-center justify-center">
+            <button onClick={() => setDoneOpen(true)} className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-[13px] font-bold text-[#6B6E76]">① 오늘 끝난 일</span>
               <span className="lux-ink font-num text-[56px] font-black leading-[60px] tracking-tighter tabular-nums">{secDone}</span>
               <span className="mt-1 rounded-full bg-cw-soft px-2.5 py-0.5 text-[12px] font-extrabold">② 남은 일 대표 {kj.pending} · 비서실 {secRemain}</span>
             </button>
+            {doneOpen && (
+              <div onClick={() => setDoneOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 80, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', background: 'rgba(0,0,0,.45)' }}>
+                <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 520, maxHeight: '82vh', overflowY: 'auto', borderRadius: '22px 22px 0 0', background: '#FFFDF8', padding: '16px 20px 32px', textAlign: 'left' }}>
+                  <div style={{ margin: '0 auto 12px', height: 6, width: 40, borderRadius: 3, background: '#E3DCCB' }} />
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                    <b style={{ fontSize: 18, color: '#191919' }}>오늘 비서실이 한 일</b>
+                    <button onClick={() => setDoneOpen(false)} style={{ borderRadius: 999, background: '#EFE8DA', padding: '4px 12px', fontSize: 13, fontWeight: 700, color: '#6B6E76' }}>닫기</button>
+                  </div>
+                  {(['done', 'fail', 'wait'] as const).map((st) => {
+                    const list = secJobs.filter((jb) => secJobState(jb, agentStatus, agent, today) === st);
+                    if (!list.length) return null;
+                    const head = st === 'done' ? `✅ 끝난 일 ${list.length}건` : st === 'fail' ? `⚠️ 못 한 일 ${list.length}건` : `⏳ 아직 할 차례가 안 된 일 ${list.length}건`;
+                    return (
+                      <div key={st} style={{ marginBottom: 16 }}>
+                        <div style={{ marginBottom: 8, fontSize: 14, fontWeight: 800, color: '#8A6A3C' }}>{head}</div>
+                        {list.map((jb) => {
+                          const it = agentStatus && agentStatus.date === today ? (jb.keys || [jb.key]).map((k) => agentStatus.items?.[k]).find(Boolean) : undefined;
+                          const note = String(it?.note || '').split(/ · |\n/)[0].replace(/[A-Za-z0-9_\-]+\.(json|md|html|js)[·, ]*/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 90);
+                          return (
+                            <div key={jb.key} style={{ marginBottom: 8, borderRadius: 14, background: '#fff', padding: '12px 14px', boxShadow: '0 1px 3px rgba(0,0,0,.06)' }}>
+                              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                                <b style={{ fontSize: 15, color: '#191919' }}>{jb.label}</b>
+                                <span style={{ flexShrink: 0, fontSize: 12, color: '#9A8F84' }}>{(it?.at || jb.when || '').slice(-5)}</span>
+                              </div>
+                              {note && <div style={{ marginTop: 4, fontSize: 13, lineHeight: '19px', color: '#55585F' }}>{note}</div>}
+                              {st === 'fail' && it?.fix?.you && <div style={{ marginTop: 4, fontSize: 13, fontWeight: 700, color: '#D9480F' }}>대표님 할 일: {it.fix.you}</div>}
+                              {it?.url && <a href={it.url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 4, fontSize: 13, fontWeight: 700, color: '#E8590C' }}>결과 보기 ›</a>}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {/* 떠 있는 버블 */}
             {false && (
               <button
