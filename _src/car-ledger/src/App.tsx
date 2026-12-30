@@ -43,6 +43,12 @@ export default function App() {
   const [open, setOpen] = useState<Open>(null);
   const [msg, setMsg] = useState('');
   const [pop, setPop] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const on = () => setShowTop(window.scrollY > 500);
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   useEffect(() => {
     if (!pop) return;
     const t = setTimeout(() => setPop(0), 1150);
@@ -225,6 +231,12 @@ export default function App() {
         </Sheet>
       )}
 
+      {showTop && !open ? (
+        <button className={`to-top${tab === 'home' || tab === 'records' ? ' with-quick' : ''}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="맨 위로">
+          <span aria-hidden="true">▲</span>
+          위로
+        </button>
+      ) : null}
       {pop ? (
         <div className="bap-pop" key={pop} aria-hidden="true">
           <div className="bap-bubble">밥 주세요!</div>
