@@ -317,6 +317,10 @@ LA|LA|ロサンゼルス|洛杉矶
 제주 성산일출봉|Seongsan Ilchulbong, Jeju|済州 城山日出峰|济州 城山日出峰
 유네스코 세계자연유산, 바다 위로 솟은 거대한 분화구|A UNESCO World Heritage crater rising from the sea|海からそびえる巨大な火口、ユネスコ世界自然遺産|耸立海上的巨大火山口，联合国教科文组织世界自然遗产
 일출봉과 성산 앞바다|Ilchulbong and the Seongsan coast|日出峰と城山の海|日出峰与城山海岸
+제주 서귀포 감귤밭|Tangerine Farm, Seogwipo, Jeju|済州 西帰浦のみかん畑|济州 西归浦柑橘园
+귤이 익어 가는 서귀포 남원 감귤밭과 제주 하늘|Ripening tangerines and the Jeju sky in Namwon, Seogwipo|みかんが実る西帰浦・南元の畑と済州の空|西归浦南元橘子渐熟的果园与济州天空
+남원읍 감귤 농장|Tangerine farm in Namwon|南元邑のみかん農園|南元邑柑橘农场
+대한민국 · 제주 서귀포|South Korea · Seogwipo, Jeju|韓国 · 済州 西帰浦|韩国 · 济州 西归浦
 서울 한강|Han River, Seoul|ソウル 漢江|首尔 汉江
 서울을 가로지르는 한강과 강변북로의 불빛|The Han River and riverside lights across Seoul|ソウルを横切る漢江と川沿いの夜景|横贯首尔的汉江与沿江灯火
 마포·월드컵대교·여의도 방향|Toward Mapo, World Cup Bridge and Yeouido|麻浦・ワールドカップ大橋・汝矣島方面|麻浦·世界杯大桥·汝矣岛方向

@@ -493,7 +493,7 @@ nav.bar button[aria-current=true]{color:var(--sun)}
 <div class="toast" id="toast"></div>
 <div class="ver">WorldView v1.0</div>
 
-<script src="i18n.js?v=4"></script>
+<script src="i18n.js?v=5"></script>
 <script>
 /* ==========================================================================
    ⚙️ 설정 영역
@@ -513,6 +513,8 @@ const WINDY_API_KEY = 'SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5';
    type    : "youtube"(유튜브 라이브) · "snapshot"(광고 없는 자동 새로고침 사진) · "windy"(Windy API가 자동으로 채움)
    img     : snapshot 캠의 사진 주소(.jpg) / refresh: 새로고침 주기(초)
    videoId : 유튜브 영상 ID (watch?v= 뒤 11자리). 모르면 "" 로 두기
+   alt     : 예비 영상 ID 목록 — 본 영상이 끊기면 앱이 자동으로 다음 영상을 틀어 줌
+   find    : {ch:채널ID, match:"제목 글자"} — 방송사가 방송을 새로 켜면 3시간마다 새 영상을 자동으로 찾아 씀
    query   : videoId가 없거나 막혔을 때 유튜브에서 찾을 검색어
    lat/lng : 위도/경도 — 날씨와 지도 핀에 쓰임 (우주처럼 위치가 없으면 빼면 됨)
    themes  : 테마 — city(도시) · nature(동물·자연) · sky(우주·하늘) · rail(기차·공항) · sea(화산·바다), 여러 개 가능
@@ -523,29 +525,31 @@ const WINDY_API_KEY = 'SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5';
    ========================================================================== */
 const CAMS = [
   { id:"jeju-seongsan", lat:33.4581, lng:126.9425, themes:["sea","nature"], country:"대한민국 · 제주", desc:"유네스코 세계자연유산, 바다 위로 솟은 거대한 분화구", name:"제주 성산일출봉", place:"일출봉과 성산 앞바다", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
-    videoId:"JQQHqgUcjrY", query:"성산일출봉 실시간 라이브", source:"GiGAeyes Live TV (KT)" },
+    videoId:"JQQHqgUcjrY", find:{ch:"UCsy6UOjk8q7Ajq9yQ7iDAbA",match:"성산일출봉"}, query:"성산일출봉 실시간 라이브", source:"GiGAeyes Live TV (KT)" },
+  { id:"jeju-namwon", lat:33.2786, lng:126.7196, themes:["nature"], country:"대한민국 · 제주 서귀포", desc:"귤이 익어 가는 서귀포 남원 감귤밭과 제주 하늘", name:"제주 서귀포 감귤밭", place:"남원읍 감귤 농장", city:"제주 jeju 서귀포 남원 감귤 귤", tz:"Asia/Seoul", region:"kr", nature:true,
+    videoId:"Wm5J9SN1JtM", query:"제주 실시간 라이브", source:"24LIVE-연자매감귤농장" },
   { id:"seoul-hangang", lat:37.534, lng:126.918, themes:["city"], country:"대한민국 · 서울", desc:"서울을 가로지르는 한강과 강변북로의 불빛", name:"서울 한강", place:"마포·월드컵대교·여의도 방향", city:"서울 seoul 한강 여의도 마포", tz:"Asia/Seoul", region:"kr", nature:false,
-    videoId:"vk5BHoDxXf0", query:"서울 한강 실시간 라이브", source:"RIVERWORKER" },
+    videoId:"vk5BHoDxXf0", alt:["WSRCCcU_7Gw","5gVrWGRZo9s","RVvYQghFCXk"], query:"서울 한강 실시간 라이브", source:"RIVERWORKER" },
   { id:"tokyo-shibuya", lat:35.6595, lng:139.7005, themes:["city"], country:"일본 · 도쿄", desc:"신호 한 번에 수천 명이 건너는 세계에서 가장 붐비는 교차로", name:"도쿄 시부야 스크램블", place:"하치코 출구 앞 교차로", city:"도쿄 tokyo 시부야", tz:"Asia/Tokyo", region:"asia", nature:false,
-    videoId:"dfVK7ld38Ys", query:"渋谷スクランブル交差点 ライブカメラ", source:"FNN 프라임 온라인 (후지TV 뉴스)" },
+    videoId:"dfVK7ld38Ys", alt:["NDW4PC7vfSY","3behx6F6A_U"], query:"渋谷スクランブル交差点 ライブカメラ", source:"FNN 프라임 온라인 (후지TV 뉴스)" },
   { id:"tokyo-shinjuku", lat:35.694, lng:139.7036, themes:["city"], country:"일본 · 도쿄", desc:"네온이 꺼지지 않는 도쿄의 밤거리, 가부키초 일번가", name:"도쿄 신주쿠 가부키초", place:"가부키초 이치방가이 거리", city:"도쿄 tokyo 신주쿠 가부키초", tz:"Asia/Tokyo", region:"asia", nature:false,
-    videoId:"DjdUEyjx8GM", query:"新宿 歌舞伎町 ライブカメラ 24時間", source:"Kabukicho Live Channel" },
+    videoId:"DjdUEyjx8GM", alt:["gFRtAAmiFbE","ErHJBXTmm2Q"], query:"新宿 歌舞伎町 ライブカメラ 24時間", source:"Kabukicho Live Channel" },
   { id:"nyc-times", lat:40.758, lng:-73.9855, themes:["city"], country:"미국 · 뉴욕", desc:"전광판이 밤낮없이 빛나는 세계의 교차로", name:"뉴욕 타임스스퀘어", place:"원 타임스스퀘어에서 북쪽 방향", city:"뉴욕 new york 타임스스퀘어", tz:"America/New_York", region:"america", nature:false,
-    videoId:"ZxCeWQ3Lcig", query:"EarthCam Times Square live", source:"EarthCam 공식" },
+    videoId:"ZxCeWQ3Lcig", alt:["KHy_n-EMWY8","h8DWphcqP6E"], query:"EarthCam Times Square live", source:"EarthCam 공식" },
   { id:"london", lat:51.532, lng:-0.1779, themes:["city"], country:"영국 · 런던", desc:"비틀즈 앨범 표지 그대로, 세상에서 가장 유명한 횡단보도", name:"런던 애비로드", place:"비틀즈 횡단보도", city:"런던 london 애비로드", tz:"Europe/London", region:"europe", nature:false,
     videoId:"zMCea32gpmg", query:"EarthCam Abbey Road live", source:"EarthCam 공식" },
   { id:"sydney", lat:-33.852, lng:151.21, themes:["city","sea"], country:"호주 · 시드니", desc:"오페라하우스와 하버브리지가 한눈에 들어오는 항구", name:"시드니 하버", place:"하버브리지·오페라하우스", city:"시드니 sydney 하버 오페라하우스", tz:"Australia/Sydney", region:"oceania", nature:true,
-    videoId:"5uZa3-RMFos", query:"Sydney Harbour live cam", source:"WebcamSydney" },
+    videoId:"5uZa3-RMFos", alt:["VoKDW0yS8WY"], query:"Sydney Harbour live cam", source:"WebcamSydney" },
   { id:"taoyuan-airport", lat:25.0797, lng:121.2342, themes:["rail"], country:"대만 · 타오위안", desc:"대만 관문 공항, 활주로를 오가는 비행기를 4K로", name:"대만 타오위안 공항", place:"TPE 활주로 전경", city:"대만 타이베이 taoyuan 공항 airport", tz:"Asia/Taipei", region:"asia", nature:false,
-    videoId:"91PfFoqvuUk", query:"Taoyuan Airport live camera", source:"遊桃園 Taoyuan Travel (타오위안 관광 채널)" },
+    videoId:"91PfFoqvuUk", alt:["wWEnxWA7nnY","y3_x8el5ZJY"], query:"Taoyuan Airport live camera", source:"遊桃園 Taoyuan Travel (타오위안 관광 채널)" },
   { id:"chitose-airport", lat:42.7752, lng:141.6923, themes:["rail"], country:"일본 · 홋카이도", desc:"눈 덮인 홋카이도 하늘길, 신치토세 공항 파노라마", name:"홋카이도 신치토세 공항", place:"삿포로 관문 공항", city:"홋카이도 삿포로 chitose 공항 airport", tz:"Asia/Tokyo", region:"asia", nature:false,
-    videoId:"Azbdr5jbN6o", query:"新千歳空港 ライブカメラ", source:"HTB 홋카이도TV" },
+    videoId:"Azbdr5jbN6o", alt:["uvNVpMKG8rw","3SKn4LgGJk8"], query:"新千歳空港 ライブカメラ", source:"HTB 홋카이도TV" },
   { id:"istanbul-airport", lat:41.2753, lng:28.7519, themes:["rail"], country:"튀르키예 · 이스탄불", desc:"유럽과 아시아를 잇는 세계 최대급 허브 공항", name:"이스탄불 공항", place:"iGA 공식 카메라", city:"이스탄불 istanbul 공항 airport", tz:"Europe/Istanbul", region:"europe", nature:false,
-    videoId:"fKgK_p9ruYM", query:"Istanbul Airport live", source:"Istanbul Airport TV (공항 공식)" },
+    videoId:"fKgK_p9ruYM", alt:["6EUXe2Wn01A"], query:"Istanbul Airport live", source:"Istanbul Airport TV (공항 공식)" },
   { id:"maho-beach", lat:18.041, lng:-63.119, themes:["rail","sea"], country:"신트마르턴 · 카리브해", desc:"해변 바로 위로 비행기가 스치듯 내려앉는 마호 비치", name:"카리브해 마호 비치 공항", place:"SXM 프린세스 줄리아나 공항", city:"카리브해 마호비치 maho sxm 공항 airport", tz:"America/Lower_Princes", region:"america", nature:false,
-    videoId:"2IQmpCXbOmM", query:"SXM Maho Beach live", source:"Flightradar24 공식" },
+    videoId:"2IQmpCXbOmM", alt:["iSeH45R-8R0"], query:"SXM Maho Beach live", source:"Flightradar24 공식" },
   { id:"lanzarote-airport", lat:28.9455, lng:-13.6052, themes:["rail","sea"], country:"스페인 · 카나리아 제도", desc:"화산섬 란사로테, 대서양 위로 오가는 비행기", name:"카나리아 란사로테 공항", place:"ACE 공항 활주로", city:"스페인 카나리아 란사로테 lanzarote 공항 airport", tz:"Atlantic/Canary", region:"europe", nature:false,
-    videoId:"NwRernS6p-M", query:"Lanzarote Airport live", source:"Flightradar24 공식" },
+    videoId:"NwRernS6p-M", alt:["AAlo3eCPVbk","Snb-CD0ubEA"], query:"Lanzarote Airport live", source:"Flightradar24 공식" },
   /* ── 📸 스냅샷 캠: 광고 없이 최신 사진을 주기적으로 새로 불러옴 (NOAA 공공 위성 사진) ── */
   { id:"goes-east", type:"snapshot", themes:["sky"], country:"우주 · 정지궤도 기상위성", desc:"아메리카·대서양 쪽 지구 전체를 10분마다 새로 찍는 위성 사진", name:"지구 실시간 · 대서양 쪽", place:"NOAA GOES-19 위성", city:"우주 지구 위성 space earth goes noaa", tz:"UTC", region:"space", nature:false,
     img:"https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/1808x1808.jpg", thumb:"https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/678x678.jpg", refresh:60, query:"Earth from space live", source:"NOAA/NESDIS/STAR (미국 해양대기청, 공공 저작물)" },
@@ -679,7 +683,7 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const APP_VER="1.0", APP_BUILD=29;   // 스토어 버전 / 내부 빌드 번호
+const APP_VER="1.0", APP_BUILD=30;   // 스토어 버전 / 내부 빌드 번호
 const TABS = [["all","전체"],["t-youtube","▶️ 유튜브"],["t-snapshot","📸 스냅샷"],["fav","♥ 즐겨찾기"],...THEMES.map(t=>[t.id,t.label]),["mine","내 캠"],["windy","🌐 전 세계 탐색"]];
 const TAB_ROW = ["all","t-youtube","t-snapshot","fav",...THEMES.map(t=>t.id)];   // 추천 안의 작은 칩 줄
 const isRec = t => TAB_ROW.includes(t);
@@ -726,11 +730,24 @@ function diffText(tz){
   return `<b>서울보다 ${h}시간${r?` ${r}분`:""} ${m>0?"빠름":"느림"}</b>`;
 }
 
+/* ── 라이브 상태: 3시간마다 서버가 점검한 live.json + 이 기기에서 재생 실패한 영상 ── */
+const Live = { dead:new Set(), found:{},
+  load(){ try{ const j=Store.get("live",null); if(j) this.set(j); }catch(_){}
+    return fetch("live.json?t="+Math.floor(Date.now()/6e5),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return; Store.set("live",j); const before=JSON.stringify([...this.dead,this.found]); this.set(j); if(before!==JSON.stringify([...this.dead,this.found])) render(); }).catch(()=>{}); },
+  set(j){ this.dead=new Set([...(j.dead||[]),...this.local]); this.found=j.found||{}; },
+  local:new Set(),
+  fail(v){ if(!v) return; this.local.add(v); this.dead.add(v); }
+};
+
 /* ── 캠 목록 모듈 ── */
 const Cams = {
   wfavs(){ return Object.keys(wfav).filter(id=>favs.has(id)).map(id=>Windy.pool[id]||(Windy.pool[id]={...wfav[id]})); },
-  all(){ return [...CAMS.map(c=>({type:"youtube",...c,videoId:overrides[c.id]??c.videoId})), ...mine.map(c=>({type:"youtube",...c}))]; },
-  byId(id){ return this.all().find(c=>c.id===id)||Windy.pool[id]||(wfav[id]&&(Windy.pool[id]={...wfav[id]})); },
+  // 영상 후보: 직접 바꾼 영상 → 자동으로 찾은 새 방송 → 본 영상 → 예비 영상 (끊긴 영상은 건너뜀)
+  cands(c){ if(c.type&&c.type!=="youtube") return []; if(overrides[c.id]) return [overrides[c.id]];
+    return [...new Set([Live.found[c.id],c.videoId,...(c.alt||[])].filter(v=>v&&!Live.dead.has(v)))]; },
+  base(){ return CAMS.map(c=>{ const k=this.cands(c); return {type:"youtube",...c,videoId:c.type&&c.type!=="youtube"?c.videoId:(k[0]||""),off:(!c.type||c.type==="youtube")&&!k.length}; }); },
+  all(){ return [...this.base().filter(c=>!c.off), ...mine.map(c=>({type:"youtube",...c}))]; },
+  byId(id){ return this.all().find(c=>c.id===id)||this.base().find(c=>c.id===id)||Windy.pool[id]||(wfav[id]&&(Windy.pool[id]={...wfav[id]})); },
   filtered(){
     const q=state.q.trim().toLowerCase();
     return (state.tab==="fav"?[...this.all(),...this.wfavs()]:this.all()).filter(c=>{
@@ -1218,16 +1235,18 @@ const Player = {
       $("#yt").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${c.videoId}?autoplay=1&mute=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return;
     }
     $("#yt").innerHTML='<div id="ytInner"></div>';
+    // 끊긴 영상이면 같은 장소의 예비 영상으로 바로 넘어감 (기본 캠만)
+    const next=()=>{ if(this.cur!==c||c.custom||overrides[c.id]) return false; Live.fail(c.videoId); const n=Cams.cands(CAMS.find(x=>x.id===c.id)||c)[0]; if(!n) return false; this.open(c.id,false); return true; };
     clearTimeout(this.wd); // 12초 안에 재생이 시작되지 않으면 방송 종료·차단으로 보고 안내
     this.wd=setTimeout(()=>{ if(this.cur===c){ try{ if(this.yt&&this.yt.getPlayerState&&this.yt.getPlayerState()===1) return;
         // 방송 정보는 받았는데 자동 재생만 막힌 경우(휴대폰 절전·데이터 절약 등)엔 실패 화면으로 덮지 않고 유튜브 재생 버튼을 그대로 보여 줌
-        const d=this.yt&&this.yt.getVideoData&&this.yt.getVideoData(); if(d&&d.title) return; }catch(_){} fb.classList.add("on"); } },12000);
+        const d=this.yt&&this.yt.getVideoData&&this.yt.getVideoData(); if(d&&d.title) return; }catch(_){} if(!next()) fb.classList.add("on"); } },12000);
     this.yt=new YT.Player("ytInner",{
       videoId:c.videoId, host:"https://www.youtube-nocookie.com",
       playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1,origin:location.origin},
-      events:{ onError:()=>fb.classList.add("on"),
+      events:{ onError:()=>{ if(!next()) fb.classList.add("on"); },
                onReady:e=>{ try{e.target.mute();e.target.playVideo()}catch(_){} },
-               onStateChange:e=>{ if(e.data===1){ clearTimeout(this.wd); fb.classList.remove("on"); } else if(e.data===0) fb.classList.add("on"); } }
+               onStateChange:e=>{ if(e.data===1){ clearTimeout(this.wd); fb.classList.remove("on"); } else if(e.data===0){ if(!next()) fb.classList.add("on"); } } }
     });
   },
   /* 📸 스냅샷·Windy 사진 플레이어: 주기마다 부드럽게 새 사진으로 교체 */
@@ -1441,7 +1460,7 @@ $("#pNext").addEventListener("click",()=>Native.tap());
 
 /* ── 시작 ── */
 Lang.label(); I18N.start(); I18N.apply(); Native.init();
-render(); syncNav(); tick(); setInterval(tick,15000);
+Live.load(); render(); syncNav(); tick(); setInterval(tick,15000);
 const deep=location.hash.match(/cam=([\w-]+)/); if(deep&&Cams.byId(deep[1])){ history.replaceState(null,"",location.pathname); Player.open(deep[1]); }
 /* 날씨: 첫 화면에 보이는 카드만 먼저 (그다음은 스크롤할 때) · 20분마다 본 적 있는 캠만 새로 고침 */
 new MutationObserver(()=>{ cancelAnimationFrame(Weather.raf); Weather.raf=requestAnimationFrame(()=>Weather.watch()); }).observe($("#main"),{childList:true,subtree:true});
