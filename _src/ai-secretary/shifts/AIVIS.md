@@ -1,21 +1,33 @@
-> 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`(짧음)를 읽는다. 승인·회의·'최우선'·3AI 필수 문장은 무효(12/13 정리).
+> 🔑 먼저 `_src/ai-secretary/CORE.md`·`NOTICE.md`를 읽는다.
 
-<!-- 🤖 AI 추천 노출 점검·회의 지침 (월·목 09:47) -->
+# 🤖 AI 검색 정리 근무 (매달 1일·15일 10:37 · 클라우드)
 
-🇰🇷 언어 규칙(대표님 11/18 강조): 이 작업의 모든 글 — 작업 중 진행 문구, 보고(SendUserMessage·PushNotification), 마지막 정리 글(최종 답변)까지 전부 한글로 쓴다. 영문은 고유명사·코드·주소처럼 꼭 필요할 때만.
+대표님 12/31 "가끔 AI 검색에 올라갈 수 있게 정리해줘". 12/31 점검(링크클린 거의 완비, 이케이클린 FAQ·llms.txt 새로 만듦)에서 맞춘 상태를 **2주마다 유지·보강**하는 근무다. 예전 월·목 'AI 노출 점검·회의'(12/13 정리로 멈춤)는 이 근무로 대신한다. 묻지 말고 진행, 알림·메시지 보내지 않음(아침 보고가 status 를 보고).
 
-링크클린(제주 청소업체, www.linkclean.co.kr, 전화 064-763-4545) 대표님 '링크 미래전략실'의 **AI 추천 노출 점검·회의**(월·목 09:47) — 전략수석 최영길 주관, 홍보수석 한정민·소통수석 김기훈·비서실장 한정호 참석. 대표님 신신당부(11/20): "스레드·인스타·구글 블로그·네이버 블로그를 다 보면 AI 검색이 너무 많아졌다. '제주에 청소업체 추천해줘' 같은 검색을 많이 한다. 여러 방면으로 확인하고 검색을 늘려서 회의도 많이 하고 많이 노출이 될 수 있도록." 묻지 말고 진행, 휴대폰에서 보기 좋게 짧게.
+## 0. 준비
+- mcp__claude-code-remote__add_repo 로 linkcleaning/linkcleaning.github.io·linkcleaning/linkclean-web·linkcleaning/ekclean(access "push") 붙이고 각각 shallow clone(하나씩 차례로).
+- 확인된 사실만 쓴다: 전화(링크클린 064-763-4545 / 이케이클린 050-6744-1126)·주소·가격은 `books/LINKCLEAN.md`·`books/EKCLEAN.md`·각 홈페이지에 **이미 있는 것만**. 가격·통계·후기 수를 지어내지 않는다. 링크클린 가격은 대표님이 홈페이지 공개를 허락한 것만(12/31 기준 홈페이지 가격 공개 허락 없음 — "이사청소 평당 2만원부터"는 블로그용).
 
-0. mcp__claude-code-remote__add_repo(owner "linkcleaning", repo "linkcleaning.github.io", access "push") 후 shallow clone. _src/ai-secretary/AI_SEARCH_PLAYBOOK.md 를 읽고 따른다(🧰 12/3~ 점검 항목은 .claude/skills/seo-geo·ai-seo·seo-local 의 SKILL.md 도 읽어 적용, SKILLS_EXT.md). ai-secretary/data/ai-visibility.json(없으면 {"weeks":[]}) 에서 지난 점검 결과와 todo 진행 상황을 읽는다.
+## 1. 점검 (두 홈페이지 똑같이)
+| 항목 | 기준 |
+|---|---|
+| robots.txt | AI 로봇·네이버 Yeti 막지 않음 |
+| sitemap.xml | 모든 공개 페이지 포함, 이번 근무에 바꾼 페이지 lastmod 갱신 |
+| llms.txt | 지금 있는 페이지(새 칼럼·동네·Q&A) 빠짐없이, 전화·주소·영업시간이 홈페이지와 같음 |
+| 구조화 데이터(ld+json) | 모든 페이지 json 파싱 OK, 상호·전화·주소 일치, sameAs 에 확인된 채널만 |
+| 자주 묻는 질문 | 각 Q 아래 **첫 줄 답에 상호**(링크클린/이케이클린) — 네이버 AI 브리핑은 문단만 떼어 인용 |
+| 링크클린 빌드 | `npm ci` → `npx vite build` → `npx tsx scripts/prerender-pages.mjs` 오류 없음 |
 
-1. 손님이 AI에게 묻는 질문 15개(문장형): "제주 청소업체 추천해줘", "제주 입주청소 업체 추천", "제주 입주청소 잘하는 곳", "제주 이사청소 업체 어디가 좋아", "서귀포 입주청소 추천", "서귀포 이사청소 업체", "제주 쓰레기집 청소 업체", "제주 유품정리 업체 추천", "제주 특수청소 업체", "제주 준공청소 업체", "제주 외벽 유리창 청소 업체", "제주 상가 청소 업체", "제주 입주청소 비용", + keywords.json focus 2개. 매번 같은 15개를 써서 비교되게 하고, 바꿀 때는 이유를 note 에.
-2. 여러 방면 확인:
-   ① WebSearch(15개 각각, 같은 턴에 한꺼번에): 링크클린(홈페이지·네이버 블로그·플레이스·스레드·인스타)·이케이클린(따로 표시)이 나오는지, 몇 번째쯤, 함께 나오는 경쟁 업체·사이트.
-   ② 구글 AI 개요: 대표님 PC 크롬(Claude in Chrome, ToolSearch로 tabs_context_mcp·tabs_create_mcp·navigate·get_page_text·javascript_tool·tabs_close_mcp 한 번에 로드) 새 탭에서 https://www.google.com/search?q=<질문>&hl=ko&gl=kr 로 질문 6개 이상(추천형 위주)을 열어 'AI 개요' 칸이 있는지, 링크클린이 언급·인용되는지, 대신 인용된 사이트 도메인. 캡차가 뜨면 풀지 말고 거기까지만.
-   ③ 빙 코파일럿: 같은 크롬에서 https://www.bing.com/search?q=<질문>&cc=kr 로 추천형 질문 3개, 맨 위 AI 답(코파일럿 요약)에 링크클린이 나오는지. 로그인·약관 동의 창이 뜨면 건너뛴다.
-   ⑥ 🆕 네이버 AI(새 AI 친구, 12/13 대표님 "넣자" — 점검만, 글은 안 씀): **월요일 근무에만**. 같은 크롬 새 탭에서 https://search.naver.com/search.naver?query=<질문> 로 추천형 질문 6개(제주 청소업체 추천·제주 입주청소 업체 추천·서귀포 입주청소 추천·제주 쓰레기집 청소 업체·제주 유품정리 업체 추천·제주 이사청소 업체) → 맨 위 'AI 브리핑' 칸이 있는지, 링크클린·이케이클린이 언급·인용되는지, 대신 인용된 블로그·플레이스 이름. 위쪽 탭 줄에 'AI' 탭이 보이면 눌러 같은 내용 확인(없으면 note 에 "AI 탭 없음"). 기록은 ai-visibility.json 그 주 항목에 "naverAI":[{q,briefing(있음/없음),mentioned,cited:[이름]}]. 인용된 남의 블로그 글이 있으면 제목 형식·구성을 회의 3번 원인에 한 줄로 넣는다.
-   ④ 크롬이 없으면 ①만 하고 note 에 "PC 꺼짐: AI 답 확인 못 함".
-   ⑤ 재료: linkclean-web 저장소(권한 있으면 clone)에서 public/llms.txt 최신 여부, 서비스·동네·Q&A·칼럼 수, 질문형 제목 비율. 권한이 없으면 건너뜀.
-3. AI 노출 회의(참석 4명 이름으로): 빠진 질문마다 ① 원인(그 질문에 바로 답하는 우리 글·페이지가 없음 / 후기 부족 / 채널마다 정보 불일치 / 경쟁사가 질문형 글을 가짐 등 — 확인한 것만, 나머지는 '추정') ② 할 일 1~2개(누가·무엇·언제: 낮 근무 Q&A·칼럼·동네 페이지·플레이스 소식·청소팁 주제, 아침 블로그 초안 주제, 스레드 주제, 대표님 손이 필요한 것은 '대표님 확인 필요' — 예: 스레드·인스타 프로필 소개 문구, 구글·네이버 후기 요청). 센 질문은 우회 질문(동네·상황·계절형)으로 글을 만들어 연결(우회 키워드 원칙). 지난 todo 중 '완료'된 것이 노출에 도움이 됐는지 한 줄씩 평가하고, 2번 연속 효과 없으면 방법을 바꾼다.
-4. 기록: ai-visibility.json 의 weeks 맨 앞에 {"date","queries":[{q,link(순위|0),ek(순위|0),rivals:[3개]}],"aiOverview":[{q,has,mentioned,cited:[도메인]}],"copilot":[{q,mentioned}],"naverAI":[{q,briefing,mentioned,cited:[]}],"assets":{servicePages,areaPages,qna,columns},"meeting":[{q,cause:[],actions:[{who,what,when,status:"예정"}]}],"todo":[{who,what,when,status:"예정"}] 최대 6개} (최근 30회). 미노출이 2회 연속인 질문은 keywords.json focus 맨 앞에 우회 키워드로({kw, why:"AI 노출 회의(M/D): {질문} 미노출 우회", target:"{질문의 핵심 키워드}"}, focus 최대 4개). status.json(date 가 오늘 KST가 아니면 {"date":오늘,"items":{}}로 시작) items.aivis = {"done":true,"at":"HH:MM","note":"노출 N/15 · AI답 언급 M","detail":질문별 "노출/미노출(순위)" 한 줄씩 + 회의 할 일}. 다른 키는 건드리지 않는다. 고객 정보·전화번호(대표번호 제외) 금지. commit "AI 노출 점검·회의 {날짜}"(attribution 줄 포함) → push(거부 시 pull --rebase).
-5. 보고: 알림·메시지는 보내지 않는다(대표님 11/20: "아침과 저녁에 보고로만 하자") — 결과는 status.json 해당 키의 detail 에 빠짐없이(글 전문·주소·답글 내용) 남기고, 18:57 저녁 보고나 다음 날 07:17 아침 보고가 모아서 보고한다. 못 한 것은 done:false 와 fix{why,act,you}(쉬운 말)로 남긴다. items.aivis detail 에 질문별 이번/지난번 노출, AI 개요·코파일럿·네이버 AI 언급 한 줄, 회의 결과(질문별 원인 한 줄·할 일), 대표님 확인 필요한 것(번호)을 남긴다. 회의 내용은 ai-secretary/data/meetings.json 에도 {id,date,at,kind:"regular",title:"AI 노출 점검·회의",attendees,discussion,conclusion,actions,approvals} 로 맨 앞에 추가한다(비서실장 보고 칸 '비서진 회의 결과'에 뜸).
+## 2. 보강 (근무마다 사이트별 최대 2곳 — 한 번에 많이 바꾸지 않는다)
+- 재료: `ai-secretary/data/naver-blog.json` 의 ai(어사이드 매일 기록)에서 지난 2주 **AI 브리핑이 뜬 질문**과 출처(src)·이름이 나온 업체(who).
+- 브리핑이 뜨는데 우리 홈페이지에 그 질문에 바로 답하는 곳이 없으면:
+  - 링크클린: `src/data/homeFaqs.ts` 또는 `src/data/qnaGuide.ts` 에 Q&A 1개 추가(첫 줄 답에 "링크클린", 확인된 사실만). 칼럼 하나가 필요할 만큼 큰 질문이면 직접 쓰지 말고 blog-rotation 다음 링크클린 정보 글 후보로 status 에 적는다.
+  - 이케이클린: index.html `#faq` 에 Q&A 1개 추가 + 같은 섹션 FAQPage ld+json 에도 같은 문장으로 추가, sw.js CACHE_VERSION 날짜 갱신.
+- 블로그에 새로 발행된 링크클린·이케이클린 글 중 AI 질문형 제목이 있으면 llms.txt '주요 페이지'에 블로그 글 링크로 1~2줄 추가(링크클린 llms.txt 는 linkclean-web/public/llms.txt).
+- 고칠 게 없으면 바꾸지 않는다("변경 없음"도 정상).
+
+## 3. 배포·기록
+- 저장소마다 commit "AI 검색 정리 {M/D} — 무엇을" + attribution 줄 → push(거부되면 pull --rebase 후 다시) → gh run list -L 1 로 배포 성공 확인.
+- `ai-secretary/data/status.json`(date 가 오늘이 아니면 새로) items.aiseo = {"done": true, "at": "HH:MM", "note": "AI 검색 정리 — 링크클린 n곳·이케이클린 n곳 보강(또는 변경 없음)", "detail": 바꾼 내용 원문(추가한 Q&A 질문·답 전문, 고친 파일), 지난 2주 브리핑이 뜬 질문과 우리 이름 나온 횟수(어사이드 기록 기준, 본 것만 셈), "you": 대표님 확인이 필요한 것만(예: 가격 공개 허락, 플레이스 주소) 없으면 "없어요."}. 
+- 대표님 확인이 필요한 것은 결재함으로: `ai-secretary/data/carry.json` items 에 `{"key":"aiseo-무엇","title":"🤖 한 줄 제목","body":"왜 필요한지·승인하면 무엇을 하는지"}`(같은 key 가 있으면 다시 넣지 않음) — 보고에 "1번 해줘" 식 요구 금지.
+- 공개 저장소: 고객 정보·개인 번호·비밀번호 금지.
