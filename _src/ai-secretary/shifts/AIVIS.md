@@ -29,5 +29,5 @@
 ## 3. 배포·기록
 - 저장소마다 commit "AI 검색 정리 {M/D} — 무엇을" + attribution 줄 → push(거부되면 pull --rebase 후 다시) → gh run list -L 1 로 배포 성공 확인.
 - `ai-secretary/data/status.json`(date 가 오늘이 아니면 새로) items.aiseo = {"done": true, "at": "HH:MM", "note": "AI 검색 정리 — 링크클린 n곳·이케이클린 n곳 보강(또는 변경 없음)", "detail": 바꾼 내용 원문(추가한 Q&A 질문·답 전문, 고친 파일), 지난 2주 브리핑이 뜬 질문과 우리 이름 나온 횟수(어사이드 기록 기준, 본 것만 셈), "you": 대표님 확인이 필요한 것만(예: 가격 공개 허락, 플레이스 주소) 없으면 "없어요."}. 
-- 대표님 확인이 필요한 것은 결재함으로: `ai-secretary/data/carry.json` items 에 `{"key":"aiseo-무엇","title":"🤖 한 줄 제목","body":"왜 필요한지·승인하면 무엇을 하는지"}`(같은 key 가 있으면 다시 넣지 않음) — 보고에 "1번 해줘" 식 요구 금지.
+- 대표님 확인이 필요한 것은 결재함으로: `ai-secretary/data/carry.json` items 에 `{"key":"aiseo-무엇","title":"🤖 한 줄 제목","why":"왜 필요한지","act":"승인하면 비서실이 할 일","you":"대표님 할 일 한 단계","state":"todo","since":"YYYY-MM-DD","priority":2}`(같은 key 가 있으면 다시 넣지 않음) — 보고에 "1번 해줘" 식 요구 금지.
 - 공개 저장소: 고객 정보·개인 번호·비밀번호 금지.
