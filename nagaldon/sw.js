@@ -1,5 +1,5 @@
 // 나갈돈: 인터넷이 없어도 열리게 하는 파일 (index.html과 같은 폴더에 두세요)
-const C = 'nagaldon-v5';
+const C = 'nagaldon-v6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('nagaldon-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())
