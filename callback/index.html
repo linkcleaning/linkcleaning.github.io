@@ -34,7 +34,7 @@
   textarea, input, select { font-size: 17px !important; }
   .tab-on { color:#0369a1; } .tab-on .tab-dot { opacity:1; }
 </style>
-<script src="/v.js" data-v="v50" defer></script>
+<script src="/v.js" data-v="v51" defer></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased">
 
@@ -110,6 +110,7 @@
   <div id="sendBar" class="fixed left-1/2 z-40 w-full max-w-md -translate-x-1/2 border-t border-slate-200 bg-white/95 px-4 pb-2 pt-3 backdrop-blur" style="bottom:calc(env(safe-area-inset-bottom) + 64px)">
     <button id="btnSms" class="press mb-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[19px] font-extrabold text-white shadow-lg shadow-brand-600/30">💬 문자만 보내기 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">글만</span></button>
     <button id="btnShareAll" class="press flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-[18px] font-extrabold text-white shadow-lg shadow-sky-500/30">🖼️ 사진+문자 보내기</button>
+    <button id="btnShare2" class="press mt-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-[17px] font-extrabold text-white shadow-lg shadow-orange-500/30">📤 사진 2장 + 글 공유 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">링크 눌림</span></button>
   </div>
 
   <!-- ===================== 문자설정 ===================== -->
@@ -400,8 +401,9 @@ async function loadImgs() {
   } catch (e) {}
 }
 // 기본 홍보 사진 넣기 (버전이 오르면 한 번만 다시 적용)
-const SEED_V = 12;
+const SEED_V = 13;
 const COMMON_DEFAULT = ['img_thanks','img_services','img_waste'];
+const SHARE_KEEP = ['img_newyear','img_waste']; // 📤 2장 공유용 — 항상 보관(정리에서 안 지워지게)
 const PROMO = { img_thanks:'promo/thanks.jpg', img_services:'promo/services.jpg', img_move:'promo/move.jpg', img_waste:'promo/waste.jpg', img_newyear:'promo/newyear.jpg' };
 const PROMO_MAP = { t_in:['img_thanks','img_services'], t_out:['img_thanks','img_services'], t_miss:['img_services'], t_move:['img_move'], t_waste:['img_waste'] };
 async function seedPromo() {
@@ -460,7 +462,7 @@ async function seedPromo() {
 const usesCommon = t => t && t.useCommon !== false;
 const tplImgIds = t => (!t ? [] : usesCommon(t) ? (S.commonImgs || []) : t.imgs);
 const tplImgs = t => tplImgIds(t).map(id => imgCache[id]).filter(Boolean);
-const allImgIds = () => [...new Set([...(S.commonImgs || []), ...S.templates.flatMap(t => t.imgs)])];
+const allImgIds = () => [...new Set([...SHARE_KEEP, ...(S.commonImgs || []), ...S.templates.flatMap(t => t.imgs)])];
 
 /* ============ 유틸 ============ */
 const $ = id => document.getElementById(id);
@@ -733,7 +735,7 @@ function renderSendImgs() {
     $('sendImgs').innerHTML = `<div class="w-full"><p class="mb-2 rounded-xl bg-brand-50 px-3 py-2 text-[14px] font-bold text-brand-700 ring-1 ring-brand-200">🏦 이 계좌 카드 사진을 보내요<br><span class="font-medium">계좌 변경: 설정 → 🏦 계좌 카드 정보</span></p>
       <img id="acctPrev" class="w-full rounded-2xl ring-1 ring-slate-200" src="${_acct.url || ''}" alt="계좌 카드"/></div>`;
     accountBlob().then(() => { const im = document.getElementById('acctPrev'); if (im) im.src = _acct.url; }).catch(() => {});
-    $('btnShareAll').classList.add('hidden'); $('btnSms').classList.remove('mb-2');
+    $('btnShareAll').classList.add('hidden'); if ($('btnShare2')) $('btnShare2').classList.add('hidden'); $('btnSms').classList.remove('mb-2');
     $('btnSms').innerHTML = '🏦 계좌 카드 보내기';
     return;
   }
@@ -743,7 +745,7 @@ function renderSendImgs() {
     $('sendImgs').innerHTML = `<div class="w-full"><p class="mb-2 rounded-xl bg-brand-50 px-3 py-2 text-[14px] font-bold text-brand-700 ring-1 ring-brand-200">📇 예약 문자는 이 카드 사진 한 장만 보내요<br><span class="font-medium">위 예약 정보를 입력하면 카드에 바로 들어가요</span></p>
       <img id="cardPrev" class="w-full rounded-2xl ring-1 ring-slate-200" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none" src="${_card.url || ''}" alt="예약 카드"/></div>`;
     // 카드는 보낼 게 한 가지뿐 → 버튼 하나만
-    $('btnShareAll').classList.add('hidden');
+    $('btnShareAll').classList.add('hidden'); if ($('btnShare2')) $('btnShare2').classList.add('hidden');
     $('btnSms').classList.remove('mb-2');
     $('btnSms').innerHTML = '📇 예약 카드 보내기';
     renderCardPreview();
@@ -766,6 +768,7 @@ function renderSendImgs() {
   const hasImg = imgs.length > 0;
   $('sendImgs').classList.remove('hidden');
   $('btnShareAll').classList.toggle('hidden', !hasImg);
+  if ($('btnShare2')) $('btnShare2').classList.remove('hidden');
   $('btnSms').classList.toggle('mb-2', hasImg);
   prebuildPicked();
 }
@@ -950,6 +953,31 @@ $('btnShareAll').onclick = async () => {
   await copyThenSheet(ready || pickedBlob(), '사진+문자', false, '사진+문구가 한 장으로 복사되었어요');
 };
 
+// 📤 사진 2장(새해 카드 + 해결사 카드) + 글(링크 눌림)을 공유로 한 번에
+$('btnShare2').onclick = async () => {
+  if (isCardTpl(curTpl()) || isAccountTpl(curTpl())) return sendCard();
+  if (!guard()) return;
+  vib();
+  const SHARE2 = ['img_newyear', 'img_waste']; // 보낼 2장 (바꾸려면 이 줄만 수정)
+  const files = [];
+  SHARE2.forEach((id, i) => {
+    const du = imgCache[id]; if (!du) return;
+    const b = dataUrlToBlob(du);
+    files.push(new File([b], `linkclean_${i + 1}.jpg`, { type: b.type || 'image/jpeg' }));
+  });
+  const text = message();
+  if (navigator.canShare && files.length && navigator.canShare({ files })) {
+    try {
+      await navigator.share({ files, text });
+      record('공유');
+      toast('📤 공유창에서 메시지를 고르고 상대를 선택하세요', 'ok');
+    } catch (e) { if (e && e.name !== 'AbortError') toast('공유를 취소했거나 실패했어요', 'err'); }
+  } else {
+    // 공유가 안 되는 기기: 글만 문자로 (사진은 별도 안내)
+    toast('이 기기는 사진 공유를 지원하지 않아요. 글만 보냅니다', 'err');
+    location.href = smsHref();
+  }
+};
 $('btnOpenSms').onclick = () => { location.href = smsHref(!_openBody); };
 $('btnRunSc').onclick = () => { vib(); location.href = scUrl(); }; // 단축어가 클립보드 사진 + 문구를 번호로 바로 전송
 $('btnScSetup').onclick = () => { $('pasteSheet').classList.add('hidden'); $('scSheet').classList.remove('hidden'); };
