@@ -150,7 +150,8 @@ object CallbackProcessor {
             num.length < 7 -> "발신번호 표시제한"
             Prefs.mobileOnly(c) && !PhoneUtil.isMobile(num) -> "휴대폰 번호 아님"
             num in Prefs.blacklist(c) -> "제외 번호"
-            Prefs.skipContacts(c) && e.name.isNotBlank() -> "주소록 저장 번호 (${e.name})"
+            Prefs.skipContacts(c) && (e.name.isNotBlank() || PhoneUtil.contactName(c, num) != null) ->
+                "주소록 저장 번호 (${e.name.ifBlank { PhoneUtil.contactName(c, num) ?: "" }})"
             !force && hours > 0 && now - Prefs.lastSent(c, num) < hours * 3600_000L -> "${periodLabel(hours)} 내 이미 발송"
             !force && Prefs.todayAttempts(c) >= Prefs.dailyLimit(c) -> "하루 한도 초과"
             else -> null

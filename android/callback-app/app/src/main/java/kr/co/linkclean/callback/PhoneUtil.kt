@@ -9,6 +9,16 @@ object PhoneUtil {
         return d
     }
 
+    /** 주소록에 저장된 이름 (없거나 주소록 권한이 없으면 null) — 통화기록 이름이 비어 있는 폰도 정확히 확인 */
+    fun contactName(c: android.content.Context, num: String): String? {
+        if (num.length < 7) return null
+        if (androidx.core.content.ContextCompat.checkSelfPermission(c, android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return null
+        return try {
+            val uri = android.net.Uri.withAppendedPath(android.provider.ContactsContract.PhoneLookup.CONTENT_FILTER_URI, android.net.Uri.encode(num))
+            c.contentResolver.query(uri, arrayOf(android.provider.ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        } catch (e: Exception) { null }
+    }
+
     fun isMobile(n: String): Boolean = n.startsWith("01") && n.length in 10..11
 
     fun pretty(n: String): String = when {

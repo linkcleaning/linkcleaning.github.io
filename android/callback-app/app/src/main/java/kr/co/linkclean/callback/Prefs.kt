@@ -94,7 +94,7 @@ https://www.instagram.com/linkcleaning
     const val DEFAULT_SUBJECT = ""  // 제목 없음
     const val MAX_IMAGES = 3
     private const val KEY_SEED_VER = "seed_ver"
-    private const val SEED_VER = 18
+    private const val SEED_VER = 19
 
     const val KEY_ENABLED = "enabled"
     const val KEY_MESSAGE = "message"
@@ -160,7 +160,7 @@ https://www.instagram.com/linkcleaning
     /** 내가 건 전화(통화 연결된 경우) 후 자동 발송 */
     fun sendOutgoing(c: Context) = sp(c).getBoolean(KEY_SEND_OUTGOING, true)
     /** 주소록에 저장된 번호(가족·지인·거래처)는 자동 발송 제외 */
-    fun skipContacts(c: Context) = sp(c).getBoolean(KEY_SKIP_CONTACTS, false)
+    fun skipContacts(c: Context) = sp(c).getBoolean(KEY_SKIP_CONTACTS, true)
     fun mobileOnly(c: Context) = sp(c).getBoolean(KEY_MOBILE_ONLY, true)
     fun cooldownHours(c: Context) = sp(c).getInt(KEY_COOLDOWN_H, 24)
     fun dailyLimit(c: Context) = sp(c).getInt(KEY_DAILY_LIMIT, 100)
@@ -314,6 +314,8 @@ https://www.instagram.com/linkcleaning
             if (sel.startsWith("t_q_")) sp.edit().putString(KEY_SELECTED, "t_in").apply()
             sp.edit().remove("pick_pending").remove("pick_mode").remove("pick_secs").apply()
         }
+        // v19: 가족·지인·거래처에게 홍보 문자가 가지 않도록 '주소록 저장 번호 빼기'를 기본으로 켬 (설정에서 끌 수 있음)
+        if (sp.getInt(KEY_SEED_VER, 0) < 19) sp.edit().putBoolean(KEY_SKIP_CONTACTS, true).apply()
         sp.edit().putInt(KEY_SEED_VER, SEED_VER).commit()
     }
 

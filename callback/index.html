@@ -34,7 +34,7 @@
   textarea, input, select { font-size: 17px !important; }
   .tab-on { color:#0369a1; } .tab-on .tab-dot { opacity:1; }
 </style>
-<script src="/v.js" data-v="v51" defer></script>
+<script src="/v.js" data-v="v52" defer></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased">
 
@@ -297,7 +297,7 @@
     <p class="text-center text-5xl">✅</p>
     <h3 id="pasteTitle" class="mt-2 text-center text-[20px] font-extrabold">사진이 복사되었어요</h3>
     <ol class="mt-4 space-y-2 rounded-2xl bg-brand-50 p-4 text-[16px] font-semibold text-slate-700">
-      <li>1. 아래 <b>'💬 문자 앱 열기'</b>를 누르세요</li>
+      <li>1. 아래 <b>'💬 문자 앱 열고 붙여넣기'</b>를 누르세요</li>
       <li>2. 문자 앱에서 <b>입력창을 꾹 누르세요</b></li>
       <li>3. <b>'붙여넣기'</b>로 사진 넣고 → <b>전송</b>!</li>
     </ol>
@@ -401,11 +401,19 @@ async function loadImgs() {
   } catch (e) {}
 }
 // 기본 홍보 사진 넣기 (버전이 오르면 한 번만 다시 적용)
-const SEED_V = 13;
+const SEED_V = 14;
 const COMMON_DEFAULT = ['img_thanks','img_services','img_waste'];
-const SHARE_KEEP = ['img_newyear','img_waste']; // 📤 2장 공유용 — 항상 보관(정리에서 안 지워지게)
+const NEWYEAR_OVER = () => Date.now() >= Date.parse('2027-02-10T00:00:00+09:00');
+const SHARE_KEEP = ['img_newyear','img_waste','img_move']; // 📤 2장 공유용 — 항상 보관(정리에서 안 지워지게)
 const PROMO = { img_thanks:'promo/thanks.jpg', img_services:'promo/services.jpg', img_move:'promo/move.jpg', img_waste:'promo/waste.jpg', img_newyear:'promo/newyear.jpg' };
 const PROMO_MAP = { t_in:['img_thanks','img_services'], t_out:['img_thanks','img_services'], t_miss:['img_services'], t_move:['img_move'], t_waste:['img_waste'] };
+// 설 연휴(2027-02-06~09)가 지나면 새해 카드를 공통 사진에서 한 번만 자동으로 뺌 (다시 넣고 싶으면 문자설정에서 추가)
+function newyearOff() {
+  if (!NEWYEAR_OVER() || S.nyOff) return;
+  S.commonImgs = (S.commonImgs || []).filter(x => x !== 'img_newyear');
+  if (!S.commonImgs.length && imgCache.img_thanks) S.commonImgs = ['img_thanks'];
+  S.nyOff = true; save();
+}
 async function seedPromo() {
   if ((S.seedV || 0) >= SEED_V) return;
   try {
@@ -953,12 +961,12 @@ $('btnShareAll').onclick = async () => {
   await copyThenSheet(ready || pickedBlob(), '사진+문자', false, '사진+문구가 한 장으로 복사되었어요');
 };
 
-// 📤 사진 2장(새해 카드 + 해결사 카드) + 글(링크 눌림)을 공유로 한 번에
+// 📤 사진 2장(새해 카드 또는 입주·이사 + 해결사 카드) + 글(링크 눌림)을 공유로 한 번에
 $('btnShare2').onclick = async () => {
   if (isCardTpl(curTpl()) || isAccountTpl(curTpl())) return sendCard();
   if (!guard()) return;
   vib();
-  const SHARE2 = ['img_newyear', 'img_waste']; // 보낼 2장 (바꾸려면 이 줄만 수정)
+  const SHARE2 = NEWYEAR_OVER() ? ['img_move', 'img_waste'] : ['img_newyear', 'img_waste']; // 보낼 2장 (설 지나면 새해 카드 대신 입주·이사 사진)
   const files = [];
   SHARE2.forEach((id, i) => {
     const du = imgCache[id]; if (!du) return;
@@ -1245,7 +1253,7 @@ function renderAll() { renderCommon(); renderChips(); renderFields(); renderSend
   save();
   if (!S.templates.some(t => t.id === S.selectedId)) S.selectedId = S.templates[0].id;
   renderAll(); go('send');
-  await loadImgs(); await seedPromo(); renderAll();
+  await loadImgs(); await seedPromo(); newyearOff(); renderAll();
 })();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 setInterval(renderRecent, 60000);

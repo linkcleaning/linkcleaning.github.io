@@ -116,6 +116,7 @@ class MainActivity : AppCompatActivity() {
             add(Manifest.permission.READ_CALL_LOG)
             add(Manifest.permission.SEND_SMS)
             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+            if (Prefs.skipContacts(this@MainActivity)) add(Manifest.permission.READ_CONTACTS)
         }.toTypedArray()
 
     private val permLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -586,6 +587,7 @@ class MainActivity : AppCompatActivity() {
         val problems = mutableListOf<String>()
         if (missingCorePerms().isNotEmpty()) problems.add("• 전화·통화기록·문자 권한이 필요해요")
         if (missingNotificationPerm()) problems.add("• 알림 권한이 꺼져 있어요")
+        if (missingContactsPerm()) problems.add("• 주소록 권한이 없어 가족·지인 번호를 못 거를 수 있어요")
         if (on && !isIgnoringBattery()) problems.add("• 배터리 최적화 예외가 안 되어 있어 절전 시 꺼질 수 있어요")
         warnBox.visibility = if (problems.isEmpty()) View.GONE else View.VISIBLE
         warnText.text = "⚠️ 확인이 필요해요\n" + problems.joinToString("\n")
@@ -1363,7 +1365,10 @@ class MainActivity : AppCompatActivity() {
         autoRow("부재중·거절", Prefs.KEY_SEND_MISSED, Prefs.sendMissed(this), Prefs.KEY_AUTO_MISS, Prefs.autoMissId(this))
         autoRow("내가 건 전화", Prefs.KEY_SEND_OUTGOING, Prefs.sendOutgoing(this), Prefs.KEY_AUTO_OUT, Prefs.autoOutId(this))
         ac.addView(ui.text("※ 내가 건 전화는 상대가 받아서 통화가 된 경우에만 보내요.", 12f, Col.S500).apply { setPadding(ui.dp(6), 0, 0, ui.dp(6)) })
-        ac.addView(ui.check("주소록에 저장된 번호(가족·지인·거래처)는 빼기", Prefs.skipContacts(this)) { sp.edit().putBoolean(Prefs.KEY_SKIP_CONTACTS, it).apply() })
+        ac.addView(ui.check("주소록에 저장된 번호(가족·지인·거래처)는 빼기", Prefs.skipContacts(this)) {
+            sp.edit().putBoolean(Prefs.KEY_SKIP_CONTACTS, it).apply()
+            if (it && !has(Manifest.permission.READ_CONTACTS)) permLauncher.launch(arrayOf(Manifest.permission.READ_CONTACTS))
+        })
         ac.addView(ui.check("휴대폰 번호(010 등)에만 보내기", Prefs.mobileOnly(this)) { sp.edit().putBoolean(Prefs.KEY_MOBILE_ONLY, it).apply() })
         val lr = ui.row().apply { setPadding(ui.dp(4), ui.dp(4), 0, 0) }
         lr.addView(ui.text("하루 최대 자동 발송", 15f, Col.S700, true), ui.lp(0, ui.WRAP, 1f))
@@ -1705,6 +1710,9 @@ class MainActivity : AppCompatActivity() {
         Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.SEND_SMS
     ).filter { !has(it) }
 
+    private fun missingContactsPerm(): Boolean =
+        Prefs.skipContacts(this) && !has(Manifest.permission.READ_CONTACTS)
+
     private fun missingNotificationPerm(): Boolean =
         Build.VERSION.SDK_INT >= 33 && !has(Manifest.permission.POST_NOTIFICATIONS)
 
@@ -1713,7 +1721,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun fixProblems() {
         when {
-            missingCorePerms().isNotEmpty() || missingNotificationPerm() -> permLauncher.launch(requiredPerms)
+            missingCorePerms().isNotEmpty() || missingNotificationPerm() || missingContactsPerm() -> permLauncher.launch(requiredPerms)
             !isIgnoringBattery() -> requestBatteryExemption()
         }
     }
