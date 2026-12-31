@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet" media="print" onload="this.media='all'">
-<script src="/v.js" data-v="v10" defer></script>
+<script src="/v.js" data-v="v11" defer></script>
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <style>
 /* 색을 바꾸고 싶으면 아래 --main, --main-soft, --point 세 줄만 고치면 됩니다 */
@@ -337,6 +337,22 @@ nav .spendbtn .emo{width:76px;height:76px;margin-top:-26px;border-radius:50%;bac
 .warnbtn{display:block;width:100%;min-height:50px;margin:0 0 10px;padding:0 16px;border-radius:16px;background:#fbe9dc;color:#7c3a05;font-weight:700;font-size:16px}
 .lines button,.lines p{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;border-top:1px solid var(--line);font-size:16px}
 .lines>button:first-of-type{border-top:0}.lines b{font-size:18px;font-weight:800}
+
+/* ---- v11 ---- */
+.sheet .in2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.in2 .btn{padding:0 6px;font-size:15.5px}
+.imp{background:#fff;border-radius:16px;padding:2px 12px;margin-top:12px}
+.imp>div{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.imp>div:first-child{border-top:0}
+.sheet .imp label{display:flex;gap:10px;align-items:center;flex:1;min-width:0;margin:0;font-weight:600}
+.imp input{width:26px;height:26px;flex:none;accent-color:var(--hero)}
+.imp .ci{width:38px;height:38px}
+.imp .t{flex:1;min-width:0}.imp .t strong{display:block;font-size:16px;line-height:1.3}
+.imp .t small{display:block;font-size:14px;color:var(--sub);font-weight:500}
+.imp .t small.f{color:var(--warn);font-weight:700}
+.imp b{font-size:17px;font-weight:800;white-space:nowrap}
+.sheet .imp select{min-height:44px;padding:6px 10px;font-size:15px;margin-top:6px}
+.impsum{position:sticky;bottom:0;background:var(--bg);padding-top:2px;z-index:2}
 </style>
 </head>
 <body>
@@ -346,6 +362,7 @@ nav .spendbtn .emo{width:76px;height:76px;margin-top:-26px;border-radius:50%;bac
 <dialog id="crop"></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="shot" accept="image/*" hidden>
+<input type="file" id="xls" accept=".xls,.xlsx,.csv,.txt,.htm,.html,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <script>
 'use strict';
@@ -390,12 +407,12 @@ function catShort(kind,cur){
 }
 const catFull=cur=>`<input type="search" id="cq" placeholder="찾기 (예: 커피, 세차, 축의금)" aria-label="출처 찾기" autocomplete="off">${Object.entries(CATG).map(([g,L])=>`<section><h3>${g}</h3><div class="cg">${L.map(c=>catTile(c,cur)).join('')}</div></section>`).join('')}<p class="hint" id="cnone" hidden>찾는 그림이 없어요. '기타/비상금'을 고르고 메모에 적어 주세요.</p><button type="button" class="btn" data-a="catLess">접기</button>`;
 const cats=(kind,cur)=>`<div class="cats" id="cats" data-kind="${kind}">${catShort(kind,cur)}</div>`;
-const CATK={"식사": ["밥", "점심", "저녁", "아침", "식사", "식비", "식당", "김밥", "국밥", "찌개", "백반", "고기", "삼겹살", "갈비", "회", "초밥", "스시", "국수", "냉면", "라면", "짜장면", "짬뽕", "중국집", "돈까스", "돈가스", "떡볶이", "분식", "족발", "보쌈", "해장국", "칼국수", "비빔밥", "도시락", "파스타", "배달음식", "배민", "배달의민족", "쿠팡이츠", "요기요", "구내식당", "뷔페", "횟집", "고깃집"], "커피": ["커피", "아아", "뜨아", "카페", "아메리카노", "라떼", "스타벅스", "스벅", "메가커피", "컴포즈", "이디야", "투썸", "빽다방", "믹스커피", "원두"], "음료": ["음료", "음료수", "주스", "쥬스", "콜라", "사이다", "에이드", "버블티", "공차", "생수", "스무디"], "햄버거": ["햄버거", "버거", "맥도날드", "맥날", "롯데리아", "버거킹", "맘스터치", "노브랜드버거", "kfc", "치킨버거", "패스트푸드"], "피자": ["피자", "도미노", "피자헛", "미스터피자", "피자스쿨", "치킨", "통닭", "교촌", "bbq", "bhc"], "디저트": ["디저트", "케이크", "케익", "빵", "빵집", "베이커리", "파리바게뜨", "파바", "뚜레쥬르", "성심당", "도넛", "던킨", "아이스크림", "배스킨라빈스", "마카롱", "떡", "간식", "과자"], "술/회식": ["술", "회식", "맥주", "소주", "막걸리", "와인", "술집", "호프", "호프집", "이자카야", "안주", "2차"], "장보기": ["장보기", "마트", "이마트", "홈플러스", "롯데마트", "하나로마트", "코스트코", "시장", "오일장", "반찬", "과일", "채소", "야채", "계란", "쌀", "정육점", "식자재", "마켓컬리"], "편의점": ["편의점", "cu", "gs25", "세븐일레븐", "이마트24"], "월세/주거": ["월세", "전세", "집세", "임대료", "관리비", "주거", "사무실월세", "대출이자", "주택담보"], "공과금": ["공과금", "전기", "전기세", "전기요금", "수도", "수도세", "수도요금", "가스", "가스비", "도시가스", "난방비", "한전"], "통신": ["통신", "통신비", "휴대폰", "핸드폰", "휴대폰요금", "핸드폰요금", "업무폰", "인터넷", "인터넷요금", "전화요금", "전화비", "와이파이", "skt", "kt", "lgu+", "유플러스", "알뜰폰", "유심"], "생활용품": ["생활용품", "휴지", "화장지", "물티슈", "세제", "샴푸", "치약", "다이소", "주방용품", "쓰레기봉투", "종량제"], "세탁/드라이클리닝": ["세탁", "세탁소", "드라이", "드라이클리닝", "빨래방", "코인세탁"], "청소/용역": ["청소", "청소용품", "청소도구", "약품", "용역", "인건비", "일당", "걸레", "장갑", "빗자루"], "수리/AS/철물": ["수리", "수리비", "as", "a/s", "철물", "철물점", "공구", "부품", "보수", "페인트", "못", "배관", "보일러"], "열쇠/도어락": ["열쇠", "도어락", "자물쇠", "열쇠집"], "택배/배송": ["택배", "배송", "배송비", "택배비", "우체국", "등기", "퀵", "화물"], "화분/정원": ["화분", "정원", "식물", "나무", "비료", "흙", "모종"], "전자제품": ["전자제품", "컴퓨터", "노트북", "pc", "모니터", "프린터", "tv", "텔레비전", "냉장고", "에어컨", "청소기", "충전기", "이어폰", "아이폰", "갤럭시", "아이패드"], "주유/차량": ["주유", "기름", "기름값", "기름넣기", "주유비", "경유", "휘발유", "lpg", "가스충전", "전기차충전", "정비", "엔진오일", "타이어", "카센터", "자동차", "차량"], "주유소/세차": ["세차", "세차장", "손세차", "셀프세차", "주유소"], "자동차세/보험": ["자동차세", "자동차보험", "차보험", "차량보험", "자동차검사", "정기검사"], "주차": ["주차", "주차비", "주차장", "주차요금", "톨비", "통행료", "하이패스", "톨게이트"], "버스/대중교통": ["버스", "지하철", "교통카드", "대중교통", "기차", "ktx", "srt", "교통비"], "택시": ["택시", "카카오택시", "대리", "대리운전", "대리비", "우버"], "자전거": ["자전거", "킥보드", "따릉이"], "비행기/여행": ["비행기", "항공", "항공권", "비행기표", "여행", "렌트카", "렌터카", "제주항공", "대한항공", "아시아나", "진에어", "티웨이", "배표"], "숙소": ["숙소", "호텔", "모텔", "펜션", "에어비앤비", "민박", "게스트하우스", "리조트", "숙박"], "병원": ["병원", "진료", "진료비", "병원비", "의원", "내과", "외과", "정형외과", "이비인후과", "피부과", "안과", "소아과", "검진", "건강검진", "입원", "수술"], "약국": ["약국", "약값", "처방전", "감기약", "약"], "치과": ["치과", "임플란트", "스케일링", "교정", "충치"], "한의원/한약": ["한의원", "한약", "침", "보약"], "안경/렌즈": ["안경", "렌즈", "안경점", "선글라스"], "파스/상처치료": ["파스", "밴드", "연고", "반창고", "붕대", "소독약"], "영양제/비타민": ["영양제", "비타민", "홍삼", "유산균", "오메가3", "건강식품"], "운동": ["운동", "헬스", "헬스장", "pt", "골프", "골프장", "수영", "수영장", "요가", "필라테스", "등산", "축구", "볼링", "당구", "운동화"], "미용실": ["미용실", "파마", "펌", "염색", "머리", "헤어"], "이발/이용원": ["이발", "이발소", "이용원", "커트", "컷트", "바버샵", "면도"], "화장품/뷰티": ["화장품", "로션", "선크림", "올리브영", "네일", "마사지", "향수"], "사우나/목욕": ["사우나", "목욕", "목욕탕", "찜질방", "온천", "때밀이"], "옷/신발": ["옷", "신발", "의류", "바지", "티셔츠", "점퍼", "패딩", "양말", "속옷", "구두", "작업복", "작업화", "가방", "유니클로", "무신사"], "영화/여가": ["영화", "영화관", "cgv", "메가박스", "롯데시네마", "팝콘", "노래방", "놀이공원", "여가"], "콘서트/티켓": ["콘서트", "티켓", "공연", "뮤지컬", "입장료", "입장권", "전시회", "야구장"], "게임/PC방": ["게임", "pc방", "피시방", "닌텐도", "플레이스테이션", "오락실", "스팀"], "악기/음악": ["악기", "음악", "기타줄", "피아노", "멜론", "레슨"], "취미/미술": ["취미", "미술", "그림", "낚시", "물감", "사진인화"], "캠핑/야외": ["캠핑", "텐트", "야외", "캠핑장", "소풍", "글램핑"], "기호품/편의": ["담배", "전자담배", "라이터", "기호품", "로또", "복권"], "선물": ["선물", "선물세트", "기프티콘", "상품권"], "꽃": ["꽃", "꽃집", "꽃다발", "화환", "화원"], "축의금/봉투": ["축의금", "결혼식", "청첩장", "돌잔치", "결혼", "축하금"], "조의금/장례": ["조의금", "부의금", "장례", "장례식", "장례식장", "상갓집", "제사", "벌초"], "생일/파티": ["생일", "생일파티", "파티", "기념일"], "부모님/효도": ["부모님", "용돈", "효도", "어머니", "아버지", "장모님", "장인어른", "어버이날", "세뱃돈"], "육아": ["육아", "기저귀", "분유", "장난감", "어린이집", "유치원", "아기"], "교육": ["교육", "학원", "학원비", "강의", "인강", "책", "서점", "교재", "시험", "응시료", "수강료", "자격증", "등록금"], "학교/학용품": ["학교", "학용품", "문구", "문구점", "문방구", "공책", "볼펜", "준비물"], "반려동물": ["반려동물", "고양이", "강아지", "사료", "츄르", "모래", "고양이모래", "간식캔", "펫"], "애견 미용/병원": ["동물병원", "애견미용", "애견", "고양이병원", "강아지병원", "예방접종"], "카드대금": ["카드대금", "카드값", "할부", "할부금", "연회비"], "보험": ["보험", "보험료", "실비", "실손", "암보험", "생명보험", "화재보험", "종합보험", "운전자보험"], "저축": ["저축", "적금", "예금", "청약", "연금", "투자", "펀드"], "세금/과태료": ["세금", "과태료", "벌금", "부가세", "부가가치세", "종소세", "종합소득세", "재산세", "주민세", "소득세", "취득세", "범칙금", "국민연금", "건강보험", "4대보험", "고용보험", "산재보험"], "세무/노무/회계": ["세무", "세무사", "기장료", "노무", "노무사", "회계", "회계사", "법무사"], "인쇄/사무용품": ["인쇄", "사무용품", "명함", "전단지", "현수막", "복사", "a4", "a4용지", "토너", "잉크", "간판"], "정기구독/신문": ["구독", "정기구독", "신문", "넷플릭스", "유튜브", "유튜브프리미엄", "디즈니", "티빙", "웨이브", "쿠팡와우", "와우멤버십", "멤버십", "클로드", "챗gpt", "chatgpt", "제미나이", "icloud", "아이클라우드", "도메인", "서버비", "호스팅", "캔바", "미리캔버스", "어도비"], "기부/후원": ["기부", "후원", "헌금", "십일조", "성금", "시주", "모금"], "환전/해외": ["환전", "해외", "해외결제", "달러", "엔화", "송금수수료"]};
+const CATK={"식사": ["밥", "점심", "저녁", "아침", "식사", "식비", "식당", "김밥", "국밥", "찌개", "백반", "고기", "삼겹살", "갈비", "회", "초밥", "스시", "국수", "냉면", "라면", "짜장면", "짬뽕", "중국집", "돈까스", "돈가스", "떡볶이", "분식", "족발", "보쌈", "해장국", "칼국수", "비빔밥", "도시락", "파스타", "배달음식", "배민", "배달의민족", "쿠팡이츠", "요기요", "구내식당", "뷔페", "횟집", "고깃집", "우아한형제들", "본죽", "한솥", "김가네"], "커피": ["커피", "아아", "뜨아", "카페", "아메리카노", "라떼", "스타벅스", "스벅", "메가커피", "컴포즈", "이디야", "투썸", "빽다방", "믹스커피", "원두", "커피빈", "할리스", "폴바셋", "블루보틀"], "음료": ["음료", "음료수", "주스", "쥬스", "콜라", "사이다", "에이드", "버블티", "공차", "생수", "스무디"], "햄버거": ["햄버거", "버거", "맥도날드", "맥날", "롯데리아", "버거킹", "맘스터치", "노브랜드버거", "kfc", "치킨버거", "패스트푸드"], "피자": ["피자", "도미노", "피자헛", "미스터피자", "피자스쿨", "치킨", "통닭", "교촌", "bbq", "bhc"], "디저트": ["디저트", "케이크", "케익", "빵", "빵집", "베이커리", "파리바게뜨", "파바", "뚜레쥬르", "성심당", "도넛", "던킨", "아이스크림", "배스킨라빈스", "마카롱", "떡", "간식", "과자"], "술/회식": ["술", "회식", "맥주", "소주", "막걸리", "와인", "술집", "호프", "호프집", "이자카야", "안주", "2차"], "장보기": ["장보기", "마트", "이마트", "홈플러스", "롯데마트", "하나로마트", "코스트코", "시장", "오일장", "반찬", "과일", "채소", "야채", "계란", "쌀", "정육점", "식자재", "마켓컬리", "농협하나로", "지에스더프레시", "트레이더스"], "편의점": ["편의점", "cu", "gs25", "세븐일레븐", "이마트24", "지에스25", "씨유", "미니스톱", "코리아세븐"], "월세/주거": ["월세", "전세", "집세", "임대료", "관리비", "주거", "사무실월세", "대출이자", "주택담보"], "공과금": ["공과금", "전기", "전기세", "전기요금", "수도", "수도세", "수도요금", "가스", "가스비", "도시가스", "난방비", "한전"], "통신": ["통신", "통신비", "휴대폰", "핸드폰", "휴대폰요금", "핸드폰요금", "업무폰", "인터넷", "인터넷요금", "전화요금", "전화비", "와이파이", "skt", "kt", "lgu+", "유플러스", "알뜰폰", "유심"], "생활용품": ["생활용품", "휴지", "화장지", "물티슈", "세제", "샴푸", "치약", "다이소", "주방용품", "쓰레기봉투", "종량제", "쿠팡", "네이버페이", "지마켓", "11번가", "옥션", "당근페이"], "세탁/드라이클리닝": ["세탁", "세탁소", "드라이", "드라이클리닝", "빨래방", "코인세탁"], "청소/용역": ["청소", "청소용품", "청소도구", "약품", "용역", "인건비", "일당", "걸레", "장갑", "빗자루"], "수리/AS/철물": ["수리", "수리비", "as", "a/s", "철물", "철물점", "공구", "부품", "보수", "페인트", "못", "배관", "보일러"], "열쇠/도어락": ["열쇠", "도어락", "자물쇠", "열쇠집"], "택배/배송": ["택배", "배송", "배송비", "택배비", "우체국", "등기", "퀵", "화물"], "화분/정원": ["화분", "정원", "식물", "나무", "비료", "흙", "모종"], "전자제품": ["전자제품", "컴퓨터", "노트북", "pc", "모니터", "프린터", "tv", "텔레비전", "냉장고", "에어컨", "청소기", "충전기", "이어폰", "아이폰", "갤럭시", "아이패드"], "주유/차량": ["주유", "기름", "기름값", "기름넣기", "주유비", "경유", "휘발유", "lpg", "가스충전", "전기차충전", "정비", "엔진오일", "타이어", "카센터", "자동차", "차량", "gs칼텍스", "지에스칼텍스", "에쓰오일", "s-oil", "sk에너지", "현대오일뱅크", "hd현대오일뱅크", "블루핸즈", "오토큐", "알뜰주유"], "주유소/세차": ["세차", "세차장", "손세차", "셀프세차", "주유소"], "자동차세/보험": ["자동차세", "자동차보험", "차보험", "차량보험", "자동차검사", "정기검사"], "주차": ["주차", "주차비", "주차장", "주차요금", "톨비", "통행료", "하이패스", "톨게이트", "한국도로공사", "도로공사"], "버스/대중교통": ["버스", "지하철", "교통카드", "대중교통", "기차", "ktx", "srt", "교통비"], "택시": ["택시", "카카오택시", "대리", "대리운전", "대리비", "우버", "카카오t", "카카오모빌리티", "타다"], "자전거": ["자전거", "킥보드", "따릉이"], "비행기/여행": ["비행기", "항공", "항공권", "비행기표", "여행", "렌트카", "렌터카", "제주항공", "대한항공", "아시아나", "진에어", "티웨이", "배표"], "숙소": ["숙소", "호텔", "모텔", "펜션", "에어비앤비", "민박", "게스트하우스", "리조트", "숙박"], "병원": ["병원", "진료", "진료비", "병원비", "의원", "내과", "외과", "정형외과", "이비인후과", "피부과", "안과", "소아과", "검진", "건강검진", "입원", "수술"], "약국": ["약국", "약값", "처방전", "감기약", "약"], "치과": ["치과", "임플란트", "스케일링", "교정", "충치"], "한의원/한약": ["한의원", "한약", "침", "보약"], "안경/렌즈": ["안경", "렌즈", "안경점", "선글라스"], "파스/상처치료": ["파스", "밴드", "연고", "반창고", "붕대", "소독약"], "영양제/비타민": ["영양제", "비타민", "홍삼", "유산균", "오메가3", "건강식품"], "운동": ["운동", "헬스", "헬스장", "pt", "골프", "골프장", "수영", "수영장", "요가", "필라테스", "등산", "축구", "볼링", "당구", "운동화"], "미용실": ["미용실", "파마", "펌", "염색", "머리", "헤어"], "이발/이용원": ["이발", "이발소", "이용원", "커트", "컷트", "바버샵", "면도"], "화장품/뷰티": ["화장품", "로션", "선크림", "올리브영", "네일", "마사지", "향수"], "사우나/목욕": ["사우나", "목욕", "목욕탕", "찜질방", "온천", "때밀이"], "옷/신발": ["옷", "신발", "의류", "바지", "티셔츠", "점퍼", "패딩", "양말", "속옷", "구두", "작업복", "작업화", "가방", "유니클로", "무신사"], "영화/여가": ["영화", "영화관", "cgv", "메가박스", "롯데시네마", "팝콘", "노래방", "놀이공원", "여가"], "콘서트/티켓": ["콘서트", "티켓", "공연", "뮤지컬", "입장료", "입장권", "전시회", "야구장"], "게임/PC방": ["게임", "pc방", "피시방", "닌텐도", "플레이스테이션", "오락실", "스팀"], "악기/음악": ["악기", "음악", "기타줄", "피아노", "멜론", "레슨"], "취미/미술": ["취미", "미술", "그림", "낚시", "물감", "사진인화"], "캠핑/야외": ["캠핑", "텐트", "야외", "캠핑장", "소풍", "글램핑"], "기호품/편의": ["담배", "전자담배", "라이터", "기호품", "로또", "복권"], "선물": ["선물", "선물세트", "기프티콘", "상품권"], "꽃": ["꽃", "꽃집", "꽃다발", "화환", "화원"], "축의금/봉투": ["축의금", "결혼식", "청첩장", "돌잔치", "결혼", "축하금"], "조의금/장례": ["조의금", "부의금", "장례", "장례식", "장례식장", "상갓집", "제사", "벌초"], "생일/파티": ["생일", "생일파티", "파티", "기념일"], "부모님/효도": ["부모님", "용돈", "효도", "어머니", "아버지", "장모님", "장인어른", "어버이날", "세뱃돈"], "육아": ["육아", "기저귀", "분유", "장난감", "어린이집", "유치원", "아기"], "교육": ["교육", "학원", "학원비", "강의", "인강", "책", "서점", "교재", "시험", "응시료", "수강료", "자격증", "등록금"], "학교/학용품": ["학교", "학용품", "문구", "문구점", "문방구", "공책", "볼펜", "준비물"], "반려동물": ["반려동물", "고양이", "강아지", "사료", "츄르", "모래", "고양이모래", "간식캔", "펫"], "애견 미용/병원": ["동물병원", "애견미용", "애견", "고양이병원", "강아지병원", "예방접종"], "카드대금": ["카드대금", "카드값", "할부", "할부금", "연회비"], "보험": ["보험", "보험료", "실비", "실손", "암보험", "생명보험", "화재보험", "종합보험", "운전자보험"], "저축": ["저축", "적금", "예금", "청약", "연금", "투자", "펀드"], "세금/과태료": ["세금", "과태료", "벌금", "부가세", "부가가치세", "종소세", "종합소득세", "재산세", "주민세", "소득세", "취득세", "범칙금", "국민연금", "건강보험", "4대보험", "고용보험", "산재보험"], "세무/노무/회계": ["세무", "세무사", "기장료", "노무", "노무사", "회계", "회계사", "법무사"], "인쇄/사무용품": ["인쇄", "사무용품", "명함", "전단지", "현수막", "복사", "a4", "a4용지", "토너", "잉크", "간판"], "정기구독/신문": ["구독", "정기구독", "신문", "넷플릭스", "유튜브", "유튜브프리미엄", "디즈니", "티빙", "웨이브", "쿠팡와우", "와우멤버십", "멤버십", "클로드", "챗gpt", "chatgpt", "제미나이", "icloud", "아이클라우드", "도메인", "서버비", "호스팅", "캔바", "미리캔버스", "어도비", "netflix", "youtube", "openai", "anthropic", "google"], "기부/후원": ["기부", "후원", "헌금", "십일조", "성금", "시주", "모금"], "환전/해외": ["환전", "해외", "해외결제", "달러", "엔화", "송금수수료"]};
 /* 적은 말로 그림 고르기: 전에 같은 말에 골라 둔 것 → 가장 길게 맞는 낱말. 한 글자 낱말은 그 말만 따로 적었을 때만 */
 function guessCat(text,L){
   const low=String(text||'').toLowerCase().trim(),t=low.replace(/\s+/g,'');if(!t)return'';
   const same=L&&[...L].reverse().find(x=>x.cat&&!x.sample&&(x.memo||x.name||'').toLowerCase().replace(/\s+/g,'')===t);if(same)return same.cat;
-  let best='',n=0;for(const c in CATK)for(const w of CATK[c])if(w.length>n&&(w.length>1?t.includes(w):low.split(/\s+/).includes(w))){best=c;n=w.length}
+  let best='',n=0;for(const c in CATK)for(const w of CATK[c])if(w.length>n&&(w.length<2?low.split(/\s+/).includes(w):/^[a-z0-9]+$/.test(w)&&w.length<4?new RegExp('(^|[^a-z0-9])'+w+'($|[^a-z0-9])').test(low):t.includes(w))){best=c;n=w.length}
   return best;
 }
 // 직접 고르기 전까지만 자동으로 바꾼다
@@ -419,7 +436,8 @@ function clean(d){
     cardId:ids.has(x.cardId)?x.cardId:'',method:String(x.method||''),inCard:x.inCard!==false,accId:okAcc(x.accId),cycle:x.cycle==='year'?'year':'month',month:Math.min(12,Math.max(1,parseInt(x.month,10)||1))}));
   const spends=(Array.isArray(d.spends)?d.spends:[]).filter(x=>x&&isDate(x.date)&&(x.pay==='cash'||ids.has(x.pay)||aids.has(x.pay))).map(x=>({id:String(x.id||uid()),date:x.date,amount:money(x.amount),pay:x.pay,owner:OWNERS.includes(x.owner)?x.owner:'개인',cat:catOf(x.cat,''),memo:String(x.memo||''),sample:!!x.sample}));
   const txs=(Array.isArray(d.txs)?d.txs:[]).filter(x=>x&&isDate(x.date)&&aids.has(x.acc)).map(x=>({id:String(x.id||uid()),acc:x.acc,date:x.date,dir:x.dir==='in'?'in':'out',amount:money(x.amount),memo:String(x.memo||''),auto:String(x.auto||''),sample:!!x.sample}));
-  return{app:'nagaldon',fixed,cards,spends,accounts,txs,backup:String(d.backup||'')};
+  const keys=Object.fromEntries(Object.entries(d.keys&&typeof d.keys==='object'?d.keys:{}).filter(([k,v])=>k.length<30&&(ids.has(v)||aids.has(v))));
+  return{app:'nagaldon',fixed,cards,spends,accounts,txs,keys,backup:String(d.backup||'')};
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}}
 function load(){
@@ -668,6 +686,7 @@ function settings(){
   <details><summary>아이폰</summary><ol><li>사파리로 이 앱 주소를 열어요.</li><li>공유 버튼(네모에 위 화살표)을 눌러요.</li><li>'홈 화면에 추가'를 눌러요.</li></ol></details>
   <details><summary>안드로이드</summary><ol><li>크롬으로 이 앱 주소를 열어요.</li><li>오른쪽 위 점 3개를 눌러요.</li><li>'홈 화면에 추가' 또는 '앱 설치'를 눌러요.</li></ol></details>
   <p class="hint">홈 화면에 넣은 뒤부터 입력하세요. 아이폰은 사파리와 홈 화면 앱의 저장 공간이 서로 달라요.</p>`}</section>
+  <section class="block"><h2>한꺼번에 넣기</h2><p>카드 승인 문자나 카드사·은행 이용내역 파일로 쓴 돈을 넣어요.</p><button class="btn wide" data-a="sms">결제 문자 붙여넣기</button><button class="btn wide" data-a="excel">이용내역 엑셀 불러오기</button></section>
   <section class="block"><h2>예시·초기화</h2><button class="btn wide" data-a="sample">샘플 데이터 넣기</button><button class="btn wide bad" data-a="reset">전체 초기화</button></section>
   <p class="ver">${VER}</p></div>`;
 }
@@ -774,14 +793,14 @@ function editCard(id){
 /* ---------- 썼어요 ---------- */
 // 예시 카드를 직접 고치면 그 카드로 적은 내역도 진짜가 된다
 const real=c=>{S.spends.forEach(x=>{if(x.pay===c.id){x.sample=false;x.owner=c.owner}})};
-function editSpend(id){
-  const o=S.spends.find(x=>x.id===id),cur=ymOf(new Date()),x=o||{amount:0,pay:'',owner:V.owner==='전체'?'개인':V.owner,date:iso(today()),memo:''};
+function editSpend(id,pre){
+  const o=S.spends.find(x=>x.id===id),cur=ymOf(new Date()),x=o||{amount:0,pay:'',owner:V.owner==='전체'?'개인':V.owner,date:iso(today()),memo:'',...pre};
   const L=S.cards.filter(c=>!c.end||c.end>cur||c.id===x.pay).sort((a,b)=>(V.owner==='전체'?0:(b.owner===V.owner)-(a.owner===V.owner))||a.day-b.day);
   editing={k:'spend',id};
   const tile=(v,f,n)=>`<label class="tile"><input type="radio" name="pay" value="${esc(v)}" ${v===x.pay?'checked':''}><span class="ok">${CHK}</span>${f}<b>${esc(n)}</b></label>`;
   const AL=S.accounts.filter(a=>V.owner==='전체'||a.owner===V.owner||a.id===x.pay);
-  sheet(`<h2>${o?'쓴 돈 고치기':'썼어요'}</h2>
-  <label for="i2">얼마를 썼나요?</label><div class="money"><input id="i2" name="amount" data-money inputmode="numeric" placeholder="0" autocomplete="off" value="${o?o.amount.toLocaleString('ko-KR'):''}"></div>
+  sheet(`<h2>${o?'쓴 돈 고치기':'썼어요'}</h2>${o||pre?'':'<div class="in2"><button type="button" class="btn" data-a="sms">결제 문자 붙여넣기</button><button type="button" class="btn" data-a="excel">엑셀 불러오기</button></div>'}${pre?`<p class="where">문자에서 읽었어요. 맞는지 보고 저장하세요.${pre.flag?`<br><span style="color:var(--warn)">${esc(pre.flag)}</span>`:''}</p>`:''}
+  <label for="i2">얼마를 썼나요?</label><div class="money"><input id="i2" name="amount" data-money inputmode="numeric" placeholder="0" autocomplete="off" value="${x.amount?x.amount.toLocaleString('ko-KR'):''}"></div>
   <div class="f"><span>뭘로 냈나요?</span><div class="tiles" role="radiogroup">${tile('cash',CASH,'현금')}${L.map(c=>tile(c.id,face(c),c.name)).join('')}${AL.map(a=>tile(a.id,ACC,a.name)).join('')}</div></div>
   <div class="f" id="own"><span>구분</span>${seg('owner',OWNERS.map(v=>[v,v]),x.owner)}</div>
   <p class="where" id="where"></p>
@@ -794,6 +813,7 @@ function editSpend(id){
     if(!amount)return'금액을 적어 주세요.';if(!pay)return'현금이나 카드, 통장을 골라 주세요.';if(!isDate(date))return'쓴 날을 골라 주세요.';
     const c=S.cards.find(a=>a.id===pay),ac=accOf(pay),w=c||ac,v={amount,pay,date,owner:w?w.owner:f.get('owner'),cat:f.get('cat')||'',memo:f.get('memo').trim(),sample:!!w&&w.sample};
     if(o)Object.assign(o,v);else S.spends.push({id:uid(),...v});
+    if(pre&&pre.key&&pay!=='cash')(S.keys||={})[pre.key]=pay;
     close();commit();
     if(ac)return void toast(`${ac.name} 잔액 ${signed(balance(ac))}`);
     if(!c)return void toast(`현금 ${won(amount)} 적었어요`);
@@ -803,7 +823,164 @@ function editSpend(id){
   const fm=dlg.querySelector('form'),sync=()=>{const p=fm.elements.pay.value,c=S.cards.find(a=>a.id===p),d=fm.elements.date.value;
     $('#own').hidden=p!=='cash';$('#where').hidden=!p||!isDate(d);
     if(p&&isDate(d))$('#where').textContent=c?`${md(payDate(c,d))} 카드값에 들어가요.`:`${mLabel(d.slice(0,7))} 나간 돈에 바로 더해요.${accOf(p)?' 통장 잔액에서도 빠져요.':''}`};
-  fm.addEventListener('change',sync);sync();autoCat($('#i7'),'spend',S.spends);if(!o)$('#i2').focus();
+  fm.addEventListener('change',sync);sync();autoCat($('#i7'),'spend',S.spends);if(!o&&!pre)$('#i2').focus();
+}
+
+/* ---------- 결제 문자 읽기 (휴대폰 안에서만 처리) ---------- */
+const BANK=[['신한'],['국민','KB'],['삼성'],['현대'],['롯데'],['농협','NH'],['하나'],['우리'],['비씨','BC'],['씨티'],['카카오'],['토스'],['케이뱅크'],['기업','IBK'],['새마을'],['신협'],['수협'],['우체국'],['제주'],['부산'],['대구','iM'],['광주'],['전북'],['경남']];
+const bankOf=t=>{const u=String(t).toUpperCase();let b=null,at=1e9;for(const g of BANK)for(const w of g){const i=u.indexOf(w.toUpperCase());if(i>=0&&i<at){b=g;at=i}}return b};
+const hasBank=(n,g)=>g.some(w=>n.toUpperCase().includes(w.toUpperCase()));
+function near(m,d,y){const t=today();let r=new Date(y||t.getFullYear(),m-1,d);if(r.getMonth()!==m-1||r.getDate()!==d)return'';if(!y&&r-t>2*864e5)r=new Date(t.getFullYear()-1,m-1,d);return iso(r)}
+function splitSms(t){
+  t=t.replace(/\r/g,'').replace(/\u00a0/g,' ').trim();
+  let P=/\[Web발신\]/i.test(t)?t.split(/\[Web발신\]/i):t.split(/\n\s*\n/);
+  P=P.map(x=>x.trim()).filter(x=>/\d/.test(x));
+  // 한 줄에 한 건씩 붙인 경우
+  return P.flatMap(p=>{const L=p.split('\n').filter(l=>/(승인|취소|출금|입금|사용)/.test(l)&&/[\d,]+\s*원/.test(l)&&/\d{1,2}[\/.]\d{1,2}/.test(l));return L.length>1?L:[p]});
+}
+function parseSms(raw){
+  let t=raw.replace(/\[Web발신\]/ig,' ').replace(/[ \t]+/g,' ').trim();
+  const cancel=/취소/.test(t),dir=/입금/.test(t)&&!/출금|승인/.test(t)?'in':'out',bankish=/출금|입금|잔액/.test(t)&&!/승인/.test(t);
+  const body=t.replace(/(총?\s*누적(금액)?|잔액|한도|가용)\s*:?\s*-?[\d,]+\s*원?/g,' ');
+  const am=body.match(/([\d,]*\d)\s*원/)||body.match(/(?:출금|입금|승인|사용)\s*(?:금액)?\s*:?\s*([\d,]{3,})/);
+  const amount=am?digits(am[1]):0;if(!amount)return null;
+  let date='',tm=body.match(/(?:(20\d\d)[.\-\/년]\s*)?(\d{1,2})[.\-\/월]\s*(\d{1,2})일?\s*\(?[월화수목금토일]?\)?\s*\d{1,2}:\d{2}/)||body.match(/(?:(20\d\d)[.\-\/년]\s*)?(?<!\d)(\d{1,2})[.\/월]\s*(\d{1,2})(?!\d)/);
+  if(tm)date=near(+tm[2],+tm[3],tm[1]&&+tm[1]);
+  const g=bankOf(body),tail=(body.match(/(?:카드|체크)?\s*\(?((?:\d|\*){4})\)?/)||[])[1]||'';
+  const key=g?(g[0]+(/\d/.test(tail)&&tail!==String(amount)?tail:'')):'';
+  const wash=x=>x.replace(/\(주\)|㈜|주식회사/g,' ').replace(/(?:20\d\d[.\-\/년]\s*)?\d{1,2}[.\-\/월]\s*\d{1,2}일?/g,' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g,' ').replace(/-?[\d,]*\d\s*원/g,' ').replace(/[가-힣]\*+[가-힣]*\s*님?/g,' ').replace(/\(?(일시불|할부|\d{1,2}\s*개월)\)?/g,' ')
+    .replace(/\S*\d*\*+[\d*\-]*\S*/g,' ').replace(/(승인\s*취소|취소\s*승인|승인거절|승인|취소|체크카드|신용카드|체크|출금|입금|사용|국내|잔액|누적|완료|결제)/g,' ').replace(/\(\s*\d{0,4}\s*\)/g,' ').replace(/[,()\[\]|]/g,' ').replace(/\s+/g,' ').trim();
+  const after=(body.match(/\d{1,2}:\d{2}(?::\d{2})?([\s\S]*)/)||[])[1]||'';
+  let memo=wash(after);
+  if(!memo){memo=wash(body);if(g)for(const w of g)memo=memo.replace(new RegExp(w+'\\S*','ig'),' ');memo=memo.replace(/\s+/g,' ').trim()}
+  memo=memo.replace(/^(주식회사|㈜|\(주\))\s*/,'').slice(0,60);
+  // 어느 카드·통장인지: 전에 골라 둔 짝 → 같은 이름이 하나뿐일 때만 자동
+  let pay=(S.keys||{})[key]||'';
+  if(!pay&&g){const C=S.cards.filter(c=>!c.sample&&hasBank(c.name,g)),A=S.accounts.filter(a=>!a.sample&&hasBank(a.name,g)),P=bankish?A:C.length?C:A;if(P.length===1)pay=P[0].id}
+  return{amount,date:date||iso(today()),memo,pay,key,cancel,dir,noDate:!date};
+}
+// 이미 적은 것과 고정지출에 있는 것을 골라낸다
+function flagRows(R){
+  const left=new Map(),k=(p,d,a,i)=>[p,d,a,i||'out'].join('|');
+  const add=q=>left.set(q,(left.get(q)||0)+1);
+  S.spends.forEach(x=>add(k(x.pay,x.date,x.amount)));S.txs.forEach(t=>add(k(t.acc,t.date,t.amount,t.dir)));
+  for(const x of R){
+    x.flag='';x.on=true;
+    const q=k(x.pay,x.date,x.amount,x.dir);
+    if(x.cancel){const h=S.spends.find(p=>p.amount===x.amount&&(!x.pay||p.pay===x.pay)&&(!x.memo||!p.memo||p.memo.includes(x.memo)||x.memo.includes(p.memo)));x.hit=h&&h.id;x.on=!!h;x.flag=h?'취소 문자예요. 적어 둔 것을 지워요':'취소된 결제라 안 넣어요'}
+    else if(left.get(q)>0){left.set(q,left.get(q)-1);x.on=false;x.flag='이미 적은 것 같아요'}
+    else if(S.txs.some(t=>t.auto&&t.acc===x.pay&&t.amount===x.amount&&x.dir!=='in'&&Math.abs(dt(t.date)-dt(x.date))<=5*864e5)){x.on=false;x.flag="'냈어요'로 이미 빠졌어요"}
+    else{const c=S.cards.find(c=>c.id===x.pay),f=c&&S.fixed.find(f=>{const m=ymOf(payDate(c,x.date));return tied(f,m)===c&&due(f,m)&&amtOf(f,m)===x.amount});if(f){x.on=false;x.flag=`고정지출 '${f.name}'에 이미 있어요`}}
+  }
+  return R;
+}
+function pasteSheet(){
+  editing={k:'sms'};
+  sheet(`<h2>결제 문자 붙여넣기</h2><p class="hint" style="margin-top:4px">카드 승인 문자나 통장 입출금 문자를 복사해 오세요. 여러 개를 한꺼번에 붙여도 돼요.</p>
+  <button type="button" class="btn wide main" style="margin-top:14px" data-a="clip">복사한 문자 가져오기</button>
+  <label for="st">문자 내용</label><textarea id="st" name="t" style="min-height:150px" placeholder="여기를 길게 눌러 붙여넣어도 돼요"></textarea>
+  <p class="hint">문자는 이 휴대폰 안에서만 읽어요.</p><div class="foot"><button type="button" class="btn" data-a="close">취소</button><button class="btn main">읽기</button></div>`,f=>readSms(f.get('t')));
+}
+function readSms(t){
+  if(!t.trim())return'문자를 붙여 주세요.';
+  const R=splitSms(t).map(parseSms).filter(Boolean);
+  if(!R.length)return'금액을 찾지 못했어요. 결제 문자 전체를 붙여 주세요.';
+  flagRows(R);const x=R[0];
+  if(R.length===1&&!x.cancel&&x.dir==='out')editSpend(null,{amount:x.amount,date:x.date,memo:x.memo,pay:x.pay,key:x.key,cat:guessCat(x.memo,S.spends),flag:x.flag||(x.noDate?'날짜가 없어서 오늘로 넣었어요.':'')});
+  else review(R,'문자');
+}
+
+/* ---------- 이용내역 엑셀 ---------- */
+const loadXlsx=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{
+  const go=(src,sri,fail)=>{const e=document.createElement('script');e.src=src;if(sri){e.integrity=sri;e.crossOrigin='anonymous'}e.onload=()=>window.XLSX?ok():fail();e.onerror=fail;document.head.append(e)};
+  const cdn=()=>go('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw',()=>no(Error('엑셀 읽는 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')));
+  location.protocol==='file:'?cdn():go('xlsx.full.min.js','',cdn);
+});
+let xlsPay='';
+function excelSheet(){
+  editing={k:'xls'};
+  const T=[...S.cards.filter(c=>!c.end).map(c=>[c.id,face(c),c.name]),...S.accounts.map(a=>[a.id,ACC,a.name])];
+  if(!T.length)return ask('엑셀 불러오기','먼저 카드값 탭에서 카드나 통장을 등록해 주세요.',[{t:'카드 등록하러 가기',c:'main',f(){V.tab='card';render();editCard()}}]);
+  sheet(`<h2>엑셀 불러오기</h2><p class="hint" style="margin-top:4px">카드사나 은행 홈페이지에서 받은 이용내역 파일을 골라 주세요. 엑셀과 CSV 모두 돼요.</p>
+  <div class="f"><span>어느 카드·통장 내역인가요?</span><div class="tiles" role="radiogroup">${T.map(([v,f,n])=>`<label class="tile"><input type="radio" name="pay" value="${esc(v)}" ${T.length===1?'checked':''}><span class="ok">${CHK}</span>${f}<b>${esc(n)}</b></label>`).join('')}</div></div>
+  <p class="hint">파일은 이 휴대폰 안에서만 읽어요.</p><div class="foot"><button type="button" class="btn" data-a="close">취소</button><button class="btn main">파일 고르기</button></div>`,
+  f=>{if(!f.get('pay'))return'카드나 통장을 골라 주세요.';xlsPay=f.get('pay');$('#xls').click()});
+}
+const cellDate=v=>{
+  if(typeof v==='number'&&v>30000&&v<70000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return d.toISOString().slice(0,10)}
+  const t=String(v??'').trim();let m=t.match(/^(20\d\d)\s*[.\-\/년]?\s*(\d{1,2})\s*[.\-\/월]?\s*(\d{1,2})/)||t.match(/^(\d\d)[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+  if(/^20\d{6}/.test(t))m=[0,t.slice(0,4),t.slice(4,6),t.slice(6,8)];
+  if(m)return near(+m[2],+m[3],+m[1]<100?2000+ +m[1]:+m[1]);
+  m=t.match(/^(\d{1,2})[.\-\/월]\s*(\d{1,2})일?(?!\d)/);return m?near(+m[1],+m[2]):'';
+};
+const cellNum=v=>{if(typeof v==='number')return Math.round(v);const t=String(v??'').replace(/[,\s원₩]/g,'');return/^[-+(]?\d+(\.\d+)?\)?$/.test(t)?Math.round(parseFloat(t.replace(/[()]/g,''))*(t[0]==='('?-1:1)):0};
+function readRows(A,isAcc){
+  const H={date:[/(이용|거래|승인|매출|사용|결제)\s*(일자|일시|날짜|일)/,/일자|일시|날짜/,/^일$/],amt:[/(이용|승인|사용|매출|거래|결제)\s*금액(?!.*(외화|달러|USD|\$))/i,/^금액/,/이용\s*원금|원금/],out:[/출금|찾으신|지급\s*금액|보낸\s*금액/],in:[/입금|맡기신|받은\s*금액/],memo:[/가맹점\s*명|이용\s*가맹점|^가맹점$/,/이용하신\s*곳|이용처|사용처|이용\s*장소|상호/,/거래\s*내용|기재\s*내용|이용\s*내용|내용/,/적요|받는|보낸\s*분|메모/],st:[/취소|상태|승인\s*구분|매출\s*구분/]};
+  const bad={amt:/누적|잔액|할인|수수료|포인트|적립|해외|현지/,date:/결제\s*예정|취소/,memo:/번호|업종|주소|사업자|전화/,out:/수수료|은행|계좌/,in:/은행|계좌|구분/};
+  const pick=(row,k)=>{for(const re of H[k]){const i=row.findIndex(c=>re.test(c)&&!(bad[k]&&bad[k].test(c)));if(i>=0)return i}return-1};
+  let C=null,at=-1;
+  for(let i=0;i<Math.min(A.length,40);i++){const row=(A[i]||[]).map(c=>String(c??'').replace(/\s+/g,' ').trim());const c={date:pick(row,'date'),amt:pick(row,'amt'),out:pick(row,'out'),in:pick(row,'in'),memo:pick(row,'memo'),st:pick(row,'st')};
+    if(c.date>=0&&(c.amt>=0||c.out>=0||c.in>=0)){C=c;at=i;break}}
+  if(!C)return null;
+  const R=[],minus=[];
+  for(const row of A.slice(at+1)){
+    const date=cellDate(row[C.date]);if(!date)continue;
+    let memo=C.memo>=0?String(row[C.memo]??'').replace(/\s+/g,' ').trim():'';memo=memo.replace(/^(주식회사|㈜|\(주\))\s*/,'').slice(0,60);
+    let v=0,dir='out';
+    if(isAcc&&(C.out>=0||C.in>=0)){const o=cellNum(row[C.out]),n=cellNum(row[C.in]);if(o>0)v=o;else if(n>0){v=n;dir='in'}}
+    else v=cellNum(row[C.amt>=0?C.amt:C.out]);
+    if(!v)continue;
+    if(v<0){minus.push({memo,amount:-v});continue}
+    if(C.st>=0&&/취소|거절/.test(String(row[C.st]??''))&&!/정상/.test(String(row[C.st]??'')))continue;
+    R.push({date,amount:v,memo,dir,pay:xlsPay});
+  }
+  // 취소(마이너스) 줄은 짝이 되는 결제와 함께 뺀다
+  for(const m of minus){const i=R.findIndex(x=>x.amount===m.amount&&x.memo===m.memo);if(i>=0)R.splice(i,1)}
+  return R;
+}
+$('#xls').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const fail=t=>{const p=dlg.querySelector('.err')||document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=t;dlg.querySelector('.foot')?.before(p);p.scrollIntoView({block:'nearest'})};
+  try{
+    toast('파일을 읽고 있어요');await loadXlsx();
+    const u=new Uint8Array(await f.arrayBuffer()),bin=(u[0]===0xD0&&u[1]===0xCF)||(u[0]===0x50&&u[1]===0x4B);let wb;
+    if(bin)wb=XLSX.read(u,{type:'array'});
+    else{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(_){t=new TextDecoder('euc-kr').decode(u)}wb=XLSX.read(t.replace(/^\ufeff/,''),{type:'string',raw:true})}
+    let R=null;const isAcc=!!accOf(xlsPay);
+    for(const n of wb.SheetNames){const q=readRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}),isAcc);if(q&&(!R||q.length>R.length))R=q}
+    if(!R)return fail('날짜와 금액 칸을 찾지 못했어요. 이용내역 파일이 맞는지 확인해 주세요.');
+    if(!R.length)return fail('넣을 내역이 없어요.');
+    review(flagRows(R.sort((a,b)=>b.date.localeCompare(a.date))),'엑셀');
+  }catch(x){fail(/password|encrypt/i.test(x.message)?'비밀번호가 걸린 파일이에요. 엑셀에서 열어 비밀번호를 풀고 다시 저장한 뒤 넣어 주세요.':x.message&&/[가-힣]/.test(x.message)?x.message:'이 파일은 읽을 수 없어요. 다른 형식(엑셀이나 CSV)으로 받아 주세요.')}
+};
+
+/* ---------- 넣기 전에 확인하는 목록 (문자·엑셀 공통) ---------- */
+function review(R,from){
+  editing={k:'imp'};const xl=from==='엑셀',name=xl?(S.cards.find(c=>c.id===xlsPay)||accOf(xlsPay)).name:'';
+  const opts=p=>`<option value="">카드·통장 고르기</option><option value="cash" ${p==='cash'?'selected':''}>현금</option>${[...S.cards.filter(c=>!c.end),...S.accounts].map(c=>`<option value="${esc(c.id)}" ${c.id===p?'selected':''}>${esc(c.name)}</option>`).join('')}`;
+  sheet(`<h2>${xl?esc(name)+' ':''}${R.length}건을 읽었어요</h2><p class="hint" style="margin-top:4px">넣을 것만 체크해 주세요. 겹치는 것은 미리 빼 두었어요.</p>
+  <div class="imp">${R.map((x,i)=>`<div><label><input type="checkbox" data-r="${i}" ${x.on?'checked':''} ${x.cancel&&!x.hit?'disabled':''}>${ci(guessCat(x.memo,S.spends)||'기타/비상금')}<span class="t"><strong>${esc(x.memo||(x.dir==='in'?'입금':'이름 없음'))}</strong><small>${md(dt(x.date))}${x.dir==='in'?' · 들어온 돈':''}</small>${x.flag?`<small class="f">${esc(x.flag)}</small>`:''}</span><b class="num ${x.dir==='in'?'plus':''}">${x.dir==='in'?'+':''}${won(x.amount)}</b></label></div>${xl||x.cancel?'':`<div style="border:0;padding-top:0"><select data-p="${i}" aria-label="${esc(x.memo)} 카드·통장">${opts(x.pay)}</select></div>`}`).join('')}</div>
+  <div class="impsum"><p class="where" id="isum"></p><div class="foot" style="margin-top:10px"><button type="button" class="btn" data-a="close">취소</button><button class="btn main">넣기</button></div></div>`,
+  ()=>{
+    const G=R.filter(x=>x.on);if(!G.length)return'넣을 것을 체크해 주세요.';
+    if(G.some(x=>!x.cancel&&!x.pay))return'카드·통장을 안 고른 것이 있어요.';
+    if(G.some(x=>x.dir==='in'&&!accOf(x.pay)))return'들어온 돈은 통장을 골라 주세요.';
+    const before=JSON.stringify(S);let n=0,sets=0;
+    for(const x of G){
+      if(x.cancel){S.spends=S.spends.filter(p=>p.id!==x.hit);n++;continue}
+      const c=S.cards.find(c=>c.id===x.pay),a=accOf(x.pay),w=c||a;
+      if(a&&(xl||x.dir==='in')){ // 엑셀은 지난 내역이라 '지금 잔액'은 그대로 둔다
+        S.txs.push({id:uid(),acc:a.id,date:x.date,dir:x.dir,amount:x.amount,memo:x.memo,auto:'',sample:!!a.sample});if(xl)a.base+=x.dir==='in'?-x.amount:x.amount;
+      }else S.spends.push({id:uid(),date:x.date,amount:x.amount,pay:x.pay,owner:w?w.owner:V.owner==='전체'?'개인':V.owner,cat:guessCat(x.memo,S.spends),memo:x.memo,sample:!!(w&&w.sample)});
+      if(c&&c.bills[ymOf(payDate(c,x.date))]!=null)sets++;
+      if(x.key&&w)(S.keys||={})[x.key]=x.pay;n++;
+    }
+    commit();
+    sheet(`<h2>${n}건을 넣었어요</h2><p style="color:var(--sub)">${xl&&accOf(xlsPay)?"통장 내역에 넣었고 지금 잔액은 그대로예요. '총 나갈 돈'에는 더하지 않았어요.":sets?`${sets}건은 청구액을 이미 적은 달이라, 총액은 적어 두신 청구액으로 계산해요.`:'카드로 쓴 돈은 결제일이 있는 달에 쌓였어요.'}</p><div class="stack"><button type="button" class="btn main" data-a="close">확인</button><button type="button" class="btn" id="undo">방금 넣은 것 되돌리기</button></div>`);
+    $('#undo').onclick=()=>{S=clean(JSON.parse(before));close();commit();toast('되돌렸어요')};
+  });
+  const box=dlg.querySelector('.imp'),sync=()=>{const G=R.filter(x=>x.on&&!x.cancel);$('#isum').textContent=`${G.length}건, 나간 돈 ${won(total$(G.filter(x=>x.dir!=='in')))}`+(G.some(x=>x.dir==='in')?` · 들어온 돈 ${won(total$(G.filter(x=>x.dir==='in')))}`:'')};
+  box.addEventListener('change',e=>{const d=e.target.dataset;if(d.r)R[d.r].on=e.target.checked;if(d.p)R[d.p].pay=e.target.value;sync()});sync();
 }
 
 /* ---------- 카드 사진: 찍기 → 맞추기 → 번호 가리기 ---------- */
@@ -836,7 +1013,20 @@ function openCrop(src){
     for(const[a,b]of dots){const X=Math.floor(a/cw*W),Y=Math.floor(b/ch*H),N=[]; // 둘레 색의 가운데 값: 흰 글씨가 아니라 카드 바탕색이 잡힌다
       for(let j=Math.max(0,Y-5);j<=Math.min(H-1,Y+5);j++)for(let i=Math.max(0,X-5);i<=Math.min(W-1,X+5);i++){const k=(j*W+i)*4;N.push([D[k]+D[k+1]+D[k+2],k])}
       N.sort((p,q)=>p[0]-q[0]);const k=N[N.length>>1][1];g.fillStyle=`rgb(${D[k]},${D[k+1]},${D[k+2]})`;g.beginPath();g.arc(a,b,44,0,7);g.fill()}};
-  const tip=()=>{q('#ctip').textContent=mode==='move'?'손가락으로 옮기고 크기를 맞춰 카드가 칸에 꽉 차게 해 주세요.':'카드번호와 이름이 보이면 손가락으로 문질러 주세요.';q('#cmove').hidden=mode!=='move';q('#chide').hidden=mode==='move'};
+  // 번호 줄 찾기: 가로로 길게 글자가 이어진 줄을 찾고, 없으면 카드 표준 번호 자리를 가린다
+  let auto=false;
+  function autoHide(){
+    paint();const W=240,H=151,t=document.createElement('canvas');t.width=W;t.height=H;const z=t.getContext('2d');z.drawImage(cv,0,0,W,H);const D=z.getImageData(0,0,W,H).data,L=(x,y)=>{const k=(y*W+x)*4;return D[k]*.3+D[k+1]*.59+D[k+2]*.11};
+    const N=16,row=[];for(let y=0;y<H;y++){const b=Array(N).fill(0);for(let x=1;x<W;x++)if(Math.abs(L(x,y)-L(x-1,y))>26)b[Math.min(N-1,x*N/W|0)]++;row.push(b.map(v=>v>=2))}
+    const bar=(y0,y1,x0,x1)=>{y0=Math.max(0,y0/H*ch+20);y1=Math.min(ch,y1/H*ch-20);for(let y=y0;y<=Math.max(y0,y1);y+=36)rub([x0*cw,y],[x1*cw,y])};
+    let hit=0;for(let y=Math.round(H*.3);y<H;){let e=y;while(e<H&&row[e].filter(Boolean).length>=7)e++;if(e-y>=5&&e-y<=34){const c=[...Array(N).keys()].filter(i=>{for(let j=y;j<e;j++)if(row[j][i])return true});bar(y-3,e+3,Math.max(0,c[0]/N),Math.min(1,(c[c.length-1]+1)/N));hit++}y=Math.max(e,y+1)}
+    if(!hit)bar(H*.52,H*.69,.05,.95);
+    // 아래 왼쪽의 이름·유효기간 자리
+    for(let y=Math.round(H*.68);y<H*.97;){let e=y;while(e<H*.97&&row[e].slice(0,11).filter(Boolean).length>=2)e++;if(e-y>=4){const c=[...Array(11).keys()].filter(i=>{for(let j=y;j<e;j++)if(row[j][i])return true});bar(y-3,e+3,Math.max(0,c[0]/N),(c[c.length-1]+1)/N)}y=Math.max(e,y+1)}
+    draw();
+  }
+  const toHide=()=>{mode='hide';q('[name=cm][value=hide]').checked=true;tip();if(!auto){auto=true;autoHide()}};
+  const tip=()=>{q('#ctip').textContent=mode==='move'?'손가락으로 옮기고 크기를 맞춰 카드가 칸에 꽉 차게 해 주세요.':'번호와 이름이 있을 만한 자리를 먼저 가렸어요. 숫자가 남아 있으면 손가락으로 문질러 주세요.';q('#cmove').hidden=mode!=='move';q('#chide').hidden=mode==='move';q('[data-c=ok]').textContent=auto||mode==='hide'?'이대로 넣기':'다음'};
   const at=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(cw-1,(e.clientX-r.left)*cw/r.width)),Math.max(0,Math.min(ch-1,(e.clientY-r.top)*ch/r.height))]};
   const rub=(a,b)=>{const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/20));for(let i=1;i<=n;i++)dots.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n])};
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const p=at(e);P.set(e.pointerId,p);if(mode==='hide'){rub(p,p);draw()}};
@@ -846,12 +1036,13 @@ function openCrop(src){
     else{const z=[...P].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(o[0]-z[0],o[1]-z[1]),d1=Math.hypot(p[0]-z[0],p[1]-z[1]);if(d0>5)q('#cz').value=q('#cz').value*d1/d0}
     P.set(e.pointerId,p);draw()};
   cv.onpointerup=cv.onpointercancel=e=>P.delete(e.pointerId);
-  crop.querySelectorAll('[name=cm]').forEach(b=>b.onchange=()=>{mode=b.value;tip()});
+  crop.querySelectorAll('[name=cm]').forEach(b=>b.onchange=()=>{if(b.value==='hide')return toHide();mode='move';tip()});
   q('#cz').oninput=q('#cr').oninput=draw;
   crop.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;
     if(c==='turn'){turn=(turn+1)%4;x=y=0;draw()}
     else if(c==='undo'){dots=[];draw()}
     else if(c==='x')crop.close();
+    else if(!auto)toHide();
     else{const t=document.createElement('canvas');t.width=360;t.height=227;const k=t.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(cv,0,0,360,227);photo=t.toDataURL('image/jpeg',.85);crop.close();preview()}});
   tip();draw();crop.showModal();
 }
@@ -934,6 +1125,7 @@ const A={
   },
   close,del,backup,csv,
   catAll(){const c=$('#cats');c.innerHTML=catFull(catCur())},catLess(){const c=$('#cats');c.innerHTML=catShort(c.dataset.kind,catCur());c.scrollIntoView({block:'center'})},
+  sms(){pasteSheet()},excel(){excelSheet()},async clip(){try{const t=await navigator.clipboard.readText();$('#st').value=t;const er=readSms(t);if(er)toast(er)}catch(_){$('#st').focus();toast('아래 칸을 길게 눌러 붙여넣어 주세요')}},
   sub(d){V.sub=d.v;render()},acc(d){editAcc(d.id)},tx(d){editTx(d)},async copyNo(d){try{await navigator.clipboard.writeText(accOf(d.id).number);toast('계좌번호를 복사했어요')}catch(_){toast('복사가 안 돼요. 수정에서 번호를 볼 수 있어요')}},
   spend(d){editSpend(d.id)},moreSpent(){V.moreSpent=!V.moreSpent;render()},shoot(){$('#shot').click()},noShot(){photo='';preview()},
   restore(){$('#file').click()},
