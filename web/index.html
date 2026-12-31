@@ -127,8 +127,8 @@ html[lang=ja] .fids .ln{font-size:14px!important}html[lang=ja] .fids .ct b{font-
 .ports .pw{flex:none;width:var(--pw);height:calc(var(--pw)*1.38);padding:calc(var(--pw)*.075);border-radius:44%/33%;background:linear-gradient(105deg,#b9a58a,#f3e8d3 28%,#e9dabf 66%,#b5a084);box-shadow:0 0 0 1px #8a735755,0 7px 16px #7a553a3d,inset 0 1.500px 2px #fffaf0,inset 0 -2px 4px #6b513a44}
 .ports i{position:relative;display:block;height:100%;border-radius:42%/32%;overflow:hidden;box-shadow:0 0 0 calc(var(--pw)*.022) #4a3c30,0 0 0 calc(var(--pw)*.05) #cdb898;transform:translateZ(0)}.ports img{display:block;width:100%;height:100%;object-fit:cover}
 .ports i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#fff0 22%,#ffffff4d 27%,#ffffff1f 38%,#fff0 40%,#fff0 47%,#ffffff2b 49%,#fff0 55%);box-shadow:inset 0 7px 10px #20150c80,inset 4px 0 7px #20150c44}
-.ports u{position:absolute;z-index:1;left:0;right:0;top:0;height:100%;background:linear-gradient(#cbb799,#e8dac0 82%,#f5ecd9 93%,#a8937a);box-shadow:0 3px 7px #20150c66;border-radius:0 0 40% 40%/0 0 7% 7%;transform:translateY(-1%);transition:transform .55s cubic-bezier(.5,0,.4,1)}.ports .on u{transform:translateY(-92%);transition:transform .6s cubic-bezier(.3,0,.2,1)}.ports.peek .pw:not(.on) u{animation:peek 1.300s ease-in-out}.ports u::after{content:"";position:absolute;left:32%;right:32%;bottom:4%;height:2.500%;border-radius:9px;background:#9a8468}
-@keyframes peek{0%,100%{transform:translateY(-1%)}45%{transform:translateY(-15%)}}.ports .pw:nth-child(2) u{animation-delay:.12s!important}.ports .pw:nth-child(3) u{animation-delay:.24s!important}
+.ports u{position:absolute;z-index:1;left:0;right:0;top:0;height:100%;background:linear-gradient(#cbb799,#e8dac0 82%,#f5ecd9 93%,#a8937a);box-shadow:0 3px 7px #20150c66;border-radius:0 0 40% 40%/0 0 7% 7%;transform:translateY(-92%);transition:transform .6s cubic-bezier(.3,0,.2,1)}.ports .dn u{transform:translateY(-1%);transition:transform .36s cubic-bezier(.5,0,.6,1)}.ports.peek .pw u{animation:peek 1.300s ease-in-out}.ports u::after{content:"";position:absolute;left:32%;right:32%;bottom:4%;height:2.500%;border-radius:9px;background:#9a8468}
+@keyframes peek{0%,100%{transform:translateY(-92%)}45%{transform:translateY(-74%)}}.ports .pw:nth-child(2) u{animation-delay:.12s!important}.ports .pw:nth-child(3) u{animation-delay:.24s!important}
 .ports .pw{position:relative}.hiB{position:absolute;z-index:5;left:50%;top:87%;translate:-50% 0;padding:8px 12px 7px;border-radius:16px;background:#fffaf1;color:#3f2a20;box-shadow:0 4px 12px #20150c4d;font:18px/1.2 var(--fd);white-space:nowrap;text-align:center;pointer-events:none;animation:hiB .25s .2s both}.hiB:lang(zh){font-family:'PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif;font-weight:600}@media(max-height:620px){.hiB{top:62%;font-size:16px;padding:6px 9px}}.cc .lg{font-size:17px;letter-spacing:-.05em}.hiB small{display:block;margin-top:2px;font:14px/1.3 var(--fb);color:#7d604b}.hiB.bye{opacity:0;transition:opacity .4s;animation:none}@keyframes hiB{from{opacity:0;transform:translateY(-8px) scale(.9)}}
 .pHint{height:20px;margin:9px 0 -29px;font:15px/20px var(--fb);color:#7d604b;text-align:center;transition:opacity .3s}.pHint.off{opacity:0}@media(max-height:620px){.pHint{display:none}}
 /* 캐리어: 누르면 굴러 나감 */
@@ -780,7 +780,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v71';
+const VERSION = 'v72';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -2519,21 +2519,20 @@ const s0On = () => !$('home').hidden && $('home').classList.contains('s0') && !d
 function rollIn(){ if (CALM.matches || !s0On() || roll.on) return; const M = rollMax(); roll.x = -M; roll.v = 0; rollPut(); setTimeout(() => { if (!roll.on && !roll.drag0){ roll.v = 620; rollGo() } }, 380) }
 function rollIdle(){ clearTimeout(idleT); idleT = setTimeout(() => { if (!CALM.matches && s0On() && !roll.on && !roll.drag0 && Math.abs(roll.to) < .05){ roll.v = (Math.random() < .5 ? -1 : 1)*(230+Math.random()*90); rollGo() } rollIdle() }, 5200+Math.random()*2200) }
 requestAnimationFrame(rollIn); rollIdle();
-// 창문 인사: 닫혀 있다가 차례로 열림. 앱을 켤 때는 시작 그림이 걷힌 뒤에 열리게 조금 기다림
-// 첫 화면 창문: 누른 창문만 열리면서 그 나라 말로 인사하고, 곧 저절로 닫힘
+// 첫 화면 창문: 늘 열려 도시가 보임. 누르면 가리개가 내려왔다가 다시 올라가며 그 나라 말로 인사
 const HI = [LANG === 'ja' ? ['SEL','seoul'] : ['TYO','tokyo'], ['SHA','shanghai'], ['JFK','newyork']];
 $('ports').innerHTML = HI.map(([k,f]) => `<button class="pw" data-c="${k}" aria-label="${tr('{0} 창문', CITIES[k].name)}"><i><img src="assets/port-${f}.webp" alt=""><u></u></i></button>`).join('');
-let hiT = 0, hiOff = 0;
+let hiT = 0, hiOff = 0, hiUp = 0;
 const hiHush = () => { if (speak.hi){ speak.hi = false; VOX?.cancel() } };
-function winHi(){ // 모두 닫고, 가리개를 살짝 들썩여 누를 수 있다는 걸 알려 줌
-  const w = $('ports'); clearTimeout(hiT); clearTimeout(hiOff); hiHush(); w.classList.remove('peek'); w.querySelectorAll('.hiB').forEach(b => b.remove());
-  w.querySelectorAll('.pw').forEach(b => { b.classList.remove('on') }); $('pHint').classList.remove('off');
+function winHi(){ // 모두 열어 두고, 가리개를 살짝 들썩여 누를 수 있다는 걸 알려 줌
+  const w = $('ports'); clearTimeout(hiT); clearTimeout(hiOff); clearTimeout(hiUp); hiHush(); w.classList.remove('peek'); w.querySelectorAll('.hiB').forEach(b => b.remove());
+  w.querySelectorAll('.pw').forEach(b => { b.classList.remove('dn') }); $('pHint').classList.remove('off');
   hiT = setTimeout(() => w.classList.add('peek'), 2600);
 }
 function hello(b){
-  const k = b.dataset.c, w = wordOf(k, 0), P = $('ports'); clearTimeout(hiT); clearTimeout(hiOff); hiHush();
-  $('ports').classList.remove('peek'); $('ports').querySelectorAll('.hiB').forEach(e => e.remove()); $('pHint').classList.add('off'); P.querySelectorAll('.pw').forEach(x => x.classList.toggle('on', x === b));
-  const e = document.createElement('span'); e.className = 'hiB'; if (k === 'SHA') e.lang = 'zh-CN'; e.setAttribute('role','status'); e.innerHTML = `${w.o}${w.p ? `<small>${w.p}</small>` : ''}`; b.append(e); hiOff = setTimeout(() => { b.classList.remove('on'); e.classList.add('bye'); hiOff = setTimeout(() => e.remove(), 450) }, 2300);
+  const k = b.dataset.c, w = wordOf(k, 0), P = $('ports'); clearTimeout(hiT); clearTimeout(hiOff); clearTimeout(hiUp); hiHush();
+  $('ports').classList.remove('peek'); $('ports').querySelectorAll('.hiB').forEach(e => e.remove()); $('pHint').classList.add('off'); P.querySelectorAll('.pw').forEach(x => x.classList.toggle('dn', x === b)); hiUp = setTimeout(() => b.classList.remove('dn'), 720);
+  const e = document.createElement('span'); e.className = 'hiB'; if (k === 'SHA') e.lang = 'zh-CN'; e.setAttribute('role','status'); e.innerHTML = `${w.o}${w.p ? `<small>${w.p}</small>` : ''}`; b.append(e); hiOff = setTimeout(() => { e.classList.add('bye'); hiOff = setTimeout(() => e.remove(), 450) }, 2800);
   const v = voiceFor(k); if (!v) return; const u = new SpeechSynthesisUtterance(w.o); u.voice = v; u.lang = v.lang; u.rate = .85; speak.u = u; speak.hi = true; u.onend = () => speak.hi = false; VOX.cancel(); VOX.speak(u);
 }
 winHi(); $('ports').onclick = e => { const b = e.target.closest('.pw'); if (b) hello(b) };
