@@ -34,7 +34,7 @@
   textarea, input, select { font-size: 17px !important; }
   .tab-on { color:#0369a1; } .tab-on .tab-dot { opacity:1; }
 </style>
-<script src="/v.js" data-v="v49" defer></script>
+<script src="/v.js" data-v="v50" defer></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased">
 
@@ -400,9 +400,9 @@ async function loadImgs() {
   } catch (e) {}
 }
 // 기본 홍보 사진 넣기 (버전이 오르면 한 번만 다시 적용)
-const SEED_V = 11;
+const SEED_V = 12;
 const COMMON_DEFAULT = ['img_thanks','img_services','img_waste'];
-const PROMO = { img_thanks:'promo/thanks.jpg', img_services:'promo/services.jpg', img_move:'promo/move.jpg', img_waste:'promo/waste.jpg' };
+const PROMO = { img_thanks:'promo/thanks.jpg', img_services:'promo/services.jpg', img_move:'promo/move.jpg', img_waste:'promo/waste.jpg', img_newyear:'promo/newyear.jpg' };
 const PROMO_MAP = { t_in:['img_thanks','img_services'], t_out:['img_thanks','img_services'], t_miss:['img_services'], t_move:['img_move'], t_waste:['img_waste'] };
 async function seedPromo() {
   if ((S.seedV || 0) >= SEED_V) return;
@@ -449,6 +449,10 @@ async function seedPromo() {
       if (!S.account.holder || S.account.holder === '링크클린' || S.account.holder === '한승우') S.account.holder = '한승우(링크클린)';
       if (S.account.phone === '050-6520-0440') S.account.phone = '064-763-4545';
       S.templates.forEach(t => { t.body = t.body.replace(/예금주( ?: ?| )(한승우|링크클린)(?!\()/g, '예금주$1한승우(링크클린)').replace(/3066 \((한승우|링크클린)\)/g, '3066 / 예금주 한승우(링크클린)'); });
+    }
+    // v12: 2027 새해 카드를 공통 사진 1번으로 (설 지나면 문자설정 > 공통 사진에서 빼면 됨)
+    if ((S.seedV || 0) < 12) {
+      S.commonImgs = ['img_newyear', ...(S.commonImgs || []).filter(x => x !== 'img_newyear')].slice(0, 3);
     }
     S.seedV = SEED_V; save(); cleanupImgs();
   } catch (e) {}
