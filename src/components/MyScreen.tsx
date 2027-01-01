@@ -8,6 +8,7 @@ import type { HealthSync } from '../hooks/useWatchHealthSync';
 import { dateKey, emptyDay } from '../lib/game';
 import { goalOf, RoleId, roleOf, ROLE_ORDER } from '../lib/types';
 import { migrateLook } from '../lib/items';
+import { safeDollLook } from '../lib/doll';
 import CharacterAvatar, { MiniAvatar } from './CharacterAvatar';
 import { APP_VERSION, Coin, PageTitle, Sheet } from './ui';
 
@@ -161,7 +162,7 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex
 
       <Sheet open={panel === 'backup'} onClose={() => setPanel(null)} title="데이터 백업 · 복원">
         <p className="text-[13px] leading-relaxed text-sub">
-          땅·걸음·코인은 가족 서버에 저장돼서 폰을 바꿔도 그대로예요. 백업 파일에는 꾸미기·산 아이템·도감·목표와 이 폰에만 있는 산책 기록이 들어가요.
+          땅·걸음·코인·산 옷·도감은 가족 서버에 저장돼서 폰을 바꿔도 그대로예요. 백업 파일에는 지금 입은 코디·목표와 이 폰에만 있는 산책 기록이 들어가요.
         </p>
         <button
           onClick={async () => {
@@ -208,10 +209,8 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex
                 if (d?.app !== 'baldojang' || !d.member) throw new Error('bad');
                 if (d.me !== me && !confirm(`${roleOf(d.me).nick}의 백업이에요. 그래도 ${roleOf(me).nick}에게 복원할까요?`)) return;
                 for (const [k, v] of Object.entries(d.local ?? {})) if (k.startsWith('bdj') && typeof v === 'string') localStorage.setItem(k, v);
-                const dex = { ...(my.dex ?? {}) };
-                for (const [k, v] of Object.entries((d.member.dex ?? {}) as Record<string, number>)) dex[k] = Math.max(dex[k] ?? 0, Number(v) || 0);
-                const owned = Array.from(new Set([...(my.owned ?? []), ...((d.member.owned ?? []) as string[])]));
-                await backend.updateMember(me, { look: migrateLook(d.member.look ?? my.look), owned, dex, ...(d.member.goal ? { goal: d.member.goal } : {}) });
+                const g = Number(d.member.goal);
+                await backend.updateMember(me, { look: migrateLook(safeDollLook(my.look, d.member.look ?? {}, my.owned ?? [])), ...(g >= 1000 && g <= 30000 ? { goal: Math.round(g) } : {}) });
                 setPanel(null);
                 flash('복원했어요! 잠시 후 새로 고칠게요');
                 setTimeout(() => location.reload(), 1200);
@@ -221,7 +220,7 @@ export default function MyScreen({ health, bot, setBot, onCloset, onAdmin, onDex
             }}
           />
         </label>
-        <p className="mt-2 text-[12px] text-sub">코인은 복원하지 않아요 (서버 값 그대로). 코인 조정은 관리인에게 말해 주세요.</p>
+        <p className="mt-2 text-[12px] text-sub">코인·산 옷·도감은 서버 값 그대로라 복원으로 바뀌지 않아요. 코인 조정은 관리인에게 말해 주세요.</p>
       </Sheet>
 
       <Sheet open={panel === 'who'} onClose={() => setPanel(null)} title="나는 누구?">

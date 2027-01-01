@@ -25,12 +25,16 @@ import { useWatchHealthSync } from './hooks/useWatchHealthSync';
 import { neighborTiles } from './lib/grid';
 import { ROLE_ORDER } from './lib/types';
 import { dollKey } from './components/ClosetScreen';
+import { safeDollLook } from './lib/doll';
 import WhoPicker from './components/WhoPicker';
+import { TopButton } from './components/ui';
 import { ensureNotify, notifyNow } from './lib/notify';
 import { formatEvent } from './lib/game';
 
 function Shell() {
   const { backend, me, snap } = useFamily();
+  const mainRef = useRef<HTMLElement>(null);
+  const [showTop, setShowTop] = useState(false);
   // 미니미 꾸미기: 이 폰에 저장된 게 서버보다 최신이면 서버에 다시 올리기 (껐다 켜도 유지)
   const dollSynced = useRef('');
   useEffect(() => {
@@ -42,8 +46,8 @@ function Shell() {
       if (!raw) return;
       const local = JSON.parse(raw) as { look: Record<string, unknown>; owned: string[]; at: number };
       if ((local.at ?? 0) > (m.look.dollAt ?? 0) + 1000) {
-        const owned = Array.from(new Set([...(m.owned ?? []), ...(local.owned ?? [])]));
-        void backend.updateMember(me, { look: { ...m.look, ...local.look }, owned });
+        // 산 아이템·코인은 가족 서버가 기준 → 폰 저장본으로는 코디(입은 옷)만 되살리고, 서버에 없는 옷은 입히지 않음
+        void backend.updateMember(me, { look: safeDollLook(m.look, local.look, m.owned ?? []) });
       }
     } catch {
       /* 무시 */
@@ -141,8 +145,8 @@ function Shell() {
   }, [tracker]);
 
   return (
-    <div className="safe-top mx-auto flex h-[100dvh] max-w-md flex-col bg-paper">
-      <main className={`relative flex-1 ${tab === 'map' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+    <div className="safe-top relative mx-auto flex h-[100dvh] max-w-md flex-col bg-paper">
+      <main ref={mainRef} onScroll={(e) => setShowTop(tab !== 'map' && (e.currentTarget as HTMLElement).scrollTop > 500)} className={`relative flex-1 ${tab === 'map' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={tab}
@@ -159,6 +163,7 @@ function Shell() {
           </motion.div>
         </AnimatePresence>
       </main>
+      <TopButton show={showTop && tab !== 'map'} onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} />
       <WalkBar
         session={tracker.session}
         onPlay={() => {

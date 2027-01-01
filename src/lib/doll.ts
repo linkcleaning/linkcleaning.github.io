@@ -84,3 +84,22 @@ export function withDoll<T extends { animal?: string; dtop?: string; dbottom?: s
   if (look.animal) return look;
   return { ...DOLL_DEFAULT, ...look, animal: (member && DEFAULT_ANIMAL[member]) || 'horse' };
 }
+
+/** 다른 곳(폰 저장본·백업)에서 온 코디를 안전하게 합치기: 가진 옷(또는 무료 기본 옷)만 입힘 */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function safeDollLook<T extends object>(cur: T, incomingRaw: any, owned: string[]): T {
+  const incoming: Record<string, unknown> = incomingRaw && typeof incomingRaw === 'object' ? incomingRaw : {};
+  const out: Record<string, unknown> = { ...(cur as Record<string, unknown>) };
+  const an = incoming.animal;
+  if (typeof an === 'string' && ANIMALS.some((a) => a.id === an)) out.animal = an;
+  for (const slot of DOLL_SLOTS) {
+    const id = incoming[slot];
+    if (id === 'none') out[slot] = 'none';
+    else if (typeof id === 'string') {
+      const it = DOLL_ITEM_BY_ID[id];
+      if (it && it.slot === slot && (it.price === 0 || owned.includes(id))) out[slot] = id;
+    }
+  }
+  if (typeof incoming.dollAt === 'number') out.dollAt = incoming.dollAt;
+  return out as T;
+}

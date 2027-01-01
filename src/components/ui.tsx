@@ -5,7 +5,7 @@ import type { Session } from '../hooks/useTerritoryTracker';
 
 export type TabId = 'home' | 'map' | 'stats' | 'my';
 
-export const APP_VERSION = 'v25';
+export const APP_VERSION = 'v26';
 
 export function BottomNav({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
   const items: { id: TabId; label: string; icon: typeof Home }[] = [
@@ -154,4 +154,25 @@ export function fmtNum(n: number) {
 
 export function fmtKm(m: number) {
   return (m / 1000).toFixed(m >= 10000 ? 1 : 2);
+}
+
+/** 맨 위로: 화면이 길어지면 오른쪽 아래(걷기 바 위)에 발바닥 버튼 */
+export function TopButton({ show, onClick }: { show: boolean; onClick: () => void }) {
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.6 }}
+          onClick={onClick}
+          aria-label="맨 위로"
+          style={{ bottom: 'calc(140px + max(env(safe-area-inset-bottom), var(--sab, 0px)))' }}
+          className="pointer-events-auto absolute left-1/2 z-[900] flex h-9 -translate-x-1/2 items-center gap-1 rounded-full bg-[#2B211E]/90 px-4 text-[13px] font-extrabold text-white shadow-[0_10px_20px_-8px_rgba(0,0,0,0.5)] active:scale-95"
+        >
+          <span className="text-[11px]">▲</span> 맨 위로
+        </motion.button>
+      )}
+    </AnimatePresence>
+  );
 }

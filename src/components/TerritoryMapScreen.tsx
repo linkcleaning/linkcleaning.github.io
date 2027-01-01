@@ -58,24 +58,37 @@ function meIcon(role: RoleId, look: Look, moving: boolean) {
   });
 }
 
+/** 지도가 이미 닫혔으면(화면 전환·걷기 종료) 지도 명령을 건너뜀 — '_leaflet_pos' 오류 방지 */
+export function mapAlive(map: L.Map): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const m = map as any;
+  return !!(m && m._mapPane && m._container && m._container.isConnected);
+}
+
 export function ViewWatcher({ onChange, onDrag }: { onChange: (b: L.LatLngBounds, z: number) => void; onDrag: () => void }) {
+  const cb = useRef(onChange);
+  cb.current = onChange;
   const map = useMapEvents({
     dragstart: onDrag,
-    moveend: () => onChange(map.getBounds(), map.getZoom()),
-    zoomend: () => onChange(map.getBounds(), map.getZoom()),
+    moveend: () => mapAlive(map) && cb.current(map.getBounds(), map.getZoom()),
+    zoomend: () => mapAlive(map) && cb.current(map.getBounds(), map.getZoom()),
   });
   useEffect(() => {
-    onChange(map.getBounds(), map.getZoom());
+    cb.current(map.getBounds(), map.getZoom());
     // 탭 전환 직후 지도 크기 재계산
-    setTimeout(() => map.invalidateSize(), 50);
-  }, [map, onChange]);
+    const t = setTimeout(() => mapAlive(map) && map.invalidateSize(), 50);
+    return () => {
+      clearTimeout(t);
+      if (mapAlive(map)) map.stop(); // 움직이던 지도 애니메이션 정지
+    };
+  }, [map]);
   return null;
 }
 
 function Follow({ lat, lng, follow }: { lat: number; lng: number; follow: boolean }) {
   const map = useMap();
   useEffect(() => {
-    if (follow) map.panTo([lat, lng], { animate: true });
+    if (follow && mapAlive(map)) map.panTo([lat, lng], { animate: true });
   }, [lat, lng, follow, map]);
   return null;
 }
@@ -337,7 +350,7 @@ function FlyTo({ lat, lng, onDone }: { lat: number; lng: number; onDone: () => v
   const map = useMap();
   useEffect(() => {
     onDone();
-    map.flyTo([lat, lng], 16, { duration: 1.2 });
+    if (mapAlive(map)) map.flyTo([lat, lng], 16, { duration: 1.2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
   return null;
@@ -361,7 +374,7 @@ function FocusFit({ snap, focus }: { snap: Snapshot; focus: RoleId }) {
     const own = Object.values(snap.tiles).filter((t) => t.owner === focus);
     if (!own.length) return;
     const b = L.latLngBounds(own.flatMap((t) => tileBounds(t.id)));
-    map.fitBounds(b, { padding: [60, 60], maxZoom: 17, animate: true });
+    if (mapAlive(map)) map.fitBounds(b, { padding: [60, 60], maxZoom: 17, animate: true });
     // 처음 한 번만 맞추기
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus, map]);

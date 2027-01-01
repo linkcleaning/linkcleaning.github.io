@@ -7,7 +7,7 @@
 // ───────────────────────────────────────────────
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import { ANIMALS, AnimalId, DOLL_ITEMS, DOLL_TABS, DollItem, DollSlot, withDoll } from '../lib/doll';
 import { isOwned } from '../lib/items';
@@ -59,6 +59,7 @@ function Closet({ onClose }: { onClose: () => void }) {
   const [trying, setTrying] = useState<DollItem | null>(null);
   const [done, setDone] = useState<DollItem | null>(null);
   const [busy, setBusy] = useState(false);
+  const spinning = useRef(false);
   const [msg, setMsg] = useState('');
   const [gacha, setGacha] = useState<null | 'spin' | { item: DollItem | null; refund: number }>(null);
   const my = snap?.members[me];
@@ -125,7 +126,9 @@ function Closet({ onClose }: { onClose: () => void }) {
   })();
   const GACHA = free ? 0 : 30;
   const spin = async () => {
-    if (gacha) return;
+    if (gacha || spinning.current) return;
+    spinning.current = true;
+    setTimeout(() => (spinning.current = false), 3000);
     if (my.coins < GACHA) return flash(`코인 ${GACHA - my.coins}개가 더 필요해요`);
     if (free) {
       try {
@@ -227,7 +230,7 @@ function Closet({ onClose }: { onClose: () => void }) {
                   <AnimalDoll look={{ ...look, animal: an.id }} only="head" viewBox={DOLL_HEAD_VIEW} clip />
                 </span>
               </span>
-              <span className={`text-center text-[10.5px] leading-tight ${on ? 'font-extrabold text-[#5B3F36]' : 'font-semibold text-[#9B8B80]'}`}>{an.name}</span>
+              <span className={`whitespace-nowrap text-center text-[10px] leading-tight tracking-tight ${on ? 'font-extrabold text-[#5B3F36]' : 'font-semibold text-[#9B8B80]'}`}>{an.name.replace('돌하르방 ', '하르방 ')}</span>
             </button>
           );
         })}
@@ -325,7 +328,7 @@ function Closet({ onClose }: { onClose: () => void }) {
                   </div>
                   <div className="mt-3 text-[20px] font-black text-[#5B3F36]">{gacha.item.name}</div>
                   <div className="mt-1 text-[13px] text-[#8A6A5E]">
-                    {gacha.item.price}코인짜리가 나왔어요! {gacha.item.price > 30 ? '대박 🎉' : ''} 바로 입혀 줬어요
+                    {gacha.item.price}코인짜리가 나왔어요! {gacha.item.price >= 60 ? '대박 🎉' : ''} 바로 입혀 줬어요
                   </div>
                 </>
               ) : (
