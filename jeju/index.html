@@ -160,6 +160,19 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 
 /* ===== 흰 카드 ===== */
 .card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.tipsub{padding:0 16px 8px;font-size:12.5px;color:#8a6a4a;font-weight:700}
+.tips{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tips::-webkit-scrollbar{display:none}
+.tip{flex:0 0 80%;scroll-snap-align:start;background:linear-gradient(180deg,#fff7ec,#ffefdc);border:1.5px solid #ffd9b0;border-radius:20px;padding:14px 14px 12px;position:relative;color:#3a2614}
+.tip .te{width:52px;height:52px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 4px 10px rgba(180,90,20,.15);margin-bottom:10px}
+.tip .te img.e3{width:36px;height:36px}
+.tip .now{position:absolute;top:12px;right:12px;background:#ff7a1a;color:#fff;font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px}
+.tip h4{font-size:17px;line-height:1.3;font-weight:900;letter-spacing:-.4px;margin-bottom:8px;word-break:keep-all}
+.tip p{font-size:13.5px;line-height:1.5;margin-bottom:6px;word-break:keep-all}
+.tip p b{display:inline-block;font-size:11px;font-weight:900;padding:2px 7px;border-radius:7px;margin-right:5px;vertical-align:1px}
+.tip p.w b{background:#ffe0c2;color:#b4530c}.tip p.h b{background:#e3f2d6;color:#3f7a1c}
+.tip .src{font-size:10.5px;color:#a88b6c;margin-top:6px}
+.tipdots{display:flex;justify-content:center;gap:5px;padding:0 0 14px}.tipdots i{width:6px;height:6px;border-radius:50%;background:#f1d6bb}.tipdots i.on{background:#ff7a1a;width:16px;border-radius:3px}
 .card .ch{display:flex;align-items:center;gap:6px;padding:12px 16px 8px;font-size:16px;font-weight:800;letter-spacing:-.3px}
 .card .ch small{font-size:12.5px;font-weight:700;color:var(--sub);margin-left:auto}
 .card .cb{padding:8px 18px 18px}
@@ -351,13 +364,14 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 
   <section class="card"><div class="ch" id="tGuide"></div><div class="cb" id="guide"></div></section>
   <section class="card"><div class="ch" id="tTraffic"></div><div class="cb" id="traffic"></div></section>
+  <section class="card"><div class="ch" id="tTips"></div><div class="tipsub" id="tipSub"></div><div class="tips" id="tips"></div></section>
   <section class="card"><div class="ch" id="tSpots"></div><div class="spots" id="spots"></div></section>
 
   <p class="foot" id="foot"></p>
 </main>
 
 
-<script src="/v.js" data-v="v38" defer></script>
+<script src="/v.js" data-v="v39" defer></script>
 <script>
 "use strict";
 
@@ -519,7 +533,7 @@ ko:{
   now:"지금", sky:["맑음","구름 조금","흐림"], wet:{light:"약한 비",mix:"비·눈",snow:"눈"}, lg:["파란 글씨 = 비 오는 양","막대가 길수록 많이 와요"],
   kma:function(b){return "예보: 기상청 초단기예보 · "+b+" 발표";}, om:"예보: Open-Meteo", load:"6시간 예보를 불러오는 중…"}, mSky:"📷 지금 하늘", mRain:"🛰️ 구름·비 지도", hallaPin:"🏔️ 한라산 백록담", catSay:{clear:"맑다 야옹!",cloudy:"흐리다 야옹~",rain:"비가 온다 야옹",snow:"눈이 온다 야옹",windy:"바람이 분다 야옹",night:"잘 자라 야옹~"},  wSat:"☁️ 위성 구름", wRadar:"🌧️ 비 레이더", wWind:"💨 바람", mLive:"▶ 라이브", rNow:"지금", rH:function(n){return "+"+n+"시간";}, rLeg:["구름","약한 비","비","강한 비"], rNote:"지도 제공 Windy.com · ▶를 누르면 구름·비가 움직여요", rLoad:"비구름 지도를 불러오는 중…", skyCredit:"Windy 공개 웹캠 · 몇 분마다 새 사진", vjTitle:"비짓제주 공식 실시간 CCTV", vjSub:"제주관광공사 비짓제주 화면이 열려요 (영상 출처: 제주도 재난안전대책본부)", nowTitle:"나우제주 실시간 CCTV 더 보기", nowSub:"누르면 나우제주 화면이 열려요. 다 보시면 완료(앱) 또는 뒤로(사파리)를 눌러 돌아오세요", camOff:"지금은 영상이 나오지 않아요", camOffSub:"한라산 CCTV는 밤이나 점검 때 꺼질 수 있어요. 아래 공식 페이지에서 확인해 주세요", camOfficial:"제주도 공식 한라산 CCTV", ytOpen:"유튜브에서 열기", ytSearch:"라이브 찾기", hub:"공식 CCTV 허브",
   camEmpty:"아래 나우제주 버튼으로 실시간 화면을 볼 수 있어요", camEmptySub:"앱 안 라이브 영상은 준비 중이에요.", photo:"공개 웹캠 · 몇 분마다 새 화면",
-  tGuide:"🧭 지금 이곳 한 줄 가이드", tHours:"🕒 앞으로 6시간", tTraffic:"🚥 교통·통제 바로가기", tSpots:"📍 지금 날씨에 맞는 추천",
+  tTips:"🚨 제주, 이건 알고 가요!", tipSub:"← 옆으로 넘겨 보세요 · 지금 철에 맞는 것부터", tipNow:"지금 철", tipW:"왜?", tipH:"이렇게!", tGuide:"🧭 지금 이곳 한 줄 가이드", tHours:"🕒 앞으로 6시간", tTraffic:"🚥 교통·통제 바로가기", tSpots:"📍 지금 날씨에 맞는 추천",
   sun:"맑을 때", indoor:"실내", now:"지금", map:"지도 보기",
   reco:function(name){ return "지금 ["+name+"]"+josa(name)+" 맑아요!"; }, recoSub:"여기는 비가 와요. 맑은 곳 CCTV로 바로 확인해 보세요.", recoGo:"이동",
   g:{
@@ -578,7 +592,7 @@ en:{
   now:"Now", sky:["Clear","Some clouds","Cloudy"], wet:{light:"Light rain",mix:"Sleet",snow:"Snow"}, lg:["Blue = rain amount","Longer bar = more rain"],
   kma:function(b){return "Forecast: Korea Meteorological Administration · issued "+b;}, om:"Forecast: Open-Meteo", load:"Loading 6-hour forecast…"}, mSky:"📷 Sky now", mRain:"🛰️ Cloud & rain map", hallaPin:"🏔️ Hallasan summit", catSay:{clear:"Sunny day!",cloudy:"Cloudy~",rain:"It's raining!",snow:"It's snowing!",windy:"So windy!",night:"Good night~"},  wSat:"☁️ Satellite", wRadar:"🌧️ Radar", wWind:"💨 Wind", mLive:"▶ Live", rNow:"Now", rH:function(n){return "+"+n+"h";}, rLeg:["Cloud","Light rain","Rain","Heavy"], rNote:"Map by Windy.com · tap ▶ to animate", rLoad:"Loading rain map…", skyCredit:"Windy public webcam · new photo every few min", vjTitle:"Official live CCTV (Visit Jeju)", vjSub:"Opens Visit Jeju, the official tourism site (video: Jeju Disaster Safety HQ, Korean)", nowTitle:"More live cams (NowJeju)", nowSub:"Opens the NowJeju page (Korean). Tap Done or Back to return", camOff:"The camera is offline right now", camOffSub:"Hallasan cameras can go off at night or during maintenance. Check the official page below", camOfficial:"Official Hallasan CCTV", ytOpen:"Open on YouTube", ytSearch:"Find live", hub:"Official CCTV",
   camEmpty:"Tap a NowJeju button below to watch live", camEmptySub:"In-app live video for this zone is coming soon.", photo:"Public webcam · refreshes every few min",
-  tGuide:"🧭 Quick guide for here", tHours:"🕒 Next 6 hours", tTraffic:"🚥 Transport & closures", tSpots:"📍 Picks for this weather",
+  tTips:"🚨 Jeju: know before you go!", tipSub:"← Swipe · most relevant for this season first", tipNow:"In season", tipW:"Why?", tipH:"Do this", tGuide:"🧭 Quick guide for here", tHours:"🕒 Next 6 hours", tTraffic:"🚥 Transport & closures", tSpots:"📍 Picks for this weather",
   sun:"Sunny", indoor:"Indoor", now:"Now", map:"Map",
   reco:function(name){ return name+" is clear right now!"; }, recoSub:"It's raining here. Check the clear zone's live cam.", recoGo:"Go",
   g:{
@@ -637,7 +651,7 @@ ja:{
   now:"今", sky:["晴れ","少し曇り","曇り"], wet:{light:"弱い雨",mix:"みぞれ",snow:"雪"}, lg:["青字＝降水量","バーが長いほど多い"],
   kma:function(b){return "予報：韓国気象庁 超短期予報・"+b+"発表";}, om:"予報：Open-Meteo", load:"6時間予報を読み込み中…"}, mSky:"📷 今の空", mRain:"🛰️ 雲・雨マップ", hallaPin:"🏔️ 漢拏山 白鹿潭", catSay:{clear:"晴れだニャ！",cloudy:"くもりだニャ~",rain:"雨だニャ",snow:"雪だニャ",windy:"風が強いニャ",night:"おやすみニャ~"},  wSat:"☁️ 衛星雲", wRadar:"🌧️ 雨レーダー", wWind:"💨 風", mLive:"▶ ライブ", rNow:"今", rH:function(n){return "+"+n+"時間";}, rLeg:["雲","弱い雨","雨","強い雨"], rNote:"地図提供 Windy.com・▶で雲と雨が動きます", rLoad:"雨雲マップを読み込み中…", skyCredit:"Windy公開ウェブカメラ・数分ごとに更新", vjTitle:"公式ライブCCTV（VISIT JEJU）", vjSub:"済州観光公社VISIT JEJUのページが開きます（映像：済州道災難安全対策本部・韓国語）", nowTitle:"ナウ済州のライブCCTVをもっと見る", nowSub:"ナウ済州（韓国語）のページが開きます。完了または戻るで戻れます", camOff:"現在、映像が出ていません", camOffSub:"漢拏山のカメラは夜間や点検中に止まることがあります。下の公式ページでご確認ください", camOfficial:"済州道 公式 漢拏山CCTV", ytOpen:"YouTubeで開く", ytSearch:"ライブを探す", hub:"公式CCTV",
   camEmpty:"下のナウ済州ボタンでライブ映像が見られます", camEmptySub:"アプリ内のライブ映像は準備中です。", photo:"公開ウェブカメラ・数分ごとに更新",
-  tGuide:"🧭 ここのひとことガイド", tHours:"🕒 今後6時間", tTraffic:"🚥 交通・規制", tSpots:"📍 今の天気のおすすめ",
+  tTips:"🚨 済州、これだけは知っておこう！", tipSub:"← 横にスワイプ・今の季節のものから", tipNow:"今が旬", tipW:"なぜ？", tipH:"こうしよう", tGuide:"🧭 ここのひとことガイド", tHours:"🕒 今後6時間", tTraffic:"🚥 交通・規制", tSpots:"📍 今の天気のおすすめ",
   sun:"晴れの日", indoor:"屋内", now:"今", map:"地図",
   reco:function(name){ return "今「"+name+"」は晴れています！"; }, recoSub:"ここは雨です。晴れている所のライブを見てみましょう。", recoGo:"移動",
   g:{
@@ -696,7 +710,7 @@ zh:{
   now:"现在", sky:["晴","少云","阴"], wet:{light:"小雨",mix:"雨夹雪",snow:"雪"}, lg:["蓝字=降水量","条越长雨越大"],
   kma:function(b){return "预报：韩国气象厅 超短期预报 · "+b+"发布";}, om:"预报：Open-Meteo", load:"正在加载6小时预报…"}, mSky:"📷 此刻天空", mRain:"🛰️ 云雨地图", hallaPin:"🏔️ 汉拿山 白鹿潭", catSay:{clear:"晴天喵！",cloudy:"多云喵~",rain:"下雨了喵",snow:"下雪了喵",windy:"风好大喵",night:"晚安喵~"},  wSat:"☁️ 卫星云图", wRadar:"🌧️ 雨量雷达", wWind:"💨 风", mLive:"▶ 直播", rNow:"现在", rH:function(n){return "+"+n+"小时";}, rLeg:["云","小雨","雨","大雨"], rNote:"地图来自 Windy.com·点击▶播放动画", rLoad:"正在加载雨云地图…", skyCredit:"Windy公开摄像头·每隔几分钟更新", vjTitle:"官方实时监控（VISIT JEJU）", vjSub:"打开济州观光公社VISIT JEJU页面（影像：济州道灾难安全对策本部·韩语）", nowTitle:"更多实时监控（NowJeju）", nowSub:"将打开NowJeju页面（韩语），点击完成或返回即可回来", camOff:"当前暂无画面", camOffSub:"汉拿山摄像头在夜间或维护时可能关闭，请查看下方官方页面", camOfficial:"济州道官方汉拿山监控", ytOpen:"在YouTube打开", ytSearch:"查找直播", hub:"官方监控",
   camEmpty:"点击下方NowJeju按钮即可观看直播", camEmptySub:"应用内直播准备中。", photo:"公开摄像头·每隔几分钟更新",
-  tGuide:"🧭 本区域一句话指南", tHours:"🕒 未来6小时", tTraffic:"🚥 交通·管制", tSpots:"📍 适合当前天气的推荐",
+  tTips:"🚨 济州，出发前要知道！", tipSub:"← 左右滑动 · 当季内容优先", tipNow:"当季", tipW:"为什么？", tipH:"这样做", tGuide:"🧭 本区域一句话指南", tHours:"🕒 未来6小时", tTraffic:"🚥 交通·管制", tSpots:"📍 适合当前天气的推荐",
   sun:"晴天", indoor:"室内", now:"现在", map:"地图",
   reco:function(name){ return "现在【"+name+"】是晴天！"; }, recoSub:"这里在下雨，去看看晴天区域的直播吧。", recoGo:"前往",
   g:{
@@ -1260,7 +1274,7 @@ function renderTraffic(){
   if(id==="south"){ list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); list.push({k:"airport",i:"✈️",u:LINKS.airport,s:"go"}); list.push({k:"jport",i:"🚢",u:LINKS.jport,s:"go"}); }
   if(id==="west"){ list.push({k:"marado",i:"⛴️",u:LINKS.ferry,s:ferryStatus(d)}); list.push({k:"road",i:"🚦",u:LINKS.its,s:"go"}); list.push({k:"jport",i:"🚢",u:LINKS.jport,s:"go"}); }
   if(id==="halla"){ list.push({k:"hallaEntry",i:"🥾",u:LINKS.halla,s:hallaStatus(d)}); list.push({k:"hallaRoad",i:"🧊",u:LINKS.its,s:hallaStatus(d)}); }
-  $("tTraffic").textContent=t.tTraffic;
+  $("tTraffic").textContent=t.tTraffic; renderTips();
   var bd=BUS_DEST[id], bn=bd.name[state.lang]||bd.name.ko;
   var bus='<a class="tr" href="'+routeTo(bd.name.ko,bd.lat,bd.lon)+'" target="_blank" rel="noopener"><span class="ti" style="background:#fff3e0">🚌</span><span class="tx"><b>'+esc(t.busTo(bn))+'</b><small>'+esc(t.busSub(t.app))+'</small></span><span class="pill go">'+esc(t.app)+' ↗</span></a>'+
           '<a class="tr" href="'+busLiveLink(bd.stopQ)+'" target="_blank" rel="noopener"><span class="ti" style="background:#fff3e0">🚏</span><span class="tx"><b>'+esc(t.busLive[0])+'</b><small>'+esc(t.busLive[1])+'</small></span><span class="pill go">카카오맵 ↗</span></a>';
@@ -1311,6 +1325,83 @@ function locateMe(){
     state.here=id;
     if(!state.userPicked && state.sel!==id){ state.sel=id; render(true); } else render(false);
   },function(){},{enableHighAccuracy:false,timeout:8000,maximumAge:10*60*1000});
+}
+
+/* ===== 제주, 이건 알고 가요! (2027-01 자료 수집: 제주자치경찰단·제주경찰청·국립수산과학원·한라산국립공원·제주특별법 등) =====
+   s: all=연중, win=겨울(11~3월), sum=여름(6~9월), warm=4~11월 */
+var TIPS=[
+ {e:"❄️",s:"win",src:"제주경찰청 교통통제 (2026.12)",
+  ko:["1100도로는 눈 오면 문 닫아요","눈이 오거나 길이 얼면 1100도로·5·16도로는 차가 아예 못 다니는 날이 많아요. 평화로·번영로도 체인이 필요할 수 있어요.","출발 전 아래 「교통·통제 바로가기」에서 통제 확인! 렌터카는 스노체인 있는지 꼭 물어보세요."],
+  en:["Hallasan roads close when it snows","In snow or ice, the 1100 Road and 5·16 Road are often fully closed; other roads may require chains.","Check closures in 'Transport & closures' before you go, and ask your rental company for snow chains."],
+  ja:["雪の日は1100道路が通行止め","雪や凍結の日は1100道路・5·16道路が全面通行止めになることが多く、他の道もチェーンが必要な場合があります。","出発前に「交通・規制」で確認。レンタカーにチェーンがあるか必ず聞きましょう。"],
+  zh:["下雪时1100公路会封路","下雪或结冰时，1100公路和5·16公路常常全面禁止通行，其他道路也可能要求装防滑链。","出发前在「交通·管制」里确认，并向租车公司确认是否有防滑链。"]},
+ {e:"⛰️",s:"all",src:"한라산국립공원 탐방예약 안내",
+  ko:["한라산 정상은 예약 손님만 받아요","성판악·관음사 코스로 백록담까지 가려면 미리 예약해야 해요(무료). 예약하고 말없이 안 가면 3개월 동안 예약이 막혀요.","QR코드+신분증 챙기기. 겨울(10~3월)엔 성판악·관음사 오전 11시 30분, 영실·어리목 낮 12시에 입산 마감!"],
+  en:["Hallasan summit: reservations only","To reach Baengnokdam via Seongpanak or Gwaneumsa you must book ahead (free). No-shows are blocked from booking for 3 months.","Bring the QR code and ID. In winter (Oct–Mar) entry closes at 11:30 (Seongpanak/Gwaneumsa) and 12:00 (Yeongsil/Eorimok)."],
+  ja:["漢拏山の山頂は予約制","城板岳・観音寺コースで白鹿潭まで行くには事前予約が必要（無料）。無断キャンセルは3か月予約不可に。","QRコードと身分証を忘れずに。冬（10〜3月）の入山締切は城板岳・観音寺11:30、霊室・御里牧12:00。"],
+  zh:["汉拿山山顶需要预约","走城板岳或观音寺路线登顶白鹿潭必须提前预约（免费）。预约后无故缺席将3个月不能预约。","带好二维码和身份证。冬季（10〜3月）城板岳·观音寺11:30、灵室·御里牧12:00停止入山。"]},
+ {e:"🪨",s:"all",src:"제주특별법 · 보존자원 관리 조례",
+  ko:["제주 돌멩이는 사진만 찰칵","10cm 넘는 자연석, 화산송이, 검은 모래, 조개껍데기 등은 '보존자원'이라 육지로 가져가면 불법이에요. 최대 징역 5년 또는 벌금 5천만 원!","공항 검색대에서 다 걸려요. 기념품은 돌하르방 인형으로 ㅎㅎ"],
+  en:["Jeju stones: photos only","Natural rocks over 10 cm, volcanic scoria, black sand and shells are protected; taking them off the island is illegal (up to 5 years or ₩50M fine).","Airport security finds them. Buy a dol hareubang souvenir instead!"],
+  ja:["済州の石は写真だけ","10cm以上の自然石、火山石、黒い砂、貝殻などは保存資源で、島外への持ち出しは違法（最大懲役5年または罰金5千万ウォン）。","空港の検査で見つかります。お土産はトルハルバンの人形で！"],
+  zh:["济州的石头只能拍照","10厘米以上的天然石、火山石、黑沙、贝壳等属于保护资源，带出岛属违法（最高5年徒刑或5千万韩元罚款）。","机场安检会查出来。纪念品就买石头爷爷玩偶吧！"]},
+ {e:"🚗",s:"all",src:"제주자치경찰단 (2021~2025 렌터카 사고)",
+  ko:["'하·허·호' 번호판, 도민들이 긴장해요","최근 5년 제주 렌터카 사고가 2,414건. 전체 교통사고의 11.4%로 전국에서 유일하게 두 자릿수예요. 20대 운전자가 가장 많았어요.","해안도로에서 풍경 보다 급정거 금지! 밤엔 가로등이 적고 길이 좁으니 천천히."],
+  en:["Rental cars: locals get nervous","Jeju logged 2,414 rental-car crashes in 5 years — 11.4% of all crashes, the only double-digit share in Korea. Drivers in their 20s led the list.","No sudden stops on coastal roads for the view. Roads are dark and narrow at night — slow down."],
+  ja:["レンタカーは地元の人もドキドキ","済州のレンタカー事故は5年で2,414件、全交通事故の11.4%で全国唯一の二桁。20代が最多でした。","海岸道路で景色に見とれて急停止はNG。夜は街灯が少なく道も狭いのでゆっくり。"],
+  zh:["租车车牌让本地人紧张","济州5年内租车事故2,414起，占全部交通事故11.4%，全国唯一两位数，20多岁司机最多。","别在海岸公路看风景急刹车。夜里路灯少、路窄，请慢行。"]},
+ {e:"🍊",s:"win",src:"제주경찰청 농산물 절도 통계 (2021~2024)",
+  ko:["귤밭 귤은 한 알도 주인이 있어요","길가 귤나무도 다 농부님 거예요. 제주 농산물 절도 4년간 118건 중 귤이 제일 많았어요(49건).","귤 따기는 '감귤 체험농장'에서! 돈 내고 따면 마음껏 먹을 수 있어요."],
+  en:["Every tangerine has an owner","Roadside tangerine trees belong to farmers. Of 118 farm-theft cases in 4 years, tangerines were the most stolen (49).","Pick at a paid tangerine farm experience — you can eat as many as you like."],
+  ja:["みかん畑のみかんは全部持ち主あり","道端のみかんの木も農家さんのもの。4年間の農産物窃盗118件のうち、みかんが最多（49件）。","みかん狩りは体験農園で！料金を払えば好きなだけ食べられます。"],
+  zh:["橘园里的每个橘子都有主人","路边的橘子树也属于果农。4年118起农产品盗窃中，橘子最多（49起）。","想摘橘子就去付费的采橘体验农场，可以随便吃。"]},
+ {e:"💨",s:"all",src:"제주지방기상청 · 제주항 운항 안내",
+  ko:["제주 바람은 우산도 뒤집어요","한겨울엔 초속 20m가 넘는 강풍도 불어요. 바람이 세면 우도·가파도·마라도 배가 자주 멈춰요.","섬 여행은 아침에 배 운항부터 확인! 위쪽 '바람' 칸이 주황색이면 오름 정상은 다음에."],
+  en:["Jeju wind flips umbrellas","Winter gusts can exceed 20 m/s, and ferries to Udo, Gapado and Marado often stop.","Check ferry status in the morning. If the Wind box above turns orange, skip the oreum summit."],
+  ja:["済州の風は傘もひっくり返す","真冬は秒速20mを超える強風も。風が強いと牛島・加波島・馬羅島への船がよく止まります。","島旅は朝に運航確認を。上の「風」が橙色ならオルム山頂は次回に。"],
+  zh:["济州的风能把伞吹翻","冬天阵风可超过每秒20米，风大时去牛岛、加波岛、马罗岛的船经常停航。","去离岛先在早上确认船班。上面「风」变橙色时，山顶就下次再去。"]},
+ {e:"🐚",s:"all",src:"제주도 마을어장·해녀 관련 보도",
+  ko:["바닷속 전복·소라는 해녀 삼춘 거","마을 앞바다(마을어장)의 전복·소라는 어촌계가 씨를 뿌려 키운 거예요. 관광객 해루질로 다툼이 많아요.","해산물은 '해녀 체험'이나 해녀의 집에서 맛있게 먹어요."],
+  en:["Abalone belongs to the haenyeo","Shellfish in village fishing grounds are seeded and raised by local fishing co-ops; tourist foraging causes disputes.","Enjoy seafood through a haenyeo experience or a haenyeo restaurant."],
+  ja:["海のアワビは海女さんのもの","村の前の海（漁場）のアワビ・サザエは漁村組合が稚貝をまいて育てたもの。観光客の採取でトラブルが多発。","海の幸は海女体験や海女の家で味わいましょう。"],
+  zh:["海里的鲍鱼是海女的","村前渔场的鲍鱼、海螺是渔村合作社投放种苗养的，游客私自捞取常引发纠纷。","海鲜就去海女体验或海女之家品尝吧。"]},
+ {e:"🚁",s:"all",src:"제주지방항공청 · YTN (2026.10)",
+  ko:["공항 근처 드론은 비행기를 멈춰요","제주공항 반경 9.3km는 관제권이라 사전 승인 없이 날리면 안 돼요. 드론 때문에 항공편 30여 편이 늦어진 적도 있어요. 과태료 최대 500만 원.","드론은 허가 확인 후, 공항에서 멀리 떨어진 곳에서!"],
+  en:["Drones near the airport ground planes","Within 9.3 km of Jeju Airport you need prior approval to fly. One drone delayed 30+ flights; fines reach ₩5M.","Check permits first and fly far from the airport."],
+  ja:["空港近くのドローンは飛行機を止める","済州空港から半径9.3kmは管制圏で、事前承認なしの飛行は禁止。ドローンで30便以上が遅れたことも。過料は最大500万ウォン。","許可を確認し、空港から離れた場所で。"],
+  zh:["机场附近放无人机会让飞机停飞","济州机场半径9.3公里内属管制区，未经批准不得飞行。曾因无人机导致30多个航班延误，罚款最高500万韩元。","先确认许可，远离机场再飞。"]},
+ {e:"🪼",s:"sum",src:"국립수산과학원 · 제주도소방안전본부",
+  ko:["해파리 쏘이면 생수 붓지 마요","여름 제주 바다엔 독성 해파리가 자주 나와요. 7월 초 제주 노무라입깃해파리 출현율이 10년 새 36%→80%로 늘었어요.","바로 물 밖으로 → 바닷물·식염수로 씻기 → 촉수는 카드로 살살 긁어내기. 래시가드 입으면 훨씬 안전!"],
+  en:["Stung by a jellyfish? No bottled water","Venomous jellyfish are common in summer; Nomura's jellyfish sightings off Jeju rose from 36% to 80% in 10 years.","Get out → rinse with seawater or saline → scrape tentacles off with a card. A rash guard helps a lot."],
+  ja:["クラゲに刺されたら真水はNG","夏の済州の海は毒クラゲが多く、エチゼンクラゲの出現率は10年で36%→80%に。","すぐ海から出る→海水か生理食塩水で洗う→触手はカードでそっと取る。ラッシュガードが安心。"],
+  zh:["被水母蜇了别用矿泉水冲","夏天济州海里常有毒水母，沙海蜇出现率10年间从36%升到80%。","马上上岸→用海水或生理盐水冲洗→用卡片轻轻刮掉触须。穿防晒衣更安全。"]},
+ {e:"🌊",s:"sum",src:"해수욕장 안전수칙",
+  ko:["파도가 나를 먼바다로 끌고 가면?","해변에서 바다 쪽으로 빠르게 빠져나가는 물살(이안류)에 걸리면 힘으로 못 이겨요.","해변 쪽으로 버티지 말고 옆으로(해변과 나란히) 헤엄쳐 빠져나오기! 안전요원 있는 곳에서만 수영."],
+  en:["Pulled out to sea by a current?","You can't out-swim a rip current heading offshore.","Swim sideways, parallel to the beach, to escape — and only swim where lifeguards are on duty."],
+  ja:["波に沖へ引っ張られたら？","岸から沖へ流れる離岸流には力では勝てません。","岸に向かわず、浜と平行に横へ泳いで脱出。ライフガードのいる所だけで泳ぎましょう。"],
+  zh:["被浪卷向外海怎么办？","离岸流力量很大，硬游回岸边游不过。","与海岸平行向侧面游出去！只在有救生员的地方游泳。"]},
+ {e:"🕷️",s:"warm",src:"제주도 SFTS 예방수칙 (2026)",
+  ko:["오름 풀밭에 눕지 마요","4~11월엔 진드기(SFTS) 조심! 제주에서도 해마다 환자가 나와요. 백신이 없어서 안 물리는 게 최선이에요.","긴팔·긴바지 입기, 풀밭에 옷 벗어 두거나 눕지 않기, 다녀오면 바로 샤워!"],
+  en:["Don't lie down on oreum grass","April–November is tick (SFTS) season, with cases in Jeju every year and no vaccine.","Wear long sleeves and pants, don't lie on grass, and shower right after."],
+  ja:["オルムの草むらで寝転ばない","4〜11月はマダニ（SFTS）に注意。済州でも毎年患者が出ていて、ワクチンはありません。","長袖・長ズボン、草の上に服を置いたり寝転ばない、帰ったらすぐシャワー。"],
+  zh:["别躺在山丘草地上","4〜11月要小心蜱虫（SFTS），济州每年都有病例，且没有疫苗。","穿长袖长裤，别在草地上躺或放衣服，回来马上洗澡。"]},
+ {e:"🐙",s:"sum",src:"국립수산과학원",
+  ko:["파란 고리 문어는 귀여워도 NO","2012년 제주에서 처음 발견된 파란고리문어는 복어 독(테트로도톡신)을 가진 맹독 문어예요.","바위틈 작은 문어는 절대 만지지 않기. 만졌다면 바로 병원으로!"],
+  en:["Blue-ringed octopus: cute but deadly","First found in Jeju in 2012, it carries tetrodotoxin, the same poison as pufferfish.","Never touch small octopuses in rock pools. If you did, go to a hospital right away."],
+  ja:["青い輪のタコは可愛くてもNO","2012年に済州で初確認されたヒョウモンダコはフグ毒（テトロドトキシン）を持つ猛毒ダコ。","岩の隙間の小さなタコは絶対に触らない。触ったらすぐ病院へ。"],
+  zh:["蓝环章鱼再可爱也别碰","2012年在济州首次发现的蓝环章鱼带有河豚毒素（河豚毒）。","岩缝里的小章鱼千万别碰，碰了马上去医院！"]}
+];
+function tipSeasonNow(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth()+1;
+  return {win:(m>=11||m<=3), sum:(m>=6&&m<=9), warm:(m>=4&&m<=11), all:false}; }
+function renderTips(){
+  var t=T(), L=state.lang, now=tipSeasonNow();
+  $("tTips").textContent=t.tTips; $("tipSub").textContent=t.tipSub;
+  var list=TIPS.map(function(x,i){return {x:x,i:i,hot:!!now[x.s]};}).filter(function(o){ return o.x.s==="all"||now[o.x.s]; });
+  list.sort(function(a,b){ return (b.hot-a.hot)||(a.i-b.i); });
+  $("tips").innerHTML=list.map(function(o){ var c=o.x[L]||o.x.ko;
+    return '<article class="tip">'+(o.hot?'<span class="now">'+esc(t.tipNow)+'</span>':'')+'<div class="te">'+o.x.e+'</div><h4>'+esc(c[0])+'</h4>'+
+      '<p class="w"><b>'+esc(t.tipW)+'</b>'+esc(c[1])+'</p><p class="h"><b>'+esc(t.tipH)+'</b>'+esc(c[2])+'</p><div class="src">'+esc(o.x.src)+'</div></article>';
+  }).join("");
 }
 function finishBoot(){
   if(!document.body.classList.contains("booting")) return;
