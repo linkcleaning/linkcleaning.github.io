@@ -34,7 +34,7 @@
   textarea, input, select { font-size: 17px !important; }
   .tab-on { color:#0369a1; } .tab-on .tab-dot { opacity:1; }
 </style>
-<script src="/v.js" data-v="v53" defer></script>
+<script src="/v.js" data-v="v54" defer></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased">
 
@@ -401,7 +401,7 @@ async function loadImgs() {
   } catch (e) {}
 }
 // 기본 홍보 사진 넣기 (버전이 오르면 한 번만 다시 적용)
-const SEED_V = 14;
+const SEED_V = 15;
 const COMMON_DEFAULT = ['img_thanks','img_services','img_waste'];
 const NEWYEAR_OVER = () => Date.now() >= Date.parse('2027-02-10T00:00:00+09:00');
 const SHARE_KEEP = ['img_newyear','img_waste','img_move']; // 📤 2장 공유용 — 항상 보관(정리에서 안 지워지게)
@@ -463,6 +463,11 @@ async function seedPromo() {
     // v12: 2027 새해 카드를 공통 사진 1번으로 (설 지나면 문자설정 > 공통 사진에서 빼면 됨)
     if ((S.seedV || 0) < 12) {
       S.commonImgs = ['img_newyear', ...(S.commonImgs || []).filter(x => x !== 'img_newyear')].slice(0, 3);
+    }
+    // v15: 합쳐 보내기용 공통 사진 1번=새해(위), 2번=해결사(아래) 정렬
+    if ((S.seedV || 0) < 15) {
+      const want = ['img_newyear', 'img_waste'];
+      S.commonImgs = [...want, ...(S.commonImgs || []).filter(x => !want.includes(x))].slice(0, 3);
     }
     S.seedV = SEED_V; save(); cleanupImgs();
   } catch (e) {}
@@ -961,18 +966,33 @@ $('btnShareAll').onclick = async () => {
   await copyThenSheet(ready || pickedBlob(), '사진+문자', false, '사진+문구가 한 장으로 복사되었어요');
 };
 
-// 📤 사진 2장(새해 카드 또는 입주·이사 + 해결사 카드) + 글(링크 눌림)을 공유로 한 번에
+// 사진 2장을 위아래 한 장으로 합치기 (위 → 아래 순서, 사진이 먼저·글이 뒤로 가게)
+function _loadImgEl(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
+async function combineStack(topUrl, botUrl) {
+  const W = 1080, gap = 24;
+  const urls = [topUrl, botUrl].filter(Boolean);
+  const els = []; for (const u of urls) els.push(await _loadImgEl(u));
+  if (els.length === 1) { const im = els[0]; const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); }
+  const hs = els.map(im => Math.round(im.naturalHeight * W / im.naturalWidth));
+  const c = document.createElement('canvas'); c.width = W; c.height = hs[0] + gap + hs[1];
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(els[0], 0, 0, W, hs[0]); x.drawImage(els[1], 0, hs[0] + gap, W, hs[1]);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+}
+
+// 📤 공통 사진 1번(위) + 2번(아래)을 한 장으로 합쳐 + 글(링크 눌림)을 공유 — 사진 먼저, 글 뒤
 $('btnShare2').onclick = async () => {
   if (isCardTpl(curTpl()) || isAccountTpl(curTpl())) return sendCard();
   if (!guard()) return;
   vib();
-  const SHARE2 = NEWYEAR_OVER() ? ['img_move', 'img_waste'] : ['img_newyear', 'img_waste']; // 보낼 2장 (설 지나면 새해 카드 대신 입주·이사 사진)
+  const ids = tplImgIds(curTpl());
+  const topU = imgCache[ids[0]] || imgCache['img_newyear'] || imgCache['img_waste'];
+  const botU = imgCache[ids[1]] || imgCache['img_waste'];
   const files = [];
-  SHARE2.forEach((id, i) => {
-    const du = imgCache[id]; if (!du) return;
-    const b = dataUrlToBlob(du);
-    files.push(new File([b], `linkclean_${i + 1}.jpg`, { type: b.type || 'image/jpeg' }));
-  });
+  try {
+    const blob = await combineStack(topU, botU === topU ? null : botU);
+    if (blob) files.push(new File([blob], 'linkclean.jpg', { type: 'image/jpeg' }));
+  } catch (e) {}
   const text = message();
   if (navigator.canShare && files.length && navigator.canShare({ files })) {
     try {
