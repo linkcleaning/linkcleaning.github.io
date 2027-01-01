@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0f4c81">
+<meta name="theme-color" content="#c2561a">
 <!-- 위 theme-color는 첫 화면용, 화면이 뜨면 날씨에 맞춰 바다색으로 바뀜 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,29 +20,29 @@
 
 <style>
 :root{
-  --blue:#0284c7; --blue-d:#0369a1; --blue-l:#e0f2fe;
+  --blue:#e8701a; --blue-d:#c85a0e; --blue-l:#ffedd8;
   --ink:#0f172a; --sub:#64748b; --line:#e2e8f0;
   --green:#16a34a; --green-l:#dcfce7;
   --amber:#d97706; --amber-l:#fef3c7;
   --red:#dc2626;   --red-l:#fee2e2;
   --tangerine:#f97316;
-  --cold:#2563eb; --hot:#e11d48;
-  --glass:rgba(255,255,255,.14); --glass-b:rgba(255,255,255,.26);
-  --fg:#ffffff; --fg-sub:rgba(255,255,255,.74);
-  --sky1:#0a3d62; --sky2:#0e7c7b; --sky3:#2bb3a3;
-  --page:#e9f4f2;
+  --cold:#7c5cc4; --hot:#e11d48;
+  --glass:rgba(255,255,255,.66); --glass-b:rgba(214,160,110,.38);
+  --fg:#3b2a1a; --fg-sub:rgba(59,42,26,.66);
+  --sky1:#b24a12; --sky2:#d9822b; --sky3:#e8a04f;
+  --page:#fbf5ec;
   --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 22px rgba(15,23,42,.07);
   --r:24px;
   --safe-t:env(safe-area-inset-top,0px);
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 /* 날씨 따라 바뀌는 하늘 */
-/* 밝은 하늘 톤 (12/30 "너무 어둡다" → 밝게): 날씨 따라 채도·밝기만 달라짐 */
-body.sky-clear {--sky1:#2a8fd6;--sky2:#41acd9;--sky3:#7fd0dc}
-body.sky-cloudy{--sky1:#5b88ab;--sky2:#6fa1b4;--sky3:#a5c9cf}
-body.sky-rain  {--sky1:#4f7896;--sky2:#6592a4;--sky3:#97bcc2}
-body.sky-snow  {--sky1:#6a9cc6;--sky2:#88bad3;--sky3:#c4e2ea}
-body.sky-night {--sky1:#23467a;--sky2:#2f6688;--sky3:#5a97a3}
+/* 크림·아이보리 톤 (1/1 청색 금지·감귤 포인트): 날씨 따라 밝기만 달라짐 */
+body.sky-clear {--sky1:#ffe2bf;--sky2:#fff0dc;--sky3:#fff8ee}
+body.sky-cloudy{--sky1:#f1e3d2;--sky2:#f7eee3;--sky3:#fbf6ef}
+body.sky-rain  {--sky1:#e9ddd0;--sky2:#f3ebe2;--sky3:#faf5ef}
+body.sky-snow  {--sky1:#f4ece4;--sky2:#f9f4ee;--sky3:#fdfaf6}
+body.sky-night {--sky1:#e8d6c2;--sky2:#f2e6d8;--sky3:#faf3ea}
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--page)}
@@ -58,16 +58,16 @@ a{color:inherit;text-decoration:none}
 
 /* ===== 상단 (투명 유리) ===== */
 .top{position:sticky;top:0;z-index:50;padding-top:var(--safe-t)}
-.top.scrolled{background:rgba(42,120,180,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 rgba(15,23,42,.06)}
-body.sky-night .top.scrolled{background:rgba(35,70,122,.88)}
+.top.scrolled{background:rgba(255,244,230,.9);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 rgba(15,23,42,.06)}
+body.sky-night .top.scrolled{background:rgba(245,232,216,.92)}
 header{display:flex;align-items:center;gap:10px;padding:10px 16px 6px;color:var(--fg)}
 .brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .brand img{width:28px;height:28px;border-radius:8px;flex:none}
 .brand b{font-size:15.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lang{display:flex;gap:6px;flex:none}
 .lang button{padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.3px;color:var(--fg);background:var(--glass);border:1px solid var(--glass-b);line-height:1.2}
-.lang button{--lc:#fff;color:color-mix(in srgb,var(--lc) 70%,#fff);border-color:color-mix(in srgb,var(--lc) 55%,transparent);background:color-mix(in srgb,var(--lc) 14%,transparent)}
-.lang button[data-l="ko"]{--lc:#ff9a3c}.lang button[data-l="en"]{--lc:#5aa2ff}.lang button[data-l="ja"]{--lc:#ff7eb6}.lang button[data-l="zh"]{--lc:#ff5a5a}
+.lang button{--lc:#fff;color:color-mix(in srgb,var(--lc) 80%,#3b2a1a);border-color:color-mix(in srgb,var(--lc) 55%,transparent);background:color-mix(in srgb,var(--lc) 14%,transparent)}
+.lang button[data-l="ko"]{--lc:#ff9a3c}.lang button[data-l="en"]{--lc:#6aa84f}.lang button[data-l="ja"]{--lc:#ff7eb6}.lang button[data-l="zh"]{--lc:#ff5a5a}
 .lang button.on{background:var(--lc);border-color:var(--lc);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.18);box-shadow:0 3px 10px color-mix(in srgb,var(--lc) 45%,transparent)}
 @media (max-width:370px){.lang{gap:4px}.lang button{padding:4px 6px;font-size:11px}.brand b{font-size:14px}}
 
@@ -80,7 +80,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 16px 6px;color:var(
 .chip .cs{font-size:10px;font-weight:700;opacity:.7;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .chip .ct{font-size:14px;font-weight:900;opacity:.9;margin-top:1px}
 .chip.on{background:#fff;border-color:#fff;color:var(--ink);box-shadow:0 6px 16px rgba(15,23,42,.14)}
-.chip.on .ct{color:#0e7c7b;opacity:1}
+.chip.on .ct{color:#d9822b;opacity:1}
 
 main{padding:0 16px calc(28px + var(--safe-b))}
 
@@ -113,8 +113,8 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateX(3px)}}
 .wx-fx{position:absolute;inset:-10px;pointer-events:none;overflow:hidden}
-.drop{position:absolute;top:-20px;width:2px;height:12px;border-radius:2px;background:rgba(255,255,255,.7);animation:fall linear infinite}
-.flake{position:absolute;top:-20px;font-size:11px;color:#fff;animation:fall linear infinite}
+.drop{position:absolute;top:-20px;width:2px;height:12px;border-radius:2px;background:rgba(150,120,95,.45);animation:fall linear infinite}
+.flake{position:absolute;top:-20px;font-size:11px;color:#c9b29a;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(240px)}}
 .tblock{flex:none;width:auto;max-width:60%;color:var(--fg);padding-bottom:8px;margin-right:2px;text-align:right}
 .tblock .trow{justify-content:flex-end}
@@ -123,8 +123,8 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .trow .ni{font-size:38px;line-height:1}
 .trow .nt{font-size:60px;font-weight:800;letter-spacing:-3px;line-height:.95}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.mmb{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-size:12.5px;font-weight:800;white-space:nowrap}
-.mmb .lo{color:#a5d8ff}.mmb .hi{color:#ffc9a8}.mmb s{text-decoration:none;opacity:.5}
+.mmb{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(214,160,110,.38);font-size:12.5px;font-weight:800;white-space:nowrap}
+.mmb .lo{color:#7c5cc4}.mmb .hi{color:#d9480f}.mmb s{text-decoration:none;opacity:.5}
 .status{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap}
 .status.g{background:var(--green-l);color:var(--green)}
 .status.y{background:var(--amber-l);color:var(--amber)}
@@ -138,14 +138,14 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 /* ===== 3. 지표 알약 4개: 바람(강조) | 체감 | 강수 | 습도 ===== */
 .pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 12px}
 .pl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 4px;border-radius:999px;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:var(--fg);text-align:center;line-height:1.15}
+  background:rgba(255,255,255,.72);border:1px solid rgba(214,160,110,.35);color:var(--fg);text-align:center;line-height:1.15}
 .pl small{font-size:10.5px;font-weight:700;color:var(--fg-sub)}
 .pl b{font-size:15px;font-weight:800;white-space:nowrap}
 .pl b em{font-style:normal;font-size:10.5px;font-weight:700;opacity:.8;margin-left:1px}
-.pl.wind{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
+.pl.wind{background:#fff;border-color:rgba(214,160,110,.5)}
 .pl.wind.alert{background:#fb923c;border-color:#fdba74;color:#fff}
 .pl.warn{background:rgba(251,146,60,.35);border-color:rgba(253,186,116,.7)}
-.pl.pm.g0{background:rgba(56,189,248,.28)} .pl.pm.g1{background:rgba(74,222,128,.25)} .pl.pm.g2{background:rgba(251,146,60,.45)} .pl.pm.g3{background:rgba(239,68,68,.55)}
+.pl.pm.g0{background:#e6f4d7;border-color:#c6e3a8} .pl.pm.g1{background:#eef6cf;border-color:#d7e8a0} .pl.pm.g2{background:#ffd9b0;border-color:#fdba74} .pl.pm.g3{background:#ffc2b8;border-color:#f59a8c}
 .pl.wind.alert small{color:rgba(255,255,255,.9)}
 .pl.wind.storm{background:#f97316;box-shadow:0 0 0 3px rgba(251,146,60,.35)}
 
@@ -183,15 +183,15 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .live i{width:6px;height:6px;border-radius:50%;background:#fff;flex:none;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
 .empty[hidden]{display:none!important}
-.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px;color:#fff;background:linear-gradient(160deg,#0369a1 0%,#0284c7 55%,#38bdf8 100%)}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px;color:#fff;background:linear-gradient(160deg,#c85a0e 0%,#e8701a 55%,#38bdf8 100%)}
 .empty b{font-size:14px}.empty small{font-size:12px;opacity:.85}
 .camtabs{display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 10px}
 .camtabs::-webkit-scrollbar{display:none}
-.camtabs button{flex:none;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;background:#f1f5f9;color:var(--sub)}
+.camtabs button{flex:none;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;background:#f6efe7;color:var(--sub)}
 .camtabs button.on{background:var(--ink);color:#fff}
 .mtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:10px 14px 4px}
-.mtabs button{font:inherit;font-size:12.5px;font-weight:900;padding:8px 4px;border-radius:12px;background:#eef4fa;color:var(--sub);border:1px solid #dbe7f3;white-space:nowrap}
-.mtabs button.on{background:#0f4c81;color:#fff;border-color:#0f4c81}
+.mtabs button{font:inherit;font-size:12.5px;font-weight:900;padding:8px 4px;border-radius:12px;background:#fbf3e8;color:var(--sub);border:1px solid #f0e2cf;white-space:nowrap}
+.mtabs button.on{background:#c2561a;color:#fff;border-color:#c2561a}
 .player.tall{aspect-ratio:4/3.4}
 .chip{position:relative}
 .chip .here{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#ff7a1a;box-shadow:0 0 0 3px rgba(255,122,26,.3);animation:herePulse 2s ease-in-out infinite}
@@ -202,17 +202,17 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 @keyframes n6bob{50%{transform:translateY(-4px)}}
 .n6sum b{display:block;word-break:keep-all;font-size:17.5px;line-height:1.3;letter-spacing:-.3px;font-weight:900}
 .n6sum span{display:block;word-break:keep-all;font-size:13px;margin-top:4px;opacity:.85;font-weight:700}
-.n6sum.wet{background:#e6f0ff;color:#123a7a}.n6sum.soon{background:#fff3e3;color:#7a3d00}.n6sum.dry{background:#e7f8ee;color:#0d5a33}.n6sum.snow{background:#eef3ff;color:#2c3f7a}
+.n6sum.wet{background:#fff0dd;color:#7a3d0c}.n6sum.soon{background:#fff3e3;color:#7a3d00}.n6sum.dry{background:#e7f8ee;color:#0d5a33}.n6sum.snow{background:#f7f0ea;color:#6b4a2c}
 .n6h{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
-.n6c{border-radius:14px;padding:7px 0 9px;background:linear-gradient(180deg,#f6f9fc,#eaf1f7);color:#123}
-.n6c.now{background:linear-gradient(180deg,#127a83,#0b4f57);color:#fff}
+.n6c{border-radius:14px;padding:7px 0 9px;background:linear-gradient(180deg,#fffaf3,#f6ece0);color:#123}
+.n6c.now{background:linear-gradient(180deg,#e8701a,#b24a12);color:#fff}
 .n6c .p{font-size:10px;opacity:.6;font-weight:800;height:12px}
 .n6c .t{font-size:12.5px;font-weight:900}
 .n6c img{width:46px;height:46px;display:block;margin:3px auto 1px;position:static;object-fit:contain;background:none;filter:drop-shadow(0 4px 5px rgba(20,40,80,.18))}
-.n6c .v{font-size:11.5px;font-weight:900;color:#2a6fdb;line-height:1.2;min-height:14px}
-.n6c.now .v{color:#9fd0ff}.n6c .v.z{color:#8a9aa8;font-weight:800}.n6c.now .v.z{color:#cfe3e6}
-.n6bar{height:5px;border-radius:3px;background:#e1e7ec;margin:5px 7px 0;overflow:hidden}.n6bar i{display:block;height:100%;background:#3b82f6;border-radius:3px}
-.n6c.now .n6bar{background:rgba(255,255,255,.25)}
+.n6c .v{font-size:11.5px;font-weight:900;color:#c2561a;line-height:1.2;min-height:14px}
+.n6c.now .v{color:#ffd3a8}.n6c .v.z{color:#a08a74;font-weight:800}.n6c.now .v.z{color:#f5dcc4}
+.n6bar{height:5px;border-radius:3px;background:#f0e2d2;margin:5px 7px 0;overflow:hidden}.n6bar i{display:block;height:100%;background:#f08a3c;border-radius:3px}
+.n6c.now .n6bar{background:rgba(255,255,255,.3)}
 .n6lg{display:flex;justify-content:space-between;font-size:10.5px;color:#89a;margin:10px 2px 0;font-weight:700}
 .n6src{font-size:10.5px;color:#9ab;text-align:right;margin:4px 2px 0}
 .player iframe.wmap{position:absolute;left:0;right:0;bottom:0;top:40px;width:100%;height:calc(100% - 40px);border:0}
@@ -234,21 +234,21 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 .skycr{position:absolute;right:8px;bottom:6px;z-index:2;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
 .skycr a{color:#fff;text-decoration:underline}
 .minis{display:flex;justify-content:flex-end;gap:6px;padding:8px 12px 10px}
-.minis a{font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;background:#f1f5f9;color:var(--sub);white-space:nowrap}
+.minis a{font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;background:#f6efe7;color:var(--sub);white-space:nowrap}
 .minis a.yt{color:#dc2626}
 .nowc{padding:2px 14px 14px;border-top:1px solid #eef2f7}
 .nowc:empty{display:none}
 .nowh{font-size:13px;font-weight:900;color:var(--ink);padding:10px 2px 8px}
 .nowl{display:flex;flex-wrap:wrap;gap:6px}
-.nowl a{font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:12px;background:#e0f2fe;color:#075985;border:1px solid #bae6fd}
+.nowl a{font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:12px;background:#ffedd8;color:#9a3d0c;border:1px solid #fed7aa}
 .nowl.vj a{background:#fff3e0;color:#9a3412;border-color:#fed7aa}
 .nows{display:block;font-size:11px;color:var(--sub);padding:8px 2px 0;line-height:1.45}
 
-.guide{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;background:#f4f8fb;font-size:14px;font-weight:600;margin-top:8px}
+.guide{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;background:#fbf6ef;font-size:14px;font-weight:600;margin-top:8px}
 .guide:first-child{margin-top:0}
 .guide .gi{font-size:20px;line-height:1.2;flex:none}
 .guide.warn{background:#fff7ed;color:#9a3412}
-.guide.rain{background:var(--blue-l);color:#075985}
+.guide.rain{background:var(--blue-l);color:#9a3d0c}
 
 .reco{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);margin-bottom:14px;width:100%;text-align:left;
   background:linear-gradient(120deg,#fff7ed 0%,#ffedd5 100%);border:1.5px solid #fdba74;box-shadow:var(--shadow)}
@@ -272,10 +272,10 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 
 .spots{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 18px}
 .spots::-webkit-scrollbar{display:none}
-.spot{flex:none;width:160px;border-radius:18px;overflow:hidden;background:#f4f8fb;display:flex;flex-direction:column}
+.spot{flex:none;width:160px;border-radius:18px;overflow:hidden;background:#fbf6ef;display:flex;flex-direction:column}
 .spot .sv{height:82px;display:flex;align-items:center;justify-content:center;font-size:38px}
-.spot .sv.sun{background:linear-gradient(135deg,#bae6fd 0%,#7dd3fc 60%,#fde68a 100%)}
-.spot .sv.rain{background:linear-gradient(135deg,#e0e7ff 0%,#c7d2fe 100%)}
+.spot .sv.sun{background:linear-gradient(135deg,#fed7aa 0%,#fdba74 60%,#fde68a 100%)}
+.spot .sv.rain{background:linear-gradient(135deg,#fde9d6 0%,#f8d6b4 100%)}
 .spot .sx{padding:10px 12px 12px;flex:1;display:flex;flex-direction:column}
 .spot .sx b{font-size:14px;line-height:1.3}
 .spot .sx small{font-size:12px;color:var(--sub);margin-top:2px;flex:1}
@@ -292,7 +292,7 @@ body.windy .cat .body{animation:sway 1.3s ease-in-out infinite}
 
 /* ===== 로딩 ===== */
 #loader{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  background:linear-gradient(170deg,#0a3d62 0%,#0e7c7b 60%,#2bb3a3 100%);transition:opacity .35s ease}
+  background:linear-gradient(170deg,#b24a12 0%,#d9822b 60%,#e8a04f 100%);transition:opacity .35s ease}
 #loader img{width:120px;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,255,255,.5))}
 #loader .spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;animation:spin .8s linear infinite}
 #loader p{font-size:14px;font-weight:700;color:#fff}
@@ -371,7 +371,7 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-0.2em;object-fit:contain;displ
 </main>
 
 
-<script src="/v.js" data-v="v39" defer></script>
+<script src="/v.js" data-v="v40" defer></script>
 <script>
 "use strict";
 
@@ -435,7 +435,7 @@ var CAT_PROPS = {
     '<path d="M222 150 q14 -10 30 -8" stroke="#fff" stroke-width="5" opacity=".55" fill="none" stroke-linecap="round"/></g>',
   /* 흐림: 머리 위에 떠다니는 작은 구름 */
   cloudy:
-    '<g class="cl"><path d="M180 30 q-34 0 -34 -26 q0 -24 30 -24 q8 -26 40 -22 q26 -24 54 0 q34 -4 34 24 q0 28 -34 28z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>'+
+    '<g class="cl"><path d="M180 30 q-34 0 -34 -26 q0 -24 30 -24 q8 -26 40 -22 q26 -24 54 0 q34 -4 34 24 q0 28 -34 28z" fill="#f6efe7" stroke="#cbd5e1" stroke-width="3"/>'+
     '<circle cx="215" cy="2" r="4" fill="#64748b"/><circle cx="245" cy="2" r="4" fill="#64748b"/><path d="M222 14 q8 6 16 0" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round"/></g>',
   /* 비: 3D 우산을 머리 위에 받쳐 든 모습 (평면 우산·노란 깃은 어색해서 뺌, 12/26) */
   rain:
@@ -447,10 +447,10 @@ var CAT_PROPS = {
     '<path class="leaf" d="M360 150 q18 -18 34 0 q-16 18 -34 0z" fill="#69db7c"/>',
   /* 눈: 머리·귀 위에 소복이 쌓인 눈 (빨간 목도리는 어색해서 뺌, 12/26) */
   snow:
-    '<path d="M72 74 q10 -34 46 -38 q22 -22 56 -16 q24 -16 54 -6 q30 -8 52 12 q30 2 40 34 q-20 -10 -40 0 q-18 -12 -40 -2 q-22 -12 -46 0 q-24 -10 -48 2 q-22 -10 -44 4 q-18 -6 -30 10z" fill="#ffffff" stroke="#dbe7f3" stroke-width="3"/>'+
-    '<circle cx="132" cy="44" r="5" fill="#e7f0fa"/><circle cx="250" cy="34" r="4" fill="#e7f0fa"/>'+
-    '<path d="M22 104 q8 -22 28 -20 q14 -10 30 4 q-14 -4 -26 6 q-16 -4 -32 10z" fill="#fff" stroke="#dbe7f3" stroke-width="2"/>'+
-    '<path d="M282 66 q10 -20 30 -18 q16 -8 30 8 q-16 -4 -28 6 q-16 -4 -32 4z" fill="#fff" stroke="#dbe7f3" stroke-width="2"/>'+
+    '<path d="M72 74 q10 -34 46 -38 q22 -22 56 -16 q24 -16 54 -6 q30 -8 52 12 q30 2 40 34 q-20 -10 -40 0 q-18 -12 -40 -2 q-22 -12 -46 0 q-24 -10 -48 2 q-22 -10 -44 4 q-18 -6 -30 10z" fill="#ffffff" stroke="#f0e2cf" stroke-width="3"/>'+
+    '<circle cx="132" cy="44" r="5" fill="#f3e9dc"/><circle cx="250" cy="34" r="4" fill="#f3e9dc"/>'+
+    '<path d="M22 104 q8 -22 28 -20 q14 -10 30 4 q-14 -4 -26 6 q-16 -4 -32 10z" fill="#fff" stroke="#f0e2cf" stroke-width="2"/>'+
+    '<path d="M282 66 q10 -20 30 -18 q16 -8 30 8 q-16 -4 -28 6 q-16 -4 -32 4z" fill="#fff" stroke="#f0e2cf" stroke-width="2"/>'+
     '<circle cx="214" cy="208" r="5" fill="#fff"/>',
   /* 밤: Zz + 초승달 (눈은 감은 고양이 그림) */
   night:
@@ -1107,7 +1107,7 @@ function renderSky(){
   ["sky-clear","sky-cloudy","sky-rain","sky-snow","sky-night"].forEach(function(c){ b.classList.remove(c); });
   b.classList.add("sky-"+sky);
   b.classList.toggle("windy", effWind(d)>=7);
-  var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute("content", {clear:"#2a8fd6",cloudy:"#5b88ab",rain:"#4f7896",snow:"#6a9cc6",night:"#23467a"}[sky]);
+  var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute("content", {clear:"#ffe2bf",cloudy:"#f1e3d2",rain:"#e9ddd0",snow:"#f4ece4",night:"#e8d6c2"}[sky]);
   /* 비·눈 효과 */
   var fx=$("fx"), html="";
   if(sky==="rain") for(var i=0;i<14;i++) html+='<span class="drop" style="left:'+(5+i*6.6)+'%;animation-duration:'+(0.7+(i%4)*0.15)+'s;animation-delay:'+(i*0.13)+'s"></span>';
@@ -1328,7 +1328,7 @@ function locateMe(){
 }
 
 /* ===== 제주, 이건 알고 가요! (2027-01 자료 수집: 제주자치경찰단·제주경찰청·국립수산과학원·한라산국립공원·제주특별법 등) =====
-   s: all=연중, win=겨울(11~3월), sum=여름(6~9월), warm=4~11월 */
+   s: all=연중, spr=봄(3~5월), win=겨울(11~3월), sum=여름(6~9월), warm=4~11월 */
 var TIPS=[
  {e:"❄️",s:"win",src:"제주경찰청 교통통제 (2026.12)",
   ko:["1100도로는 눈 오면 문 닫아요","눈이 오거나 길이 얼면 1100도로·5·16도로는 차가 아예 못 다니는 날이 많아요. 평화로·번영로도 체인이 필요할 수 있어요.","출발 전 아래 「교통·통제 바로가기」에서 통제 확인! 렌터카는 스노체인 있는지 꼭 물어보세요."],
@@ -1389,10 +1389,50 @@ var TIPS=[
   ko:["파란 고리 문어는 귀여워도 NO","2012년 제주에서 처음 발견된 파란고리문어는 복어 독(테트로도톡신)을 가진 맹독 문어예요.","바위틈 작은 문어는 절대 만지지 않기. 만졌다면 바로 병원으로!"],
   en:["Blue-ringed octopus: cute but deadly","First found in Jeju in 2012, it carries tetrodotoxin, the same poison as pufferfish.","Never touch small octopuses in rock pools. If you did, go to a hospital right away."],
   ja:["青い輪のタコは可愛くてもNO","2012年に済州で初確認されたヒョウモンダコはフグ毒（テトロドトキシン）を持つ猛毒ダコ。","岩の隙間の小さなタコは絶対に触らない。触ったらすぐ病院へ。"],
-  zh:["蓝环章鱼再可爱也别碰","2012年在济州首次发现的蓝环章鱼带有河豚毒素（河豚毒）。","岩缝里的小章鱼千万别碰，碰了马上去医院！"]}
+  zh:["蓝环章鱼再可爱也别碰","2012年在济州首次发现的蓝环章鱼带有河豚毒素（河豚毒）。","岩缝里的小章鱼千万别碰，碰了马上去医院！"]},
+ {e:"🦌",s:"all",src:"제주도 · 도로 안전 안내",
+  ko:["밤 중산간 도로엔 노루가 튀어나와요","평화로·5·16도로·비자림로·산록도로 같은 중산간 길은 밤에 노루 같은 야생동물이 갑자기 뛰어들어요. 가로등 없는 구간도 많아요.","해 지면 제한속도보다 천천히! 마주 오는 차가 없을 땐 상향등으로 앞을 미리 살피세요."],
+  en:["Deer dart onto mountain roads at night","On mid-mountain roads like Pyeonghwa-ro, 5·16 Road and Bijarim-ro, roe deer often jump out after dark, and many stretches have no streetlights.","Drive below the limit after sunset and use high beams when no cars are coming."],
+  ja:["夜の中山間道路はノロジカに注意","平和路・5·16道路・榧子林路などの中山間道路は、夜にノロジカなどが急に飛び出します。街灯のない区間も多いです。","日が暮れたら制限速度よりゆっくり。対向車がいなければハイビームで前方確認を。"],
+  zh:["夜里山腰公路常有狍子窜出","平和路、5·16公路、榧子林路等山腰公路夜间常有狍子突然冲出，很多路段没有路灯。","天黑后比限速开得更慢，没有对向车时开远光灯提前查看。"]},
+ {e:"🔄",s:"all",src:"도로교통법 · 회전교차로 통행 방법",
+  ko:["제주는 회전교차로 천국이에요","신호등 대신 회전교차로가 정말 많아요. 육지처럼 쑥 들어가다 접촉사고가 자주 나요.","이미 돌고 있는 차가 먼저! 들어가기 전 천천히 살피고, 나갈 땐 오른쪽 깜빡이 켜기."],
+  en:["Jeju loves roundabouts","Roundabouts replace many traffic lights, and cars that barge in cause frequent fender-benders.","Cars already circling go first. Slow down before entering and signal right when exiting."],
+  ja:["済州はラウンドアバウトだらけ","信号の代わりにラウンドアバウトが本当に多く、勢いで進入して接触事故がよく起きます。","すでに回っている車が優先。進入前にゆっくり確認し、出る時は右ウインカーを。"],
+  zh:["济州到处是环岛","很多路口用环岛代替红绿灯，直接冲进去常发生剐蹭。","环岛内的车优先！进入前减速观察，出去时打右转灯。"]},
+ {e:"🗑️",s:"all",src:"제주시·서귀포시 생활폐기물 배출 안내",
+  ko:["쓰레기는 '클린하우스'에 버려요","제주는 집 앞이 아니라 동네 클린하우스에 쓰레기를 모아 버려요. 요일마다 버리는 품목이 정해져 있고 CCTV가 있는 곳도 많아요.","숙소 안내대로 분리해서 버리고, 길에서 생긴 쓰레기는 가져가서 정해진 곳에!"],
+  en:["Trash goes to a 'Clean House'","Jeju uses shared neighborhood 'Clean House' bins instead of curbside pickup; items are sorted by day and many spots have CCTV.","Follow your accommodation's sorting guide and carry trash to designated bins."],
+  ja:["ゴミは「クリーンハウス」へ","済州は家の前ではなく、地域のクリーンハウスにゴミを出します。曜日ごとに品目が決まっていて、CCTVのある所も多いです。","宿の案内通りに分別し、外で出たゴミは持ち帰って決まった場所へ。"],
+  zh:["垃圾要扔到「清洁屋」","济州不是在家门口扔垃圾，而是集中扔到社区清洁屋，每天可扔的种类不同，很多地方有监控。","按住处说明分类，路上产生的垃圾带回去扔到指定地点。"]},
+ {e:"🐴",s:"all",src:"제주 목장·오름 탐방 안내",
+  ko:["목장의 말·소는 눈으로만 예뻐해요","순해 보여도 놀라면 뒷발로 차거나 물 수 있어요. 울타리 안 목장은 주인이 있는 땅이에요.","사진은 울타리 밖에서 조용히! 먹이 주기·플래시는 참아 주세요."],
+  en:["Admire ranch horses from afar","Calm-looking horses and cows can kick or bite when startled, and fenced pastures are private land.","Take photos quietly from outside the fence; no feeding or flash."],
+  ja:["牧場の馬や牛は見るだけ","おとなしそうでも驚くと蹴ったり噛んだりします。柵の中の牧場は私有地です。","写真は柵の外から静かに。餌やりやフラッシュは控えて。"],
+  zh:["牧场的马和牛只看不摸","看似温顺，受惊时会踢人或咬人。围栏里的牧场是私人土地。","在围栏外安静拍照，别喂食也别开闪光灯。"]},
+ {e:"🌼",s:"spr",src:"제주 봄꽃 명소 안내",
+  ko:["유채꽃밭, 들어가기 전에 주인 확인","예쁜 유채꽃밭 상당수는 농부님이 가꾸는 밭이에요. 들어가서 밟으면 농사를 망쳐요.","입장료 있는 포토존을 이용하고, 갓길에 차 세워서 길 막지 않기!"],
+  en:["Canola fields often have owners","Many canola fields are farmers' private plots, and trampling ruins the crop.","Use paid photo zones and don't block the road by parking on the shoulder."],
+  ja:["菜の花畑は持ち主を確認","きれいな菜の花畑の多くは農家さんが育てる畑。入って踏むと作物が台無しに。","入場料のあるフォトゾーンを利用し、路肩駐車で道をふさがないで。"],
+  zh:["油菜花田进去前先确认","很多漂亮的油菜花田是农民的私人田地，踩进去会毁掉庄稼。","去收费的拍照区，不要在路边停车堵路。"]},
+ {e:"🌿",s:"spr",src:"제주 봄철 고사리 채취 실종 주의 보도",
+  ko:["고사리 꺾다 길 잃는 사람 많아요","봄 곶자왈·오름 주변에서 고사리만 보고 걷다 보면 방향을 잃기 쉬워요. 해마다 길 잃은 사람 신고가 이어져요.","혼자 깊이 들어가지 말고 일행과 함께! 휴대폰 GPS 켜고 보조배터리 챙기기."],
+  en:["Bracken pickers get lost every spring","Eyes on the ground in forests and around oreums, people easily lose their way; lost-person reports come in every spring.","Don't go deep alone. Stay with others, keep GPS on and carry a power bank."],
+  ja:["ワラビ採りで道に迷う人が多い","春のコッチャワルやオルム周辺で足元ばかり見ていると方向を見失いがち。毎年道迷いの通報が続きます。","一人で奥へ行かず同行者と。スマホのGPSをオンにし、モバイルバッテリーを。"],
+  zh:["采蕨菜常有人迷路","春天在森林或山丘附近只顾低头找蕨菜，很容易迷失方向，每年都有迷路报警。","别一个人深入，和同伴一起，打开手机GPS并带充电宝。"]},
+ {e:"⛈️",s:"sum",src:"제주지방기상청 · 운전 안전 안내",
+  ko:["한쪽은 쨍쨍, 한쪽은 물폭탄","여름 제주는 같은 섬 안에서도 한쪽은 맑고 다른 쪽은 앞이 안 보일 만큼 비가 쏟아지기도 해요.","운전 중 폭우가 오면 비상등 켜고 속도 줄이기! 낮은 길의 큰 물웅덩이는 피해서 가요."],
+  en:["Sunny here, downpour there","In summer one side of the island can be sunny while the other gets blinding rain.","In sudden heavy rain, turn on hazard lights and slow down; avoid deep puddles on low roads."],
+  ja:["こちらは晴れ、あちらは豪雨","夏の済州は同じ島でも片側は晴れ、反対側は前が見えないほどの大雨になることも。","運転中に豪雨になったらハザードを点けて減速。低い道の大きな水たまりは避けて。"],
+  zh:["这边晴天，那边暴雨","夏天济州同一个岛上，一边晴空，另一边可能下到看不清路的暴雨。","开车遇到暴雨打双闪减速，避开低洼路段的大水坑。"]},
+ {e:"🧤",s:"win",src:"제주지방기상청 · 한라산국립공원",
+  ko:["시내는 봄, 한라산은 한겨울","제주시·서귀포 시내가 따뜻해도 한라산·높은 오름은 바람까지 불어 체감온도가 10도 넘게 차이 나기도 해요.","방풍 재킷+얇은 옷 여러 겹! 눈길 산행엔 아이젠·스틱 필수."],
+  en:["Spring in town, deep winter on Hallasan","Even when the city feels mild, Hallasan and high oreums can feel over 10°C colder with the wind.","Layer up with a windproof jacket; crampons and poles are a must on snowy trails."],
+  ja:["街は春、漢拏山は真冬","市内が暖かくても、漢拏山や高いオルムは風もあって体感温度が10度以上違うことも。","防風ジャケットと薄手の重ね着を。雪山ではアイゼンとストックが必須。"],
+  zh:["市区像春天，汉拿山是寒冬","市区暖和时，汉拿山和高处山丘加上大风，体感温度可能低10度以上。","穿防风外套、多层薄衣，雪地登山必须带冰爪和登山杖。"]}
 ];
 function tipSeasonNow(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth()+1;
-  return {win:(m>=11||m<=3), sum:(m>=6&&m<=9), warm:(m>=4&&m<=11), all:false}; }
+  return {win:(m>=11||m<=3), sum:(m>=6&&m<=9), warm:(m>=4&&m<=11), spr:(m>=3&&m<=5), all:false}; }
 function renderTips(){
   var t=T(), L=state.lang, now=tipSeasonNow();
   $("tTips").textContent=t.tTips; $("tipSub").textContent=t.tipSub;
