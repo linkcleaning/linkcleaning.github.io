@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
   html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
-  body { padding-top: env(safe-area-inset-top); }
+  /* 노치/다이내믹 아일랜드: 헤더가 직접 처리(아래 header style) */
   .safe-b { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
   .press { transition: transform .12s ease; } .press:active { transform: scale(.97); }
   .chip-on { background:#0369a1; color:#fff; border-color:#0369a1; box-shadow:0 6px 16px -6px rgba(3,105,161,.6); }
@@ -34,7 +34,7 @@
   textarea, input, select { font-size: 17px !important; }
   .tab-on { color:#0369a1; } .tab-on .tab-dot { opacity:1; }
 </style>
-<script src="/v.js" data-v="v52" defer></script>
+<script src="/v.js" data-v="v53" defer></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased">
 
@@ -42,7 +42,7 @@
 
 <div class="mx-auto flex min-h-screen max-w-md flex-col bg-slate-50 shadow-xl">
 
-  <header class="sticky top-0 z-30 bg-gradient-to-br from-brand-700 to-brand-500 px-5 pb-4 pt-3 text-white">
+  <header class="sticky top-0 z-30 bg-gradient-to-br from-brand-700 to-brand-500 px-5 pb-4 text-white" style="padding-top:calc(env(safe-area-inset-top) + 0.75rem)">
     <div class="flex items-center gap-3">
       <img src="logo-sm.png" alt="링크클린 로고" class="h-14 w-14 shrink-0 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/60" />
       <div>
@@ -109,8 +109,8 @@
   <!-- 보내기 하단 버튼 -->
   <div id="sendBar" class="fixed left-1/2 z-40 w-full max-w-md -translate-x-1/2 border-t border-slate-200 bg-white/95 px-4 pb-2 pt-3 backdrop-blur" style="bottom:calc(env(safe-area-inset-bottom) + 64px)">
     <button id="btnSms" class="press mb-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[19px] font-extrabold text-white shadow-lg shadow-brand-600/30">💬 문자만 보내기 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">글만</span></button>
-    <button id="btnShareAll" class="press flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-[18px] font-extrabold text-white shadow-lg shadow-sky-500/30">🖼️ 사진+문자 보내기</button>
-    <button id="btnShare2" class="press mt-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-[17px] font-extrabold text-white shadow-lg shadow-orange-500/30">📤 사진 2장 + 글 공유 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">링크 눌림</span></button>
+    <button id="btnShareAll" class="press flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-[18px] font-extrabold text-white shadow-lg shadow-sky-500/30">🖼️ 사진+문자 보내기 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">사진 1장</span></button>
+    <button id="btnShare2" class="press mt-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-[17px] font-extrabold text-white shadow-lg shadow-orange-500/30">📤 사진 2장 + 글 공유 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">사진 2장</span></button>
   </div>
 
   <!-- ===================== 문자설정 ===================== -->
@@ -1044,7 +1044,11 @@ $('cFile').onchange = async e => {
     await IDB.set(id, u); imgCache[id] = u; S.commonImgs = [...(S.commonImgs || []), id].slice(0, 3); save(); afterCommon(); toast('✅ 모든 문자에 사진이 들어갔어요', 'ok'); }
   catch (err) { toast('사진을 저장하지 못했어요', 'err'); }
 };
-$('btnAllCommon').onclick = () => { S.templates.forEach(t => t.useCommon = true); save(); afterCommon(); toast('🔗 모든 문자가 공통 사진을 써요', 'ok'); };
+$('btnAllCommon').onclick = () => {
+  if (!confirm('모든 문자에 공통 홍보 사진을 붙일까요?\n(유품정리 문자는 제외됩니다)')) return;
+  S.templates.forEach(t => { if (t.id !== 't_q_estate') t.useCommon = true; });
+  save(); afterCommon(); toast('🔗 공통 사진 적용 (유품정리 제외)', 'ok');
+};
 function afterCommon() { renderCommon(); renderTplList(); renderChips(); renderSendImgs(); renderCount(); }
 
 let edit = null; // 편집 중인 사본
