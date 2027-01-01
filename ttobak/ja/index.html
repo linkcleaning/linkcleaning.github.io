@@ -97,7 +97,7 @@
     align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-weight:800;
   }
   .med .ico{font-size:1.5rem;line-height:1}
-  .med .lbl{font-size:.95rem}
+  .med .lbl{font-size:min(.95rem,5.4vw);white-space:nowrap}
   .med .st{font-size:.7rem;font-weight:700;color:var(--sub)}
   .med.done{background:var(--ok);border-color:var(--ok);color:#fff}
   .med.done .st{color:#fff}
@@ -300,7 +300,10 @@
   .sheet input:focus,.sheet textarea:focus{outline:3px solid var(--voice);outline-offset:1px;border-color:var(--voice)}
   button:focus-visible,a:focus-visible{outline:3px solid var(--voice);outline-offset:3px}
   .smsBtn.line{background:#06C755;color:#fff;border-color:#06C755}
-  header .wd{white-space:nowrap}
+  .date{min-width:0}
+  header .wd .td{display:inline-block;white-space:nowrap}
+  header .md{white-space:nowrap}
+  @media (max-width:374px){.sizeToggle button{min-width:58px;padding:0 6px}}
   .med .st{line-height:1.25}
   .smsSub{width:100%;margin-top:10px}
 </style>
@@ -340,7 +343,7 @@
     <div class="gap"></div>
     <button class="btn btn-sub" id="addEventBtn">＋ 予定を入れる</button>
     <div class="gap"></div>
-    <button class="btn btn-say" id="readTodayBtn" style="width:100%">🔊 今日を声で聞く</button>
+    <button class="btn btn-say" id="readTodayBtn" style="width:100%">🔊 今日のまとめを聞く</button>
   </section>
 
   <!-- お薬の時間のお知らせ -->
@@ -369,7 +372,7 @@
     <input type="file" id="restoreFile" accept=".json,application/json" hidden>
     </div>
   </details>
-  <p class="foot"><a href="privacy.html">プライバシーポリシー</a> · <a href="../?lang=ko" id="toKo">한국어</a><br>記録はすべてこのスマホの中だけに保存されます · v1.0</p>
+  <p class="foot"><a href="privacy.html">プライバシーポリシー</a> · <a href="../?lang=ko" id="toKo">한국어</a><br>記録はすべてこのスマホの中だけに保存されます · v1.0.1</p>
 
 </main>
 
@@ -401,7 +404,7 @@
   <div class="sheet">
     <h3 id="mmTitle">メモを書く</h3>
     <p id="mmNote" style="margin:0 0 8px;color:var(--sub);font-weight:600;display:none">
-      このスマホでは声で入力できないので、文字で書きます。
+      このスマホでは声で入力できません。文字で書いてください。
     </p>
     <textarea id="memoText" placeholder="ここに書いてください"></textarea>
     <div class="btns">
@@ -525,7 +528,7 @@
   function renderDate(){
     var d=new Date();
     document.getElementById('todayMD').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日';
-    document.getElementById('todayWD').textContent=WD[d.getDay()]+'曜日・今日';
+    document.getElementById('todayWD').innerHTML=WD[d.getDay()]+'曜日<span class="td">・今日</span>';
   }
 
   /* ---------- 소리로 읽기 (TTS) ---------- */
@@ -621,7 +624,7 @@
       list.innerHTML='<li class="empty">今日は予定がありません</li>';
     }
     todays.forEach(function(e){
-      var when=e.time?koTime(e.time):'時間は決めていない';
+      var when=e.time?koTime(e.time):'時間未定';
       list.appendChild(itemEl(when, e.text, '今日、'+(e.time?koTime(e.time)+'に、':'')+e.text+'。',
         function(){ db.events=db.events.filter(function(x){return x.id!==e.id;}); save(); renderEvents(); },
         when+'\n'+e.text));
@@ -865,7 +868,7 @@
   }
   function medSmsText(){
     var st=db.meds[todayKey()]||{};
-    var done=MEDS.filter(function(m){return st[m.k];}).map(function(m){return m.lbl+'('+shortTime(st[m.k])+')';});
+    var done=MEDS.filter(function(m){return st[m.k];}).map(function(m){return m.lbl+'（'+shortTime(st[m.k])+'）';});
     return '【のんだよ】今日の'+done.join('、')+'を飲みました。';
   }
   function smsLink(tel,body){
@@ -1028,6 +1031,6 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && todayKey()!==shownDay) renderAll(); });
 })();
 </script>
-<script src="/v.js" data-v="v10" defer></script>
+<script src="/v.js" data-v="v12" defer></script>
 </body>
 </html>
