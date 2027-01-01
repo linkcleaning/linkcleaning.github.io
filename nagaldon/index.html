@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet" media="print" onload="this.media='all'">
-<script src="/v.js" data-v="v16" defer></script>
+<script src="/v.js" data-v="v17" defer></script>
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <style>
 /* 색을 바꾸고 싶으면 아래 --main, --main-soft, --point 세 줄만 고치면 됩니다 */
@@ -477,10 +477,10 @@ function clean(d){
   const ids=new Set(cards.map(c=>c.id));
   const fixed=d.fixed.filter(x=>x&&typeof x==='object').map(x=>({...base(x),cat:catOf(x.cat,'기타/비상금'),amount:money(x.amount),amts:map(x.amts,money),paid:map(x.paid,Boolean),
     cardId:ids.has(x.cardId)?x.cardId:'',method:String(x.method||''),inCard:x.inCard!==false,accId:okAcc(x.accId),cycle:x.cycle==='year'?'year':'month',month:Math.min(12,Math.max(1,parseInt(x.month,10)||1))}));
-  const spends=(Array.isArray(d.spends)?d.spends:[]).filter(x=>x&&isDate(x.date)&&(x.pay==='cash'||ids.has(x.pay)||aids.has(x.pay))).map(x=>({id:String(x.id||uid()),date:x.date,amount:money(x.amount),pay:x.pay,owner:OWNERS.includes(x.owner)?x.owner:'개인',cat:catOf(x.cat,''),memo:String(x.memo||''),sample:!!x.sample,...(x.inst>1&&x.inst<61?{inst:Math.floor(x.inst)}:{}),...(x.src?{src:String(x.src)}:{})}));
+  const spends=(Array.isArray(d.spends)?d.spends:[]).filter(x=>x&&isDate(x.date)&&(x.pay==='cash'||ids.has(x.pay)||aids.has(x.pay))).map(x=>({id:String(x.id||uid()),date:x.date,amount:money(x.amount),pay:x.pay,owner:OWNERS.includes(x.owner)?x.owner:'개인',cat:catOf(x.cat,''),memo:String(x.memo||''),sample:!!x.sample,...(x.inst>1&&x.inst<61?{inst:Math.floor(x.inst)}:{}),...(x.src?{src:String(x.src)}:{}),...(x.old?{old:true}:{})}));
   const txs=(Array.isArray(d.txs)?d.txs:[]).filter(x=>x&&isDate(x.date)&&aids.has(x.acc)).map(x=>({id:String(x.id||uid()),acc:x.acc,date:x.date,dir:x.dir==='in'?'in':'out',amount:money(x.amount),memo:String(x.memo||''),auto:String(x.auto||''),sample:!!x.sample}));
   const keys=Object.fromEntries(Object.entries(d.keys&&typeof d.keys==='object'?d.keys:{}).filter(([k,v])=>k.length<30&&(ids.has(v)||aids.has(v))));
-  const q=d.car,obj=o=>o&&typeof o==='object'?o:{},car=q&&CARRE.test(q.code)?{code:q.code,from:isDate(q.from)?q.from:iso(today()).slice(0,8)+'01',other:!!q.other,pay:Object.fromEntries(Object.entries(obj(q.pay)).map(([k,v])=>[k,String(v)])),names:Object.fromEntries(Object.entries(obj(q.names)).map(([k,v])=>[k,String(v)])),skip:Object.fromEntries(Object.keys(obj(q.skip)).map(k=>[k,1])),wait:Object.fromEntries(Object.entries(obj(q.wait)).filter(([,w])=>w&&isDate(w.date)).map(([k,w])=>[k,{date:w.date,amount:money(w.amount),memo:String(w.memo||''),cat:catOf(w.cat,''),src:String(w.src||'')}]))}:null;
+  const q=d.car,obj=o=>o&&typeof o==='object'?o:{},car=q&&CARRE.test(q.code)?{code:q.code,from:isDate(q.from)?q.from:iso(today()).slice(0,8)+'01',since:isDate(q.since)?q.since:isDate(q.from)?q.from:iso(today()).slice(0,8)+'01',other:!!q.other,pay:Object.fromEntries(Object.entries(obj(q.pay)).map(([k,v])=>[k,String(v)])),names:Object.fromEntries(Object.entries(obj(q.names)).map(([k,v])=>[k,String(v)])),skip:Object.fromEntries(Object.keys(obj(q.skip)).map(k=>[k,1])),wait:Object.fromEntries(Object.entries(obj(q.wait)).filter(([,w])=>w&&isDate(w.date)).map(([k,w])=>[k,{date:w.date,amount:money(w.amount),memo:String(w.memo||''),cat:catOf(w.cat,''),src:String(w.src||'')}]))}:null;
   return{app:'nagaldon',fixed,cards,spends,accounts,txs,keys,car,backup:String(d.backup||'')};
 }
 function save(){mark();try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}}
@@ -549,7 +549,7 @@ const sum=(L,f=()=>true)=>L.filter(f).reduce((a,e)=>a+(e.amount||0),0);
 const accOf=id=>id?S.accounts.find(a=>a.id===id):null;
 const ckAcc=x=>{const c=S.cards.find(c=>c.id===x.pay);return c&&c.check?c.accId:''}; // 체크카드가 빠지는 통장
 const holdBal=f=>{const B=S.accounts.map(a=>[a,balance(a)]);f();for(const[a,b]of B)if(S.accounts.includes(a))a.base+=b-balance(a)};
-const balance=a=>a.base+S.txs.reduce((n,t)=>t.acc===a.id?n+(t.dir==='in'?t.amount:-t.amount):n,0)-total$(S.spends.filter(x=>x.pay===a.id||ckAcc(x)===a.id));
+const balance=a=>a.base+S.txs.reduce((n,t)=>t.acc===a.id?n+(t.dir==='in'?t.amount:-t.amount):n,0)-total$(S.spends.filter(x=>!x.old&&(x.pay===a.id||ckAcc(x)===a.id)));
 const signed=n=>(n<0?'-':'')+won(Math.abs(n));
 // 고정지출·카드값을 '냈어요' 하면 연결된 통장에서 빠지고, 되돌리면 다시 들어온다
 function autoTx(k,x,ym,on){
@@ -828,7 +828,7 @@ function carApply(d){
     if(pay==='ask'){const o=C.wait[id];if(!o||o.src!==src){C.wait[id]={date,amount,memo:w.memo.slice(0,60),cat:w.cat,src};o?fix++:ask++}continue}
     delete C.wait[id];
     const o=S.cards.find(c=>c.id===pay)||accOf(pay);
-    S.spends.push({id,date,amount,pay,owner:o?o.owner:'개인',cat:w.cat,memo:w.memo.slice(0,60),sample:false,src});add++;
+    S.spends.push({id,date,amount,pay,owner:o?o.owner:'개인',cat:w.cat,memo:w.memo.slice(0,60),sample:false,src,...(date<C.since?{old:true}:{})});add++;
   }
   // 차계부에서 지운 기록은 여기서도 뺀다. 차를 통째로 지운 경우는 쓴 돈이므로 남긴다
   const keep=S.spends.filter(x=>!x.src||seen.has(x.id)||!x.id.startsWith('car-')||!cars.has(x.src.split('|')[0])||x.date<C.from);del=S.spends.length-keep.length;S.spends=keep;
@@ -841,12 +841,14 @@ async function pullCar(say){
     if(c.add||c.fix||c.del||c.ask){commit();if(c.add||c.ask||say)toast(c.ask?`차계부에서 ${c.ask}건 왔어요. 홈에서 카드를 골라 주세요`:c.add?`차계부에서 ${c.add}건 가져왔어요`:'차계부와 맞췄어요')}else{if(say)toast('새로 가져올 것이 없어요');quiet()}
   }catch(e){carSt.err=e.message;if(say)toast(e.message);quiet()}finally{carBusy=false}
 }
+const fromTxt=f=>f<'2001'?'차계부에 있는 기록을 모두 가져와요':`${f.slice(0,4)===iso(today()).slice(0,4)?'':f.slice(0,4)+'년 '}${md(dt(f))}에 쓴 것부터 가져와요`;
+const lastYm=()=>addM(ymOf(today()),-1);
 const payName=p=>p==='ask'?'들어올 때마다 물어보기':p==='no'?'안 넣기':p==='cash'?'현금':(S.cards.find(c=>c.id===p)||accOf(p))?.name||'지워진 카드';
 function carBox(){
   const C=S.car;
   if(!C)return`<section class="block"><h2>스마트차계부 연결</h2><p>한 번 연결해 두면 차계부에 적은 주유와 정비가 여기에도 저절로 들어와요.</p><button class="btn main wide" data-a="carOn">차계부 연결하기</button></section>`;
   const n=S.spends.filter(x=>x.src&&x.date.startsWith(V.ym));
-  return`<section class="block"><h2>스마트차계부 연결</h2><div id="csay"><p><b>연결됨</b>${carSt.at?` · ${carSt.at}에 확인`:''}</p>${carSt.err?`<p style="color:var(--warn)">${esc(carSt.err)}</p>`:''}</div>${Object.entries(C.pay).map(([v,p])=>`<p>${esc(C.names[v]||'내 차')}: ${esc(payName(p))}</p>`).join('')}<p>${mLabel(V.ym)}에 가져온 것 ${n.length}건, ${won(total$(n))}</p>${carSt.neu.length?`<p style="color:var(--warn)">${esc(carSt.neu.join(', '))}에 쓴 돈을 어느 카드로 내는지 골라 주세요.</p>`:''}<button class="btn main wide" data-a="carNow">지금 가져오기</button><button class="btn wide" data-a="carSet">카드 바꾸기</button><button class="btn wide bad" data-a="carOff">연결 끊기</button></section>`;
+  return`<section class="block"><h2>스마트차계부 연결</h2><div id="csay"><p><b>연결됨</b>${carSt.at?` · ${carSt.at}에 확인`:''}</p>${carSt.err?`<p style="color:var(--warn)">${esc(carSt.err)}</p>`:''}</div>${Object.entries(C.pay).map(([v,p])=>`<p>${esc(C.names[v]||'내 차')}: ${esc(payName(p))}</p>`).join('')}<p>${fromTxt(C.from)}</p><p>${mLabel(V.ym)}에 가져온 것 ${n.length}건, ${won(total$(n))}</p>${carSt.neu.length?`<p style="color:var(--warn)">${esc(carSt.neu.join(', '))}에 쓴 돈을 어느 카드로 내는지 골라 주세요.</p>`:''}${C.from>lastYm()+'-01'?`<button class="btn main wide" data-a="carPrev">${mLabel(lastYm())}에 쓴 것도 가져오기</button><button class="btn wide" data-a="carNow">지금 가져오기</button>`:'<button class="btn main wide" data-a="carNow">지금 가져오기</button>'}<button class="btn wide" data-a="carSet">카드·기간 바꾸기</button><button class="btn wide bad" data-a="carOff">연결 끊기</button></section>`;
 }
 const sheetErr=t=>{const p=dlg.querySelector('.err')||document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=t;dlg.querySelector('.foot')?.before(p);p.scrollIntoView({block:'nearest'})};
 function carAsk(){
@@ -860,13 +862,14 @@ function carAsk(){
 function carPay(code,d){
   const C=S.car&&S.car.code===code?S.car:null,VL=(Array.isArray(d.vehicles)?d.vehicles:[]).map(v=>[String(v.id),String(v.name||v.brand||'내 차')]);editing={k:'car'};
   const opt=p=>`<option value="ask" ${!p||p==='ask'?'selected':''}>들어올 때마다 물어보기</option>${[...S.cards.filter(c=>!c.end&&!c.sample),...S.accounts.filter(a=>!a.sample)].map(c=>`<option value="${esc(c.id)}" ${c.id===p?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="cash" ${p==='cash'?'selected':''}>현금</option><option value="no" ${p==='no'?'selected':''}>이 차는 안 넣기</option>`;
-  const from=C?C.from:iso(today()).slice(0,8)+'01';
+  const m0=ymOf(today()),from=C?C.from:m0+'-01',FR=Array.from({length:12},(_,i)=>addM(m0,-i)+'-01');if(from>'2001'&&!FR.includes(from))FR.push(from);
   sheet(`<h2>어느 카드로 내나요?</h2><p class="hint" style="margin-top:4px">차계부에는 카드가 안 적혀 있어서, 카드가 그때그때 다르면 '물어보기'로 두세요. 홈에서 한 번 누르면 돼요.</p>${VL.map(([id,n],i)=>`<label for="v${i}">${esc(n)}</label><select id="v${i}" name="v${i}">${opt(C&&C.pay[id])}</select>`).join('')}
   <label class="check"><input type="checkbox" name="other" ${C&&C.other?'checked':''}><span>세차·주차·통행료도 가져오기<br><small style="color:var(--sub)">안 고르면 주유와 정비만 가져와요</small></span></label>
-  <p class="where">${md(dt(from))}부터 쓴 것을 가져와요. 그 전 기록은 안 넣어요.</p><div class="foot"><button type="button" class="btn" data-a="close">취소</button><button class="btn main">${C?'저장':'연결하기'}</button></div>`,
+  <label for="cf">언제 쓴 것부터 가져올까요?</label><select id="cf" name="from">${FR.map((x,i)=>`<option value="${x}" ${x===from?'selected':''}>${ymText(x.slice(0,7))} ${+x.slice(8)}일부터${i?'':' (이번 달)'}</option>`).join('')}<option value="2000-01-01" ${from<'2001'?'selected':''}>처음부터 모두</option></select>
+  <p class="hint">지난달까지 쓴 돈은 기록만 더하고 지금 통장 잔액은 바꾸지 않아요.</p><div class="foot"><button type="button" class="btn" data-a="close">취소</button><button class="btn main">${C?'저장':'연결하기'}</button></div>`,
   f=>{const pay={};for(let i=0;i<VL.length;i++){const p=f.get('v'+i);if(!p)return`${VL[i][1]}에 쓴 돈을 어디서 내는지 골라 주세요.`;pay[VL[i][0]]=p}
     if(C)S.spends.forEach(x=>{if(x.src){const v=x.src.split('|')[0],p=pay[v];if(p&&p!=='no'&&p!=='ask'&&C.pay[v]!==p&&x.pay===C.pay[v]){const o=S.cards.find(c=>c.id===p)||accOf(p);x.pay=p;x.owner=o?o.owner:x.owner}}});
-    S.car={code,from,other:f.has('other'),pay,names:Object.fromEntries(VL),skip:C?C.skip:{},wait:C?C.wait||{}:{}};
+    const since=C?C.since:m0+'-01';S.car={code,from:isDate(f.get('from'))?f.get('from'):from,since,other:f.has('other'),pay,names:Object.fromEntries(VL),skip:C?C.skip:{},wait:C?C.wait||{}:{}};
     const c=carApply(d);carSt.at=new Date().toTimeString().slice(0,5);carSt.err='';close();commit();if(c.ask){V.tab='home';render()}toast(c.ask?`연결했어요. ${c.ask}건의 카드를 골라 주세요`:c.add?`연결했어요. ${c.add}건 가져왔어요`:C?'저장했어요':'연결했어요. 이제 차계부에 적으면 들어와요')});
 }
 
@@ -882,7 +885,7 @@ function flat(s){
   const o={};
   for(const k of LISTS)for(const x of s[k]){const y={...x},p=`${k}|${x.id}`;for(const m of MAPS[k]||[]){for(const i in y[m])o[`${p}|${m}|${i}`]=y[m][i];delete y[m]}if(k==='cards'){if(y.img)o[p+'|img|']=y.img;delete y.img}o[p]=y}
   for(const k in s.keys||{})o['keys|'+k]=s.keys[k];
-  if(s.car){const{code,from,other,pay,names,skip,wait}=s.car;for(const k in wait)o['carwait|'+k]=wait[k];o['car|']={code,from,other};for(const k in pay)o['carpay|'+k]=pay[k];for(const k in names)o['carname|'+k]=names[k];for(const k in skip)o['carskip|'+k]=1}
+  if(s.car){const{code,from,since,other,pay,names,skip,wait}=s.car;for(const k in wait)o['carwait|'+k]=wait[k];o['car|']={code,from,since,other};for(const k in pay)o['carpay|'+k]=pay[k];for(const k in names)o['carname|'+k]=names[k];for(const k in skip)o['carskip|'+k]=1}
   return o;
 }
 function unflat(o){
@@ -1452,7 +1455,7 @@ const A={
   owner(d){V.owner=d.v;render()},
   sort(d){V.sort=d.v;render()},idle(){V.idle=!V.idle;render()},
   waitPay(d){const w=S.car&&S.car.wait[d.id];if(!w)return;const B=JSON.stringify(S);delete S.car.wait[d.id];
-    if(d.p==='no')S.car.skip[d.id]=1;else{const o=S.cards.find(c=>c.id===d.p)||accOf(d.p);S.spends.push({id:d.id,date:w.date,amount:w.amount,pay:d.p,owner:o?o.owner:'개인',cat:w.cat,memo:w.memo.slice(0,60),sample:false,src:w.src})}
+    if(d.p==='no')S.car.skip[d.id]=1;else{const o=S.cards.find(c=>c.id===d.p)||accOf(d.p);S.spends.push({id:d.id,date:w.date,amount:w.amount,pay:d.p,owner:o?o.owner:'개인',cat:w.cat,memo:w.memo.slice(0,60),sample:false,src:w.src,...(w.date<S.car.since?{old:true}:{})})}
     commit();toast(d.p==='no'?'안 넣었어요':`${payName(d.p)}로 넣었어요`,back(B))},
   openAcc(d){V.acc=d.id;render();scrollTo(0,0)},
   moreTile(){dlg.querySelectorAll('.tile.far').forEach(t=>t.classList.remove('far'));dlg.querySelector('[data-a=moreTile]').remove()},
@@ -1475,7 +1478,10 @@ const A={
   spend(d){editSpend(d.id)},moreSpent(){const n=S.spends.filter(x=>x.date.startsWith(V.ym)&&(V.owner==='전체'||x.owner===V.owner)).length;V.moreSpent=4+(V.moreSpent||0)*30>=n?0:(V.moreSpent||0)+1;render()},find(d){finder(d.c,d.w)},top(){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},later(){try{localStorage.setItem('nagaldon.later',iso(today()))}catch(_){}render()},again(d){const q=S.spends.find(x=>x.id===d.id);editSpend(null,{amount:q.amount,pay:q.pay,owner:q.owner,memo:q.memo,cat:q.cat,again:1})},csvY(d){csv(d.y)},shoot(){$('#shot').click()},noShot(){photo='';preview()},
   restore(){$('#file').click()},
   carOn(){if(![...S.cards,...S.accounts].some(x=>!x.sample))return ask('먼저 카드를 등록해 주세요','주유비를 어느 카드로 내는지 골라야 해서, 카드값 탭에서 카드부터 등록해 주세요.',[{t:'카드 등록하러 가기',c:'main',f(){V.tab='card';render();editCard()}}]);carAsk()},
-  carNow(){pullCar(1)},async carSet(){try{toast('차계부를 확인하고 있어요');const j=await carGet(S.car.code);carPay(S.car.code,j.data)}catch(e){toast(e.message)}},
+  carNow(){pullCar(1)},
+  async carPrev(){const ym=lastYm();try{toast('차계부를 확인하고 있어요');const code=S.car.code,j=await carGet(code);if(!S.car||S.car.code!==code||dlg.open)return;
+    S.car.from=ym+'-01';const c=carApply(j.data),n=S.spends.filter(x=>x.src&&x.date.startsWith(ym)).length;carSt.err='';if(c.ask||n){V.tab='home';V.ym=ym}commit();scrollTo(0,0);
+    toast(c.ask?`${c.ask}건 왔어요. 어느 카드로 냈는지 골라 주세요`:n?`${mLabel(ym)}에 쓴 ${n}건이 들어왔어요`:`차계부 백업에 ${mLabel(ym)} 기록이 없어요`)}catch(e){toast(e.message)}},async carSet(){try{toast('차계부를 확인하고 있어요');const j=await carGet(S.car.code);carPay(S.car.code,j.data)}catch(e){toast(e.message)}},
   carOff(){ask('차계부 연결 끊기','앞으로는 차계부에서 가져오지 않아요. 이미 가져온 기록은 그대로 남아요.',[{t:'연결 끊기',c:'badfill',f(){S.car=null;S.spends.forEach(x=>{if(x.src){x.id=uid();delete x.src}});commit();toast('연결을 끊었어요')}}])},
   async ccPaste(){try{const t=await navigator.clipboard.readText(),i=$('#cc');i.value=editing.k==='join'?nagCode(t)||t.slice(0,40):carCode(t)||t.slice(0,40)}catch(_){$('#cc').focus();toast('칸을 길게 눌러 붙여넣어 주세요')}},
   shareOn(){ask('같이 보기 시작하기','이 휴대폰의 기록을 암호로 잠가 서버에 올리고, 다른 기기에서 열 코드를 만들어요. 예시는 지우고 시작해요.',[{t:'시작하기',c:'main',f(){shareStart(newCode(),'new').then(()=>toast(yErr||'켰어요. 이제 다른 기기에 코드를 보내세요'))}}])},
