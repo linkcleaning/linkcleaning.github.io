@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet" media="print" onload="this.media='all'">
-<script src="/v.js" data-v="v17" defer></script>
+<script src="/v.js" data-v="v18" defer></script>
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <style>
 /* 색을 바꾸고 싶으면 아래 --main, --main-soft, --point 세 줄만 고치면 됩니다 */
@@ -45,7 +45,7 @@ h1,h2,p{margin:0}
 .month .now{width:auto;height:auto;padding:2px 10px;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:8px;margin-left:8px;display:inline-block;min-height:30px}
 
 .filter{display:grid;grid-template-columns:.8fr .8fr 1.1fr 1.2fr;border-bottom:1px solid var(--line);margin:0 -18px;padding:0 10px}
-.filter button{min-height:48px;text-align:center;font-weight:600;font-size:16px;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap}
+.filter.many{overflow-x:auto;scrollbar-width:none}.filter.many button{padding:0 12px}.filter button{min-height:48px;text-align:center;font-weight:600;font-size:16px;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap}
 .filter button[aria-pressed=true]{color:var(--main);font-weight:800;border-color:var(--main)}
 
 .total{padding:24px 0 20px}
@@ -155,7 +155,7 @@ dialog::backdrop{background:rgba(40,30,24,.45)}
 .money::after{content:"원";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--sub)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.seg label{margin:0;position:relative}
+.seg label{margin:0;position:relative}.seg:has(label:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
 .seg input{position:absolute;opacity:0;inset:0;min-height:0!important;height:100%}
 .seg b{display:grid;place-items:center;min-height:50px;border:1.5px solid #aeb7c5;border-radius:12px;font-size:16px;font-weight:700;color:var(--sub)}
 .seg input:checked+b{background:var(--main);border-color:var(--main);color:#fff}
@@ -393,6 +393,9 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 .wq .no{min-height:44px;font-size:15px;font-weight:600;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
 .sheet .tile b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .idle{padding:4px 16px}.idle summary{padding:14px 0;border:0}.idle .row .face{width:70px}.idle>.btn{min-height:44px;margin:0 0 12px 82px;font-size:15px}
+.ck{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:16px;color:var(--sub)}.ck b{color:var(--ink);white-space:nowrap}.ck.top{margin-top:10px;border-top:1px solid var(--line);font-weight:800;color:var(--ink)}.ck.no,.ck.no b{color:var(--warn);font-weight:800}
+.cksay{margin:10px 0 4px;padding:14px;border-radius:14px;background:#e6f2df;color:#2a611d;font-size:18px;font-weight:800}.cksay.no{background:#fbe6e4;color:#9c231b}
+.ckr{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.ckr i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:#eee9e1;color:#544a42}.ckr.in i{background:#e6f2df;color:#2a611d}.ckr.wait i{background:#fdecdc;color:#8d4304}.ckr.bad i{background:#fbe6e4;color:#9c231b}.ckr small{display:block;color:var(--sub);font-size:14px;line-height:1.45}.ckr>b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -409,7 +412,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 'use strict';
 const VER=document.querySelector('script[data-v]').dataset.v, KEY='nagaldon.v1';
 const LOGO='data:image/webp;base64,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';
-const OWNERS=['개인','링크클린','이케이클린'], CATN=["약국", "병원", "월세/주거", "공과금", "장보기", "생활용품", "미용실", "햄버거", "음료", "커피", "식사", "피자", "디저트", "술/회식", "주유/차량", "버스/대중교통", "택시", "비행기/여행", "숙소", "주차", "자전거", "육아", "반려동물", "옷/신발", "교육", "전자제품", "선물", "꽃", "통신", "카드대금", "보험", "영화/여가", "운동", "편의점", "저축", "택배/배송", "이발/이용원", "세탁/드라이클리닝", "열쇠/도어락", "수리/AS/철물", "청소/용역", "정기구독/신문", "치과", "안경/렌즈", "파스/상처치료", "화장품/뷰티", "사우나/목욕", "영양제/비타민", "한의원/한약", "축의금/봉투", "조의금/장례", "생일/파티", "콘서트/티켓", "게임/PC방", "악기/음악", "취미/미술", "부모님/효도", "학교/학용품", "인쇄/사무용품", "세무/노무/회계", "애견 미용/병원", "화분/정원", "캠핑/야외", "주유소/세차", "자동차세/보험", "세금/과태료", "기부/후원", "기호품/편의", "환전/해외", "기타/비상금"],
+const OLDOWN=['개인','링크클린','이케이클린'], CATN=["약국", "병원", "월세/주거", "공과금", "장보기", "생활용품", "미용실", "햄버거", "음료", "커피", "식사", "피자", "디저트", "술/회식", "주유/차량", "버스/대중교통", "택시", "비행기/여행", "숙소", "주차", "자전거", "육아", "반려동물", "옷/신발", "교육", "전자제품", "선물", "꽃", "통신", "카드대금", "보험", "영화/여가", "운동", "편의점", "저축", "택배/배송", "이발/이용원", "세탁/드라이클리닝", "열쇠/도어락", "수리/AS/철물", "청소/용역", "정기구독/신문", "치과", "안경/렌즈", "파스/상처치료", "화장품/뷰티", "사우나/목욕", "영양제/비타민", "한의원/한약", "축의금/봉투", "조의금/장례", "생일/파티", "콘서트/티켓", "게임/PC방", "악기/음악", "취미/미술", "부모님/효도", "학교/학용품", "인쇄/사무용품", "세무/노무/회계", "애견 미용/병원", "화분/정원", "캠핑/야외", "주유소/세차", "자동차세/보험", "세금/과태료", "기부/후원", "기호품/편의", "환전/해외", "기타/비상금"],
   CATG={"먹고 마시기": ["식사", "커피", "음료", "햄버거", "피자", "디저트", "술/회식", "장보기", "편의점"], "집·생활": ["월세/주거", "공과금", "통신", "생활용품", "세탁/드라이클리닝", "청소/용역", "수리/AS/철물", "열쇠/도어락", "택배/배송", "화분/정원", "전자제품"], "차·교통": ["주유/차량", "주유소/세차", "자동차세/보험", "주차", "버스/대중교통", "택시", "자전거", "비행기/여행", "숙소"], "건강·미용": ["병원", "약국", "치과", "한의원/한약", "안경/렌즈", "파스/상처치료", "영양제/비타민", "운동", "미용실", "이발/이용원", "화장품/뷰티", "사우나/목욕"], "쇼핑·여가": ["옷/신발", "영화/여가", "콘서트/티켓", "게임/PC방", "악기/음악", "취미/미술", "캠핑/야외", "기호품/편의"], "가족·경조사": ["선물", "꽃", "축의금/봉투", "조의금/장례", "생일/파티", "부모님/효도", "육아", "교육", "학교/학용품", "반려동물", "애견 미용/병원"], "돈·업무": ["카드대금", "보험", "저축", "세금/과태료", "세무/노무/회계", "인쇄/사무용품", "정기구독/신문", "기부/후원", "환전/해외", "기타/비상금"]},
   CAT_OLD={식비:'식사',차량:'주유/차량',구독:'정기구독/신문',기타:'기타/비상금'}, // v7까지 쓰던 이름
   CATF={fixed:['보험','통신','공과금','월세/주거','정기구독/신문','자동차세/보험','세금/과태료','기타/비상금'],spend:['식사','커피','장보기','주유/차량','편의점','생활용품','병원','기타/비상금']};
@@ -434,7 +437,18 @@ let V={tab:'home',ym:ymOf(new Date()),owner:'전체',sort:'day'};
 const isYm=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 const money=n=>{n=Math.round(Number(n));return Number.isFinite(n)&&n>=0?n:0};
 const dayN=n=>Math.min(31,Math.max(1,parseInt(n,10)||1));
-function base(x){return{id:String(x.id||uid()),name:String(x.name||'이름 없음'),owner:OWNERS.includes(x.owner)?x.owner:'개인',day:dayN(x.day),memo:String(x.memo||''),
+/* 구분: 기록에는 id만 두고 이름은 S.owners 에서 읽는다. '개인'은 늘 맨 앞에 있고 지울 수 없다 */
+let okOwn=new Set(OLDOWN);
+const own=v=>okOwn.has(v)?v:'개인',ONM=id=>id==='전체'?id:(S.owners.find(o=>o.id===id)||{name:'개인'}).name,ON=id=>esc(ONM(id)),ownSeg=cur=>seg('owner',S.owners.map(o=>[o.id,esc(o.name)]),cur);
+const newOwn=()=>[{id:'개인',name:'개인'},{id:'biz',name:'사업장'}];
+function ownersOf(d){
+  const L=[],add=(id,name)=>{if(/^[\w가-힣-]{1,30}$/.test(id)&&id!=='전체'&&!L.some(o=>o.id===id)&&L.length<9)L.push({id,name:String(name||'').trim().slice(0,10)||'이름 없음'})};
+  if(Array.isArray(d.owners))for(const o of d.owners)o&&add(String(o.id),o.name);else OLDOWN.forEach(o=>add(o,o));
+  for(const k of['accounts','cards','fixed','spends'])for(const x of Array.isArray(d[k])?d[k]:[])if(x&&OLDOWN.includes(x.owner))add(x.owner,x.owner);
+  const i=L.findIndex(o=>o.id==='개인');return[i<0?{id:'개인',name:'개인'}:L.splice(i,1)[0],...L];
+}
+const jong=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28>0},WHO=()=>esc(S.who),WHOi=()=>WHO()+(jong(S.who)?'이':'가');
+function base(x){return{id:String(x.id||uid()),name:String(x.name||'이름 없음'),owner:own(x.owner),day:dayN(x.day),memo:String(x.memo||''),
   start:isYm(x.start)?x.start:ymOf(new Date()),end:isYm(x.end)?x.end:'',sample:!!x.sample}}
 const emo=n=>`<span class="emo e-${n}" aria-hidden="true"></span>`;
 const catOf=(v,d)=>{v=CAT_OLD[v]||v;return CATN.includes(v)?v:d};
@@ -470,45 +484,57 @@ const flags=x=>Object.fromEntries(['check','wife','noday','lite'].filter(k=>x[k]
 const CARRE=/^CAR-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 function clean(d){
   if(!d||!Array.isArray(d.fixed)||!Array.isArray(d.cards))throw Error('형식');
+  const owners=ownersOf(d),who=String(d.who||'').trim().slice(0,6)||'와이프';okOwn=new Set(owners.map(o=>o.id));
   const map=(o,f)=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k])=>isYm(k)).map(([k,v])=>[k,f(v)]));
-  const accounts=(Array.isArray(d.accounts)?d.accounts:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||uid()),name:String(x.name||'통장'),number:String(x.number||''),owner:OWNERS.includes(x.owner)?x.owner:'개인',base:int(x.base),memo:String(x.memo||''),sample:!!x.sample,...(x.hold?{hold:true}:{})}));
+  const accounts=(Array.isArray(d.accounts)?d.accounts:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||uid()),name:String(x.name||'통장'),number:String(x.number||''),owner:own(x.owner),base:int(x.base),memo:String(x.memo||''),sample:!!x.sample,...(x.hold?{hold:true}:{})}));
   const aids=new Set(accounts.map(a=>a.id)),okAcc=v=>aids.has(v)?v:'';
   const cards=d.cards.filter(x=>x&&typeof x==='object').map(x=>({...base(x),account:String(x.account||''),accId:okAcc(x.accId),cut:x.cut?dayN(x.cut):0,img:okImg(x.img)?x.img:'',bills:map(x.bills,money),paid:map(x.paid,Boolean),...flags(x)}));
   const ids=new Set(cards.map(c=>c.id));
   const fixed=d.fixed.filter(x=>x&&typeof x==='object').map(x=>({...base(x),cat:catOf(x.cat,'기타/비상금'),amount:money(x.amount),amts:map(x.amts,money),paid:map(x.paid,Boolean),
     cardId:ids.has(x.cardId)?x.cardId:'',method:String(x.method||''),inCard:x.inCard!==false,accId:okAcc(x.accId),cycle:x.cycle==='year'?'year':'month',month:Math.min(12,Math.max(1,parseInt(x.month,10)||1))}));
-  const spends=(Array.isArray(d.spends)?d.spends:[]).filter(x=>x&&isDate(x.date)&&(x.pay==='cash'||ids.has(x.pay)||aids.has(x.pay))).map(x=>({id:String(x.id||uid()),date:x.date,amount:money(x.amount),pay:x.pay,owner:OWNERS.includes(x.owner)?x.owner:'개인',cat:catOf(x.cat,''),memo:String(x.memo||''),sample:!!x.sample,...(x.inst>1&&x.inst<61?{inst:Math.floor(x.inst)}:{}),...(x.src?{src:String(x.src)}:{}),...(x.old?{old:true}:{})}));
+  const spends=(Array.isArray(d.spends)?d.spends:[]).filter(x=>x&&isDate(x.date)&&(x.pay==='cash'||ids.has(x.pay)||aids.has(x.pay))).map(x=>({id:String(x.id||uid()),date:x.date,amount:money(x.amount),pay:x.pay,owner:own(x.owner),cat:catOf(x.cat,''),memo:String(x.memo||''),sample:!!x.sample,...(x.inst>1&&x.inst<61?{inst:Math.floor(x.inst)}:{}),...(x.src?{src:String(x.src)}:{}),...(x.old?{old:true}:{})}));
   const txs=(Array.isArray(d.txs)?d.txs:[]).filter(x=>x&&isDate(x.date)&&aids.has(x.acc)).map(x=>({id:String(x.id||uid()),acc:x.acc,date:x.date,dir:x.dir==='in'?'in':'out',amount:money(x.amount),memo:String(x.memo||''),auto:String(x.auto||''),sample:!!x.sample}));
   const keys=Object.fromEntries(Object.entries(d.keys&&typeof d.keys==='object'?d.keys:{}).filter(([k,v])=>k.length<30&&(ids.has(v)||aids.has(v))));
   const q=d.car,obj=o=>o&&typeof o==='object'?o:{},car=q&&CARRE.test(q.code)?{code:q.code,from:isDate(q.from)?q.from:iso(today()).slice(0,8)+'01',since:isDate(q.since)?q.since:isDate(q.from)?q.from:iso(today()).slice(0,8)+'01',other:!!q.other,pay:Object.fromEntries(Object.entries(obj(q.pay)).map(([k,v])=>[k,String(v)])),names:Object.fromEntries(Object.entries(obj(q.names)).map(([k,v])=>[k,String(v)])),skip:Object.fromEntries(Object.keys(obj(q.skip)).map(k=>[k,1])),wait:Object.fromEntries(Object.entries(obj(q.wait)).filter(([,w])=>w&&isDate(w.date)).map(([k,w])=>[k,{date:w.date,amount:money(w.amount),memo:String(w.memo||''),cat:catOf(w.cat,''),src:String(w.src||'')}]))}:null;
-  return{app:'nagaldon',fixed,cards,spends,accounts,txs,keys,car,backup:String(d.backup||'')};
+  return{app:'nagaldon',owners,who,fixed,cards,spends,accounts,txs,keys,car,backup:String(d.backup||'')};
 }
-function save(){mark();try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}}
-const EMPTY=()=>({app:'nagaldon',fixed:[],cards:[],spends:[],accounts:[],txs:[],keys:{},car:null,backup:''});
+let lost=false,sT;
+function put(){try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);saveOk=localStorage.getItem(KEY)===j}catch(e){saveOk=false}clearTimeout(sT);sT=setTimeout(snapTake,1500)}
+function save(){mark();put()}
+/* 자동 보관: 날마다 마지막 모습을 저장 공간이 다른 곳(IndexedDB)에 14일치 둔다 */
+const realN=s=>[s.fixed,s.cards,s.spends,s.accounts].flat().filter(x=>!x.sample).length;
+function idb(mode,f){return new Promise((ok,no)=>{const q=indexedDB.open('nagaldon',1);q.onupgradeneeded=()=>q.result.createObjectStore('days');q.onerror=()=>no(q.error);q.onsuccess=()=>{const db=q.result,t=db.transaction('days',mode),v=f(t.objectStore('days'));t.oncomplete=()=>{db.close();ok(v&&v.result)};t.onabort=t.onerror=()=>{db.close();no(t.error)}}})}
+async function snapTake(){try{const n=realN(S);if(!n)return;await idb('readwrite',o=>o.put({n,at:Date.now(),j:JSON.stringify(S)},iso(today())));const K=await idb('readonly',o=>o.getAllKeys());if(K.length>14)await idb('readwrite',o=>{K.sort().slice(0,-14).forEach(k=>o.delete(k))})}catch(_){}}
+const snapList=async()=>{const K=await idb('readonly',o=>o.getAllKeys()),W=await idb('readonly',o=>o.getAll());return K.map((k,i)=>({k,...W[i]})).sort((a,b)=>b.k.localeCompare(a.k))};
+const snapWipe=()=>{clearTimeout(sT);idb('readwrite',o=>o.clear()).catch(()=>{})};
+async function rescue(){if(!lost||Y)return;try{const L=await snapList();if(!L.length||realN(S)||dlg.open)return;S=clean(JSON.parse(L[0].j));commit();toast(`저장이 지워져 있어서 ${md(dt(L[0].k))}에 보관해 둔 기록으로 살렸어요`)}catch(_){}}
+addEventListener('pagehide',()=>{clearTimeout(sT);snapTake()});
+const EMPTY=()=>({app:'nagaldon',owners:[{id:'개인',name:'개인'}],who:'와이프',fixed:[],cards:[],spends:[],accounts:[],txs:[],keys:{},car:null,backup:''});
 function load(){
   let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){saveOk=false}
   loadY();
-  if(raw){try{S=clean(JSON.parse(raw));if(Y)snap=snapOf(S);return}catch(e){try{localStorage.setItem(KEY+'.broken',raw)}catch(_){}}}
+  if(raw){try{const d=JSON.parse(raw);S=clean(d);const A=[S.fixed,S.cards,S.spends,S.accounts].flat();if(!d.owners&&!Y&&A.length&&!S.car&&A.every(x=>x.sample))raw='';else{if(Y)snap=snapOf(S);return}}catch(e){lost=true;try{localStorage.setItem(KEY+'.broken',raw)}catch(_){}}}
   if(Y){S=EMPTY();Object.assign(Y,{rev:0,t:{},gone:{},dirty:false});snap={};return} // 기록이 사라졌으면 비운 것으로 치지 않고 서버 것을 다시 받는다
-  S=EMPTY();addSamples();save();
+  if(raw==null)lost=true;S=EMPTY();S.owners=newOwn();S.who='가족';addSamples();save();
 }
 function addSamples(){
   const ym=ymOf(new Date()),t=today().getDate();
+  const B1=(S.owners[1]||S.owners[0]).id,B2=(S.owners[2]||S.owners[1]||S.owners[0]).id;
   const b=(o)=>({id:uid(),memo:'',start:ym,end:'',sample:true,paid:o.day<t?{[ym]:true}:{},...o});
   const old=o=>({cut:0,img:'',accId:'',...b(o)});
   const a1={id:uid(),name:'농협 생활비 통장',number:'000-0000-0000-00',owner:'개인',base:1500000,memo:'',sample:true};S.accounts.push(a1);
   const c1=old({name:'NH농협카드',owner:'개인',day:14,account:'농협 생활비 통장',accId:a1.id,bills:{[ym]:850000},memo:'생활비 쓰는 카드'});
-  const c2=old({name:'링크클린 사업자카드',owner:'링크클린',day:25,account:'링크클린 사업자 통장',bills:{[ym]:1240000},memo:'주유비·청소용품'});
-  const c3=old({name:'이케이클린 카드',owner:'이케이클린',day:27,account:'이케이클린 통장',bills:{[ym]:430000}});
+  const c2=old({name:'사업용 카드',owner:B1,day:25,account:'사업용 통장',bills:{[ym]:1240000},memo:'재료비·소모품'});
+  const c3=old({name:'주유 카드',owner:B2,day:27,account:'사업용 통장',bills:{[ym]:430000}});
   const f=o=>b({amts:{},cardId:'',method:'',inCard:true,accId:'',cycle:'month',month:1,...o});
   S.cards.push(c1,c2,c3);
   S.fixed.push(
     f({name:'보험료',owner:'개인',cat:'보험',amount:187000,day:10,method:'농협 생활비 통장',accId:a1.id,memo:'종합보험 자동이체'}),
     f({name:'개인 휴대폰요금',owner:'개인',cat:'통신',amount:65000,day:21,cardId:c1.id}),
-    f({name:'인터넷·전화요금',owner:'링크클린',cat:'통신',amount:44000,day:20,method:'링크클린 사업자 통장'}),
-    f({name:'업무폰 요금',owner:'링크클린',cat:'통신',amount:33000,day:25,cardId:c2.id}),
-    f({name:'업무폰 요금',owner:'이케이클린',cat:'통신',amount:22000,day:18,method:'이케이클린 통장'}),
-    f({name:'사무실 전기요금',owner:'링크클린',cat:'공과금',amount:58000,day:31,method:'링크클린 사업자 통장',memo:'매달 금액이 조금씩 다름'}),
+    f({name:'인터넷·전화요금',owner:B1,cat:'통신',amount:44000,day:20,method:'사업용 통장'}),
+    f({name:'업무폰 요금',owner:B1,cat:'통신',amount:33000,day:25,cardId:c2.id}),
+    f({name:'태블릿 요금',owner:B2,cat:'통신',amount:22000,day:18,method:'사업용 통장'}),
+    f({name:'사무실 전기요금',owner:B1,cat:'공과금',amount:58000,day:31,method:'사업용 통장',memo:'매달 금액이 조금씩 다름'}),
     f({name:'자동차 보험',owner:'개인',cat:'자동차세/보험',amount:720000,cycle:'year',month:+addM(ym,3).slice(5),day:15,method:'농협 생활비 통장',accId:a1.id,memo:'1년에 한 번'}));
 }
 
@@ -568,7 +594,8 @@ function upcoming(owner){
 /* ---------- 화면 조각 ---------- */
 const CHK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5L20 7"/></svg>';
 const svg=p=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const tag=o=>`<span class="tag ${o==='링크클린'?'link':o==='이케이클린'?'ek':''}">${o}</span>`;
+const ocls=o=>['','link','ek'][S.owners.findIndex(x=>x.id===o)]||'';
+const tag=o=>`<span class="tag ${ocls(o)}">${ON(o)}</span>`;
 const ex=x=>x.sample?' <span class="tag ex">예시</span>':'';
 // 은행이 쉬는 토·일요일이면 보통 다음 평일에 빠진다 (공휴일은 모름)
 const offDay=d=>{const w=d.getDay();return w===6||w===0?new Date(d.getFullYear(),d.getMonth(),d.getDate()+(w?2:1)):null};
@@ -581,7 +608,7 @@ function monthBar(){const cur=ymOf(new Date()),[y,m]=V.ym.split('-');
   return`<div class="month"><button data-a="mon" data-n="-1" aria-label="지난달">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>
   <h1>${y}년 ${+m}월${V.ym!==cur?'<button class="now" data-a="mon" data-n="0">이번 달로</button>':''}</h1>
   <button data-a="mon" data-n="1" aria-label="다음 달">${svg('<path d="M9 5l7 7-7 7"/>')}</button></div>`}
-const filterBar=()=>`<div class="filter" role="group" aria-label="구분">${['전체',...OWNERS].map(o=>`<button data-a="owner" data-v="${o}" aria-pressed="${V.owner===o}">${o}</button>`).join('')}</div>`;
+const filterBar=()=>{const L=['전체',...S.owners.map(o=>o.id)];if(!L.includes(V.owner))V.owner='전체';return L.length<3?'':`<div class="filter ${L.length>4?'many':''}" style="grid-template-columns:${L.map(o=>`minmax(${L.length>4?'max-content':0},${Math.max(3,ONM(o).length+1)}fr)`).join(' ')}" role="group" aria-label="구분">${L.map(o=>`<button data-a="owner" data-v="${o}" aria-pressed="${V.owner===o}">${ON(o)}</button>`).join('')}</div>`};
 const saveWarn=()=>saveOk?'':'<div class="nosave" role="alert"><b>지금 저장이 안 되고 있어요.</b> 휴대폰 저장 공간이 꽉 찼거나 시크릿 모드일 수 있어요. 앱을 끄면 방금 적은 것이 사라지니 먼저 백업해 주세요.<button class="btn main" data-a="backup">백업 파일 저장하기</button></div>';
 const daysAgo=d=>isDate(d)?Math.round((today()-dt(d))/864e5):1e4;
 function backupBar(){
@@ -603,7 +630,7 @@ function home(){
   const [y,m]=V.ym.split('-'),arr=(n,t,p)=>`<button data-a="mon" data-n="${n}" aria-label="${t}">${svg(`<path d="${p}"/>`)}</button>`;
   let h=`<section class="night"><div class="nbar">${arr(-1,'지난달','M15 5l-7 7 7 7')}<h1><small>${y}년</small>${+m}월</h1>${arr(1,'다음 달','M9 5l7 7-7 7')}${V.ym!==cur?'<button class="now" data-a="mon" data-n="0">이번 달로</button>':''}<img src="${LOGO}" alt="나갈돈"></div>
    ${filterBar()}
-   <p class="lab">${V.owner==='전체'?'':V.owner+' '}${mine} 총 나갈 돈</p>${bigNum(total)}
+   <p class="lab">${V.owner==='전체'?'':ON(V.owner)+' '}${mine} 총 나갈 돈</p>${bigNum(total)}
    ${diffLine(total,noBill)}
    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="납부 진행률"><i style="width:${pct}%"></i></div>
    <p class="cnt"><span>${items.length}건 중 ${nPaid}건 냈어요</span><span class="num">${pct}%</span></p>
@@ -635,12 +662,12 @@ function diffLine(total,noBill){
 
 /* ---------- 쓴 돈 ---------- */
 const CASH='<span class="face cash"><svg viewBox="0 0 158 100" aria-hidden="true"><rect x="9" y="9" width="140" height="82" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="79" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="3"/><text x="79" y="61" text-anchor="middle" font-size="31" font-weight="800" fill="currentColor">₩</text></svg></span>';
-const face=(c,img=c.img)=>`<span class="face ${c.owner==='링크클린'?'link':c.owner==='이케이클린'?'ek':''}">${img?`<img src="${img}" alt="">`:'<svg viewBox="0 0 158 100" aria-hidden="true"><rect x="14" y="30" width="26" height="20" rx="4" fill="#f0cf8a"/><path d="M14 40h26M27 30v20" stroke="#a37a2c" stroke-width="1.5"/><rect x="14" y="70" width="70" height="7" rx="3.5" fill="#ffffffa0"/><circle cx="126" cy="74" r="11" fill="#ffffff80"/><circle cx="138" cy="74" r="11" fill="#ffffff50"/></svg>'}</span>`;
+const face=(c,img=c.img)=>`<span class="face ${ocls(c.owner)}">${img?`<img src="${img}" alt="">`:'<svg viewBox="0 0 158 100" aria-hidden="true"><rect x="14" y="30" width="26" height="20" rx="4" fill="#f0cf8a"/><path d="M14 40h26M27 30v20" stroke="#a37a2c" stroke-width="1.5"/><rect x="14" y="70" width="70" height="7" rx="3.5" fill="#ffffffa0"/><circle cx="126" cy="74" r="11" fill="#ffffff80"/><circle cx="138" cy="74" r="11" fill="#ffffff50"/></svg>'}</span>`;
 const ACC='<span class="face acc"><svg viewBox="0 0 158 100" aria-hidden="true"><path d="M0 0h20v100H0z" fill="#c45513"/><path d="M36 30h84M36 50h104M36 70h64" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></span>';
 const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일`;
 const dayTxt=(c,d)=>c.noday?`${d.getMonth()+1}월`:md(d); // 결제일을 모르면 달만
 function spendRow(x){const c=S.cards.find(a=>a.id===x.pay),a=accOf(x.pay),n=c?c.name:a?a.name:'현금';
-  return`<button class="row" style="width:100%" data-a="spend" data-id="${esc(x.id)}">${c?face(c):a?ACC:CASH}<span class="body" style="min-height:0"><strong>${ci(x.cat||guessCat(x.memo))} ${esc(x.memo||x.cat||n)}</strong><span class="meta" style="display:block">${md(dt(x.date))} · ${c&&!c.check?(x.k?`${x.inst}개월 할부 ${x.k}번째`:x.inst>1?`${x.inst}개월 할부 · ${dayTxt(c,payDate(c,x.date))}부터`:`${dayTxt(c,payDate(c,x.date))}에 나가요`):esc(n)}${c&&c.wife?' · 와이프가 내요':''}${x.src?' · 차계부':''}</span></span><b class="num" style="font-size:18px;font-weight:800">${won(x.amount)}</b></button>`}
+  return`<button class="row" style="width:100%" data-a="spend" data-id="${esc(x.id)}">${c?face(c):a?ACC:CASH}<span class="body" style="min-height:0"><strong>${ci(x.cat||guessCat(x.memo))} ${esc(x.memo||x.cat||n)}</strong><span class="meta" style="display:block">${md(dt(x.date))} · ${c&&!c.check?(x.k?`${x.inst}개월 할부 ${x.k}번째`:x.inst>1?`${x.inst}개월 할부 · ${dayTxt(c,payDate(c,x.date))}부터`:`${dayTxt(c,payDate(c,x.date))}에 나가요`):esc(n)}${c&&c.wife?` · ${WHOi()} 내요`:''}${x.src?' · 차계부':''}</span></span><b class="num" style="font-size:18px;font-weight:800">${won(x.amount)}</b></button>`}
 // 차계부에서 온 것 중 카드를 아직 안 고른 것
 const payList=()=>{const A=[...S.cards.filter(c=>!c.end).map(c=>[c.id,face(c),c.name]),['cash',CASH,'현금'],...S.accounts.filter(a=>!a.hold).map(a=>[a.id,ACC,a.name])],u=new Map();[...S.spends].sort(byNew).forEach((x,i)=>{if(!u.has(x.pay))u.set(x.pay,i)});return A.map((a,i)=>[a,u.has(a[0])?u.get(a[0]):1e5+i]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])};
 function waitBox(){
@@ -649,7 +676,7 @@ function waitBox(){
 }
 function wifeBox(){
   const C=S.cards.filter(c=>c.wife&&(V.owner==='전체'||c.owner===V.owner)),L=S.spends.filter(x=>x.date.startsWith(V.ym)&&C.some(c=>c.id===x.pay)),B=C.filter(c=>c.bills[V.ym]!=null);if(!L.length&&!B.length)return'';
-  return`<section class="block lines"><h2>와이프 카드</h2><button data-a="find" data-w="1"><span>${mLabel(V.ym)}에 쓴 돈 ${L.length}건</span><b class="num">${won(total$(L))}</b></button>${B.length?`<p><span>${mLabel(V.ym)} 청구액</span><b class="num">${won(B.reduce((n,c)=>n+c.bills[V.ym],0))}</b></p>`:''}<span class="hint" style="display:block">와이프가 내는 돈이라 총액에는 안 더했어요.</span></section>`;
+  return`<section class="block lines"><h2>${WHO()} 카드</h2><button data-a="find" data-w="1"><span>${mLabel(V.ym)}에 쓴 돈 ${L.length}건</span><b class="num">${won(total$(L))}</b></button>${B.length?`<p><span>${mLabel(V.ym)} 청구액</span><b class="num">${won(B.reduce((n,c)=>n+c.bills[V.ym],0))}</b></p>`:''}<span class="hint" style="display:block">${WHOi()} 내는 돈이라 총액에는 안 더했어요.</span></section>`;
 }
 const byNew=(a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id);
 function spentBox(){
@@ -668,7 +695,7 @@ function finder(c,w){
   editing={k:'find'};const ym=c||w?V.ym:'',wc=new Set(S.cards.filter(a=>a.wife).map(a=>a.id));
   const all=[...S.spends,...S.txs.map(t=>({...t,tx:1}))].filter(x=>!ym||!x.tx&&x.date.startsWith(ym)).sort(byNew);
   const hay=x=>{const p=S.cards.find(a=>a.id===x.pay)||accOf(x.pay||x.acc);return[x.memo,x.cat||guessCat(x.memo),p?p.name:'현금',x.date,md(dt(x.date)),x.amount,x.amount.toLocaleString('ko-KR'),x.src?'차계부':''].join(' ').replace(/\s/g,'').toLowerCase()};
-  sheet(`<h2>${w?`${mLabel(ym)} 와이프 카드`:c?`${mLabel(ym)} ${esc(c)}`:'찾기'}</h2>${c||w?'':'<input type="search" id="fq" aria-label="찾을 말" placeholder="가게, 금액, 카드 이름" autocomplete="off">'}<p class="hint" id="fn" role="status"></p><div class="block" id="fr" style="padding:2px 14px"></div><div class="foot" style="grid-template-columns:1fr"><button type="button" class="btn" data-a="close">닫기</button></div>`);
+  sheet(`<h2>${w?`${mLabel(ym)} ${WHO()} 카드`:c?`${mLabel(ym)} ${esc(c)}`:'찾기'}</h2>${c||w?'':'<input type="search" id="fq" aria-label="찾을 말" placeholder="가게, 금액, 카드 이름" autocomplete="off">'}<p class="hint" id="fn" role="status"></p><div class="block" id="fr" style="padding:2px 14px"></div><div class="foot" style="grid-template-columns:1fr"><button type="button" class="btn" data-a="close">닫기</button></div>`);
   const go=()=>{const q=($('#fq')?.value||'').replace(/\s/g,'').toLowerCase(),R=all.filter(x=>w?wc.has(x.pay)&&(V.owner==='전체'||x.owner===V.owner):c?catName(x)===c&&(V.owner==='전체'||x.owner===V.owner):!q||hay(x).includes(q)),out=R.filter(x=>x.dir!=='in');
     $('#fn').textContent=!c&&!w&&!q?'적어 둔 것 모두에서 찾아요. 최근 것부터 보여요.':R.length?`${R.length}건, 나간 돈 ${won(total$(out))}${R.length>60?' (최근 60건만 보여요)':''}`:'찾는 것이 없어요.';
     $('#fr').innerHTML=R.slice(0,c||w||q?60:20).map(x=>x.tx?txRow(x):spendRow(x)).join('');$('#fr').hidden=!R.length;
@@ -685,7 +712,7 @@ function fixed(){
   if(!L.length)return h+`<div class="empty"><p>${mLabel(V.ym)}에 등록된 고정지출이 없어요.<br>보험료나 휴대폰요금부터 넣어 보세요.</p></div>`+yearBox();
   h+=`<div class="sum"><div><span>한 달 합계</span><b class="num">${won(sum(L,e=>!e.wife))}</b></div><div><span>미납</span><b class="num">${won(sum(L,e=>!e.paid&&!e.wife))}</b></div></div>
   <div class="sort" role="group" aria-label="정렬"><button data-a="sort" data-v="day" aria-pressed="${V.sort==='day'}">결제일순</button><button data-a="sort" data-v="amt" aria-pressed="${V.sort==='amt'}">금액순</button></div>`;
-  h+='<div class="list">'+L.map(e=>{const x=e.x,m=[x.cycle==='year'?`매년 ${x.month}월`:'',x.cat,(cardOf(x)?.name||'')+(wifeX(x)?' · 와이프가 내요 (총액에서 뺌)':'')||accOf(x.accId)?.name||x.method].filter(Boolean).map(esc).join(' · ');
+  h+='<div class="list">'+L.map(e=>{const x=e.x,m=[x.cycle==='year'?`매년 ${x.month}월`:'',x.cat,(cardOf(x)?.name||'')+(wifeX(x)?` · ${S.who}${jong(S.who)?'이':'가'} 내요 (총액에서 뺌)`:'')||accOf(x.accId)?.name||x.method].filter(Boolean).map(esc).join(' · ');
     return`<div class="row ${e.paid?'done':''}">${dayBox(e)}<button class="body" data-a="edit" data-k="fixed" data-id="${esc(x.id)}"><strong>${ci(x.cat)} ${esc(x.name)}</strong><span class="amt num">${won(e.amount)}</span><span class="meta" style="display:block">${tag(x.owner)}${ex(x)} ${m}</span>${offText(e)?`<span class="meta" style="display:block">${offText(e)}</span>`:''}${x.memo?`<span class="meta" style="display:block">${esc(x.memo)}</span>`:''}${x.end?`<span class="meta" style="display:block">${ymText(addM(x.end,-1))}까지${x.cycle!=='year'&&mDiff(V.ym,x.end)>0?mDiff(V.ym,x.end)===1?' · 이번이 마지막':` · ${mDiff(V.ym,x.end)}번 남음`:''}</span>`:''}</button>${payBtn(e)}</div>`}).join('')+'</div>';
   return h+yearBox()+'<p class="hint">항목을 누르면 고치거나 지울 수 있어요.</p>';
 }
@@ -710,17 +737,17 @@ function cards(){
   h+=`<div class="sum"><div><span>${mLabel(V.ym)} 청구 합계</span><b class="num">${won(sum(L,e=>!e.wife))}</b></div><div><span>미납</span><b class="num">${won(sum(L,e=>!e.paid&&!e.wife))}</b></div></div>`;
   const idle=e=>e.x.lite&&!e.amount&&!spentFor(e.x,addM(V.ym,1)).length,Q=[...L.filter(idle).map(e=>e.x),...CK.filter(c=>!usedCk(c).length)];
   return h+L.filter(e=>!idle(e)).map(e=>{const x=e.x,id=esc(x.id),T=S.fixed.filter(f=>f.cardId===x.id&&due(f,V.ym)),d=dday(dateOf(e.ym,x.day)),U=spentFor(x,V.ym).sort(byNew),nm=addM(V.ym,1),N=V.ym===ymOf(new Date())?spentFor(x,nm):[];
-    return`<section class="card"><div class="top ${e.paid?'done':''}">${face(x)}<div class="body"><strong>${esc(x.name)}</strong><span class="meta">${tag(x.owner)}${ex(x)} ${x.wife?'와이프가 내요 · ':''}${x.noday?'결제일을 안 골랐어요':`매월 ${x.day}일`}${!x.noday&&!e.paid&&d>=0&&d<=3?` · <b style="color:var(--warn)">${dText(d)}</b>`:''}</span>${accOf(x.accId)||x.account?`<span class="meta" style="display:block">${esc(accOf(x.accId)?.name||x.account)}에서 나가요</span>`:''}${!x.noday&&offText(e)?`<span class="meta" style="display:block">${offText(e)}</span>`:''}</div>${x.noday?'':dayBox(e)}</div>
+    return`<section class="card"><div class="top ${e.paid?'done':''}">${face(x)}<div class="body"><strong>${esc(x.name)}</strong><span class="meta">${tag(x.owner)}${ex(x)} ${x.wife?WHOi()+' 내요 · ':''}${x.noday?'결제일을 안 골랐어요':`매월 ${x.day}일`}${!x.noday&&!e.paid&&d>=0&&d<=3?` · <b style="color:var(--warn)">${dText(d)}</b>`:''}</span>${accOf(x.accId)||x.account?`<span class="meta" style="display:block">${esc(accOf(x.accId)?.name||x.account)}에서 나가요</span>`:''}${!x.noday&&offText(e)?`<span class="meta" style="display:block">${offText(e)}</span>`:''}</div>${x.noday?'':dayBox(e)}</div>
     <button class="bill ${e.amount==null?'none':''}" data-a="bill" data-id="${id}" data-ym="${e.ym}"><span style="min-width:0"><span>${mLabel(V.ym)} ${e.est?'지금까지 쓴 돈':'청구 예정액'}</span><b class="num">${e.amount==null?'눌러서 금액 적기':won(e.amount)}</b></span>${e.amount==null?'':`<u>${e.est?'청구액 적기':'고치기'}</u>`}</button>
     ${N.length&&x.bills[nm]==null?`<p class="next"><span>${mLabel(nm)}에 나갈 돈, 지금까지</span><b class="num">${won(total$(N))}</b></p>`:''}
     ${U.length||N.length?`<details class="used"><summary>쓴 내역 ${U.length+N.length}건</summary>${[...N.sort(byNew),...U].map(spendRow).join('')}${x.bills[V.ym]!=null&&U.length?`<p class="hint">${mLabel(V.ym)}은 청구액을 적으셔서 그 금액으로 계산해요.</p>`:''}</details>`:''}
     ${x.memo?`<p class="note">${esc(x.memo)}</p>`:''}
     ${T.length?`<div class="tied-list"><p>이 카드로 나가는 고정지출</p>${T.map(f=>`<div><span>${esc(f.name)}</span><span class="num">${won(amtOf(f,V.ym))}</span></div>`).join('')}</div>`:''}
-    <div class="acts"><button class="btn ${e.paid?'on':'main'}" data-a="pay" data-k="card" data-id="${id}" data-ym="${e.ym}" aria-pressed="${e.paid}">${e.paid?'납부완료 ✓':'냈어요'}</button><button class="btn" data-a="edit" data-k="card" data-id="${id}">카드 수정</button></div></section>`}).join('')+CK.filter(c=>usedCk(c).length).map(ckCard).join('')+(Q.length?`<details class="card idle" ${V.idle?'open':''}><summary data-a="idle">이번에 안 쓴 카드 ${Q.length}장</summary>${Q.map(c=>`<button class="row" style="width:100%" data-a="edit" data-k="card" data-id="${esc(c.id)}">${face(c)}<span class="body" style="min-height:0"><strong>${esc(c.name)}</strong><span class="meta" style="display:block">${c.check?'체크카드':c.noday?'결제일을 골라 주세요':`매월 ${c.day}일`}${c.wife?' · 와이프가 내요':''}</span></span></button>${c.check?'':`<button class="btn" data-a="bill" data-id="${esc(c.id)}" data-ym="${V.ym}">청구액 적기</button>`}`).join('')}</details>`:'');
+    <div class="acts"><button class="btn ${e.paid?'on':'main'}" data-a="pay" data-k="card" data-id="${id}" data-ym="${e.ym}" aria-pressed="${e.paid}">${e.paid?'납부완료 ✓':'냈어요'}</button><button class="btn" data-a="edit" data-k="card" data-id="${id}">카드 수정</button></div></section>`}).join('')+CK.filter(c=>usedCk(c).length).map(ckCard).join('')+(Q.length?`<details class="card idle" ${V.idle?'open':''}><summary data-a="idle">이번에 안 쓴 카드 ${Q.length}장</summary>${Q.map(c=>`<button class="row" style="width:100%" data-a="edit" data-k="card" data-id="${esc(c.id)}">${face(c)}<span class="body" style="min-height:0"><strong>${esc(c.name)}</strong><span class="meta" style="display:block">${c.check?'체크카드':c.noday?'결제일을 골라 주세요':`매월 ${c.day}일`}${c.wife?` · ${WHOi()} 내요`:''}</span></span></button>${c.check?'':`<button class="btn" data-a="bill" data-id="${esc(c.id)}" data-ym="${V.ym}">청구액 적기</button>`}`).join('')}</details>`:'');
 }
 function ckCard(x){
   const U=S.spends.filter(p=>p.pay===x.id&&p.date.startsWith(V.ym)).sort(byNew);
-  return`<section class="card"><div class="top">${face(x)}<div class="body"><strong>${esc(x.name)}</strong><span class="meta">${tag(x.owner)}${ex(x)} 체크카드${x.wife?' · 와이프가 내요':''}</span><span class="meta" style="display:block">${accOf(x.accId)?esc(accOf(x.accId).name)+'에서 바로 빠져요':'쓴 날 바로 빠져요'}</span></div></div>
+  return`<section class="card"><div class="top">${face(x)}<div class="body"><strong>${esc(x.name)}</strong><span class="meta">${tag(x.owner)}${ex(x)} 체크카드${x.wife?` · ${WHOi()} 내요`:''}</span><span class="meta" style="display:block">${accOf(x.accId)?esc(accOf(x.accId).name)+'에서 바로 빠져요':'쓴 날 바로 빠져요'}</span></div></div>
     <div class="bill" style="cursor:default"><span><span>${mLabel(V.ym)}에 쓴 돈</span><b class="num">${won(total$(U))}</b></span></div><details class="used"><summary>쓴 내역 ${U.length}건</summary>${U.map(spendRow).join('')}</details>
     <div class="acts" style="grid-template-columns:1fr"><button class="btn" data-a="edit" data-k="card" data-id="${esc(x.id)}">카드 수정</button></div></section>`;
 }
@@ -752,7 +779,7 @@ function editAcc(id){
   <label for="i1">통장 이름</label><input id="i1" name="name" maxlength="40" placeholder="예: 농협 생활비 통장" value="${esc(x.name)}" autocomplete="off">
   <label for="i4">계좌번호</label><input id="i4" name="number" maxlength="30" inputmode="numeric" placeholder="안 적어도 돼요" value="${esc(x.number)}" autocomplete="off">
   <p class="hint">${Y?'암호로 잠가서 같이 보는 기기에만 보여요.':'이 휴대폰에만 저장돼요.'} 비밀번호는 적지 마세요.</p>
-  <div class="f"><span>구분</span>${seg('owner',OWNERS.map(v=>[v,v]),x.owner)}</div>
+  <div class="f"><span>구분</span>${ownSeg(x.owner)}</div>
   <div class="f"><span>어떤 돈인가요?</span>${seg('hold',[['','바로 쓰는 돈'],['1','저축·투자']],x.hold?'1':'')}</div>
   <label for="i2">지금 잔액</label><div class="money"><input id="i2" name="amount" data-money inputmode="numeric" placeholder="${b<0?signed(b).replace('원',''):'0'}" autocomplete="off" value="${was}"></div>
   <label for="i7">메모</label><textarea id="i7" name="memo" maxlength="300" placeholder="안 적어도 돼요">${esc(x.memo)}</textarea>${foot(o)}`,
@@ -789,7 +816,8 @@ function settings(){
   return`<h1 class="sr">설정·백업</h1><div class="set">
   <section><h2 style="font-size:19px;color:var(--main);margin-bottom:4px">백업</h2><p>${Y?'같이 보기를 켜 두었어도':'적은 내용은 이 휴대폰에만 저장돼요.'} 한 달에 한 번은 백업해 두세요. 백업 파일에는 계좌번호와 카드 사진도 들어 있으니 다른 사람에게 보내지 마세요.</p>
   <p>마지막 백업: <b>${esc(S.backup)||'아직 없음'}</b></p>
-  <button class="btn main wide" data-a="backup">백업 파일 저장하기</button><button class="btn wide" data-a="restore">백업 파일 불러오기</button><button class="btn wide" data-a="csv">${V.ym.replace('-','년 ').replace(/ 0?/,' ')}월 내역 엑셀(CSV)로 저장</button>${years().map(y=>`<button class="btn wide" data-a="csvY" data-y="${y}">${y}년 1년 치 엑셀(CSV)로 저장</button>`).join('')}</section>${SHARE||Y?shareBox():''}${carBox()}
+  <button class="btn main wide" data-a="backup">백업 파일 저장하기</button><button class="btn wide" data-a="restore">백업 파일 불러오기</button><button class="btn wide" data-a="snaps">자동 보관에서 되살리기</button><button class="btn wide" data-a="csv">${V.ym.replace('-','년 ').replace(/ 0?/,' ')}월 내역 엑셀(CSV)로 저장</button>${years().map(y=>`<button class="btn wide" data-a="csvY" data-y="${y}">${y}년 1년 치 엑셀(CSV)로 저장</button>`).join('')}</section>${SHARE||Y?shareBox():''}${carBox()}
+  <section class="block"><h2>구분 이름</h2><p>${S.owners.map(o=>esc(o.name)).join(' · ')}</p><p>집과 사업장을 나눠 볼 때 쓰는 이름이에요. 쓰는 분에 맞게 바꾸세요.</p><button class="btn wide" data-a="owners">구분 이름 바꾸기</button></section>
   <section class="block"><h2>홈 화면에 앱으로 넣기</h2>${standalone()?'<p>이미 앱으로 쓰고 있어요.</p>':`${installEvt?'<button class="btn main wide" data-a="install">이 휴대폰에 설치하기</button>':''}
   <details><summary>아이폰</summary><ol><li>사파리로 이 앱 주소를 열어요.</li><li>공유 버튼(네모에 위 화살표)을 눌러요.</li><li>'홈 화면에 추가'를 눌러요.</li></ol></details>
   <details><summary>안드로이드</summary><ol><li>크롬으로 이 앱 주소를 열어요.</li><li>오른쪽 위 점 3개를 눌러요.</li><li>'홈 화면에 추가' 또는 '앱 설치'를 눌러요.</li></ol></details>
@@ -809,7 +837,32 @@ async function carGet(code){
   if(!r.ok||!j.data)throw Error(j.error||'차계부 기록을 불러오지 못했어요.');return j;
 }
 const payOk=p=>p==='cash'||S.cards.some(c=>c.id===p)||!!accOf(p);
+const carAll=d=>{const cut=v=>String(v||'').replace(/\|/g,' ').trim(),A=k=>Array.isArray(d[k])?d[k]:[];return[...A('fuelLogs').map(x=>({id:'car-f-'+x.id,v:x.vehicleId,date:x.date,amount:x.totalPrice,memo:`주유 ${cut(x.stationName)}`.trim()})),...A('maintenanceLogs').map(x=>({id:'car-m-'+x.id,v:x.vehicleId,date:x.date,amount:x.cost,memo:cut(x.itemName)||MT[x.category]||'정비'})),...A('otherExpenseLogs').filter(x=>OT[x.category]).map(x=>({id:'car-o-'+x.id,v:x.vehicleId,date:x.date,amount:x.cost,memo:cut(x.memo)||OT[x.category][0],other:1}))].map(x=>({...x,id:x.id.replace(/\|/g,'_'),date:String(x.date||'').slice(0,10),amount:money(x.amount)})).sort((a,b)=>b.date.localeCompare(a.date))};
+// 차계부 기록 한 건마다 나갈돈에서 어떻게 됐는지 적는다. 숨기는 것 없이 까닭까지 보여 준다
+function carCheck(d){
+  const C=S.car,had=new Map(S.spends.map(x=>[x.id,x]));
+  return carAll(d).map(w=>{const e=had.get(w.id),p=C.pay[w.v];
+    if(e)return{...w,st:e.amount===w.amount&&e.date===w.date?'in':'bad',why:e.amount===w.amount&&e.date===w.date?`${payName(e.pay)} · 들어왔어요`:`나갈돈에는 ${md(dt(e.date))} ${won(e.amount)}으로 적혀 있어요`};
+    if(!isDate(w.date)||!w.amount)return{...w,st:'out',why:'차계부에 날짜나 금액이 없어요'};
+    if(w.date<C.from)return{...w,st:'old',why:''};
+    if(C.wait[w.id])return{...w,st:'wait',why:'홈에서 카드를 골라 주세요'};
+    if(w.other&&!C.other)return{...w,st:'out',why:'세차·주차·통행료는 안 가져오기로 했어요'};
+    if(p==='no')return{...w,st:'out',why:'이 차는 안 넣기로 했어요'};
+    if(C.skip[w.id]){const t=S.spends.find(x=>!x.src&&x.date===w.date&&x.amount===w.amount);return t?{...w,st:'in',why:`${payName(t.pay)} · 이미 적혀 있어서 한 번만 넣었어요`}:{...w,st:'out',why:'안 넣기로 하셨거나 나갈돈에서 지우셨어요'}}
+    return{...w,st:'bad',why:'아직 안 들어왔어요. 차의 카드를 골라 주세요'}})
+}
+function carSheet(j){
+  const C=S.car,R=carCheck(j.data),N=R.filter(x=>x.st!=='old'),O=R.filter(x=>x.st==='old'),g=k=>N.filter(x=>x.st===k),line=(t,L,c='')=>`<div class="ck ${c}"><span>${t}</span><b class="num">${L.length}건 · ${won(total$(L))}</b></div>`,bad=g('bad');editing={k:'carsee'};
+  const row=x=>`<div class="ckr ${x.st}"><i aria-hidden="true">${{in:'✓',wait:'?',bad:'!',out:'–',old:''}[x.st]}</i><span><b>${esc(x.memo)}</b><small>${isDate(x.date)?(x.date.slice(0,4)===V.ym.slice(0,4)?'':x.date.slice(0,4)+'년 ')+md(dt(x.date)):'날짜 없음'}${C.names[x.v]?' · '+esc(C.names[x.v]):''}${x.why?' · '+esc(x.why):''}</small></span><b class="num">${won(x.amount)}</b></div>`;
+  sheet(`<h2>차계부와 맞춰 보기</h2><p class="cksay ${bad.length?'no':''}">${bad.length?`안 맞는 것이 ${bad.length}건 있어요.`:!R.length?'차계부는 열리지만 아직 주유·정비 기록이 없어요.':!N.length?`연결은 잘 됐어요. ${md(dt(C.from))}부터 적은 기록이 아직 없어요.`:g('wait').length?`빠진 것은 없어요. 카드만 고르면 돼요.`:'차계부와 나갈돈이 딱 맞아요.'}</p>
+  <p class="hint">방금 차계부를 다시 읽었어요.${j.at?` 차계부 기록이 마지막으로 바뀐 때는 ${esc(String(j.at).slice(0,16))}이에요.`:''} 차계부에 적었는데 아래에 없으면 스마트차계부를 한 번 열었다가 다시 확인해 주세요.</p>
+  <p class="hint">${fromTxt(C.from)}.</p>${line('차계부에 적힌 것',N,'top')}${line('✓ 나갈돈에 들어온 것',g('in'))}${g('wait').length?line('? 카드 고르기를 기다려요',g('wait')):''}${g('out').length?line('– 안 넣은 것',g('out')):''}${bad.length?line('! 안 맞는 것',bad,'no'):''}
+  ${N.slice(0,80).map(row).join('')}${N.length>80?`<p class="hint">최근 80건만 보여요. 합계는 ${N.length}건 모두 더한 금액이에요.</p>`:''}
+  ${O.length?`<details class="used" ${N.length?'':'open'}><summary>그 전 기록 ${O.length}건 · ${won(total$(O))}</summary><p class="hint">차계부에서 읽었지만 기간 전이라 안 가져왔어요. 기간은 '카드·기간 바꾸기'에서 바꿔요.</p>${O.slice(0,10).map(row).join('')}${O.length>10?'<p class="hint">최근 10건만 보여요.</p>':''}</details>`:''}
+  <div class="foot"><button type="button" class="btn main" data-a="close" style="grid-column:1/-1">확인했어요</button></div>`)
+}
 function carApply(d){
+  {const a=carAll(d).find(x=>isDate(x.date)&&x.amount);carSt.last=a?`${md(dt(a.date))} ${a.memo} ${won(a.amount)}`:'아직 없음'}
   const C=S.car,A=k=>Array.isArray(d[k])?d[k]:[],cut=v=>String(v||'').replace(/\|/g,' ').trim(),W=[];
   for(const x of A('fuelLogs'))W.push({id:'car-f-'+x.id,v:x.vehicleId,date:x.date,amount:x.totalPrice,memo:`주유 ${cut(x.stationName)}`.trim(),cat:'주유/차량'});
   for(const x of A('maintenanceLogs'))W.push({id:'car-m-'+x.id,v:x.vehicleId,date:x.date,amount:x.cost,memo:cut(x.itemName)||MT[x.category]||'정비',cat:'수리/AS/철물'});
@@ -848,7 +901,7 @@ function carBox(){
   const C=S.car;
   if(!C)return`<section class="block"><h2>스마트차계부 연결</h2><p>한 번 연결해 두면 차계부에 적은 주유와 정비가 여기에도 저절로 들어와요.</p><button class="btn main wide" data-a="carOn">차계부 연결하기</button></section>`;
   const n=S.spends.filter(x=>x.src&&x.date.startsWith(V.ym));
-  return`<section class="block"><h2>스마트차계부 연결</h2><div id="csay"><p><b>연결됨</b>${carSt.at?` · ${carSt.at}에 확인`:''}</p>${carSt.err?`<p style="color:var(--warn)">${esc(carSt.err)}</p>`:''}</div>${Object.entries(C.pay).map(([v,p])=>`<p>${esc(C.names[v]||'내 차')}: ${esc(payName(p))}</p>`).join('')}<p>${fromTxt(C.from)}</p><p>${mLabel(V.ym)}에 가져온 것 ${n.length}건, ${won(total$(n))}</p>${carSt.neu.length?`<p style="color:var(--warn)">${esc(carSt.neu.join(', '))}에 쓴 돈을 어느 카드로 내는지 골라 주세요.</p>`:''}${C.from>lastYm()+'-01'?`<button class="btn main wide" data-a="carPrev">${mLabel(lastYm())}에 쓴 것도 가져오기</button><button class="btn wide" data-a="carNow">지금 가져오기</button>`:'<button class="btn main wide" data-a="carNow">지금 가져오기</button>'}<button class="btn wide" data-a="carSet">카드·기간 바꾸기</button><button class="btn wide bad" data-a="carOff">연결 끊기</button></section>`;
+  return`<section class="block"><h2>스마트차계부 연결</h2><div id="csay"><p><b>연결됨</b>${carSt.at?` · ${carSt.at}에 확인`:''}</p>${carSt.last?`<p>차계부 마지막 기록: ${esc(carSt.last)}</p>`:''}${carSt.err?`<p style="color:var(--warn)">${esc(carSt.err)}</p>`:''}</div>${Object.entries(C.pay).map(([v,p])=>`<p>${esc(C.names[v]||'내 차')}: ${esc(payName(p))}</p>`).join('')}<p>${fromTxt(C.from)}</p><p>${mLabel(V.ym)}에 가져온 것 ${n.length}건, ${won(total$(n))}</p>${carSt.neu.length?`<p style="color:var(--warn)">${esc(carSt.neu.join(', '))}에 쓴 돈을 어느 카드로 내는지 골라 주세요.</p>`:''}<button class="btn main wide" data-a="carSee">맞는지 확인하기</button>${C.from>lastYm()+'-01'?`<button class="btn wide" data-a="carPrev">${mLabel(lastYm())}에 쓴 것도 가져오기</button><button class="btn wide" data-a="carNow">지금 가져오기</button>`:'<button class="btn wide" data-a="carNow">지금 가져오기</button>'}<button class="btn wide" data-a="carSet">카드·기간 바꾸기</button><button class="btn wide bad" data-a="carOff">연결 끊기</button></section>`;
 }
 const sheetErr=t=>{const p=dlg.querySelector('.err')||document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=t;dlg.querySelector('.foot')?.before(p);p.scrollIntoView({block:'nearest'})};
 function carAsk(){
@@ -885,16 +938,19 @@ function flat(s){
   const o={};
   for(const k of LISTS)for(const x of s[k]){const y={...x},p=`${k}|${x.id}`;for(const m of MAPS[k]||[]){for(const i in y[m])o[`${p}|${m}|${i}`]=y[m][i];delete y[m]}if(k==='cards'){if(y.img)o[p+'|img|']=y.img;delete y.img}o[p]=y}
   for(const k in s.keys||{})o['keys|'+k]=s.keys[k];
+  s.owners.forEach((x,i)=>{o['own|'+x.id]=[x.name,i]});o['who|']=s.who;
   if(s.car){const{code,from,since,other,pay,names,skip,wait}=s.car;for(const k in wait)o['carwait|'+k]=wait[k];o['car|']={code,from,since,other};for(const k in pay)o['carpay|'+k]=pay[k];for(const k in names)o['carname|'+k]=names[k];for(const k in skip)o['carskip|'+k]=1}
   return o;
 }
 function unflat(o){
-  const s=EMPTY(),by={};s.backup=S?S.backup:'';
+  const s=EMPTY(),by={},OW=[];s.backup=S?S.backup:'';delete s.owners;delete s.who;
   const K=Object.keys(o).sort((a,b)=>a.split('|').length-b.split('|').length||(a<b?-1:1));
   for(const k of K){const v=o[k],[a,id,m,i]=k.split('|'),rest=k.slice(a.length+1);
     if(LISTS.includes(a)){if(m==null){const x={...v};for(const q of MAPS[a]||[])x[q]={};s[a].push(by[`${a}|${id}`]=x)}else{const x=by[`${a}|${id}`];if(x){if(m==='img')x.img=v;else if((MAPS[a]||[]).includes(m))x[m][i]=v}}}
+    else if(a==='own')OW.push({id:rest,name:v[0],i:v[1]});else if(a==='who')s.who=v;
     else if(a==='keys')s.keys[rest]=v;
     else if(a==='car')s.car={...v,pay:{},names:{},skip:{},wait:{}}}
+  if(OW.length)s.owners=OW.sort((a,b)=>a.i-b.i||(a.id<b.id?-1:1));
   if(s.car)for(const k of K){const a=k.split('|')[0],rest=k.slice(a.length+1),q={carpay:'pay',carname:'names',carskip:'skip',carwait:'wait'}[a];if(q)s.car[q][rest]=o[k]}
   return clean(s);
 }
@@ -937,7 +993,7 @@ function merge(a,b){ // a: 서버, b: 이 기기. 조각마다 나중에 바꾼 
 }
 function takeDoc(doc){
   const v={};Y.t={};Y.gone={};for(const k in doc){if(doc[k][1]===null)Y.gone[k]=doc[k][0];else{v[k]=doc[k][1];Y.t[k]=doc[k][0]}Y.last=Math.max(Y.last||0,doc[k][0])}
-  const before=jj2(S);S=unflat(v);snap=snapOf(S);try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(_){saveOk=false}
+  const before=jj2(S);S=unflat(v);snap=snapOf(S);put();
   return before!==jj2(S);
 }
 const jj2=s=>{const o=snapOf(s);return Object.keys(o).sort().map(k=>k+o[k]).join()};
@@ -964,7 +1020,7 @@ async function sync(say){
 }
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.floor(m/60)}시간 전`:`${Math.floor(m/1440)}일 전`};
 function shareBox(){
-  if(!Y)return`<section class="block"><h2>휴대폰 2대·PC 같이 보기</h2><p>켜 두면 다른 휴대폰과 PC에서도 같은 기록을 보고 적을 수 있어요.</p><p>기록은 이 기기에서 암호로 잠근 뒤 링크클린 서버에 보관해요. 코드가 없으면 아무도 열어 볼 수 없어요.</p><button class="btn main wide" data-a="shareOn">이 휴대폰 기록으로 시작하기</button><button class="btn wide" data-a="shareIn">받은 코드로 들어가기</button></section>`;
+  if(!Y)return`<section class="block"><h2>휴대폰 2대·PC 같이 보기</h2><p>켜 두면 다른 휴대폰과 PC에서도 같은 기록을 보고 적을 수 있어요.</p><p>기록은 이 기기에서 암호로 잠근 뒤 나갈돈 서버에 보관해요. 코드가 없으면 아무도 열어 볼 수 없어요.</p><button class="btn main wide" data-a="shareOn">이 휴대폰 기록으로 시작하기</button><button class="btn wide" data-a="shareIn">받은 코드로 들어가기</button></section>`;
   return`<section class="block"><h2>휴대폰 2대·PC 같이 보기</h2><div id="ysay"><p><b>켜져 있어요</b>${y_at()}</p>${yErr?`<p style="color:var(--warn)">${esc(yErr)}</p>`:''}</div><button class="btn main wide" data-a="shareSend">다른 기기에 코드 보내기</button><button class="btn wide" data-a="shareNow">지금 맞추기</button><details><summary>같이 보기 코드 보기</summary><p class="num" style="font-size:19px;font-weight:800;color:var(--ink);white-space:normal">${Y.code}</p><p>이 코드를 가진 사람은 기록을 모두 볼 수 있어요. 나에게만 보내세요.</p></details><button class="btn wide bad" data-a="shareOff">같이 보기 끄기</button></section>`;
 }
 // 맞춘 시각만 바뀐 때는 화면을 새로 그리지 않고 글자만 바꾼다 (펼친 칸·누르던 단추가 그대로 있게)
@@ -973,6 +1029,7 @@ const y_at=()=>Y.at?` · ${ago(Y.at)} 맞춤`:'';
 function unshare(){Y=null;Yk=null;snap={};yErr='';saveY()}
 function shareStart(code,mode){ // mode: new 새로 시작, join 합치기, take 이 기기 것은 버리기
   dropSamples();if(mode==='take'){const b=S.backup;S=EMPTY();S.backup=b}
+  const neu=mode==='new';if(!neu){const u=new Set([S.fixed,S.cards,S.spends,S.accounts].flat().map(x=>x.owner));S.owners=S.owners.filter(o=>o.id==='개인'||u.has(o.id))}
   Y={code,rev:0,t:{},gone:{},dirty:true,at:0};snap=snapOf(S);
   if(mode==='new'){const t=Date.now();for(const k in snap)Y.t[k]=t}
   gen++;saveY();save();V.tab=mode==='new'?'set':'home';render();return sync();
@@ -1033,14 +1090,14 @@ function editFixed(id){
   editing={k:'fixed',id};
   sheet(`<h2>${o?'고정지출 수정':'고정지출 추가'}</h2>
   <label for="i1">항목명</label><input id="i1" name="name" maxlength="40" placeholder="예: 보험료, 인터넷요금" value="${esc(x.name)}" autocomplete="off">
-  <div class="f"><span>구분</span>${seg('owner',OWNERS.map(v=>[v,v]),x.owner)}</div>
+  <div class="f"><span>구분</span>${ownSeg(x.owner)}</div>
   <label for="i2">금액</label><div class="money"><input id="i2" name="amount" data-money inputmode="numeric" placeholder="0" autocomplete="off" value="${o?amtOf(o,V.ym).toLocaleString('ko-KR'):''}"></div>
   ${o&&due(o,V.ym)?`<div class="f"><span>금액을 바꿨다면</span>${seg('scope',[['all',mLabel(V.ym)+'부터 계속'],['one',mLabel(V.ym)+'만']],'all')}</div>`:''}
   <div class="f"><span>결제 주기</span>${seg('cycle',[['month','매월'],['year','매년']],x.cycle||'month')}</div>
   <div class="two"><div id="mbox"><label for="i4">결제 월</label><select id="i4" name="month">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===(o&&x.cycle==='year'?x.month:+V.ym.slice(5))?'selected':''}>${i+1}월</option>`).join('')}</select></div><div id="dbox"><label for="i3">결제일</label><select id="i3" name="day">${dayOpts(x.day)}</select></div></div>
   <label for="i8">언제까지 나가나요?</label><select id="i8" name="end"><option value="">계속 나가요</option>${endOpts(x.end)}</select><p class="hint">대출이나 할부처럼 끝나는 달이 있으면 골라 주세요. 그다음 달부터 저절로 빠져요.</p>
   <div class="f"><span>카테고리</span>${cats('fixed',x.cat)}</div>
-  <label for="i5">결제수단</label><select id="i5" name="cardId"><option value="">직접 적기</option>${S.accounts.map(a=>`<option value="a:${esc(a.id)}" ${a.id===x.accId&&!x.cardId?'selected':''}>${esc(a.name)} (${a.owner} 통장)</option>`).join('')}${S.cards.filter(c=>!c.end||c.id===x.cardId).map(c=>`<option value="${esc(c.id)}" ${c.id===x.cardId?'selected':''}>${esc(c.name)} (${c.owner})</option>`).join('')}</select>
+  <label for="i5">결제수단</label><select id="i5" name="cardId"><option value="">직접 적기</option>${S.accounts.map(a=>`<option value="a:${esc(a.id)}" ${a.id===x.accId&&!x.cardId?'selected':''}>${esc(a.name)} (${ON(a.owner)} 통장)</option>`).join('')}${S.cards.filter(c=>!c.end||c.id===x.cardId).map(c=>`<option value="${esc(c.id)}" ${c.id===x.cardId?'selected':''}>${esc(c.name)} (${ON(c.owner)})</option>`).join('')}</select>
   <input name="method" id="i6" maxlength="40" aria-label="계좌명 또는 결제수단" style="margin-top:8px" placeholder="예: 농협 생활비 통장" value="${esc(x.method)}">
   <label class="check" id="inc"><input type="checkbox" name="inCard" ${x.inCard?'checked':''}><span>카드값에 이미 들어 있는 돈이에요<br><small style="color:var(--sub)">총액에 두 번 더하지 않아요</small></span></label>
   <label for="i7">메모</label><textarea id="i7" name="memo" maxlength="300" placeholder="안 적어도 돼요">${esc(x.memo)}</textarea>${foot(o)}`,
@@ -1080,12 +1137,12 @@ function editCard(id){
   <label for="i1">카드명</label><input id="i1" name="name" maxlength="40" placeholder="예: NH농협카드" value="${esc(x.name)}" autocomplete="off">
   <p class="hint">카드번호는 적지 마세요. 이름만 있으면 돼요.</p>
   <div class="f"><span>카드 종류</span>${seg('kind',[['credit','신용카드'],['check','체크카드']],x.check?'check':'credit')}</div><p class="hint" id="ckh">체크카드는 쓴 날 바로 빠지는 것으로 계산해요.</p>
-  <div class="f"><span>이 카드값은 누가 내나요?</span>${seg('payer',[['me','내가 내요'],['wife','와이프가 내요']],x.wife?'wife':'me')}</div><p class="hint" id="wfh">총액에는 안 더하고 홈에 따로 보여 드려요.</p>
-  <div class="f"><span>구분</span>${seg('owner',OWNERS.map(v=>[v,v]),x.owner)}</div>
+  <div class="f"><span>이 카드값은 누가 내나요?</span>${seg('payer',[['me','내가 내요'],['wife',WHOi()+' 내요']],x.wife?'wife':'me')}</div><p class="hint" id="wfh">총액에는 안 더하고 홈에 따로 보여 드려요.</p>
+  <div class="f"><span>구분</span>${ownSeg(x.owner)}</div>
   ${o?'':`<div id="amb"><label for="i2">${mLabel(V.ym)} 청구 예정액</label><div class="money"><input id="i2" name="amount" data-money inputmode="numeric" placeholder="나중에 적어도 돼요" autocomplete="off"></div></div>`}
   <div id="crd"><label for="i3">매월 결제일</label><select id="i3" name="day">${x.noday?'<option value="" selected>아직 몰라요</option>':''}${dayOpts(x.noday?0:x.day)}</select>
   <label for="i8">며칠까지 쓴 것이 나가나요?</label><select id="i8" name="cut"><option value="0">잘 몰라요 (한 달 단위로 계산)</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${x.cut===i+1?'selected':''}>${i===30?'말일까지':`${i+1}일까지`}</option>`).join('')}</select></div>
-   <label for="i6">결제계좌</label><select id="i6" name="accId"><option value="">직접 적기</option>${S.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===x.accId?'selected':''}>${esc(a.name)} (${a.owner})</option>`).join('')}</select><input id="i5" name="account" aria-label="결제계좌 이름" style="margin-top:8px" maxlength="40" placeholder="예: 농협 생활비 통장" value="${esc(x.account)}">
+   <label for="i6">결제계좌</label><select id="i6" name="accId"><option value="">직접 적기</option>${S.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===x.accId?'selected':''}>${esc(a.name)} (${ON(a.owner)})</option>`).join('')}</select><input id="i5" name="account" aria-label="결제계좌 이름" style="margin-top:8px" maxlength="40" placeholder="예: 농협 생활비 통장" value="${esc(x.account)}">
   <label for="i7">메모</label><textarea id="i7" name="memo" maxlength="300" placeholder="예: 휴대폰요금, 정수기 자동이체">${esc(x.memo)}</textarea>${foot(o)}`,
   f=>{
     const name=f.get('name').trim();if(!name)return'카드명을 적어 주세요.';
@@ -1115,7 +1172,7 @@ function editSpend(id,pre){
   sheet(`<h2>${o?'쓴 돈 고치기':'썼어요'}</h2>${o||pre?'':'<div class="in2"><button type="button" class="btn" data-a="sms">결제 문자 붙여넣기</button><button type="button" class="btn" data-a="excel">엑셀 불러오기</button></div>'}${!o&&!pre&&often().length?`<div class="f"><span>자주 쓴 것</span><div class="oft">${often().map(q=>`<button type="button" data-a="again" data-id="${esc(q.id)}">${ci(q.cat||guessCat(q.memo))}<span><b>${esc(q.memo||q.cat)}</b><small class="num">${won(q.amount)}</small></span></button>`).join('')}</div></div>`:''}${o&&o.src?'<p class="where">스마트차계부에서 온 기록이에요. 금액과 날짜는 차계부에서 고치면 따라 바뀌어요.</p>':''}${pre&&pre.again?'<p class="where">지난번과 같게 채웠어요. 금액만 보고 저장하세요.</p>':''}${pre&&!pre.again?`<p class="where">문자에서 읽었어요. 맞는지 보고 저장하세요.${pre.flag?`<br><span style="color:var(--warn)">${esc(pre.flag)}</span>`:''}</p>`:''}
   <label for="i2">얼마를 썼나요?</label><div class="money"><input id="i2" name="amount" data-money inputmode="numeric" placeholder="0" autocomplete="off" value="${x.amount?x.amount.toLocaleString('ko-KR'):''}"></div>
   <div class="f"><span>뭘로 냈나요?</span><div class="tiles" role="radiogroup">${tile('cash',CASH,'현금')}${L.map((c,i)=>tile(c.id,face(c),c.name,cFar(i))).join('')}${AL.map((a,i)=>tile(a.id,ACC,a.name,aFar(i))).join('')}</div>${hid?`<button type="button" class="btn wide" style="margin-top:12px" data-a="moreTile">다른 카드·통장 ${hid}개 더 보기</button>`:''}</div>
-  <div class="f" id="own"><span>구분</span>${seg('owner',OWNERS.map(v=>[v,v]),x.owner)}</div>
+  <div class="f" id="own"><span>구분</span>${ownSeg(x.owner)}</div>
   <div id="insb"><label for="i9">할부</label><select id="i9" name="inst"><option value="1">일시불</option>${[...new Set([2,3,4,5,6,7,8,9,10,11,12,15,18,20,24,30,36,x.inst||2])].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===x.inst?'selected':''}>${n}개월 할부</option>`).join('')}</select></div>
   <p class="where" id="where"></p>
   <label for="i7">어디에 썼나요?</label><input id="i7" name="memo" maxlength="60" placeholder="예: 햄버거, 주유, 축의금" value="${esc(x.memo)}" autocomplete="off">
@@ -1141,7 +1198,7 @@ function editSpend(id,pre){
   });
   const fm=dlg.querySelector('form'),sync=()=>{const p=dlg.querySelector('[name=pay]:checked')?.value||'',c=S.cards.find(a=>a.id===p),d=fm.elements.date.value;
     $('#own').hidden=p!=='cash';$('#insb').hidden=!c||!!c.check;const ins=c&&!c.check?+fm.elements.inst.value:1,am=digits(fm.elements.amount.value);$('#where').hidden=!p||!isDate(d);
-    if(p&&isDate(d))$('#where').textContent=c&&c.check?`${c.wife?'총액에는 안 더하고 와이프 카드에 따로 모아요.':`${mLabel(d.slice(0,7))} 나간 돈에 바로 더해요.${accOf(c.accId)?' 통장 잔액에서도 빠져요.':''}`}`:c?(c.wife?'와이프가 내는 카드라 총액에는 안 더해요. ':'')+(ins>1?`${dayTxt(c,payDate(c,d))}부터 ${ins}번 나눠 나가요.${am?` 한 달에 ${won(partOf({amount:am,inst:ins},1))}쯤이에요.`:''} 이자가 있으면 더 나올 수 있어요.`:`${dayTxt(c,payDate(c,d))} 카드값에 들어가요.`):`${mLabel(d.slice(0,7))} 나간 돈에 바로 더해요.${accOf(p)?' 통장 잔액에서도 빠져요.':''}`};
+    if(p&&isDate(d))$('#where').textContent=c&&c.check?`${c.wife?`총액에는 안 더하고 ${S.who} 카드에 따로 모아요.`:`${mLabel(d.slice(0,7))} 나간 돈에 바로 더해요.${accOf(c.accId)?' 통장 잔액에서도 빠져요.':''}`}`:c?(c.wife?`${S.who}${jong(S.who)?'이':'가'} 내는 카드라 총액에는 안 더해요. `:'')+(ins>1?`${dayTxt(c,payDate(c,d))}부터 ${ins}번 나눠 나가요.${am?` 한 달에 ${won(partOf({amount:am,inst:ins},1))}쯤이에요.`:''} 이자가 있으면 더 나올 수 있어요.`:`${dayTxt(c,payDate(c,d))} 카드값에 들어가요.`):`${mLabel(d.slice(0,7))} 나간 돈에 바로 더해요.${accOf(p)?' 통장 잔액에서도 빠져요.':''}`};
   fm.addEventListener('change',sync);fm.addEventListener('input',sync);sync();autoCat($('#i7'),'spend',S.spends);if(!o&&(!pre||pre.fx||pre.flag&&!pre.amount))$('#i2').focus();
 }
 
@@ -1416,13 +1473,13 @@ async function backup(){if(await out(`나갈돈_백업_${stamp()}.json`,JSON.str
 function csv(y){
   const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
   const one=ym=>{  const L=entries(ym,V.owner).sort((a,b)=>a.x.day-b.x.day),C=L.filter(e=>e.count);
-  return[...L.map(e=>[ym,{card:'카드값',cash:'바로 나간 돈',fixed:'고정지출'}[e.k],e.x.name,e.x.owner,e.k==='card'?'카드':e.x.cat||'',e.x.day,e.amount??'',e.count?e.amount:0,e.k==='cash'?accOf(e.x.pay)?.name||S.cards.find(c=>c.id===e.x.pay)?.name||'현금':accOf(e.x.accId)?.name||(e.k==='card'?e.x.account:cardOf(e.x)?.name||e.x.method),e.amount==null?'미입력':e.est?'쓴 내역 합계':e.paid?'납부완료':'미납',e.x.memo,e.k==='fixed'?(e.x.cycle==='year'?'매년':'매월'):'']),
-   ...S.txs.filter(t=>t.date.startsWith(ym)&&(V.owner==='전체'||accOf(t.acc).owner===V.owner)).sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[ym,t.dir==='in'?'통장 입금(참고)':'통장 출금(참고)',t.memo,accOf(t.acc).owner,'통장',+t.date.slice(8),t.amount,0,accOf(t.acc).name,'',t.memo,'']),
-   ...S.spends.filter(x=>S.cards.some(c=>c.id===x.pay&&(!c.check||c.wife))&&x.date.startsWith(ym)&&(V.owner==='전체'||x.owner===V.owner)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const c=S.cards.find(a=>a.id===x.pay);return[ym,'카드 사용(참고)',x.memo||x.cat||'카드 사용',x.owner,x.cat||'카드',+x.date.slice(8),x.amount,0,c.name,`${iso(payDate(c,x.date))} 결제${x.inst>1?`부터 ${x.inst}개월 할부`:''}${c.wife?' (와이프가 냄)':''}`,x.memo]}),
-   [ym,'합계','',V.owner,'','','',sum(C),'','',''],[ym,'미납 합계','',V.owner,'','','',sum(C,e=>!e.paid),'','','']]};
+  return[...L.map(e=>[ym,{card:'카드값',cash:'바로 나간 돈',fixed:'고정지출'}[e.k],e.x.name,ONM(e.x.owner),e.k==='card'?'카드':e.x.cat||'',e.x.day,e.amount??'',e.count?e.amount:0,e.k==='cash'?accOf(e.x.pay)?.name||S.cards.find(c=>c.id===e.x.pay)?.name||'현금':accOf(e.x.accId)?.name||(e.k==='card'?e.x.account:cardOf(e.x)?.name||e.x.method),e.amount==null?'미입력':e.est?'쓴 내역 합계':e.paid?'납부완료':'미납',e.x.memo,e.k==='fixed'?(e.x.cycle==='year'?'매년':'매월'):'']),
+   ...S.txs.filter(t=>t.date.startsWith(ym)&&(V.owner==='전체'||accOf(t.acc).owner===V.owner)).sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[ym,t.dir==='in'?'통장 입금(참고)':'통장 출금(참고)',t.memo,ONM(accOf(t.acc).owner),'통장',+t.date.slice(8),t.amount,0,accOf(t.acc).name,'',t.memo,'']),
+   ...S.spends.filter(x=>S.cards.some(c=>c.id===x.pay&&(!c.check||c.wife))&&x.date.startsWith(ym)&&(V.owner==='전체'||x.owner===V.owner)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const c=S.cards.find(a=>a.id===x.pay);return[ym,'카드 사용(참고)',x.memo||x.cat||'카드 사용',ONM(x.owner),x.cat||'카드',+x.date.slice(8),x.amount,0,c.name,`${iso(payDate(c,x.date))} 결제${x.inst>1?`부터 ${x.inst}개월 할부`:''}${c.wife?` (${S.who}${jong(S.who)?'이':'가'} 냄)`:''}`,x.memo]}),
+   [ym,'합계','',ONM(V.owner),'','','',sum(C),'','',''],[ym,'미납 합계','',ONM(V.owner),'','','',sum(C,e=>!e.paid),'','','']]};
   const M=y?Array.from({length:12},(_,i)=>`${y}-${String(i+1).padStart(2,'0')}`).filter(m=>m<=ymOf(new Date())):[V.ym];
   const R=[['월','종류','항목','구분','카테고리','결제일','금액(원)','총액에 더한 금액(원)','결제수단·계좌','상태','메모','결제 주기'],...M.flatMap(one)];
-  out(`나갈돈_${y?y+'년':V.ym}_${V.owner}.csv`,'\ufeff'+R.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv').then(ok=>ok&&toast('엑셀용 파일을 만들었어요'));
+  out(`나갈돈_${y?y+'년':V.ym}_${ONM(V.owner).replace(/[\\/:*?"<>|]/g,'')}.csv`,'\ufeff'+R.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv').then(ok=>ok&&toast('엑셀용 파일을 만들었어요'));
 }
 $('#file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1436,6 +1493,7 @@ function addCards(A,N){
   const say=[L.length&&`카드 ${L.length}장`,G.length&&`통장 ${G.length}개`].filter(Boolean).join(', ');
   ask(`${say} 넣기`,`${[...L,...G].slice(0,3).map(x=>x.name).join(', ')} 등을 더해요. 지금 적어 둔 것은 그대로예요.${ex?' 예시는 지워요.':''}`,[{t:'넣기',c:'main',f(){const B=JSON.stringify(S);dropSamples();
     const ym=ymOf(new Date()),q=clean({fixed:[],cards:L.map(x=>({name:x.name,owner:x.owner,day:x.day||14,img:x.img,check:!!x.check,wife:!!x.wife,noday:!x.check&&!x.day,lite:true,start:ym})),accounts:G.map(x=>({name:x.name,owner:x.owner,base:x.base,memo:x.memo,hold:!!x.hold}))});
+    for(const x of[...q.cards,...q.accounts])if(!S.owners.some(o=>o.id===x.owner))S.owners.push({id:x.owner,name:x.owner});
     S.cards.push(...q.cards);S.accounts.push(...q.accounts);
     // 체크카드와 그 돈이 빠지는 통장을 이어 준다 (이미 정해 둔 것은 그대로)
     holdBal(()=>{for(const x of N)for(const n of x.cards||[]){const c=S.cards.find(c=>c.name===n&&!c.end),k=S.accounts.find(k=>k.name===x.name);if(c&&k&&c.check&&!c.accId&&!c.account)c.accId=k.id}});
@@ -1479,6 +1537,17 @@ const A={
   restore(){$('#file').click()},
   carOn(){if(![...S.cards,...S.accounts].some(x=>!x.sample))return ask('먼저 카드를 등록해 주세요','주유비를 어느 카드로 내는지 골라야 해서, 카드값 탭에서 카드부터 등록해 주세요.',[{t:'카드 등록하러 가기',c:'main',f(){V.tab='card';render();editCard()}}]);carAsk()},
   carNow(){pullCar(1)},
+  async carSee(){try{toast('차계부를 읽고 있어요');const code=S.car.code,j=await carGet(code);if(!S.car||S.car.code!==code||dlg.open)return;const c=carApply(j.data);carSt.at=new Date().toTimeString().slice(0,5);carSt.err='';if(c.add||c.fix||c.del||c.ask)commit();else quiet();$('#toast').classList.remove('on','act');carSheet(j)}catch(e){toast(e.message)}},
+  async snaps(){let L=[];try{L=await snapList()}catch(_){return toast('이 기기에서는 자동 보관을 쓸 수 없어요')}
+    editing={k:'snaps'};sheet(`<h2>자동 보관에서 되살리기</h2><p class="hint" style="margin-top:4px">적은 날마다 마지막 모습을 이 기기에 14일치 따로 보관해요. 휴대폰을 잃어버릴 때를 위한 백업은 따로 해 두세요.</p>${L.length?L.map(x=>`<button type="button" class="btn wide" style="margin-top:10px" data-a="snapGo" data-k="${esc(x.k)}">${md(dt(x.k))} ${new Date(x.at).toTimeString().slice(0,5)} · ${x.n}건</button>`).join(''):'<p class="empty">아직 보관한 것이 없어요.</p>'}<div class="foot"><button type="button" class="btn" data-a="close" style="grid-column:1/-1">닫기</button></div>`)},
+  async snapGo(t){let w,d;try{w=(await snapList()).find(x=>x.k===t.k);d=clean(JSON.parse(w.j))}catch(_){okOwn=new Set(S.owners.map(o=>o.id));return toast('이 보관본은 열 수 없어요')}
+    ask(`${md(dt(w.k))} 기록으로 되살리기`,`고정지출 ${d.fixed.length}개, 카드 ${d.cards.length}개, 통장 ${d.accounts.length}개, 쓴 내역 ${d.spends.length}건이 들어 있어요. 지금 내용은 이때 모습으로 바뀌어요.${Y?' 같이 보는 다른 기기도 함께 바뀌어요.':''}`,[{t:'되살리기',c:'main',f(){const B=JSON.stringify(S);S=d;V.tab='home';commit();toast('되살렸어요',back(B))}}])},
+  owners(){const n=id=>[S.fixed,S.cards,S.spends,S.accounts].flat().filter(x=>x.owner===id).length,L=[...S.owners];while(L.length<5)L.push({id:'',name:''});editing={k:'owners'};
+    sheet(`<h2>구분 이름 바꾸기</h2><p class="hint" style="margin-top:4px">이름만 바뀌고 적어 둔 기록은 그대로예요. 안 쓰는 칸은 비워 두세요.</p>${L.map((o,i)=>`<label for="ow${i}">${i?`구분 ${i+1}`:'맨 앞 (꼭 있어야 해요)'}</label><input id="ow${i}" name="o${i}" maxlength="10" autocomplete="off" placeholder="${i?'예: 가게 이름':'개인'}" value="${esc(o.name)}">`).join('')}
+    <label for="ow_w">카드값을 대신 내는 사람</label><input id="ow_w" name="who" maxlength="6" autocomplete="off" placeholder="예: 와이프, 남편, 가족" value="${esc(S.who)}"><div class="foot"><button type="button" class="btn" data-a="close">취소</button><button class="btn main">저장</button></div>`,
+    f=>{const N=[];for(let i=0;i<L.length;i++){const o=L[i],v=String(f.get('o'+i)||'').trim();if(!v){if(!i)return'맨 앞 구분은 비울 수 없어요.';if(o.id&&n(o.id))return`'${o.name}'에 적어 둔 것이 ${n(o.id)}건 있어 지울 수 없어요. 이름을 바꾸거나 기록의 구분을 먼저 바꿔 주세요.`;continue}
+        if(v==='전체')return"'전체'는 쓸 수 없는 이름이에요.";if(N.some(x=>x.name===v))return`'${v}'${jong(v)?'이':'가'} 두 번 있어요.`;N.push({id:o.id||'o'+uid().replace(/[^\w]/g,'').slice(0,20),name:v})}
+      const w=f.get('who').trim();if(!w)return'대신 내는 사람을 부르는 말을 적어 주세요.';const B=JSON.stringify(S);S.owners=N;S.who=w;okOwn=new Set(N.map(o=>o.id));close();commit();toast('바꿨어요',back(B))})},
   async carPrev(){const ym=lastYm();try{toast('차계부를 확인하고 있어요');const code=S.car.code,j=await carGet(code);if(!S.car||S.car.code!==code||dlg.open)return;
     S.car.from=ym+'-01';const c=carApply(j.data),n=S.spends.filter(x=>x.src&&x.date.startsWith(ym)).length;carSt.err='';if(c.ask||n){V.tab='home';V.ym=ym}commit();scrollTo(0,0);
     toast(c.ask?`${c.ask}건 왔어요. 어느 카드로 냈는지 골라 주세요`:n?`${mLabel(ym)}에 쓴 ${n}건이 들어왔어요`:`차계부 백업에 ${mLabel(ym)} 기록이 없어요`)}catch(e){toast(e.message)}},async carSet(){try{toast('차계부를 확인하고 있어요');const j=await carGet(S.car.code);carPay(S.car.code,j.data)}catch(e){toast(e.message)}},
@@ -1493,7 +1562,7 @@ const A={
   async install(){if(installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;render()}},
   sample(){if(Y)return toast('같이 보는 중에는 예시를 넣을 수 없어요');if([...S.fixed,...S.cards,...S.accounts].some(x=>x.sample))return toast('예시가 이미 들어 있어요');addSamples();V.tab='home';V.ym=ymOf(new Date());commit();toast('예시를 넣었어요')},
   clearSample(){dropSamples();commit();toast('예시를 지웠어요')},
-  reset(){ask('전체 초기화','적어 둔 고정지출과 카드, 통장, 쓴 내역이 모두 지워지고 되돌릴 수 없어요. 먼저 백업해 두는 것이 좋아요.'+(Y?' 같이 보기는 이 기기에서만 꺼지고, 다른 기기 기록은 남아요.':''),[{t:'모두 지우기',c:'badfill',f(){unshare();S=EMPTY();V.tab='home';commit();toast('모두 지웠어요')}}])}
+  reset(){ask('전체 초기화','적어 둔 고정지출과 카드, 통장, 쓴 내역이 자동 보관해 둔 것까지 모두 지워지고 되돌릴 수 없어요. 먼저 백업해 두는 것이 좋아요.'+(Y?' 같이 보기는 이 기기에서만 꺼지고, 다른 기기 기록은 남아요.':''),[{t:'모두 지우기',c:'badfill',f(){unshare();const w=S.who,o=S.owners;S=EMPTY();S.owners=o;S.who=w;snapWipe();V.tab='home';commit();toast('모두 지웠어요')}}])}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){e.preventDefault();A[b.dataset.a](b.dataset)}});
 document.addEventListener('input',e=>{if('money'in e.target.dataset){const v=e.target.value.replace(/\D/g,'');e.target.value=v===''?'':digits(v).toLocaleString('ko-KR')}});
@@ -1515,7 +1584,7 @@ if(location.protocol.startsWith('http')){
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{}); // sw.js가 있으면 인터넷 없이도 열림
 }
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-load();render();if(Y)soon(100);pullCar();
+load();render();rescue();if(Y)soon(100);pullCar();
 {const h=nagCode(location.hash);if(h&&location.hash){history.replaceState(null,'',location.pathname);if((SHARE||Y)&&!(Y&&Y.code===h))shareJoin(h)}}
 </script>
 </body>
