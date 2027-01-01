@@ -3,18 +3,20 @@ import type { Ledger } from '../store';
 import { MAINT_LABEL, type Vehicle } from '../types';
 import { officialCheck, addMonths, effUnit, fmt, monthSum, thisYm, unitOf, wonShort, ymLabel } from '../calc';
 import { useVehicleData } from './Views';
+import { GuideCard } from './Guide';
 import { TripReport } from './Trips';
 import type { TripLog } from '../types';
 
 export function Stats({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v: Vehicle; onOpenTrip: (t: TripLog) => void; toast: (m: string) => void }) {
-  const [mode, setModeState] = useState<'cost' | 'trip'>(() => {
+  const [mode, setModeState] = useState<'cost' | 'trip' | 'guide'>(() => {
     try {
-      return localStorage.getItem('scl-stats-mode') === 'trip' ? 'trip' : 'cost';
+      const m = localStorage.getItem('scl-stats-mode');
+      return m === 'trip' || m === 'guide' ? m : 'cost';
     } catch {
       return 'cost';
     }
   });
-  const setMode = (m: 'cost' | 'trip') => {
+  const setMode = (m: 'cost' | 'trip' | 'guide') => {
     setModeState(m);
     try {
       localStorage.setItem('scl-stats-mode', m);
@@ -33,8 +35,12 @@ export function Stats({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v: Veh
           <img className="kimg" src="./quick/trip.webp" width={22} height={22} alt="" />
           운행 보고서
         </button>
+        <button className={mode === 'guide' ? 'on' : ''} onClick={() => setMode('guide')}>
+          <img className="kimg" src="./quick/maint.webp" width={22} height={22} alt="" />
+          정비 가이드
+        </button>
       </div>
-      {mode === 'cost' ? <CostStats ledger={ledger} v={v} /> : <TripReport ledger={ledger} v={v} onOpenTrip={onOpenTrip} toast={toast} />}
+      {mode === 'cost' ? <CostStats ledger={ledger} v={v} /> : mode === 'trip' ? <TripReport ledger={ledger} v={v} onOpenTrip={onOpenTrip} toast={toast} /> : <GuideCard ledger={ledger} v={v} toast={toast} />}
     </>
   );
 }

@@ -603,53 +603,11 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
   const workKm = sum('business') + sum('commute');
   const ratio = total ? workKm / total : 0;
   const rate = ledger.settings.ratePerKm;
-  const [rateEdit, setRateEdit] = useState(false);
 
   const allForChart = [
     ...trips,
     ...fuelNotSorted.map((f) => ({ id: f.id, vehicleId: v.id, date: f.date, km: f.tripDistance, createdAt: '' }) as TripLog),
   ];
-
-  const csv = () => {
-    // 국세청 업무용승용차 운행기록부 서식 순서
-    const rows: (string | number)[][] = [
-      ['업무용승용차 운행기록부'],
-      ['과세기간', `${from} ~ ${to}`],
-      ['차종', [v.maker, v.name].filter(Boolean).join(' '), '자동차등록번호', v.licensePlate || ''],
-      [],
-      ['사용일자(요일)', '부서', '성명', '주행 전 계기판(km)', '주행 후 계기판(km)', '주행거리(km)', '출퇴근용(km)', '일반업무용(km)', '비고'],
-    ];
-    trips
-      .slice()
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .forEach((t) =>
-        rows.push([
-          `${t.date}(${weekday(t.date)})`,
-          ledger.settings.dept,
-          t.user || ledger.settings.driver,
-          t.odoStart ?? '',
-          t.odoEnd ?? '',
-          t.km,
-          t.purpose === 'commute' ? t.km : '',
-          t.purpose === 'business' ? t.km : '',
-          [t.purpose ? PURPOSE_LABEL[t.purpose] : '미분류', [t.from, t.to].filter(Boolean).join('→'), t.memo].filter(Boolean).join(' / '),
-        ]),
-      );
-    rows.push([], ['과세기간 총주행거리(km)', total], ['과세기간 업무용 사용거리(km)', workKm], ['업무사용비율', total ? `${(ratio * 100).toFixed(1)}%` : '-']);
-    const esc = (x: string | number) => {
-      const s = String(x ?? '');
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    return '\ufeff' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
-  };
-
-  const print = () => {
-    document.body.classList.add('printing');
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing'), 500);
-    }, 60);
-  };
 
   return (
     <div className="grid">
@@ -724,10 +682,82 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
         </>
       )}
 
+    </div>
+  );
+}
+
+/** 운행기록부 내보내기 (관리 탭) — 기간을 골라 PDF·엑셀로 */
+export function ExportCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; toast: (m: string) => void }) {
+  // 1~3월엔 작년 장부를 정리할 때라 '작년'을 먼저
+  const [period, setPeriod] = useState<Period>(() => (Number(thisYm().slice(5)) <= 3 ? 'lastYear' : 'year'));
+  const [from, to] = range(period);
+  const u = unclassified(ledger, v);
+  const trips = ledger.trips.filter((t) => t.vehicleId === v.id && t.date >= from && t.date <= to);
+  const sum = (p?: TripPurpose) => trips.filter((t) => t.purpose === p).reduce((a, t) => a + t.km, 0);
+  const fuelNotSorted = u.fuels.filter((f) => f.date >= from && f.date <= to);
+  const none = sum(undefined) + fuelNotSorted.reduce((a, f) => a + f.tripDistance, 0);
+  const total = sum('business') + sum('commute') + sum('personal') + none;
+  const workKm = sum('business') + sum('commute');
+  const ratio = total ? workKm / total : 0;
+  const rate = ledger.settings.ratePerKm;
+  const [rateEdit, setRateEdit] = useState(false);
+  const csv = () => {
+    // 국세청 업무용승용차 운행기록부 서식 순서
+    const rows: (string | number)[][] = [
+      ['업무용승용차 운행기록부'],
+      ['과세기간', `${from} ~ ${to}`],
+      ['차종', [v.maker, v.name].filter(Boolean).join(' '), '자동차등록번호', v.licensePlate || ''],
+      [],
+      ['사용일자(요일)', '부서', '성명', '주행 전 계기판(km)', '주행 후 계기판(km)', '주행거리(km)', '출퇴근용(km)', '일반업무용(km)', '비고'],
+    ];
+    trips
+      .slice()
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .forEach((t) =>
+        rows.push([
+          `${t.date}(${weekday(t.date)})`,
+          ledger.settings.dept,
+          t.user || ledger.settings.driver,
+          t.odoStart ?? '',
+          t.odoEnd ?? '',
+          t.km,
+          t.purpose === 'commute' ? t.km : '',
+          t.purpose === 'business' ? t.km : '',
+          [t.purpose ? PURPOSE_LABEL[t.purpose] : '미분류', [t.from, t.to].filter(Boolean).join('→'), t.memo].filter(Boolean).join(' / '),
+        ]),
+      );
+    rows.push([], ['과세기간 총주행거리(km)', total], ['과세기간 업무용 사용거리(km)', workKm], ['업무사용비율', total ? `${(ratio * 100).toFixed(1)}%` : '-']);
+    const esc = (x: string | number) => {
+      const s = String(x ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    return '\ufeff' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
+  };
+
+  const print = () => {
+    document.body.classList.add('printing');
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing'), 500);
+    }, 60);
+  };
+
+  return (
+    <>
       <div className="card wide">
         <div className="card-title">
           보고서 내보내기 <small>국세청 운행기록부 서식</small>
         </div>
+        <div className="chips hscroll" style={{ flexWrap: 'nowrap', overflowX: 'auto', marginBottom: 8 }}>
+          {(Object.keys(PERIOD_LABEL) as Period[]).map((p) => (
+            <button key={p} className={`chip${period === p ? ' on' : ''}`} style={{ flex: 'none' }} onClick={() => setPeriod(p)}>
+              {PERIOD_LABEL[p]}
+            </button>
+          ))}
+        </div>
+        <p className="sub" style={{ margin: '0 0 8px' }}>
+          {from.replace(/-/g, '.')} ~ {to.replace(/-/g, '.')} · 운행 {trips.length}건 · 총 {fmt(total)}km · 업무 {total ? Math.round(ratio * 100) : 0}%
+        </p>
         <div className="pair">
           <button className="btn primary small" onClick={print}>
             PDF 보고서
@@ -808,7 +838,7 @@ export function TripReport({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v
         </table>
         <p className="foot">스마트차계부로 작성 · 출력일 {todayStr()}</p>
       </div>
-    </div>
+    </>
   );
 }
 

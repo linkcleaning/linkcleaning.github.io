@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react';
 import type { Ledger } from '../store';
-import { uid } from '../store';
 import { FUEL_LABEL, type Vehicle } from '../types';
-import { consumables, fmt, isStariaLpg, setGuideMark, todayStr, type ConsumableState } from '../calc';
+import { fmt } from '../calc';
 import { applyBackup, backupName, buildBackup, buildCsv, csvName, parseBackup, shareOrDownload, type Backup } from '../backup';
-import { Confirm, NumField, TextField, Toggle } from './common';
-import { IDownload, IPlus, IUpload, MaintIcon, carPic } from './icons';
+import { Confirm, Toggle } from './common';
+import { IDownload, IPlus, IUpload, carPic } from './icons';
 import { CloudBackupCard } from './CloudBackup';
+import { ExportCard } from './Trips';
 import { clearRecording, hasRecording, playBap, prefetchVoice, record, setSoundOn, soundOn } from '../voice';
 
-export const APP_VERSION = 'v60';
+export const APP_VERSION = 'v61';
 
 /* 주유 버튼 '밥 주세요!' 소리 */
 function VoiceCard({ toast }: { toast: (m: string) => void }) {
@@ -54,96 +54,7 @@ function VoiceCard({ toast }: { toast: (m: string) => void }) {
   );
 }
 
-/* 내 차 정비 가이드 — 누적 거리에 맞춰 할 것만 보여 주고, 했으면 넘기기 */
-function GuideCard({ ledger, v, cons, toast }: { ledger: Ledger; v: Vehicle; cons: ConsumableState[]; toast: (m: string) => void }) {
-  const [, force] = useState(0);
-  const [doing, setDoing] = useState<string | null>(null);
-  const [showOk, setShowOk] = useState(false);
-  const [dDate, setDDate] = useState(todayStr());
-  const [dKm, setDKm] = useState<number | ''>(v.currentMileage || '');
-  const [dCost, setDCost] = useState<number | ''>('');
-  const cur = v.currentMileage || 0;
-  const now = cons.filter((c) => c.status === 'over');
-  const soon = cons.filter((c) => c.status === 'soon');
-  const unknown = cons.filter((c) => c.unknown);
-  const ok = cons.filter((c) => c.status === 'ok' && !c.unknown);
-  const every = (c: ConsumableState) => `${fmt(c.everyKm)}km${c.months ? `·${c.months >= 12 && c.months % 12 === 0 ? `${c.months / 12}년` : `${c.months}개월`}` : ''}마다`;
-  const info = (c: ConsumableState) =>
-    c.unknown
-      ? `${every(c)} · 언제 했는지 기록이 없어요`
-      : c.status === 'over'
-        ? `${every(c)} · ${c.nextKm ? `${fmt(c.nextKm)}km에 할 차례였어요` : '시기 지남'}`
-        : `${every(c)} · ${c.nextKm ? `${fmt(c.nextKm)}km (${fmt(Math.max(0, c.remainingKm))}km 남음)` : ''}${c.assumed ? ' · 첫 교체 전' : ''}`;
-  const skip = (c: ConsumableState) => {
-    setGuideMark(v.id, c.category, cur, todayStr());
-    force((x) => x + 1);
-    toast(`${c.name} 넘겼어요. 다음은 ${fmt(cur + c.everyKm)}km에 알려 드려요`);
-  };
-  const done = (c: ConsumableState) => {
-    const km = Number(dKm) || cur;
-    ledger.saveMaint({ id: uid('ml'), vehicleId: v.id, date: dDate, category: c.category, itemName: c.name, cost: Number(dCost) || 0, shopName: '', odometer: km, memo: '정비 가이드에서 기록', createdAt: new Date().toISOString() });
-    if (km > cur) ledger.saveVehicle({ ...v, currentMileage: km });
-    setDoing(null);
-    setDCost('');
-    toast(`${c.name} 기록했어요. 다음은 ${fmt(km + c.everyKm)}km예요`);
-  };
-  const Row = (c: ConsumableState, tone: 'over' | 'soon' | 'unknown' | 'ok') => (
-    <div key={c.category} className={`guide-row ${tone}`}>
-      <div className="guide-top">
-        <MaintIcon cat={c.category} size={34} />
-        <div className="guide-txt">
-          <b>{c.name}</b>
-          <small>{info(c)}</small>
-          {c.note && <small className="guide-note">{c.note}</small>}
-        </div>
-      </div>
-      {tone !== 'ok' && doing !== c.category && (
-        <div className="guide-btns">
-          <button className="btn primary small" onClick={() => { setDoing(c.category); setDDate(todayStr()); setDKm(cur || ''); }}>했어요</button>
-          <button className="btn ghost small" onClick={() => skip(c)}>{tone === 'unknown' ? '이미 했어요·넘기기' : '넘기기'}</button>
-        </div>
-      )}
-      {doing === c.category && (
-        <div className="guide-form">
-          <div className="pair">
-            <TextField label="한 날" type="date" value={dDate} onChange={setDDate} />
-            <NumField label="그때 누적 거리" unit="km" value={dKm} onChange={setDKm} />
-          </div>
-          <NumField label="비용 (몰라도 돼요)" unit="원" value={dCost} onChange={setDCost} placeholder="0" />
-          <div className="guide-btns">
-            <button className="btn primary small" onClick={() => done(c)}>정비 기록 저장</button>
-            <button className="btn ghost small" onClick={() => setDoing(null)}>취소</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-  return (
-    <div className="card wide">
-      <div className="card-title">
-        내 차 정비 가이드 <small>{v.name} · {fmt(cur)}km 기준</small>
-      </div>
-      <p className="sub" style={{ margin: '0 0 6px' }}>
-        {isStariaLpg(v) ? '현대 스타리아 LPG 공식 정비표 기준이에요.' : '일반 승용차 권장 기준이에요.'} 했으면 [했어요]나 [넘기기]를 눌러 주세요.
-      </p>
-      {now.length > 0 && <div className="guide-h over">지금 할 것 {now.length}</div>}
-      {now.map((c) => Row(c, 'over'))}
-      {soon.length > 0 && <div className="guide-h soon">곧 할 것 (3,000km·30일 안) {soon.length}</div>}
-      {soon.map((c) => Row(c, 'soon'))}
-      {unknown.length > 0 && <div className="guide-h unknown">기록이 없어요 · 한 번만 정리해 주세요 {unknown.length}</div>}
-      {unknown.map((c) => Row(c, 'unknown'))}
-      {!now.length && !soon.length && !unknown.length && <div className="guide-h ok">지금 할 정비가 없어요 👍</div>}
-      <button className="more" onClick={() => setShowOk((x) => !x)}>
-        여유 있는 항목 {ok.length}개 {showOk ? '접기 ▴' : '보기 ▾'}
-      </button>
-      {showOk && ok.map((c) => Row(c, 'ok'))}
-      <p className="hint" style={{ paddingTop: 6 }}>LPG 차는 매일 주행 전 가스 냄새가 나는지도 확인하세요. 주기는 참고용이고, 실제 상태는 정비소 점검이 정확해요.</p>
-    </div>
-  );
-}
-
 export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestore }: { ledger: Ledger; v: Vehicle; onEditVehicle: (v: Vehicle) => void; onAddVehicle: () => void; toast: (m: string) => void; onRestore: () => void }) {
-  const cons = consumables(v, ledger.maint);
   const fileRef = useRef<HTMLInputElement>(null);
   const [incoming, setIncoming] = useState<Backup | null>(null);
   const [ask, setAsk] = useState<null | 'samples' | 'replace' | 'merge'>(null);
@@ -217,7 +128,7 @@ export function Manage({ ledger, v, onEditVehicle, onAddVehicle, toast, onRestor
         </button>
       </div>
 
-      <GuideCard ledger={ledger} v={v} cons={cons} toast={toast} />
+      <ExportCard ledger={ledger} v={v} toast={toast} />
 
       <CloudBackupCard toast={toast} onRestore={onRestore} />
       <VoiceCard toast={toast} />
