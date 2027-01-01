@@ -44,8 +44,11 @@ export const OFFICIAL_PRESETS: { match: RegExp; fuel: string; label: string; val
   { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 투어러·라운지', value: 6.7, tank: 85 },
   { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 카고', value: 6.9, tank: 85 },
   { match: /스타리아/, fuel: 'lpg', label: '스타리아 LPG 3.5 킨더', value: 6.2, tank: 85 },
-  { match: /스타리아/, fuel: 'diesel', label: '스타리아 디젤 2.2', value: 10.8 },
-  { match: /스타리아/, fuel: 'hybrid', label: '스타리아 하이브리드 1.6T', value: 12.6 },
+  { match: /스타리아/, fuel: 'diesel', label: '스타리아 디젤 2.2 2WD (트림마다 10.0~11.3)', value: 10.8, tank: 75 },
+  { match: /스타리아/, fuel: 'diesel', label: '스타리아 디젤 2.2 AWD', value: 10.3, tank: 75 },
+  { match: /스타리아/, fuel: 'hybrid', label: '스타리아 하이브리드 1.6T 투어러·라운지', value: 12.7, tank: 65 },
+  { match: /스타리아/, fuel: 'hybrid', label: '스타리아 하이브리드 1.6T 카고', value: 13.1, tank: 65 },
+  { match: /스타리아/, fuel: 'hybrid', label: '스타리아 하이브리드 1.6T 킨더', value: 11.4, tank: 65 },
   { match: /포터/, fuel: 'lpg', label: '포터2 LPG 2.5터보 수동', value: 7.0, tank: 75 },
   { match: /포터/, fuel: 'lpg', label: '포터2 LPG 2.5터보 자동', value: 6.5, tank: 75 },
   { match: /포터/, fuel: 'lpg', label: '포터2 LPG 더블캡 수동', value: 6.8, tank: 75 },
@@ -180,7 +183,7 @@ const LPG_LEAK: SchedItem = { category: 'lpg_leak', name: 'LPG 누설 점검', k
 const STARIA_LPG: SchedItem[] = [
   { category: 'engine_oil', name: '엔진오일·오일필터', km: 15000, months: 12, note: '15,000km 또는 12개월마다 교체', src: 'official' },
   LPG_LEAK,
-  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, note: '12개월마다 점검 · 필요시 교체', src: 'official' },
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, note: '설명서: 12개월마다 점검 (15,000km는 일반 권장)', src: 'official' },
   { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12, src: 'guide' },
   WIPER,
   BRAKE_PAD,
@@ -339,7 +342,12 @@ export function consumables(v: Vehicle | undefined, maint: MaintenanceLog[]): Co
     if (!base) {
       if (c.first && cur < c.first) {
         const remainingKm = c.first - cur;
-        return { ...basic, hasRecord: false, assumed: true, nextKm: c.first, remainingKm, remainingDays: 99999, life: remainingKm / c.first, status: remainingKm <= 3000 ? ('soon' as const) : ('ok' as const) };
+        // 첫 교체 기간(예: 냉각수 10년)은 연식 1월 1일부터로 잡음 (출고일을 몰라 이르게)
+        const my = Number((v as { modelYear?: number }).modelYear) || 0;
+        const remainingDays = c.firstMonths && my > 1990 ? daysBetween(today, addMonthsTo(`${my}-01-01`, c.firstMonths)) : 99999;
+        const life = Math.max(0, Math.min(1, Math.min(remainingKm / c.first, c.firstMonths && remainingDays < 99999 ? remainingDays / (c.firstMonths * 30.4) : 1)));
+        const status = remainingDays <= 0 ? ('over' as const) : remainingKm <= 3000 || remainingDays <= 30 ? ('soon' as const) : ('ok' as const);
+        return { ...basic, hasRecord: false, assumed: true, nextKm: c.first, remainingKm, remainingDays, life, status };
       }
       return { ...basic, hasRecord: false, unknown: true, remainingKm: 0, remainingDays: 0, life: 1, status: 'ok' as const };
     }
@@ -352,8 +360,8 @@ export function consumables(v: Vehicle | undefined, maint: MaintenanceLog[]): Co
   });
 }
 
-export function nextDueFor(category: string, date: string, odometer: number) {
-  const c = CONSUMABLES.find((x) => x.category === category);
+export function nextDueFor(category: string, date: string, odometer: number, v?: Vehicle) {
+  const c = (v ? scheduleFor(v) : CONSUMABLES).find((x) => x.category === category);
   if (!c) return {};
   const d = new Date(date + 'T00:00:00');
   d.setMonth(d.getMonth() + c.months);

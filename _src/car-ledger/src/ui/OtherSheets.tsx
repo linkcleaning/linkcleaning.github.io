@@ -56,7 +56,7 @@ export function MaintSheet({ ledger, vehicle, editing, onClose, onSaved }: { led
       odometer: o,
       memo: memo.trim() || undefined,
       receiptImageUrl: photo || undefined,
-      ...nextDueFor(cat, date, o),
+      ...nextDueFor(cat, date, o, vehicle),
       createdAt: editing?.createdAt ?? new Date().toISOString(),
     };
     ledger.saveMaint(log);

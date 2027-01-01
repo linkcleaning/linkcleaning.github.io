@@ -169,7 +169,11 @@ export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; to
   const every = (c: ConsumableState) => `${fmt(c.everyKm)}km${c.months ? ` 또는 ${c.months >= 12 && c.months % 12 === 0 ? `${c.months / 12}년` : `${c.months}개월`}` : ''}마다`;
   const whenText = (c: ConsumableState) => {
     if (c.unknown) return '언제 했는지 기록이 없어요';
-    if (c.status === 'over') return c.nextKm ? `${fmt(c.nextKm)}km에 할 차례였어요` : '시기가 지났어요';
+    if (c.status === 'over') {
+      // 거리는 남았는데 기간이 지난 경우 (예: 냉각수 10년, 엔진오일 12개월)
+      if (c.remainingKm > 0 && c.remainingDays <= 0) return `기간이 지났어요 (${c.assumed ? '연식 기준 ' : ''}${fmt(Math.abs(c.remainingDays))}일 지남) · 거리는 ${fmt(c.remainingKm)}km 남음`;
+      return c.nextKm ? `${fmt(c.nextKm)}km에 할 차례였어요` : '시기가 지났어요';
+    }
     const byKm = perDay > 0 ? c.remainingKm / perDay : Infinity;
     const days = Math.min(byKm, c.remainingDays);
     const est = Number.isFinite(days) && days < 3650 ? ` · ${dateAfter(days)}` : '';
