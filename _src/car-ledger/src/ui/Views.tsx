@@ -114,6 +114,27 @@ function Flip({ text, unit, size = 'm', accentLast, label }: { text: string; uni
 }
 
 
+/** 오늘 날짜 — 자정이 지나거나 앱을 다시 열면 바로 바뀜 */
+function TodayLine() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const id = setInterval(tick, 30000);
+    const vis = () => document.visibilityState === 'visible' && tick();
+    document.addEventListener('visibilitychange', vis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', vis);
+    };
+  }, []);
+  const w = '일월화수목금토'[now.getDay()];
+  return (
+    <div className={`today-line${now.getDay() === 0 ? ' sun' : now.getDay() === 6 ? ' sat' : ''}`}>
+      {now.getFullYear()}년 {now.getMonth() + 1}월 {now.getDate()}일 <b>{w}요일</b>
+    </div>
+  );
+}
+
 export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, editVehicle }: { ledger: Ledger; v: Vehicle; onOpen: (e: Entry) => void; onAdd: (t: 'fuel' | 'maint') => void; goRecords: () => void; goManage: () => void; goReport: () => void; editVehicle: () => void }) {
   const d = useVehicleData(ledger, v)!;
   const ym = thisYm();
@@ -168,6 +189,7 @@ export function Home({ ledger, v, onOpen, onAdd, goRecords, goManage, goReport, 
   return (
     <div className="grid">
       <button className="card tap wide odo-top" onClick={editVehicle}>
+        <TodayLine />
         <div className="odo-head">
           <span className="label">누적 주행거리</span>
           <span className="sub">{cur.distance ? `이번 달 +${fmt(cur.distance)}km` : '눌러서 수정'}</span>
