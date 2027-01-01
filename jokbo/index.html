@@ -108,6 +108,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
   .navbtn.on svg{stroke:#1E3A8A}
   .navbtn svg{width:1.5rem;height:1.5rem;stroke:#A89F92}
   .fbtn{width:2.1rem;height:2.1rem;border-radius:9px;border:1.5px solid #E5DDD0;background:#fff;font-family:"Noto Serif KR",serif;font-weight:700;color:#6B6358;line-height:1}
+  header .fbtn{width:34px!important;height:34px!important}
   .fbtn.on{background:#1E3A8A;color:#fff;border-color:#1E3A8A}
   .sheet{animation:up .22s ease}
   .mhead{position:sticky;top:-12px;z-index:2;background:#FAF8F5;margin:-12px -16px 8px;padding:12px 16px 8px;border-bottom:1px solid #E5DDD0}
@@ -171,10 +172,10 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
 <!-- 헤더 -->
 <header class="sticky top-0 z-30 bg-hanji/95 backdrop-blur border-b border-line safe-t">
   <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center gap-3">
-    <div class="hbadge flex-none" aria-hidden="true">韓</div>
+    <div class="hbadge flex-none" aria-hidden="true" style="width:40px;height:40px;font-size:21px">韓</div>
     <div class="flex-1 min-w-0">
-      <h1 class="font-serif font-black text-base sm:text-lg leading-tight text-ink truncate">나의 청주한씨 족보</h1>
-      <p class="text-xs text-muk truncate" id="hdrSub">淸州韓氏 · 시조 위양공 한란</p>
+      <h1 class="font-serif font-black leading-tight text-ink truncate" style="font-size:17px">나의 청주한씨 족보</h1>
+      <p class="text-muk truncate" style="font-size:12px" id="hdrSub">淸州韓氏 · 시조 위양공 한란</p>
     </div>
     <div class="flex items-center gap-1" aria-label="글자 크기">
       <button class="fbtn text-[13px]" data-fs="0" title="보통">가</button>
@@ -189,7 +190,7 @@ tailwind.config={theme:{extend:{colors:{hanji:'#FAF8F5',ink:'#1F2937',jjok:'#1E3
     <span class="flex-1 font-bold text-amber-900" id="bkMsg">백업을 권해요</span>
     <button class="btn btn-p !py-1.5 !px-3 text-sm" onclick="goBackup()">지금 백업</button>
     <button class="fbtn !w-8 !h-8 text-sm" onclick="dismissBk()" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
-  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v29</span>
+  <span class="absolute right-1 bottom-0 text-[8px] text-gray-300 select-none">v30</span>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 pt-4 pb-32">
@@ -492,7 +493,14 @@ function nextDate(m,d,cal,from){if(cal==='음'){const k=lunarNextKASI(m,d,from);
   for(let pass=0;pass<2;pass++){const want=pass?d-1:d;for(let i=0;i<400;i++){const t=new Date(from.getFullYear(),from.getMonth(),from.getDate()+i),l=lunarMD(t);if(!l)return null;if(!l.leap&&l.m===m&&l.d===want)return t;}}return null;}
 const TTI=['원숭이','닭','개','돼지','쥐','소','호랑이','토끼','용','뱀','말','양'];
 function isAlive(p){return !/졸|卒|돌아가/.test(p.memo)&&!p.gil;}
-function ageText(p){const m=String(p.birthYear).match(/(\d{4})/);if(!m)return '';const y=+m[1];if(y<1900)return '';const t=TTI[y%12]+'띠';if(!isAlive(p))return t;const now=new Date();let age=now.getFullYear()-y;const md=String(p.birthYear).match(/(\d{1,2})월\s*(\d{1,2})일/);if(md&&(now.getMonth()+1<+md[1]||(now.getMonth()+1==+md[1]&&now.getDate()<+md[2])))age--;return `만 ${age}세 · ${t}`;}
+function ageText(p){const m=String(p.birthYear).match(/(\d{4})/);if(!m)return '';const y=+m[1];if(y<1900)return '';const md=String(p.birthYear).match(/(\d{1,2})월\s*(\d{1,2})일/),lun=p.birthCal==='음';
+  let ty=y; // 띠는 설날 기준: 양력 1~2월생이 설 전이면 앞 해 띠
+  if(md&&!lun&&+md[1]<=2){const l=lunarMD(new Date(y,+md[1]-1,+md[2]));if(l&&l.m>=10)ty=y-1;}
+  const t=TTI[ty%12]+'띠';if(!isAlive(p))return t;const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());let age=now.getFullYear()-y;
+  if(md){if(lun){const n=nextDate(+md[1],+md[2],'음',today);if(n){const ly=lunYearOf(n,+md[1]);age=(n.getTime()===today.getTime()?ly:ly-1)-y;}}
+    else if(now.getMonth()+1<+md[1]||(now.getMonth()+1==+md[1]&&now.getDate()<+md[2]))age--;}
+  return `만 ${age}세 · ${t}`;}
+function lunYearOf(sol,lm){return sol.getFullYear()-(lm>=10&&sol.getMonth()<3?1:0);} // 음력 10~12월이 양력 1~3월로 넘어간 경우 음력 해는 앞 해
 function relLabel(p){if(!S.meId)return '';if(p.id===S.meId)return '나';const r=relTo(S.meId,p.id);return r?r.title.replace(/\s*\(.*\)$/,''):'';}
 function photoHTML(p,cls){if(p.photo)return `<img src="${p.photo}" class="${cls||'pho'}" alt="">`;const h=(p.hanja||'').replace(/^韓/,'');return h?`<div class="${cls?cls+'-ph':'pho-ph'}">${esc(h.slice(0,1))}</div>`:`<div class="${cls?cls+'-ph':'pho-ph'} noh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg></div>`;}
 function lineCard(p){
@@ -506,11 +514,10 @@ function lineCard(p){
           <span class="font-serif text-[1.35rem] leading-tight font-bold">${nameHTML(p)}</span>
           <span class="font-serif text-muk">${esc(p.hanja)}</span>
         </div>
-        ${p.birthYear?`<div class="text-[.85rem] text-ink/80 mt-0.5">${esc(p.birthYear)}${p.birthCal==='음'?' <span class="ctag">음</span>':''}</div>`:''}
-        ${(ag||p.courtesyName)?`<div class="text-[.8rem] text-muk">${[ag?esc(ag):'',p.courtesyName?esc(p.courtesyName):''].filter(Boolean).join(' · ')}</div>`:''}
       </div>
       ${rl?`<span class="rel ${isMe?'me':low?'low':''}">${esc(rl)}</span>`:''}
     </div>
+    ${(p.birthYear||ag||p.courtesyName)?`<div class="mt-1.5 text-[.85rem] leading-snug">${p.birthYear?`<span class="text-ink/80">${esc(p.birthYear)}</span>${p.birthCal==='음'?'<span class="ctag">음</span>':''}`:''}${ag?`<span class="text-muk"> · ${esc(ag)}</span>`:''}${p.courtesyName?`<div class="text-muk text-[.8rem]">${esc(p.courtesyName)}</div>`:''}</div>`:''}
     ${p.spouses&&p.spouses.length?`<div class="text-[.85rem] mt-2"><span class="text-muk">배우자</span> <b class="font-serif">${esc(p.spouses.join(', '))}</b></div>`:''}
     ${p.memo&&!isMe&&p.memo.trim()!==rl?`<div class="text-[.88rem] text-ink/80 mt-2 line-clamp-2 leading-snug">${esc(p.memo.split('\n')[0])}</div>`:''}
     ${(p.hangryeol||p.gil)?`<div class="flex gap-1.5 mt-2 flex-wrap">${p.hangryeol?`<span class="badge b-dl">항렬 <b class="text-seal">${esc(p.hangryeol)}</b></span>`:''}${p.gil?`<span class="badge b-dl">기일 ${esc(p.gil)}</span>`:''}</div>`:''}
@@ -744,7 +751,7 @@ function renderAnn(){
   const md=t=>{const m=String(t).match(/(\d{1,2})월\s*(\d{1,2})일/);return m?[+m[1],+m[2]]:null;};
   S.people.forEach(p=>{
     const by=String(p.birthYear).match(/(\d{4})/),bm=md(p.birthYear);
-    if(bm&&isAlive(p)){const cal=p.birthCal||'양',d=nextDate(bm[0],bm[1],cal,today);if(d)out.push({p,days:Math.round((d-today)/864e5),cal,txt:`${cal==='음'?'음력 ':''}${bm[0]}월 ${bm[1]}일 ${by?` · ${d.getFullYear()-+by[1]}번째 생일`:'생일'}`+(cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'생일'});}
+    if(bm&&isAlive(p)){const cal=p.birthCal||'양',d=nextDate(bm[0],bm[1],cal,today);if(d)out.push({p,days:Math.round((d-today)/864e5),cal,txt:`${cal==='음'?'음력 ':''}${bm[0]}월 ${bm[1]}일 ${by?` · ${(cal==='음'?lunYearOf(d,bm[0]):d.getFullYear())-+by[1]}번째 생일`:'생일'}`+(cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'생일'});}
     if(p.gil){const gm=md(p.gil),cal=gilCalOf(p);const d=gm?nextDate(gm[0],gm[1],cal,today):null;out.push({p,days:d?Math.round((d-today)/864e5):9999,cal,txt:`기일 ${esc(p.gil).replace(/음력|양력/g,'').trim()}`+(d&&cal==='음'?` → 양력 ${d.getMonth()+1}월 ${d.getDate()}일`:''),k:'기일'});}
   });
   out.sort((a,b)=>a.days-b.days);
