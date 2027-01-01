@@ -276,9 +276,11 @@ const EK_ADDR = '제주특별자치도 서귀포시 서호남로 91';
 const EK_ADDR_OLD = '제주특별자치도 서귀포시 서호남로 91 104동 1203호 (서호동, 서귀포혁신사랑으로부영아파트)';
 if(!profiles.some(p => p.id === 'ekclean')){
   profiles.push({ id:'ekclean', bizno:'104-41-09062', name:'이케이(EK)클린', owner:'이은경',
-    addr:EK_ADDR, type:'서비스', item:'청소대행', tel:'064-763-4545', stamp:EK_STAMP });
+    addr:EK_ADDR, type:'서비스', item:'청소대행', tel:'050-6744-1126', stamp:EK_STAMP });
 } else {
   const ek = profiles.find(p => p.id === 'ekclean');
+  // 이케이클린 전화번호: 예전 기본값(링크클린 번호)이면 이케이클린 번호로 한 번만 바꿈
+  if(ek && !LS.get('rc_ek_tel_fix', false)){ if(!ek.tel || ek.tel === '064-763-4545') ek.tel = '050-6744-1126'; LS.set('rc_profiles', profiles); LS.set('rc_ek_tel_fix', true); }
   if(!ek.bizno) ek.bizno = '104-41-09062';
   if(!ek.stamp) ek.stamp = EK_STAMP;
   if(ek.name === '이케이클린') ek.name = '이케이(EK)클린';
