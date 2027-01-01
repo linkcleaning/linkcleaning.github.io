@@ -42,9 +42,10 @@ async function findLive(ch, match) {
 }
 
 const prev = fs.existsSync("world/live.json") ? JSON.parse(fs.readFileSync("world/live.json", "utf8")) : {};
-const res = { updated: new Date().toISOString(), dead: [], found: {}, why: {} };
+const res = { updated: new Date().toISOString(), dead: [], found: {}, src: {}, why: {} };
 for (const c of CAMS) {
-  if (c.find) { const v = await findLive(c.find.ch, c.find.match); if (v) res.found[c.id] = v; else if (prev.found?.[c.id]) res.found[c.id] = prev.found[c.id]; }
+  for (const f of [].concat(c.find || [])) { const v = await findLive(f.ch, f.match); if (v && v !== c.videoId) { res.found[c.id] = v; res.src[c.id] = f.name; break; } }
+  if (c.find && !res.found[c.id] && prev.found?.[c.id]) { res.found[c.id] = prev.found[c.id]; res.src[c.id] = prev.src?.[c.id]; }
   const ids = [...new Set([res.found[c.id], c.videoId, ...(c.alt || [])].filter(Boolean))];
   for (const id of ids) {
     const r = await check(id);
@@ -52,7 +53,7 @@ for (const c of CAMS) {
     if (r.state === "dead") { res.dead.push(id); res.why[id] = r.why; }
     if (r.state === "unknown" && prev.dead?.includes(id)) { res.dead.push(id); res.why[id] = prev.why?.[id] || "이전 점검에서 끊김"; }
   }
-  if (res.found[c.id] && res.dead.includes(res.found[c.id])) delete res.found[c.id];
+  if (res.found[c.id] && res.dead.includes(res.found[c.id])) { delete res.found[c.id]; delete res.src[c.id]; }
 }
 res.dead = [...new Set(res.dead)];
 const same = JSON.stringify({ ...prev, updated: 0 }) === JSON.stringify({ ...res, updated: 0 });

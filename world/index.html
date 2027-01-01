@@ -514,7 +514,8 @@ const WINDY_API_KEY = 'SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5';
    img     : snapshot 캠의 사진 주소(.jpg) / refresh: 새로고침 주기(초)
    videoId : 유튜브 영상 ID (watch?v= 뒤 11자리). 모르면 "" 로 두기
    alt     : 예비 영상 ID 목록 — 본 영상이 끊기면 앱이 자동으로 다음 영상을 틀어 줌
-   find    : {ch:채널ID, match:"제목 글자"} — 방송사가 방송을 새로 켜면 3시간마다 새 영상을 자동으로 찾아 씀
+   find    : [{ch:채널ID, match:"제목 글자", name:"출처 이름"}] — 방송사가 방송을 새로 켜면 3시간마다 새 영상을 자동으로 찾아 씀
+   src     : {영상ID:"출처 이름"} — 예비 영상의 출처가 본 영상과 다를 때
    query   : videoId가 없거나 막혔을 때 유튜브에서 찾을 검색어
    lat/lng : 위도/경도 — 날씨와 지도 핀에 쓰임 (우주처럼 위치가 없으면 빼면 됨)
    themes  : 테마 — city(도시) · nature(동물·자연) · sky(우주·하늘) · rail(기차·공항) · sea(화산·바다), 여러 개 가능
@@ -525,7 +526,7 @@ const WINDY_API_KEY = 'SQOWM2JwPvfEYclFjY6oJBTC8CBuVxm5';
    ========================================================================== */
 const CAMS = [
   { id:"jeju-seongsan", lat:33.4581, lng:126.9425, themes:["sea","nature"], country:"대한민국 · 제주", desc:"유네스코 세계자연유산, 바다 위로 솟은 거대한 분화구", name:"제주 성산일출봉", place:"일출봉과 성산 앞바다", city:"제주 jeju 성산 일출봉", tz:"Asia/Seoul", region:"kr", nature:true,
-    videoId:"JQQHqgUcjrY", find:{ch:"UCsy6UOjk8q7Ajq9yQ7iDAbA",match:"성산일출봉"}, query:"성산일출봉 실시간 라이브", source:"GiGAeyes Live TV (KT)" },
+    videoId:"M1N8bB3wXh0", find:[{ch:"UCsy6UOjk8q7Ajq9yQ7iDAbA",match:"성산일출봉",name:"GiGAeyes Live TV (KT)"},{ch:"UCa1GGhoiscegwa0YwmV2VLA",match:"성산일출봉",name:"JEMBC (Jeju)"}], query:"성산일출봉 실시간 라이브", source:"JEMBC (Jeju)" },
   { id:"jeju-namwon", lat:33.2786, lng:126.7196, themes:["nature"], country:"대한민국 · 제주 서귀포", desc:"귤이 익어 가는 서귀포 남원 감귤밭과 제주 하늘", name:"제주 서귀포 감귤밭", place:"남원읍 감귤 농장", city:"제주 jeju 서귀포 남원 감귤 귤", tz:"Asia/Seoul", region:"kr", nature:true,
     videoId:"Wm5J9SN1JtM", query:"제주 실시간 라이브", source:"24LIVE-연자매감귤농장" },
   { id:"seoul-hangang", lat:37.534, lng:126.918, themes:["city"], country:"대한민국 · 서울", desc:"서울을 가로지르는 한강과 강변북로의 불빛", name:"서울 한강", place:"마포·월드컵대교·여의도 방향", city:"서울 seoul 한강 여의도 마포", tz:"Asia/Seoul", region:"kr", nature:false,
@@ -683,7 +684,7 @@ const CITY_CAM = { "서울":"seoul-hangang", "도쿄":"tokyo-shibuya", "시드�
 const CLOCK_DEFAULT = ["도쿄","시드니","베이징","방콕","두바이","파리","런던","뉴욕","로스앤젤레스","호놀룰루"]; // 서울은 늘 맨 위
 /* ===================== 데이터 영역 끝 ===================== */
 
-const APP_VER="1.0", APP_BUILD=30;   // 스토어 버전 / 내부 빌드 번호
+const APP_VER="1.0", APP_BUILD=31;   // 스토어 버전 / 내부 빌드 번호
 const TABS = [["all","전체"],["t-youtube","▶️ 유튜브"],["t-snapshot","📸 스냅샷"],["fav","♥ 즐겨찾기"],...THEMES.map(t=>[t.id,t.label]),["mine","내 캠"],["windy","🌐 전 세계 탐색"]];
 const TAB_ROW = ["all","t-youtube","t-snapshot","fav",...THEMES.map(t=>t.id)];   // 추천 안의 작은 칩 줄
 const isRec = t => TAB_ROW.includes(t);
@@ -734,7 +735,7 @@ function diffText(tz){
 const Live = { dead:new Set(), found:{},
   load(){ try{ const j=Store.get("live",null); if(j) this.set(j); }catch(_){}
     return fetch("live.json?t="+Math.floor(Date.now()/6e5),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return; Store.set("live",j); const before=JSON.stringify([...this.dead,this.found]); this.set(j); if(before!==JSON.stringify([...this.dead,this.found])) render(); }).catch(()=>{}); },
-  set(j){ this.dead=new Set([...(j.dead||[]),...this.local]); this.found=j.found||{}; },
+  set(j){ this.dead=new Set([...(j.dead||[]),...this.local]); this.found=j.found||{}; this.src=j.src||{}; }, src:{},
   local:new Set(),
   fail(v){ if(!v) return; this.local.add(v); this.dead.add(v); }
 };
@@ -1214,7 +1215,7 @@ const Player = {
     $("#pTitle").textContent=c.name;
     $("#pFav").setAttribute("aria-pressed",favs.has(c.id));
     $("#pYT").href=$("#fbOpen").href=Cams.ytUrl(c); $("#fbSearch").href=Cams.searchUrl(c); $("#fbOpen").hidden=!c.videoId; $("#pYT").hidden=!c.videoId;   // 유튜브에서 보기: 유튜브 캠일 때만
-    $("#pNote").innerHTML=c.type==="youtube"?`출처: ${esc(c.source||"직접 추가한 유튜브 라이브")} · 영상은 유튜브 공식 임베드로 재생되며 저작권은 각 채널에 있습니다.`
+    $("#pNote").innerHTML=c.type==="youtube"?`출처: ${esc((Live.found[c.id]&&Live.found[c.id]===c.videoId&&Live.src[c.id])||(c.src&&c.src[c.videoId])||c.source||"직접 추가한 유튜브 라이브")} · 영상은 유튜브 공식 임베드로 재생되며 저작권은 각 채널에 있습니다.`
       :c.type==="windy"?`출처: <a href="${esc(c.detail)}" target="_blank" rel="noopener">Windy.com 웹캠</a> · Webcams provided by windy.com`
       :`출처: ${esc(c.source||"직접 추가한 스냅샷 캠")} · 광고 없는 최신 사진을 ${c.refresh||15}초마다 새로 불러와요.`;
     $("#pFix").hidden=!c.custom;   // 기본 캠은 수정 버튼 숨김, 내 캠만 수정·삭제
