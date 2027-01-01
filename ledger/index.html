@@ -82,7 +82,7 @@
   details > summary { list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
 </style>
-<script src="/v.js" data-v="v2" defer></script>
+<script src="/v.js" data-v="v6" defer></script>
 </head>
 <body class="bg-slate-50 text-slate-800">
 
@@ -306,6 +306,7 @@
       </div>
       <div id="htPullMsg" class="text-xs mt-2 text-slate-600"></div>
     </div>
+    <div id="ngLine" class="hidden-x bg-white border border-slate-200 rounded-2xl p-3 text-sm"></div>
     <div id="hometaxBody" class="space-y-4"></div>
   </section>
 
@@ -370,6 +371,8 @@
       <div id="recurList" class="space-y-2"></div>
       <div class="text-[11px] text-slate-500 leading-snug">입력 탭 → 매입에서 <b>"매달 나가는 고정비로 등록"</b>을 체크하고 저장하면 여기에 추가돼요. 자동으로 들어간 내역도 내역 탭에서 고치거나 지울 수 있어요(지운 달은 다시 생기지 않아요).</div>
     </div>
+
+    <div id="ngBox" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-orange-300 space-y-3"></div>
 
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
       <div class="text-sm font-extrabold">🏢 사업자 (사업자등록번호마다 따로)</div>
@@ -479,7 +482,7 @@ var PUR_ITEMS = [
   { k: 'waste', l: '폐기물 처리비', sub: '대형폐기물 스티커 등', light: 'yellow', i: '♻️' }
 ];
 var PUR_EVIDS = [
-  { k: 'bizCard', l: '사업용카드', i: '💳' }, { k: 'invoice', l: '세금계산서', i: '📄' },
+  { k: 'bizCard', l: '사업용카드', i: '💳' }, { k: 'etcCard', l: '개인·가족 카드', sub: '홈택스에 등록 안 됨', i: '💳' }, { k: 'invoice', l: '세금계산서', i: '📄' },
   { k: 'cashReceipt', l: '현금영수증', sub: '지출증빙용', i: '🧾' }, { k: 'simple', l: '간이영수증', i: '📝', note: '자동 노란불' },
   { k: 'transfer', l: '계좌이체', sub: '증빙 없음', i: '🏧', note: '자동 노란불' }
 ];
@@ -872,11 +875,15 @@ function htChan(t) {
   return null;
 }
 function dedupeHt(list) {
-  var manual = {}, out = [], shadow = [];
-  list.forEach(function (t) { var c = htChan(t); if (c && !t.hometax) { var k = (t.date || '').slice(0, 7) + c; manual[k] = (manual[k] || 0) + (t.total || 0); } });
+  var manual = {}, hand = {}, out = [], shadow = [];
+  list.forEach(function (t) { var c = htChan(t); if (c && !t.hometax) { var k = (t.date || '').slice(0, 7) + c; manual[k] = (manual[k] || 0) + (t.total || 0); if (!t.ng) hand[k] = 1; } });
   list.forEach(function (t) {
     var c = htChan(t), k = c && (t.date || '').slice(0, 7) + c;
-    if (t.hometax && k && manual[k] !== undefined) shadow.push({ t: t, manual: manual[k] }); else out.push(t);
+    if (t.hometax && k && manual[k] !== undefined) {
+      var rest = t.total - manual[k], fill = !hand[k] && rest > 0;
+      shadow.push({ t: t, manual: manual[k], fill: fill });
+      if (fill) { var c2 = {}; Object.keys(t).forEach(function (q) { c2[q] = t[q]; }); var sv = splitVat(rest); c2.total = rest; c2.supply = t.light === 'yellow' ? rest : sv.supply; c2.vat = t.light === 'yellow' ? 0 : sv.vat; out.push(c2); }
+    } else out.push(t);
   });
   return { list: out, shadow: shadow };
 }
@@ -888,7 +895,7 @@ function htDiffHTML(list) {
     sh.map(function (x) {
       var d = x.t.total - x.manual, m = parseInt(x.t.date.slice(5, 7), 10);
       return '<div class="text-xs leading-snug">• ' + m + '월 ' + HT_CH_NAME[htChan(x.t)] + ': 홈택스 ' + comma(x.t.total) + ' / 직접 ' + comma(x.manual) + ' → ' +
-        (d > 0 ? '<b>홈택스가 ' + comma(d) + '원 많아요. 빠뜨린 ' + (x.t.type === 'sale' ? '매출' : '지출') + '이 있는지 확인하세요.</b>' : '직접 적은 게 ' + comma(-d) + '원 많아요. 중복 입력이나 날짜를 확인하세요.') + '</div>';
+        (x.fill ? '<b>홈택스가 ' + comma(d) + '원 많아요. 나갈돈에 없는 그만큼도 계산에 함께 넣었어요.</b> 생활비나 식대·승용차 비용이 섞여 있으면 빼야 하니 홈택스 카드 내역을 확인하세요.' : d > 0 ? '<b>홈택스가 ' + comma(d) + '원 많아요. 빠뜨린 ' + (x.t.type === 'sale' ? '매출' : '지출') + '이 있는지 확인하세요.</b>' : '직접 적은 게 ' + comma(-d) + '원 많아요. 중복 입력이나 날짜를 확인하세요.') + '</div>';
     }).join('') +
     '<div class="text-[11px] text-slate-500">계산에는 직접 적은 숫자를 써요(두 번 더해지지 않아요). 신고할 때는 홈택스 숫자가 기준이니, 차이가 있으면 내역을 맞춰 주세요.</div></div>';
 }
@@ -1075,6 +1082,9 @@ function vatSectionHTML(y, half) {
     '</tbody></table>' +
     '<div class="px-4 py-2 text-[11px] text-slate-500 bg-slate-50">노란불 매입(' + comma(S.yellow.total) + '원)은 부가세 신고에 넣지 않아요. 홈택스에서 불러온 카드 내역 중 노란불 건은 "불공제"로 바꿔 주세요.</div>');
 
+  var ec = dedupeHt(myTx().filter(function (t) { return inRange(t, y, half); })).list.filter(function (t) { return t.type === 'purchase' && t.evid === 'etcCard' && t.light === 'green'; });
+  if (ec.length) html += '<div class="rounded-2xl border-2 border-orange-400 bg-orange-50 p-4 text-sm"><b>💳 개인·가족 카드 ' + ec.length + '건 ' + won(ec.reduce(function (a, t) { return a + t.total; }, 0)) + '</b><div class="text-xs mt-1 leading-snug">위 ②표에 들어 있어요. 홈택스 "조회하기"로는 안 불러와지니 신용카드매출전표등 수령명세서의 <b>그 밖의 신용카드</b> 칸에 직접 적어야 해요. 사업에 쓴 것이 확인되는 영수증을 보관하세요.</div></div>';
+
   html += '<div class="bg-teal-900 text-white rounded-2xl p-4 shadow space-y-1 text-sm">' +
     '<div class="flex justify-between"><span class="opacity-70">매출세액</span><span class="num font-bold">' + comma(S.salesVat) + '</span></div>' +
     '<div class="flex justify-between"><span class="opacity-70">− 매입세액 (초록불)</span><span class="num font-bold">' + comma(S.greenVat.vat) + '</span></div>' +
@@ -1251,6 +1261,7 @@ function renderList() {
       '<div class="flex-1 min-w-0">' +
         '<div class="flex items-center gap-2"><span class="text-[11px] text-slate-400 num">' + t.date.slice(5).replace('-', '.') + '</span><span class="font-bold text-sm truncate">' + esc(txTitle(t)) + '</span></div>' +
         '<div class="text-[11px] text-slate-500 truncate num">' + esc(txSub(t)) + '</div>' +
+        (t.ng ? '<div class="text-[11px] text-orange-600 font-bold">나갈돈에서 옴</div>' : '') +
         (t.memo ? '<div class="text-[11px] text-slate-400 truncate">📝 ' + esc(t.memo) + '</div>' : '') +
         (t.hasPhoto ? '<button class="viewPhoto text-[11px] text-teal-700 font-bold mt-0.5" data-id="' + t.id + '">📎 영수증 보기</button>' : '') +
       '</div>' +
@@ -1283,6 +1294,7 @@ function renderSettings() {
     (lastYearSupply ? '<div class="text-[11px] text-slate-500 mt-2">참고: 이 앱에 기록된 ' + (view.year - 1) + '년 매출 공급가액은 ' + won(lastYearSupply) + '이에요.</div>' : '') +
     '<div class="text-[11px] text-slate-400 mt-2 leading-snug">청소업(사업시설관리·사업지원 서비스업) 기준: 7,500만원 미만 간편장부 / 7,500만원 이상 복식부기 / 1억5천만원 이상 세무사 외부조정 / 5억원 이상 성실신고. 같은 대표자 명의 사업자가 여러 개면 매출을 합산(환산)해서 판정해요.</div>';
   $('marginInp').value = st.margin;
+  ngRender();
   renderRecur();
   $('under10Chk').checked = st.under10eok;
   $('halfYearChk').checked = st.halfYear;
@@ -1298,7 +1310,7 @@ function renderTabs() {
 
 function renderAll() {
   renderHeader(); renderDashboard(); renderTabs();
-  if (view.tab === 'hometax') renderHometax();
+  if (view.tab === 'hometax') { renderHometax(); ngLine(); }
   if (view.tab === 'list') renderList();
   if (view.tab === 'settings') renderSettings();
   if (view.tab === 'bank') renderBank();
@@ -1758,9 +1770,10 @@ $('txList').addEventListener('click', function (ev) {
   var vp = ev.target.closest('.viewPhoto');
   if (vp) { photoGet(vp.dataset.id).then(function (d) { if (d) { $('photoModalImg').src = d; $('photoModal').classList.remove('hidden-x'); } else toast('사진을 찾을 수 없어요'); }); return; }
   var eb = ev.target.closest('.edit');
-  if (eb) { var te = txs.filter(function (x) { return x.id === eb.dataset.id; })[0]; if (te) startEdit(te); return; }
+  if (eb) { var te = txs.filter(function (x) { return x.id === eb.dataset.id; })[0]; if (te && te.ng && meta.ng) { toast('나갈돈에서 고치면 여기도 따라 바뀌어요'); return; } if (te) startEdit(te); return; }
   var btn = ev.target.closest('.del'); if (!btn) return;
   var t = txs.filter(function (x) { return x.id === btn.dataset.id; })[0]; if (!t) return;
+  if (t.ng && meta.ng) { toast('나갈돈에서 지우거나 "안 넣기"로 바꾸면 여기서도 빠져요'); return; }
   if (confirm(t.date + ' ' + txTitle(t) + ' ' + won(t.total) + '\n이 내역을 삭제할까요?')) {
     txs = txs.filter(function (x) { return x.id !== t.id; }); if (t.hasPhoto) photoDel(t.id); persist(); renderAll(); toast('🗑️ 삭제했어요');
   }
@@ -1858,6 +1871,111 @@ $('recurList').addEventListener('click', function (ev) {
   renderAll();
 });
 
+// ---------- 💰 나갈돈 연결: 나갈돈이 잠가서 보낸 '사업에 쓴 돈'을 읽어 온다 (읽기만 함) ----------
+var NG_URL = 'https://linkclean-promo.han0829.workers.dev/api/nagaldon', NG_STORE = 'linkclean_ledger_ng';
+var ngErr = '', ngBusy = false, ngDoc = null;
+try { ngDoc = JSON.parse(localStorage.getItem(NG_STORE) || 'null'); } catch (e) {}
+function ngCode(t) { var m = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/TAX([A-Z2-9]{16})(?![A-Z0-9])/); return m ? 'TAX-' + m[1].match(/.{4}/g).join('-') : ''; }
+async function ngFetch(code) {
+  var E = new TextEncoder(), b = await crypto.subtle.importKey('raw', E.encode(code), 'PBKDF2', false, ['deriveBits']);
+  var u = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: E.encode('nagaldon-share-1'), iterations: 150000 }, b, 512));
+  var key = await crypto.subtle.importKey('raw', u.slice(0, 32), 'AES-GCM', false, ['decrypt']);
+  var room = Array.from(u.slice(32)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''), j;
+  try { j = await (await fetch(NG_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: room, rev: 0 }) })).json(); } catch (e) { throw Error('인터넷이 안 되거나 서버가 쉬고 있어요. 잠시 뒤에 다시 해 주세요.'); }
+  if (j.gone) throw Error('나갈돈에서 연결을 끊었어요. 가져온 내역은 그대로 있어요.');
+  if (j.error) throw Error(j.error);
+  if (!j.rev || !j.blob) throw Error('이 코드로 보낸 것이 아직 없어요. 나갈돈을 한 번 열었다가 다시 해 주세요.');
+  var o = Uint8Array.from(atob(j.blob), function (c) { return c.charCodeAt(0); });
+  var d = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.slice(1, 13) }, key, o.slice(13)));
+  if (o[0]) d = new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return ngClean(JSON.parse(new TextDecoder().decode(d)).d);
+}
+function ngClean(d) {
+  var bad = 0, ids = {};
+  var owners = (d.owners || []).filter(function (o) { return o && /^[\w가-힣-]{1,30}$/.test(o.id); }).map(function (o) { return { id: o.id, name: String(o.name || '').slice(0, 10) }; });
+  var list = (d.list || []).filter(function (e) {
+    var ok = e && /^[\w-]{1,90}$/.test(e.id) && !ids[e.id] && /^\d{4}-\d\d-\d\d$/.test(e.date) && Number.isInteger(e.total) && e.total > 0 && PUR_ITEMS.some(function (i) { return i.k === e.item; }) && PUR_EVIDS.some(function (i) { return i.k === e.ev; }) && owners.some(function (o) { return o.id === e.biz; });
+    if (ok) ids[e.id] = 1; else bad++; return ok;
+  }).map(function (e) { return { id: e.id, biz: e.biz, date: e.date, total: e.total, memo: String(e.memo || '').slice(0, 60), item: e.item, ev: e.ev }; });
+  return { from: String(d.from || '').slice(0, 10), at: Number(d.at) || 0, owners: owners, wait: { n: Number(d.wait && d.wait.n) || 0, sum: Number(d.wait && d.wait.sum) || 0 }, list: list, bad: bad };
+}
+function ngGuess(o) { // 이름이 같은 사업자가 있으면 저절로 잇는다
+  var n = o.name.replace(/\s/g, ''), h = meta.bizList.filter(function (b) { var m = b.name.replace(/\s/g, ''); return m === n || (n.length > 1 && m.indexOf(n) >= 0) || (m.length > 1 && n.indexOf(m) >= 0); });
+  return h.length === 1 ? h[0].id : '';
+}
+// 나갈돈이 보낸 모습 그대로 맞춘다. 직접 적은 것·고정비와 겹치면 나갈돈 것을 빼고 한 번만 센다
+function ngApply() {
+  var R = { got: 0, sum: 0, inN: 0, inSum: 0, dup: [], off: 0, offSum: 0, ask: [] };
+  if (!meta.ng || !ngDoc) return R;
+  var map = meta.ng.map, old = {}, used = {}, keep = [], add = [];
+  ngDoc.owners.forEach(function (o) { if (map[o.id] && map[o.id] !== 'no' && !meta.bizList.some(function (b) { return b.id === map[o.id]; })) delete map[o.id]; if (!map[o.id]) { var g = ngGuess(o); if (g) map[o.id] = g; } if (!map[o.id]) R.ask.push(o.id); });
+  txs.forEach(function (t) { if (t.ng) old[t.id] = t; else keep.push(t); });
+  ngDoc.list.forEach(function (e) {
+    R.got++; R.sum += e.total; var biz = map[e.biz];
+    if (!biz || biz === 'no') { R.off++; R.offSum += e.total; return; }
+    var d = keep.filter(function (t) { return (t.id === 'ng-' + e.id || t.type === 'purchase' && t.biz === biz) && !t.hometax && !used[t.id] && (t.id === 'ng-' + e.id || t.total === e.total && (t.date === e.date || (t.recurId && t.date.slice(0, 7) === e.date.slice(0, 7)))); })[0];
+    if (d) { used[d.id] = 1; R.dup.push(e); return; }
+    var light = (e.ev === 'simple' || e.ev === 'transfer') ? 'yellow' : itemOf(e.item).light, p = light === 'green' ? splitVat(e.total) : { supply: e.total, vat: 0 }, id = 'ng-' + e.id;
+    add.push({ id: id, biz: biz, type: 'purchase', date: e.date, total: e.total, memo: e.memo, createdAt: (old[id] && old[id].createdAt) || Date.now(), item: e.item, evid: e.ev, light: light, fixed: false, supply: p.supply, vat: p.vat, auto: true, ng: true });
+    R.inN++; R.inSum += e.total;
+  });
+  var next = keep.concat(add), sig = function (L) { return JSON.stringify(L.filter(function (t) { return t.ng; }).map(function (t) { return [t.id, t.biz, t.date, t.total, t.memo, t.item, t.evid]; })); };
+  if (sig(txs) !== sig(next)) { txs = next; persist(); R.changed = true; }
+  return R;
+}
+function ngPull(say) {
+  if (!meta.ng || ngBusy) return Promise.resolve(); ngBusy = true; var code = meta.ng.code;
+  return ngFetch(code).then(function (d) {
+    if (!meta.ng || meta.ng.code !== code) return;
+    ngDoc = d; ngErr = ''; meta.ng.at = Date.now(); saveMeta(); try { localStorage.setItem(NG_STORE, JSON.stringify(d)); } catch (e) {}
+    if (editing && !say) return; // 적는 중에는 화면을 바꾸지 않는다
+    var R = ngApply(); saveMeta(); if (R.changed || say) renderAll(); else if (view.tab === 'settings') ngRender();
+    if (say) toast(R.ask.length ? '어느 장부에 넣을지 골라 주세요' : '나갈돈에서 ' + R.inN + '건을 맞췄어요'); else if (R.changed) toast('나갈돈에서 바뀐 것을 가져왔어요');
+  }).catch(function (e) { ngErr = /[가-힣]/.test(e.message) ? e.message : '코드가 맞지 않아 열 수 없어요.'; if (view.tab === 'settings') ngRender(); if (say) toast(ngErr); }).then(function () { ngBusy = false; });
+}
+function ngRow(a, b, c) { return '<div class="flex justify-between gap-2 text-sm ' + (c || '') + '"><span>' + a + '</span><b class="num shrink-0">' + b + '</b></div>'; }
+function ngRender() {
+  var h = '<div class="text-sm font-extrabold">💰 나갈돈 연결</div>';
+  if (!meta.ng) {
+    var near = ''; try { near = ngCode((JSON.parse(localStorage.getItem('nagaldon.v1') || '{}').tax || {}).code); } catch (e) {}
+    h += '<div class="text-xs text-slate-500 leading-snug">나갈돈에 적은 사업 지출이 매입으로 저절로 들어와요. 나갈돈 → 설정 → 세금 신고 준비에서 받은 코드를 붙여 넣으세요.</div>' +
+      '<input id="ngInp" aria-label="나갈돈 연결 코드" placeholder="TAX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + near + '" class="w-full border-2 border-slate-200 rounded-xl px-3 py-3 text-sm font-bold outline-none focus:border-teal-600">' +
+      (near ? '<div class="text-[11px] text-slate-500">이 기기에 있는 나갈돈 코드를 미리 넣어 두었어요.</div>' : '') +
+      '<button id="ngOn" class="w-full rounded-xl bg-orange-500 text-white font-extrabold py-3 text-sm">연결하기</button>';
+  } else {
+    var R = ngApply();
+    h += '<div class="text-xs text-slate-500">' + (ngErr ? '<b class="text-red-600">' + esc(ngErr) + '</b>' : '연결됨' + (meta.ng.at ? ' · ' + new Date(meta.ng.at).toLocaleString('ko-KR') + '에 확인' : '')) + '</div>';
+    if (ngDoc) {
+      h += ngDoc.owners.map(function (o, i) { var v = meta.ng.map[o.id] || ''; return '<label class="block text-xs font-bold text-slate-600">나갈돈 구분 \'' + esc(o.name) + '\' → 넣을 장부<select class="ngMap mt-1 w-full border-2 ' + (v ? 'border-slate-200' : 'border-orange-400') + ' rounded-xl px-3 py-2.5 text-sm font-bold bg-white" data-id="' + esc(o.id) + '"><option value="">골라 주세요</option>' + meta.bizList.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === v ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') + '<option value="+">새 사업자로 만들기</option><option value="no"' + (v === 'no' ? ' selected' : '') + '>가져오지 않기</option></select></label>'; }).join('');
+      var fit = R.got === R.inN + R.dup.length + R.off && !ngDoc.bad;
+      h += '<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">' + ngRow('나갈돈이 보낸 것', R.got + '건 · ' + won(R.sum), 'font-extrabold') + ngRow('장부에 들어온 것', R.inN + '건 · ' + won(R.inSum)) +
+        (R.dup.length ? ngRow('이미 적혀 있어 한 번만 센 것', R.dup.length + '건 · ' + won(R.dup.reduce(function (a, e) { return a + e.total; }, 0))) : '') + (R.off ? ngRow('장부를 안 골랐거나 안 가져오는 것', R.off + '건 · ' + won(R.offSum)) : '') +
+        (ngDoc.bad ? ngRow('읽지 못한 것', ngDoc.bad + '건', 'text-red-600') : '') + '<div class="text-xs font-extrabold pt-1 ' + (fit && !R.ask.length ? 'text-green-700' : 'text-orange-700') + '">' + (R.ask.length ? '위에서 넣을 장부를 골라 주세요.' : fit ? '나갈돈과 딱 맞아요.' : '안 맞는 것이 있어요. 나갈돈과 세무장부를 모두 껐다 켜 주세요.') + '</div></div>' +
+        (ngDoc.wait.n ? '<div class="text-xs text-orange-700 font-bold">나갈돈에서 아직 안 고른 것이 ' + ngDoc.wait.n + '건(' + won(ngDoc.wait.sum) + ') 있어요. 나갈돈에서 고르면 들어와요.</div>' : '') +
+        (R.dup.length ? '<details class="text-xs"><summary class="font-bold text-slate-600 cursor-pointer">한 번만 센 것 보기</summary><div class="mt-2 space-y-1">' + R.dup.slice(0, 50).map(function (e) { return ngRow(e.date.slice(5).replace('-', '.') + ' ' + esc(e.memo), won(e.total)); }).join('') + '</div></details>' : '');
+    }
+    h += '<div class="flex gap-2"><button id="ngNow" class="flex-1 rounded-xl bg-orange-500 text-white font-extrabold py-3 text-sm">지금 가져오기</button><button id="ngOff" class="rounded-xl border border-red-200 text-red-500 font-bold px-4 text-sm">연결 끊기</button></div>';
+  }
+  $('ngBox').innerHTML = h;
+}
+function ngLine() { // 신고표 위에서도 빠진 것이 있는지 알린다
+  var b = $('ngLine'), R = meta.ng && ngDoc ? ngApply() : null, n = R ? ngDoc.wait.n : 0; b.classList.toggle('hidden-x', !R);
+  if (R) b.innerHTML = '<b>💰 나갈돈에서 ' + R.inN + '건 ' + won(R.inSum) + '</b>이 들어와 있어요(사업자 모두 합친 금액).' + (R.ask.length ? ' <b class="text-orange-700">설정에서 넣을 장부를 골라 주세요.</b>' : '') + (n ? ' <b class="text-orange-700">아직 안 고른 ' + n + '건(' + won(ngDoc.wait.sum) + ')은 신고표에 빠져 있어요.</b>' : '') + (ngErr ? ' <b class="text-red-600">' + esc(ngErr) + '</b>' : '');
+}
+function ngConnect(code) { meta.ng = { code: code, map: {}, at: 0 }; ngDoc = null; ngErr = ''; saveMeta(); view.tab = 'settings'; renderAll(); return ngPull(true); }
+$('ngBox').addEventListener('click', function (ev) {
+  var id = ev.target.id;
+  if (id === 'ngOn') { var c = ngCode($('ngInp').value); if (!c) { toast('TAX-로 시작하는 코드를 붙여 주세요'); return; } ngConnect(c); }
+  if (id === 'ngNow') { toast('나갈돈 기록을 읽고 있어요'); ngPull(true); }
+  if (id === 'ngOff' && confirm('나갈돈 연결을 끊을까요?\n이미 들어온 내역은 그대로 남고, 그때부터는 여기서 고치거나 지울 수 있어요.')) { meta.ng = null; ngDoc = null; ngErr = ''; try { localStorage.removeItem(NG_STORE); } catch (e) {} saveMeta(); renderAll(); toast('연결을 끊었어요'); }
+});
+$('ngBox').addEventListener('change', function (ev) {
+  if (!ev.target.classList.contains('ngMap')) return; var id = ev.target.dataset.id, v = ev.target.value;
+  if (v === '+') { var o = ngDoc.owners.filter(function (x) { return x.id === id; })[0]; v = 'b' + uid(); meta.bizList.push({ id: v, name: o.name }); normalizeMeta(); }
+  if (v) meta.ng.map[id] = v; else delete meta.ng.map[id];
+  ngApply(); saveMeta(); renderAll();
+});
+
 // ---------- 시작 ----------
 $('dateInp').value = todayStr();
 saveMeta();
@@ -1865,8 +1983,11 @@ var autoMade = runRecurring();
 renderForm();
 renderAll();
 if (autoMade) setTimeout(function () { toast('📌 고정비 ' + autoMade + '건을 자동으로 입력했어요'); }, 400);
+if (meta.ng) { ngApply(); saveMeta(); }
+(function () { var c = ngCode(location.hash); if (c) { history.replaceState(null, '', location.pathname); if (!meta.ng || (meta.ng.code !== c && confirm('새 나갈돈 코드로 바꿔 연결할까요?'))) { ngConnect(c); return; } } ngPull(); })();
+document.addEventListener('visibilitychange', function () { if (!document.hidden) ngPull(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && runRecurring()) { renderAll(); toast('📌 고정비를 자동으로 입력했어요'); } });
 </script>
-<div style="position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));font-size:9px;color:#b8c2c4;pointer-events:none;z-index:60">v5</div>
+<div style="position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));font-size:9px;color:#b8c2c4;pointer-events:none;z-index:60">v6</div>
 </body>
 </html>
