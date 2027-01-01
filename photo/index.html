@@ -289,6 +289,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .sl-h span{display:inline-flex;align-items:center;gap:6px}
 .sl-h svg{width:17px;height:17px;color:var(--muted)}
 
+@media (max-height:700px){.ba-hero2 img{height:min(17vh,calc((100vw - 66px)/2*714/516))!important}.lens-btn{width:min(150px,40vw,15vh)!important}.shoot-sub{font-size:13.5px}}
+.to-top{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:39;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:800;box-shadow:0 6px 16px -6px rgba(140,70,20,.55);opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
+.to-top svg{width:20px;height:20px;margin-bottom:-1px}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tabs .in{max-width:560px;margin:0 auto;display:flex}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--muted);padding:4px 0}
@@ -674,8 +678,8 @@ details.tips[open] .chev{transform:rotate(90deg)}
       </div>
       <button class="more-save" id="btnSaveMore">원본 · 전후 비교 이미지로 저장</button>
       <div class="grid2 mt8">
-        <button class="btn sec kp2" id="btnFix"><i data-lucide="eraser"></i><span>자국·얼룩<br>손으로 지우기</span></button>
-        <button class="btn sec kp2" id="btnPrint"><i data-lucide="printer"></i><span>인화용으로<br>저장</span></button>
+        <button class="btn sec kp2" id="btnFix"><i data-lucide="eraser"></i><span>자국·얼룩<br>지우기</span></button>
+        <button class="btn sec kp2" id="btnPrint"><i data-lucide="printer"></i><span>인화용<br>저장</span></button>
       </div>
       <button class="btn pri block" data-go="motion"><i data-lucide="clapperboard"></i>움직이는 사진 만들기</button>
       <details class="card tips mt8" id="manualBox">
@@ -784,6 +788,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
   </main>
 </div>
 
+<button class="to-top" id="toTop" aria-label="맨 위로"><i data-lucide="arrow-up"></i><span>위로</span></button>
 <nav class="tabs"><div class="in">
   <button class="tab on" data-tab="scan"><span class="ti"><i data-lucide="sparkles"></i></span>복원</button>
   <button class="tab" data-tab="archive"><span class="ti"><i data-lucide="book-image"></i></span>보관함</button>
@@ -1105,7 +1110,7 @@ details.tips[open] .chev{transform:rotate(90deg)}
 
 <script>
 'use strict';
-const VERSION = 'v68';
+const VERSION = 'v69';
 /* ================= 도구 ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3804,9 +3809,10 @@ async function setFaceName(name) {
   if (f.name) toast(`'${f.name}' 이름을 붙였어요`);
 }
 /* ===== 사진 뒷면 ===== */
+// 뒷면 종이 테두리가 또렷하면 반듯하게 펴서 저장
 async function attachBack(file) {
   if (!file) return; loading(true, '뒷면 사진 붙이는 중');
-  try { const c = fitCanvas(await blobToCanvas(file), 1400), b = await canvasToBlob(c, 'image/jpeg', .88); D.rec.back = b; D.back = undefined; await DB.put(D.rec); setBackImg(b); closeSheet('#viewSheet'); toast('사진 뒷면을 붙였어요. 뒷면 글씨까지 함께 남아요'); }
+  try { const c = fitCanvas(galleryPrep(await blobToCanvas(file)).warped, 1400), b = await canvasToBlob(c, 'image/jpeg', .88); D.rec.back = b; D.back = undefined; await DB.put(D.rec); setBackImg(b); closeSheet('#viewSheet'); toast('사진 뒷면을 붙였어요. 뒷면 글씨까지 함께 남아요'); }
   catch (e) { toast('사진을 열 수 없어요'); } finally { loading(false); }
 }
 /* ===== 영정 사진 ===== */
@@ -3979,7 +3985,14 @@ async function quickStart(file, kind) {
     if (kind === 'portrait') openPortrait(); else toggleNameMode();
   } catch (e) { console.error(e); loading(false); toast('사진을 열 수 없어요'); }
 }
+function initToTop() {
+  const b = $('#toTop'); let raf = 0;
+  const upd = () => { raf = 0; b.classList.toggle('show', window.scrollY > 180 && !document.body.classList.contains('lock') && !document.querySelector('#cam:not(.hidden)')); };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+  b.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 function initFeatures() {
+  initToTop();
   initFix();
   $$('[data-quick]').forEach(inp => inp.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; quickStart(f, inp.dataset.quick); }));
   $('#dNames').onclick = toggleNameMode;
