@@ -33,8 +33,9 @@
   .no-sb::-webkit-scrollbar { display:none; }
   textarea, input, select { font-size: 17px !important; }
   .tab-on { color:#0369a1; } .tab-on .tab-dot { opacity:1; }
+  .i3d { height:1.12em; width:1.12em; object-fit:contain; display:inline-block; vertical-align:-0.18em; }
 </style>
-<script src="/v.js" data-v="v54" defer></script>
+<script src="/v.js" data-v="v55" defer></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 antialiased">
 
@@ -47,7 +48,7 @@
       <img src="logo-sm.png" alt="링크클린 로고" class="h-14 w-14 shrink-0 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/60" />
       <div>
         <p class="text-[13px] font-medium text-brand-100">링크클린</p>
-        <h1 id="pageTitle" class="text-[22px] font-extrabold tracking-tight">📞 콜백 문자 보내기<span class="ml-1 align-middle text-[11px] font-medium text-brand-100">(아이폰)</span></h1>
+        <h1 id="pageTitle" class="text-[22px] font-extrabold tracking-tight"><img src="i3d/phone.png" class="i3d" alt=""> 콜백 문자 보내기<span class="ml-1 align-middle text-[11px] font-medium text-brand-100">(아이폰)</span></h1>
       </div>
     </div>
   </header>
@@ -62,7 +63,7 @@
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <label class="mb-2 block text-[15px] font-bold text-slate-600">① 고객 전화번호</label>
       <p class="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-800">📞 통화목록에서 번호를 <b>꾹 눌러 복사</b> → 아래 큰 버튼을 누르세요 (외워서 입력 안 해도 돼요)</p>
-      <button id="btnPaste" class="press flex h-20 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[20px] font-extrabold text-white shadow-lg shadow-brand-600/30">📋 복사한 번호 붙여넣기</button>
+      <button id="btnPaste" class="press flex h-20 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[20px] font-extrabold text-white shadow-lg shadow-brand-600/30"><img src="i3d/clip.png" class="i3d" alt=""> 복사한 번호 붙여넣기</button>
       <div class="relative mt-3">
         <input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="또는 여기를 눌러 직접 입력"
           class="h-16 w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 pr-14 text-[24px] font-bold tracking-wider text-slate-900 outline-none placeholder:text-[16px] placeholder:font-semibold placeholder:text-slate-400 focus:border-brand-500 focus:bg-white" />
@@ -81,17 +82,17 @@
     </section>
 
     <section id="fieldsBox" class="hidden rounded-3xl bg-white p-4 shadow-sm ring-2 ring-amber-300">
-      <h2 class="mb-1 text-[15px] font-bold text-slate-700">📝 예약 정보 입력</h2>
+      <h2 class="mb-1 text-[15px] font-bold text-slate-700"><img src="i3d/memo.png" class="i3d" alt=""> 예약 정보 입력</h2>
       <p class="mb-3 text-[13px] text-slate-500">입력하면 아래 문자에 바로 들어가요.</p>
       <div id="fields" class="grid grid-cols-2 gap-2"></div>
     </section>
 
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <div class="mb-2 flex items-center justify-between">
-        <h2 class="text-[15px] font-bold text-slate-600">💬 보낼 문자 <span class="text-[12px] font-medium text-slate-400">(이번만 수정 가능)</span></h2>
+        <h2 class="text-[15px] font-bold text-slate-600"><img src="i3d/chat.png" class="i3d" alt=""> 보낼 문자 <span class="text-[12px] font-medium text-slate-400">(이번만 수정 가능)</span></h2>
         <button id="btnRestore" class="hidden rounded-lg bg-slate-100 px-2 py-1 text-[12px] font-bold text-slate-500">↩ 원래대로</button>
       </div>
-      <p id="sendImgsLabel" class="mb-1 hidden text-[13px] font-bold text-slate-500">📷 보낼 사진 고르기 <span class="font-medium text-slate-400">(눌러서 바꾸기)</span></p>
+      <p id="sendImgsLabel" class="mb-1 hidden text-[13px] font-bold text-slate-500"><img src="i3d/cam.png" class="i3d" alt=""> 보낼 사진 고르기 <span class="font-medium text-slate-400">(눌러서 바꾸기)</span></p>
       <div id="sendImgs" class="mb-2 flex gap-2"></div>
       <textarea id="draft" rows="9" class="w-full resize-none rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 leading-relaxed text-slate-800 outline-none focus:border-brand-500 focus:bg-white"></textarea>
       <p id="charInfo" class="mt-1 text-right text-[13px] font-semibold text-slate-400"></p>
@@ -108,19 +109,19 @@
 
   <!-- 보내기 하단 버튼 -->
   <div id="sendBar" class="fixed left-1/2 z-40 w-full max-w-md -translate-x-1/2 border-t border-slate-200 bg-white/95 px-4 pb-2 pt-3 backdrop-blur" style="bottom:calc(env(safe-area-inset-bottom) + 64px)">
-    <button id="btnSms" class="press mb-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[19px] font-extrabold text-white shadow-lg shadow-brand-600/30">💬 문자만 보내기 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">글만</span></button>
-    <button id="btnShareAll" class="press flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-[18px] font-extrabold text-white shadow-lg shadow-sky-500/30">🖼️ 사진+문자 보내기 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">사진 1장</span></button>
-    <button id="btnShare2" class="press mt-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-[17px] font-extrabold text-white shadow-lg shadow-orange-500/30">📤 사진 2장 + 글 공유 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">사진 2장</span></button>
+    <button id="btnSms" class="press mb-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 text-[19px] font-extrabold text-white shadow-lg shadow-brand-600/30"><img src="i3d/chat.png" class="i3d" alt=""> 문자만 보내기 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">글만</span></button>
+    <button id="btnShareAll" class="press flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-[18px] font-extrabold text-white shadow-lg shadow-sky-500/30"><img src="i3d/cam.png" class="i3d" alt=""> 사진+문자 보내기 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">사진 1장</span></button>
+    <button id="btnShare2" class="press mt-2 flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-[17px] font-extrabold text-white shadow-lg shadow-orange-500/30"><img src="i3d/cam.png" class="i3d" alt=""> 사진 2장 + 글 공유 <span class="rounded-full bg-white/25 px-2 py-0.5 text-[12px]">사진 2장</span></button>
   </div>
 
   <!-- ===================== 문자설정 ===================== -->
   <main id="tab-msgs" class="tab-page hidden flex-1 space-y-3 px-4 pb-28 pt-4">
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-2 ring-brand-200">
-      <h2 class="text-[17px] font-extrabold">📷 공통 홍보 사진 <span class="text-[13px] font-semibold text-slate-400">(최대 3장)</span></h2>
+      <h2 class="text-[17px] font-extrabold"><img src="i3d/cam.png" class="i3d" alt=""> 공통 홍보 사진 <span class="text-[13px] font-semibold text-slate-400">(최대 3장)</span></h2>
       <p class="mb-3 mt-1 text-[13px] text-slate-500">여기 넣은 사진이 <b>수신 · 발신 · 부재중 · 기타</b> 모든 문자에 한 번에 같이 붙어요.</p>
       <div id="cImgs" class="grid grid-cols-3 gap-2"></div>
       <input id="cFile" type="file" accept="image/*" class="hidden"/>
-      <button id="btnAllCommon" class="press mt-3 h-11 w-full rounded-xl bg-brand-50 text-[14px] font-bold text-brand-700">🔗 모든 문자를 공통 사진으로 맞추기</button>
+      <button id="btnAllCommon" class="press mt-3 h-11 w-full rounded-xl bg-brand-50 text-[14px] font-bold text-brand-700"><img src="i3d/link.png" class="i3d" alt=""> 모든 문자를 공통 사진으로 맞추기</button>
     </section>
     <p class="px-1 text-[13px] text-slate-500">문자를 눌러 제목·본문을 고칠 수 있어요. 특정 문자만 다른 사진을 쓰려면 편집에서 '공통 사진 사용'을 끄세요.</p>
     <div id="tplList" class="space-y-3"></div>
@@ -142,22 +143,22 @@
     </div>
     <p class="mt-3 text-center text-[13px] text-slate-400">※ 최근 3개월 · 최대 500건 보관 (이 휴대폰에만 저장)</p>
     <div class="mt-3 grid grid-cols-2 gap-2">
-      <button id="btnCsv" class="press h-12 rounded-xl bg-white text-[14px] font-bold text-slate-600 ring-1 ring-slate-200">📊 엑셀(CSV) 저장</button>
-      <button id="btnClearHist" class="press h-12 rounded-xl bg-white text-[14px] font-bold text-red-500 ring-1 ring-slate-200">🗑️ 내역 지우기</button>
+      <button id="btnCsv" class="press h-12 rounded-xl bg-white text-[14px] font-bold text-slate-600 ring-1 ring-slate-200"><img src="i3d/chart.png" class="i3d" alt=""> 엑셀(CSV) 저장</button>
+      <button id="btnClearHist" class="press h-12 rounded-xl bg-white text-[14px] font-bold text-red-500 ring-1 ring-slate-200"><img src="i3d/trash.png" class="i3d" alt=""> 내역 지우기</button>
     </div>
   </main>
 
   <!-- ===================== 설정 ===================== -->
   <main id="tab-settings" class="tab-page hidden flex-1 space-y-4 px-4 pb-28 pt-4">
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-2 ring-orange-200">
-      <h2 class="mb-1 text-[16px] font-bold">⚡ 아이폰 단축어 바로 보내기</h2>
+      <h2 class="mb-1 text-[16px] font-bold"><img src="i3d/bolt.png" class="i3d" alt=""> 아이폰 단축어 바로 보내기</h2>
       <p class="text-[13px] text-slate-500">단축어를 한 번 만들어 두면, 사진+문구가 <b>붙여넣기 없이</b> 받는 번호로 바로 전송돼요.</p>
       <p id="scState" class="mt-2 text-[14px] font-bold"></p>
-      <button id="btnScGuide" class="press mt-2 h-12 w-full rounded-xl bg-orange-500 text-[15px] font-extrabold text-white">⚡ 단축어 만드는 법 보기</button>
+      <button id="btnScGuide" class="press mt-2 h-12 w-full rounded-xl bg-orange-500 text-[15px] font-extrabold text-white"><img src="i3d/bolt.png" class="i3d" alt=""> 단축어 만드는 법 보기</button>
     </section>
 
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <h2 class="mb-1 text-[16px] font-bold">🏦 계좌 카드 정보</h2>
+      <h2 class="mb-1 text-[16px] font-bold"><img src="i3d/bank.png" class="i3d" alt=""> 계좌 카드 정보</h2>
       <p class="mb-3 text-[13px] text-slate-500">계좌 안내 카드와 예약 카드에 들어가요. 바꾸면 바로 적용돼요.</p>
       <div class="space-y-2">
         <label class="block"><span class="mb-1 block text-[13px] font-bold text-slate-500">은행</span><input id="aBank" class="h-12 w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3 font-semibold outline-none focus:border-brand-500" placeholder="토스뱅크"/></label>
@@ -168,25 +169,25 @@
       <img id="aPrev" class="mt-3 w-full rounded-2xl ring-1 ring-slate-200" alt="계좌 카드 미리보기"/>
     </section>
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <h2 class="mb-1 text-[16px] font-bold">🔁 동일번호 발송주기</h2>
+      <h2 class="mb-1 text-[16px] font-bold"><img src="i3d/refresh.png" class="i3d" alt=""> 동일번호 발송주기</h2>
       <p class="mb-3 text-[13px] text-slate-500">같은 번호에 이 기간 안에 다시 보내려 하면 한 번 더 물어봐요.</p>
       <div id="periodBox" class="grid grid-cols-5 gap-1.5"></div>
     </section>
 
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <h2 class="mb-1 text-[16px] font-bold">✍️ 문자 하단 서명 (공통)</h2>
+      <h2 class="mb-1 text-[16px] font-bold"><img src="i3d/sign.png" class="i3d" alt=""> 문자 하단 서명 (공통)</h2>
       <p class="mb-3 text-[13px] text-slate-500">'서명 붙이기'를 켠 문자 끝에 자동으로 들어가요.</p>
       <div class="space-y-2">
-        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><input id="sUsePhone" type="checkbox" class="h-6 w-6 shrink-0 accent-sky-600"/><div class="flex-1"><p class="text-[13px] font-bold text-slate-500">📞 대표번호</p><input id="sPhone" class="w-full bg-transparent font-semibold outline-none" placeholder="064-763-4545"/></div></label>
-        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><input id="sUseKakao" type="checkbox" class="h-6 w-6 shrink-0 accent-sky-600"/><div class="min-w-0 flex-1"><p class="text-[13px] font-bold text-slate-500">💬 카카오톡 상담</p><input id="sKakao" class="w-full bg-transparent font-semibold outline-none" placeholder="https://pf.kakao.com/..."/></div></label>
-        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><input id="sUseHome" type="checkbox" class="h-6 w-6 shrink-0 accent-sky-600"/><div class="min-w-0 flex-1"><p class="text-[13px] font-bold text-slate-500">🏠 홈페이지</p><input id="sHome" class="w-full bg-transparent font-semibold outline-none" placeholder="www.linkclean.co.kr"/></div></label>
-        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><input id="sUseMag" type="checkbox" class="h-6 w-6 shrink-0 accent-sky-600"/><div class="min-w-0 flex-1"><p class="text-[13px] font-bold text-slate-500">📖 온라인 매거진 / 작업사례</p><input id="sMag" class="w-full bg-transparent font-semibold outline-none" placeholder="링크 주소 붙여넣기"/></div></label>
-        <label class="flex items-center justify-between rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><span class="text-[14px] font-bold text-slate-600">📌 제목을 문자 첫 줄에 [제목]으로 넣기</span><input id="sTitleOn" type="checkbox" class="h-6 w-6 accent-sky-600"/></label>
+        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><input id="sUsePhone" type="checkbox" class="h-6 w-6 shrink-0 accent-sky-600"/><div class="flex-1"><p class="text-[13px] font-bold text-slate-500"><img src="i3d/phone.png" class="i3d" alt=""> 대표번호</p><input id="sPhone" class="w-full bg-transparent font-semibold outline-none" placeholder="064-763-4545"/></div></label>
+        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><input id="sUseKakao" type="checkbox" class="h-6 w-6 shrink-0 accent-sky-600"/><div class="min-w-0 flex-1"><p class="text-[13px] font-bold text-slate-500"><img src="i3d/chat.png" class="i3d" alt=""> 카카오톡 상담</p><input id="sKakao" class="w-full bg-transparent font-semibold outline-none" placeholder="https://pf.kakao.com/..."/></div></label>
+        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><input id="sUseHome" type="checkbox" class="h-6 w-6 shrink-0 accent-sky-600"/><div class="min-w-0 flex-1"><p class="text-[13px] font-bold text-slate-500"><img src="i3d/home.png" class="i3d" alt=""> 홈페이지</p><input id="sHome" class="w-full bg-transparent font-semibold outline-none" placeholder="www.linkclean.co.kr"/></div></label>
+        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><input id="sUseMag" type="checkbox" class="h-6 w-6 shrink-0 accent-sky-600"/><div class="min-w-0 flex-1"><p class="text-[13px] font-bold text-slate-500"><img src="i3d/book.png" class="i3d" alt=""> 온라인 매거진 / 작업사례</p><input id="sMag" class="w-full bg-transparent font-semibold outline-none" placeholder="링크 주소 붙여넣기"/></div></label>
+        <label class="flex items-center justify-between rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200"><span class="text-[14px] font-bold text-slate-600"><img src="i3d/pin.png" class="i3d" alt=""> 제목을 문자 첫 줄에 [제목]으로 넣기</span><input id="sTitleOn" type="checkbox" class="h-6 w-6 accent-sky-600"/></label>
       </div>
     </section>
 
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <h2 class="mb-1 text-[16px] font-bold">🚫 발송제외 번호</h2>
+      <h2 class="mb-1 text-[16px] font-bold"><img src="i3d/ban.png" class="i3d" alt=""> 발송제외 번호</h2>
       <p class="mb-3 text-[13px] text-slate-500">가족·거래처 등 콜백 문자를 보내지 않을 번호예요.</p>
       <div class="mb-2 flex gap-2">
         <input id="exPhone" type="tel" inputmode="tel" placeholder="번호" class="h-12 w-[45%] rounded-xl border-2 border-slate-200 bg-slate-50 px-3 font-semibold outline-none focus:border-brand-500"/>
@@ -197,7 +198,7 @@
     </section>
 
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <h2 class="mb-1 text-[16px] font-bold">💾 백업 · 복원</h2>
+      <h2 class="mb-1 text-[16px] font-bold"><img src="i3d/save.png" class="i3d" alt=""> 백업 · 복원</h2>
       <p class="mb-3 text-[13px] text-slate-500">휴대폰을 바꾸거나 다른 폰에서 쓸 때 파일로 옮기세요. (사진 포함)</p>
       <div class="grid grid-cols-2 gap-2">
         <button id="btnBackup" class="press h-12 rounded-xl bg-brand-600 font-bold text-white">⬇️ 백업 파일 저장</button>
@@ -207,7 +208,7 @@
     </section>
 
     <section class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <h2 class="mb-2 text-[16px] font-bold">❓ 사용 안내</h2>
+      <h2 class="mb-2 text-[16px] font-bold"><img src="i3d/question.png" class="i3d" alt=""> 사용 안내</h2>
       <ul class="space-y-2 text-[14px] leading-relaxed text-slate-600">
         <li>• <b>자동 발송은 안 돼요.</b> 웹앱은 통화 종료를 감지할 수 없어서, 통화 후 앱을 열고 버튼을 눌러 보내는 방식이에요. (대신 아이폰·안드로이드 모두 쓸 수 있어요)</li>
         <li>• <b>번호 복사:</b> 최근 통화 목록에서 번호를 꾹 눌러 복사한 뒤 '📋 붙여넣기'를 누르세요.</li>
@@ -216,7 +217,7 @@
         <li>• <b>⚡ 단축어로 바로 보내기 (아이폰 추천):</b> 설정 → <b>⚡ 아이폰 단축어</b>에서 한 번만 만들어 두면, 버튼 한 번에 <b>사진+문구가 붙여넣기 없이 바로 전송</b>돼요.</li>
         <li>• 문자 요금은 휴대폰 요금제의 기본 문자(무료 문자)로 나가요.</li>
       </ul>
-      <button id="btnResetAll" class="mt-4 h-12 w-full rounded-xl bg-red-50 text-[14px] font-bold text-red-600">⚠️ 전체 초기화</button>
+      <button id="btnResetAll" class="mt-4 h-12 w-full rounded-xl bg-red-50 text-[14px] font-bold text-red-600"><img src="i3d/warn.png" class="i3d" alt=""> 전체 초기화</button>
     </section>
   </main>
 
@@ -638,11 +639,14 @@ function smsHref(noBody) {
   return isIOS ? `sms:${n}&body=${b}` : `sms:${n}?body=${b}`;
 }
 /* ============ 렌더: 보내기 ============ */
+const I3D={'📷':'cam','💬':'chat','📝':'memo','📋':'clip','📞':'phone','🤝':'deal','⭐':'star','🏦':'bank','⚡':'bolt','🕊':'dove','🏠':'home','✍':'sign','🔄':'refresh','🔁':'refresh','🗑':'trash','📈':'chart','📊':'chart','🔗':'link','🧹':'broom','🏢':'building','🙏':'pray','💵':'cash','💳':'card','💰':'moneybag','📅':'cal','📖':'book','✅':'check','💡':'bulb','✏':'pencil','⚙':'gear','⚠':'warn','❓':'question','💾':'save','🚫':'ban','📌':'pin','🖼':'cam','📤':'cam'};
+function _i3k(ch){return (ch||'').replace(/\uFE0F/g,'');}
+function i3b(ch){const n=I3D[_i3k(ch)];return n?`<img src="i3d/${n}.png" class="h-8 w-8 shrink-0 object-contain" alt="">`:`<span class="text-2xl">${esc(ch)}</span>`;}
 function renderChips() {
   $('chips').innerHTML = S.templates.map(t => {
     const on = t.id === S.selectedId;
     return `<button data-pick="${t.id}" class="press ${on ? 'chip-on' : 'border-slate-200 bg-white text-slate-700'} flex min-h-[64px] items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left">
-      <span class="text-2xl">${esc(t.icon || '💬')}</span>
+      <span class="shrink-0">${i3b(t.icon || '💬')}</span>
       <span class="min-w-0 leading-tight"><span class="block truncate text-[15px] font-bold">${esc(t.name)}</span>
       <span class="text-[12px] ${on ? 'text-brand-100' : 'text-slate-400'}">${esc(t.type)}${tplImgIds(t).length ? ` · 📷${tplImgIds(t).length}${usesCommon(t) ? ' 공통' : ''}` : ''}</span></span></button>`;
   }).join('');
@@ -1027,7 +1031,7 @@ function renderTplList() {
     const imgs = tplImgs(t);
     return `<button data-edit="${t.id}" class="press block w-full rounded-3xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200">
       <div class="mb-2 flex items-center gap-2">
-        <span class="text-2xl">${esc(t.icon || '💬')}</span>
+        <span class="shrink-0">${i3b(t.icon || '💬')}</span>
         <span class="flex-1 text-[17px] font-extrabold">${esc(t.name)}</span>
         <span class="rounded-md px-2 py-0.5 text-[12px] font-bold ${TYPE_COLOR[t.type] || TYPE_COLOR['기타']}">${esc(t.type)}</span>
       </div>
@@ -1049,7 +1053,7 @@ function renderCommon() {
           <span class="absolute left-1 top-1 rounded-md bg-black/60 px-1.5 text-[12px] font-bold text-white">${i + 1}</span>
           <button data-crm="${i}" class="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white">✕</button>
           ${i > 0 ? `<button data-cfirst="${i}" class="absolute bottom-1 left-1 right-1 rounded-lg bg-white/90 py-1 text-[11px] font-bold text-brand-700">⬆ 1번으로</button>` : ''}</div>`
-      : `<button data-cadd="1" class="press flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-400"><span class="text-3xl">📷</span><span class="text-[12px] font-bold">사진 추가</span></button>`);
+      : `<button data-cadd="1" class="press flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-400"><img src="i3d/cam.png" class="h-9 w-9 object-contain" alt=""><span class="text-[12px] font-bold">사진 추가</span></button>`);
   }
   $('cImgs').innerHTML = cells.join('');
 }
@@ -1101,7 +1105,7 @@ function renderEImgs() {
     cells.push(src
       ? `<div class="relative aspect-square overflow-hidden rounded-xl ring-1 ring-slate-200"><img src="${src}" class="h-full w-full object-cover"/>
           <button data-rmimg="${i}" class="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white">✕</button></div>`
-      : `<button data-addimg="1" class="press flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-400"><span class="text-3xl">📷</span><span class="text-[12px] font-bold">사진 추가</span></button>`);
+      : `<button data-addimg="1" class="press flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-400"><img src="i3d/cam.png" class="h-9 w-9 object-contain" alt=""><span class="text-[12px] font-bold">사진 추가</span></button>`);
   }
   $('eImgs').innerHTML = cells.join('');
 }
@@ -1252,7 +1256,7 @@ $('btnResetAll').onclick = async () => {
 };
 
 /* ============ 탭 / 시트 ============ */
-const TITLES = { send: '📞 콜백 문자 보내기<span class="ml-1 align-middle text-[11px] font-medium text-brand-100">(아이폰)</span>', msgs: '✉️ 문자 설정', history: '📋 발송 내역', settings: '⚙️ 설정' };
+const TITLES = { send: '<img src="i3d/phone.png" class="i3d" alt=""> 콜백 문자 보내기<span class="ml-1 align-middle text-[11px] font-medium text-brand-100">(아이폰)</span>', msgs: '<img src="i3d/chat.png" class="i3d" alt=""> 문자 설정', history: '<img src="i3d/clip.png" class="i3d" alt=""> 발송 내역', settings: '<img src="i3d/gear.png" class="i3d" alt=""> 설정' };
 function go(tab) {
   document.querySelectorAll('.tab-page').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
   document.querySelectorAll('.tabbtn').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('text-brand-700', on); b.classList.toggle('text-slate-400', !on); });
