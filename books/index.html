@@ -672,7 +672,7 @@
       <h3 class="serif font-bold text-[19px] flex-1 text-center pr-[60px] truncate" id="searchTitle">인터넷 도서 검색</h3>
       <button class="icon-btn !w-9 !h-9 hidden" id="searchClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="tabs mb-3" id="searchTabs"><button data-tab="kr" class="on">국내 도서</button><button data-tab="free">무료 한국 고전<i>FREE</i></button></div>
+    <div class="tabs mb-3" id="searchTabs"><button data-tab="kr" class="on">국내 도서</button><button data-tab="free">무료 한국 고전<i>무료</i></button></div>
     <form id="searchForm" class="flex gap-2">
       <input id="searchQ" class="inp flex-1" type="search" placeholder="제목, 저자 또는 ISBN" autocomplete="off" enterkeyhint="search">
       <button class="btn btn-pri !px-5" type="submit">검색</button>
@@ -750,7 +750,7 @@
 
 <script>
 'use strict';
-const APP_VER = 'v35';
+const APP_VER = 'v36';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -827,7 +827,7 @@ function coverHTML(b, opts = {}) {
 }
 function genCoverHTML(b) {
   const [bg, fg] = PALETTE[hashCode(b.title + b.author) % PALETTE.length];
-  return `<div class="gen" style="background:linear-gradient(160deg, ${bg}, ${shade(bg, -18)});color:${fg}"><div class="t">${esc(b.title || '제목 없음')}</div><div class="rule"></div><div class="a">${esc(b.author || '')}</div><div class="mark">DARAK</div></div>`;
+  return `<div class="gen" style="background:linear-gradient(160deg, ${bg}, ${shade(bg, -18)});color:${fg}"><div class="t">${esc(b.title || '제목 없음')}</div><div class="rule"></div><div class="a">${esc(b.author || '')}</div><div class="mark">다락서재</div></div>`;
 }
 window.genCover = id => { const b = books.find(x => x.id === id); const d = document.createElement('div'); d.innerHTML = genCoverHTML(b || { title: '', author: '' }); return d.firstChild; };
 function shade(hex, pct) {
@@ -2619,14 +2619,29 @@ function cleanArticleHtml(html) {
 const textOf = html => { const d = document.createElement('div'); d.innerHTML = String(html).replace(/<\/(p|div|li|h\d|figcaption)>|<br\s*\/?>/gi, ' $&'); return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
 
 /* RSS 가져오기: 1) rss2json  2) allorigins(원본 XML → DOMParser)  3) 바로 — 앞이 안 되면 다음 */
+/* 기사 목록 저장소(한 시간마다 GitHub에서 모아 둔 feeds/all.json) — 제목·요약·그림만 있음 */
+let FEED_CACHE = null, FEED_CACHE_AT = 0, R2J_BLOCK = 0;
+async function feedCache() {
+  if (FEED_CACHE && Date.now() - FEED_CACHE_AT < 5 * 60e3) return FEED_CACHE;
+  try { FEED_CACHE = await withTimeout(fetch('feeds/all.json?t=' + Math.floor(Date.now() / 300e3), { cache: 'no-store' }).then(r => r.ok ? r.json() : null), 10000); FEED_CACHE_AT = Date.now(); } catch {}
+  return FEED_CACHE;
+}
+async function cachedFeed(f) {
+  const c = await feedCache(), e = c && c.feeds && c.feeds[f.id];
+  if (!e || !e.items || !e.items.length) throw new Error('nocache');
+  return e.items.map(it => ({ title: it.title, link: it.link, pub: it.pub, thumb: it.thumb || '', html: (it.imgs || []).map(u => `<img src="${esc(u)}">`).join('') + (it.sum ? `<p>${esc(it.sum)}</p>` : ''), fromCache: true }));
+}
+/* RSS 가져오기: 1) rss2json(본문까지)  2) 저장소(요약)  3) allorigins  4) 바로 — 앞이 안 되면 다음 */
 async function fetchFeed(f) {
   const tries = [
     async () => {
+      if (Date.now() < R2J_BLOCK) throw new Error('r2j-busy');
       const j = await withTimeout(fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url)).then(r => r.json()), 12000);
-      if (j.status !== 'ok') throw new Error(j.message || 'rss2json');
+      if (j.status !== 'ok') { if (/short period|api key|limit/i.test(j.message || '')) R2J_BLOCK = Date.now() + 10 * 60e3; throw new Error(j.message || 'rss2json'); }
       return (j.items || []).map(it => ({ title: it.title, link: it.link, pub: it.pubDate, html: it.content || it.description || '', thumb: it.thumbnail || (it.enclosure && /image/.test(it.enclosure.type || 'image') && it.enclosure.link) || '' }));
     },
-    async () => parseRssXml(await withTimeout(fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(f.url)).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), 12000)),
+    () => cachedFeed(f),
+    async () => parseRssXml(await withTimeout(fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(f.url)).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), 8000)),
     async () => parseRssXml(await withTimeout(fetch(f.url.replace(/^http:/, 'https:')).then(r => r.text()), 8000))
   ];
   let err;
@@ -2649,7 +2664,7 @@ function normItems(raw, f) {
     .map(it => {
       const html = cleanArticleHtml(it.html);
       const thumb = it.thumb || ((html.match(/<img[^>]+src="([^"]+)"/) || [])[1] || '');
-      return { src: f.name, fid: f.id, title: decodeEnt(String(it.title)).replace(/<[^>]+>/g, '').trim(), link: it.link, t: npTime(it.pub), html, text: textOf(html), thumb: /^https?:/.test(thumb) ? thumb.replace(/&amp;/g, '&') : '' };
+      return { src: f.name, fid: f.id, title: decodeEnt(String(it.title)).replace(/<[^>]+>/g, '').trim(), link: it.link, t: npTime(it.pub), html, text: textOf(html), thumb: /^https?:/.test(thumb) ? thumb.replace(/&amp;/g, '&') : '', short: !!it.fromCache };
     });
 }
 
@@ -2713,7 +2728,7 @@ async function loadNews(force) {
   const items = res.flatMap(r => r.items).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 40);
   const failed = res.filter(r => r.err || !r.items.length).map(r => r.f.name);
   if (!items.length) {
-    if (!cached) $('#npList').innerHTML = `<div class="text-center py-16"><div class="np-mast text-[22px]">글을 가져오지 못했어요</div><p class="text-[13.5px] text-[#6E6658] mt-3 leading-relaxed">${esc(failed.join(', '))} 쪽 서버가 지금 응답하지 않아요.<br>잠시 뒤 위의 새로고침을 눌러 주세요.</p></div>`;
+    if (!cached) $('#npList').innerHTML = `<div class="text-center py-16"><div class="np-mast text-[22px]">글을 가져오지 못했어요</div><p class="text-[13.5px] text-[#6E6658] mt-3 leading-relaxed">${esc(failed.join(', '))} 기사를 지금 받지 못했어요.<br>인터넷 연결을 확인하고 잠시 뒤 위의 새로고침을 눌러 주세요.</p></div>`;
     $('#npNote').textContent = cached ? `지금은 새 글을 못 가져와서 ${npAgo(cached.at)} 받아 둔 지면을 보여 줘요` : '';
     return;
   }
@@ -2724,7 +2739,7 @@ async function loadNews(force) {
 }
 function renderNews(at, failed) {
   const items = NV.items, k = npKind();
-  $('#npNote').textContent = `${npSources().map(f => f.name).join(' · ')} · ${items.length}건 · ${npAgo(at)} 받음${failed && failed.length ? ` · ${failed.join(', ')} 응답 없음` : ''}`;
+  $('#npNote').textContent = `${npSources().map(f => f.name).join(' · ')} · ${items.length}건 · ${npAgo(at)} 받음${failed && failed.length ? ` · ${failed.join(', ')} 응답 없음` : ''}${items.some(i => i.short) ? ' · 일부는 요약만 받았어요' : ''}`;
   if (!items.length) { $('#npList').innerHTML = ''; return; }
   if (k !== 'news') {   // 잡지·칼럼: 3:4 표지 카드
     $('#npList').innerHTML = `<div class="mg-grid pt-3">${items.map((it, i) => `
@@ -3599,7 +3614,7 @@ const HIST = [
   { t: '열하일기', by: '박지원', d: '청나라 여행길에서 쓴 조선 최고의 기행문' },
   { t: '난중일기', by: '이순신', d: '임진왜란 7년, 장군이 직접 쓴 진중 일기' },
   { t: '목민심서', by: '정약용', d: '백성을 돌보는 관리의 마음가짐' },
-  { t: '홍길동전', by: '허균', d: '아버지를 아버지라 부르지 못한 의적 이야기' },
+  { t: '홍길동전', by: '허균 원작 · 김유정 글', d: '아버지를 아버지라 부르지 못한 의적 이야기' },
   { t: '춘향전', by: '작자 미상', d: '춘향과 몽룡, 남원의 사랑 이야기' },
   { t: '금오신화', by: '김시습', d: '한국 최초의 한문 소설집, 다섯 편의 기이한 이야기' },
   { t: '단군 신화', by: '건국 신화', d: '곰이 사람이 된 이야기, 고조선의 시작' },
@@ -3972,15 +3987,18 @@ $('#standBox').onclick = e => {
   if (c.type === 'wz') { openNews('wz'); setTimeout(() => openWz('wz-link1'), 50); return; }
   NP.selBy[c.kind] = c.sel; NV.items = []; NV.eph = null; openNews(c.kind);
 };
-async function standPrefetch(force) {   // 한 시간에 한 번, 표지에 쓸 최신 글만 조용히 받아 둠
-  if (navigator.onLine === false || (!force && Date.now() - STAND.at < 60 * 60e3)) return;
+async function standPrefetch(force) {   // 표지에 쓸 최신 글 — 저장소 파일 하나로 받음(중계 서버를 여러 번 부르지 않음)
+  if (navigator.onLine === false || (!force && Date.now() - STAND.at < 30 * 60e3)) return;
   STAND.at = Date.now(); LS.set('darak.stand', STAND);
-  const ids = [...new Set(STAND_CARDS.flatMap(c => c.ids || []))];
   let ch = false;
-  for (const id of ids) {
-    const f = NEWS_FEEDS.find(x => x.id === id); if (!f) continue;
-    try { if (standNote(normItems(await fetchFeed(f), f).slice(0, 8))) ch = true; } catch {}
-    await new Promise(r => setTimeout(r, 350));
+  const c = await feedCache(), haveCache = !!(c && c.feeds && Object.keys(c.feeds).length);
+  for (const card of STAND_CARDS) {
+    const ids = haveCache ? (card.ids || []) : (card.ids || []).slice(0, 1);   // 저장소가 없으면 표지마다 한 곳만, 천천히
+    for (const id of ids) {
+      const f = NEWS_FEEDS.find(x => x.id === id); if (!f) continue;
+      try { if (standNote(normItems(haveCache ? await cachedFeed(f) : await fetchFeed(f), f).slice(0, 8))) ch = true; } catch {}
+      if (!haveCache) await new Promise(r => setTimeout(r, 1500));
+    }
   }
   if (ch && !document.body.classList.contains('reading')) renderStand();
 }
