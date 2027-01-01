@@ -4,6 +4,7 @@
 // ═════════════════════════════════════════════════════════════
 import { formatCapture } from '../../lib/exif';
 import { isNative } from '../../lib/nativeBridge';
+import { isShownBest } from './PhotoCard';
 
 /** 눈 감음 검사 결과를 사람이 읽을 문장으로 */
 function eyesText(eyes) {
@@ -51,7 +52,7 @@ export default function PhotoActionSheet({ photo, onClose, onEdit, onOverride, o
           >
             ✨ 말로 편집하기
           </button>
-          {result.verdict !== 'best' ? (
+          {!isShownBest(photo) ? (
             <button
               onClick={() => onOverride(photo.id, 'best')}
               className="rounded-2xl bg-white/10 py-3.5 font-semibold active:bg-white/20"

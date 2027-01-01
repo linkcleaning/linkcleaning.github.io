@@ -11,12 +11,28 @@ const BADGE = {
   best: { label: '베스트', className: 'bg-mark text-ink' },
   ok: { label: '보통', className: 'bg-white/15 text-white' },
   reject: { label: '제외', className: 'bg-warn text-ink' },
+  similar: { label: '비슷함', className: 'bg-white/15 text-white' }, // 잘 나왔지만 비슷한 묶음의 1등이 아님
 };
+
+/** 화면에 '베스트'로 보여 줄 사진인지 — 베스트 탭과 같은 기준(묶음 1등이거나 직접 지정) */
+export function isShownBest(photo) {
+  const r = photo?.result;
+  return r?.verdict === 'best' && (photo.isBurstBest !== false || r.manual);
+}
+
+/** 카드·상세 화면에 쓸 판정 이름 */
+export function displayVerdict(photo) {
+  const r = photo?.result;
+  if (!r) return null;
+  if (r.verdict === 'best' && !isShownBest(photo)) return 'similar';
+  return r.verdict;
+}
 
 export default function PhotoCard({ photo, onTap, large = false }) {
   const analyzing = photo.status === 'analyzing';
   const result = photo.result;
-  const badge = result ? BADGE[result.verdict] : null;
+  const verdict = displayVerdict(photo);
+  const badge = verdict ? BADGE[verdict] : null;
 
   return (
     <button
@@ -45,7 +61,7 @@ export default function PhotoCard({ photo, onTap, large = false }) {
       )}
 
       {/* 베스트 컷: 밀착 인화지에 그리스 펜슬로 친 동그라미처럼 테두리 표시 */}
-      {result?.verdict === 'best' && (
+      {verdict === 'best' && (
         <svg className="pointer-events-none absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path
             d="M50 3 C80 2 97 18 97 50 C97 82 80 97 50 97 C18 97 3 80 3 50 C3 22 20 5 54 4"

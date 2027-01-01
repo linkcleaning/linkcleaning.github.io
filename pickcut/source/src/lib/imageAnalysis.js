@@ -21,6 +21,8 @@ export const THRESHOLDS = {
   sharpBlurry: 35,   // 선명도 점수가 이보다 낮으면 '흔들림'
   tooDark: 25,       // 노출 점수 계산용: 평균 밝기(0~255)가 이보다 낮으면 너무 어두움
   tooBright: 230,    // 평균 밝기가 이보다 높으면 너무 밝음(날아감)
+  blownRatio: 0.35,  // 하얗게 날아간 칸(250 이상)이 사진의 35%를 넘으면 너무 밝음 — 평균이 낮아도 잡기
+  crushedRatio: 0.5, // 새까맣게 뭉개진 칸(5 이하)이 사진의 절반을 넘으면 너무 어두움
   bestScore: 70,     // 종합 점수가 이 이상이고 탈락 사유가 없으면 '베스트 컷'
 };
 
@@ -94,13 +96,21 @@ export function measureSharpness({ gray, w, h }) {
  * [검사 2] 노출 — 평균 밝기가 적당한 범위(어둡지도 밝지도 않음)인지
  */
 export function measureExposure({ gray }) {
-  let total = 0;
-  for (let i = 0; i < gray.length; i++) total += gray[i];
+  let total = 0, blown = 0, crushed = 0;
+  for (let i = 0; i < gray.length; i++) {
+    const v = gray[i];
+    total += v;
+    if (v >= 250) blown++;   // 하얗게 날아간 칸
+    else if (v <= 5) crushed++; // 새까맣게 뭉개진 칸
+  }
   const mean = total / gray.length; // 0(검정) ~ 255(흰색)
+  const blownRatio = blown / gray.length;
+  const crushedRatio = crushed / gray.length;
 
   // 가운데(128)에 가까울수록 100점, 양 끝으로 갈수록 감점
-  const score = 100 - (Math.abs(mean - 128) / 128) * 100;
-  return { mean, score: Math.max(0, Math.round(score)) };
+  let score = 100 - (Math.abs(mean - 128) / 128) * 100;
+  score -= Math.max(blownRatio, crushedRatio) * 100; // 날아가거나 뭉개진 만큼 추가 감점
+  return { mean, blownRatio, crushedRatio, score: Math.max(0, Math.round(score)) };
 }
 
 /**
@@ -151,8 +161,8 @@ export async function analyzePhoto(img) {
 
   const reasons = [];
   if (sharpness < THRESHOLDS.sharpBlurry) reasons.push('흔들림');
-  if (exposure.mean < THRESHOLDS.tooDark) reasons.push('너무 어두움');
-  if (exposure.mean > THRESHOLDS.tooBright) reasons.push('너무 밝음');
+  if (exposure.mean < THRESHOLDS.tooDark || exposure.crushedRatio > THRESHOLDS.crushedRatio) reasons.push('너무 어두움');
+  if (exposure.mean > THRESHOLDS.tooBright || exposure.blownRatio > THRESHOLDS.blownRatio) reasons.push('너무 밝음');
   if (eyes?.eyesClosed) reasons.push('눈 감음');
 
   // 가중치: 선명도가 가장 중요(60%), 노출 40%.

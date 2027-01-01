@@ -12,6 +12,9 @@
 export const SAMPLE_COUNT = 20;
 export const SAMPLE_PLACE = '천지연폭포';
 
+// 카카오톡으로 받은 사진이라 촬영일 정보가 지워져 있음 → 사진을 받은 날로 고정(화면엔 '날짜 추정'으로 표시됨)
+const SAMPLE_DATE = new Date(2026, 11, 28, 14, 0).getTime();
+
 const sampleUrl = (i) => `./samples/cheonjiyeon-${String(i).padStart(2, '0')}.jpg`;
 
 /** 샘플 사진을 내려받아 File 목록으로 → usePhotoLibrary().addFiles()에 그대로 넣으면 됨 */
@@ -22,7 +25,7 @@ export async function createSamplePhotos() {
       const res = await fetch(sampleUrl(i));
       if (!res.ok) continue;
       const blob = await res.blob();
-      files.push(new File([blob], `천지연폭포_${String(i).padStart(2, '0')}.jpg`, { type: 'image/jpeg' }));
+      files.push(new File([blob], `천지연폭포_${String(i).padStart(2, '0')}.jpg`, { type: 'image/jpeg', lastModified: SAMPLE_DATE + i * 60000 }));
     } catch {
       /* 인터넷이 끊겨 못 받은 사진은 건너뜀 */
     }

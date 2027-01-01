@@ -9,6 +9,7 @@
 //   ⑤ 사진 탭 → 바텀 시트(편집 / 판정 바꾸기 / 삭제)
 // ═════════════════════════════════════════════════════════════
 import { useRef, useState } from 'react';
+import ScrollTopButton from '../common/ScrollTopButton';
 import PhotoCard from './PhotoCard';
 import PhotoActionSheet from './PhotoActionSheet';
 import SimilarGroups from './SimilarGroups';
@@ -36,6 +37,7 @@ export default function SmartGallery({ library, watermark, onOpenEditor }) {
   const [confirmClear, setConfirmClear] = useState(false); // '비우기' 두 번 눌러야 실행
   const [tab, setTab] = useState('best');
   const [selected, setSelected] = useState(null); // 바텀 시트에 띄울 사진
+  const mainRef = useRef(null); // 사진 목록 스크롤 영역 (맨 위로 버튼용)
   const [sampleLoading, setSampleLoading] = useState(false); // 샘플 사진 받는 중
   const [exporting, setExporting] = useState(false);   // 내보내기 시트 열림
   const [wmOpen, setWmOpen] = useState(false);         // 로고 설정 시트 열림
@@ -137,7 +139,7 @@ export default function SmartGallery({ library, watermark, onOpenEditor }) {
       </nav>
 
       {/* ③ 사진 격자 (이 영역만 스크롤) */}
-      <main className="flex-1 overflow-y-auto px-4 pb-28 pt-4">
+      <main ref={mainRef} className="flex-1 overflow-y-auto px-4 pb-28 pt-4">
         {!loaded ? (
           <p className="py-16 text-center text-sm text-white/50">저장된 사진 불러오는 중…</p>
         ) : photos.length === 0 ? (
@@ -247,6 +249,9 @@ export default function SmartGallery({ library, watermark, onOpenEditor }) {
       >
         +
       </button>
+
+      {/* ⑤ 맨 위로 버튼: 목록을 조금만 내려도 왼쪽 아래에 나타남 */}
+      <ScrollTopButton targetRef={mainRef} />
 
       {/* 한도 초과 안내 (4초 뒤 자동으로 사라짐) */}
       {notice && (
