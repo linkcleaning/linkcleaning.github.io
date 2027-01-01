@@ -163,7 +163,10 @@ async function loadPlaces() {
     const ok = [ymd(Date.now()), ymd(Date.now() - 864e5)];
     const pn = await (await fetch('./data/place-news.json?t=' + Date.now(), { cache: 'no-store' })).json();
     const ek = await fetch('./data/ek.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
-    const auto = (pn.items || []).filter((x) => ok.includes(x.date) && x.approval && x.approval.publish).map((x) => ({ id: 'auto-' + x.date + '-' + x.place, place: x.place, title: x.title, body: x.body, photos: x.photos || [] }));
+    // 1/2: 지시서(aside-today.json placePick [{date, place}])가 고른 승인 소식도 5번에 보임(날짜 지난 승인 소식이 쌓여 안 올라가던 문제)
+    const at = await fetch('./data/aside-today.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
+    const pick = (at.placePick || []).map((p) => p.date + '|' + p.place);
+    const auto = (pn.items || []).filter((x) => (ok.includes(x.date) || pick.includes(x.date + '|' + x.place)) && x.status !== 'posted' && x.approval && x.approval.publish).map((x) => ({ id: 'auto-' + x.date + '-' + x.place, place: x.place, title: x.title, body: x.body, photos: x.photos || [] }));
     const ekd = String(ek.updatedAt || ek.date || '').slice(0, 10);
     if (ek.place && ek.place.title && ok.includes(ekd) && ek.place.approval && ek.place.approval.publish) auto.push({ id: 'auto-ek-' + ekd, place: 'ek', title: ek.place.title, body: ek.place.body, photos: ek.place.photos || [] });
     for (const a of auto) if (!P.some((x) => x.title === a.title)) P.push(a);
