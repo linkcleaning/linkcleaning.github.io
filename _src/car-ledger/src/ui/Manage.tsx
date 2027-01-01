@@ -9,7 +9,7 @@ import { CloudBackupCard } from './CloudBackup';
 import { ExportCard } from './Trips';
 import { clearRecording, hasRecording, playBap, prefetchVoice, record, setSoundOn, soundOn } from '../voice';
 
-export const APP_VERSION = 'v65';
+export const APP_VERSION = 'v66';
 
 /* 주유 버튼 '밥 주세요!' 소리 */
 function VoiceCard({ toast }: { toast: (m: string) => void }) {
