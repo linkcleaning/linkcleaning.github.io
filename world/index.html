@@ -1385,7 +1385,7 @@ document.addEventListener("click",e=>{
     state.tab=nt; Store.set("tab",state.tab); render(); syncNav(); window.scrollTo({top:0}); }
 });
 function syncNav(){ const m={all:"home",fav:"fav",mine:"mine",clock:"clock",map:"map"}; document.querySelectorAll("nav.bar [data-nav]").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===(m[state.tab]||"home"))); }
-addEventListener("scroll",()=>$("#toTop").classList.toggle("on",scrollY>700),{passive:true});
+addEventListener("scroll",()=>$("#toTop").classList.toggle("on",scrollY>400),{passive:true});
 $("#toTop").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 $("#q").addEventListener("input",e=>{ if(state.tab==="windy"){ clearTimeout(WExp.qt); const v=e.target.value; WExp.qt=setTimeout(()=>WExp.search(v),800); return; } state.q=e.target.value; render(); });
 $("#q").addEventListener("keydown",e=>{ if(e.key==="Enter"&&state.tab==="windy"){ clearTimeout(WExp.qt); WExp.search(e.target.value); e.target.blur(); } });
