@@ -187,7 +187,7 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
   // 주의: 컴포넌트(<Place/>)로 쓰면 글자마다 새로 만들어져 아이폰 키보드가 닫힘 → 함수로 호출
   const place = (label: string, value: string, set: (v: string) => void) => (
     <div>
-      <TextField label={label} value={value} onChange={set} placeholder={label === '출발지' ? '예: 회사, 사무실, 거래처' : label === '출발' ? '예: 사무실' : '예: 노형동 현장'} />
+      <TextField label={label} value={value} onChange={set} placeholder={label === '출발' ? '예: 사무실' : '예: 노형동 입주청소 현장, 거래처 견적 방문'} />
       {places.length > 0 && !value && (
         <div className="chips hscroll" style={{ marginTop: 6, flexWrap: 'nowrap', overflowX: 'auto' }}>
           {places.map((p) => (
@@ -222,7 +222,6 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
         <OdoCamera label="계기판 촬영 (자동 입력)" hint={vehicle.currentMileage || undefined} onRead={(n, ph) => { setStartOdo(n); setPhoto1(ph); }} />
         <NumField big label="출발 전 계기판 누적 거리" unit="km" value={startOdo} onChange={setStartOdo} placeholder="0" />
         {photo1 ? <img className="odo-thumb" src={photo1} alt="출발 계기판 사진" /> : <p className="hint">이전 운행 기록 기준의 누적 거리입니다. 계기판과 다르면 수정해 주세요.</p>}
-        {place("출발지", from, setFrom)}
         <button className="more" onClick={() => setMode('manual')}>
           지난 운행 직접 입력하기 ›
         </button>
@@ -256,8 +255,8 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
         <p className="hint">
           {endOdo !== '' && !arriveKm ? `출발(${fmt(pending.odoStart)}km)보다 큰 숫자를 넣어 주세요.` : arriveKm ? `주행 거리 ${fmt(arriveKm)}km가 자동으로 들어가요.` : '계기판의 누적 거리를 그대로 넣으면 주행 거리는 자동으로 계산돼요.'}
         </p>
-        {place("도착", to, setTo)}
-        <TextField label="메모" value={memo} onChange={setMemo} placeholder="예: 견적 방문" />
+        {place("어디 다녀왔어요? (선택)", to, setTo)}
+        <p className="hint">비워도 저장돼요. 적어 두면 운행기록부 비고 칸에 들어가서, 세무서가 업무 목적을 물을 때 근거가 돼요.</p>
       </Sheet>
     );
 
@@ -299,12 +298,10 @@ export function TripSheet({ ledger, vehicle, editing, onClose, onSaved }: { ledg
           {editing?.odoPhotoEnd ? <figure className="odo-fig"><img className="odo-thumb" src={editing.odoPhotoEnd} alt="도착 계기판" /><figcaption>도착 계기판</figcaption></figure> : <span />}
         </div>
       )}
-      {place("출발", from, setFrom)}
-      {place("도착", to, setTo)}
-      <div className="pair">
-        <TextField label="날짜" type="date" value={date} onChange={setDate} />
-        <TextField label="메모" value={memo} onChange={setMemo} placeholder="예: 견적 방문" />
-      </div>
+      {editing?.from ? place("출발", from, setFrom) : null}
+      {place("어디 다녀왔어요? (선택)", to, setTo)}
+      <TextField label="날짜" type="date" value={date} onChange={setDate} />
+      {editing?.memo ? <TextField label="메모" value={memo} onChange={setMemo} /> : null}
     </Sheet>
   );
 }
