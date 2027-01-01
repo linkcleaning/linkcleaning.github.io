@@ -159,44 +159,158 @@ export type ConsumableState = {
   nextKm?: number;
   unknown?: boolean; // 기록이 없어 언제 했는지 모름 → 한 번 정리 필요
   assumed?: boolean; // 기록은 없지만 첫 교체 시기 전이라 출고 부품으로 봄
+  approx?: boolean; // 날짜·거리를 어림으로 넣음 (연도만 기억)
   note?: string;
+  src?: 'official' | 'guide' | 'check';
 };
 
-/** 차종별 정비 주기 — 스타리아 LPG는 현대 공식 정비표(US4) 기준 */
-export type SchedItem = { category: ConsumableState['category']; name: string; km: number; months: number; first?: number; firstMonths?: number; note?: string };
+/** 차종별 정비 주기 — src: 'official'(제조사 설명서 표) / 'guide'(일반 권장·점검 기준) / 'check'(설명서 확인 필요) */
+export type SchedItem = { category: ConsumableState['category']; name: string; km: number; months: number; first?: number; firstMonths?: number; note?: string; src?: 'official' | 'guide' | 'check' };
+export type Schedule = { key: string; basis: string; items: SchedItem[] };
+
+const COOLANT: SchedItem = { category: 'coolant', name: '냉각수', km: 40000, months: 24, first: 200000, firstMonths: 120, note: '첫 교체 20만km·10년, 이후 4만km·2년', src: 'official' };
+const BRAKE_FLUID: SchedItem = { category: 'brake_fluid', name: '브레이크액', km: 50000, months: 0, note: '50,000km마다 교체', src: 'official' };
+const WIPER: SchedItem = { category: 'wiper', name: '와이퍼', km: 15000, months: 6, note: '닦임 상태 따라', src: 'guide' };
+const BRAKE_PAD: SchedItem = { category: 'brake_pad', name: '브레이크 패드', km: 35000, months: 24, note: '점검 기준 · 마모 따라 교체', src: 'guide' };
+const TIRE: SchedItem = { category: 'tire_replace', name: '타이어 교체', km: 50000, months: 48, note: '홈 깊이·갈라짐 따라', src: 'guide' };
+const BATTERY: SchedItem = { category: 'battery', name: '배터리', km: 60000, months: 36, note: '보통 3년 전후 점검', src: 'guide' };
+const LPG_LEAK: SchedItem = { category: 'lpg_leak', name: 'LPG 누설 점검', km: 20000, months: 0, note: '최소 20,000km마다 누설 점검 장비로 · 매일 주행 전 냄새 확인', src: 'official' };
+
+/** 현대 스타리아 LPG 3.5 (US4 설명서 통상 조건) */
 const STARIA_LPG: SchedItem[] = [
-  { category: 'engine_oil', name: '엔진오일·오일필터', km: 15000, months: 12, note: '공식: 15,000km 또는 12개월' },
-  { category: 'inspection', name: 'LPG 누설 점검', km: 20000, months: 0, note: '공식: 최소 20,000km마다 누설 점검 장비로 점검' },
-  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, note: '공식: 12개월마다 점검' },
-  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12 },
-  { category: 'wiper', name: '와이퍼', km: 15000, months: 6, note: '권장 기준' },
-  { category: 'brake_pad', name: '브레이크 패드', km: 35000, months: 24, note: '점검 권장 기준(마모 따라 다름)' },
-  { category: 'brake_fluid', name: '브레이크액', km: 50000, months: 0, note: '공식: 50,000km마다 교체' },
-  { category: 'tire_replace', name: '타이어 교체', km: 50000, months: 48, note: '마모 상태 따라 다름' },
-  { category: 'battery', name: '배터리', km: 60000, months: 36, note: '권장 기준' },
-  { category: 'spark_plug', name: '점화플러그', km: 160000, months: 0, first: 160000, note: '공식: 160,000km마다 교체' },
-  { category: 'coolant', name: '냉각수', km: 40000, months: 24, first: 200000, firstMonths: 120, note: '공식: 첫 교체 20만km·10년, 이후 4만km·2년' },
+  { category: 'engine_oil', name: '엔진오일·오일필터', km: 15000, months: 12, note: '15,000km 또는 12개월마다 교체', src: 'official' },
+  LPG_LEAK,
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, note: '12개월마다 점검 · 필요시 교체', src: 'official' },
+  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12, src: 'guide' },
+  WIPER,
+  BRAKE_PAD,
+  BRAKE_FLUID,
+  TIRE,
+  BATTERY,
+  { category: 'spark_plug', name: '점화플러그', km: 160000, months: 0, first: 160000, note: '160,000km마다 교체', src: 'official' },
+  COOLANT,
 ];
+
+/** 스마트스트림 LPG 2.5 터보 — 포터Ⅱ·봉고Ⅲ 같은 엔진 (기아 봉고Ⅲ 2026 설명서 통상 조건) */
+const PORTER_LPG: SchedItem[] = [
+  { category: 'engine_oil', name: '엔진오일·오일필터', km: 10000, months: 12, note: '10,000km 또는 12개월마다 교체', src: 'official' },
+  LPG_LEAK,
+  { category: 'fuel_filter', name: 'LPG 연료필터', km: 60000, months: 0, note: '60,000km마다 교체 · 충전이 유난히 오래 걸리면 점검', src: 'official' },
+  { category: 'air_cleaner', name: '에어클리너', km: 40000, months: 0, note: '10,000km 점검, 40,000km 교체', src: 'official' },
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, note: '15,000km 또는 12개월마다 교체', src: 'official' },
+  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12, note: '10,000km 또는 12개월마다', src: 'official' },
+  { category: 'diff_oil', name: '디퍼런셜(액슬) 오일', km: 40000, months: 0, note: '20,000km 점검, 40,000km 교체', src: 'official' },
+  { category: 'spark_plug', name: '점화플러그', km: 75000, months: 0, note: '75,000km마다 교체', src: 'official' },
+  BRAKE_FLUID,
+  BRAKE_PAD,
+  WIPER,
+  TIRE,
+  BATTERY,
+  COOLANT,
+];
+
+/** 포터Ⅱ·봉고Ⅲ 2.5 디젤(~2023) — 국내판 표를 못 찾아 해외판·같은 회사 디젤 기준, 설명서로 확인 필요 */
+const PORTER_DIESEL: SchedItem[] = [
+  { category: 'engine_oil', name: '엔진오일·오일필터', km: 15000, months: 12, note: '해외판 설명서 15,000km·12개월 — 국내 설명서로 확인해 주세요', src: 'check' },
+  { category: 'fuel_filter', name: '연료필터', km: 60000, months: 0, note: '연료필터 경고등이 켜지면 물 빼기 · 교체 주기는 설명서 확인', src: 'check' },
+  { category: 'air_cleaner', name: '에어클리너', km: 40000, months: 0, note: '먼지 많은 길이면 더 자주', src: 'guide' },
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, src: 'guide' },
+  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12, src: 'guide' },
+  { category: 'diff_oil', name: '디퍼런셜(액슬) 오일', km: 40000, months: 0, note: '설명서 확인', src: 'check' },
+  BRAKE_FLUID,
+  BRAKE_PAD,
+  WIPER,
+  TIRE,
+  BATTERY,
+  COOLANT,
+];
+
+/** 차종을 모를 때 유종별 일반 기준 (현대·기아 설명서에 공통으로 나오는 값은 공식, 나머지는 권장) */
+const GAS: SchedItem[] = [
+  { category: 'engine_oil', name: '엔진오일·오일필터', km: 10000, months: 12, note: '터보 엔진 기준 10,000km·12개월 (자연흡기는 15,000km인 차도 있어요)', src: 'guide' },
+  { category: 'air_cleaner', name: '에어클리너', km: 40000, months: 0, src: 'guide' },
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, src: 'guide' },
+  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12, src: 'guide' },
+  { category: 'spark_plug', name: '점화플러그', km: 75000, months: 0, note: '차에 따라 75,000~160,000km', src: 'check' },
+  BRAKE_FLUID,
+  BRAKE_PAD,
+  WIPER,
+  TIRE,
+  BATTERY,
+  COOLANT,
+];
+const DIESEL: SchedItem[] = [
+  { category: 'engine_oil', name: '엔진오일·오일필터', km: 15000, months: 12, note: '차에 따라 15,000~20,000km·12개월', src: 'check' },
+  { category: 'fuel_filter', name: '연료필터', km: 60000, months: 0, note: '경고등이 켜지면 물 빼기 · 교체 주기는 설명서 확인', src: 'check' },
+  { category: 'air_cleaner', name: '에어클리너', km: 40000, months: 0, src: 'guide' },
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, src: 'guide' },
+  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12, src: 'guide' },
+  BRAKE_FLUID,
+  BRAKE_PAD,
+  WIPER,
+  TIRE,
+  BATTERY,
+  COOLANT,
+];
+const LPG: SchedItem[] = [
+  { category: 'engine_oil', name: '엔진오일·오일필터', km: 10000, months: 12, note: '차에 따라 10,000~15,000km·12개월', src: 'check' },
+  LPG_LEAK,
+  { category: 'fuel_filter', name: 'LPG 연료필터', km: 60000, months: 0, note: '충전이 유난히 오래 걸리면 점검 · 주기는 설명서 확인', src: 'check' },
+  { category: 'air_cleaner', name: '에어클리너', km: 40000, months: 0, src: 'guide' },
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, src: 'guide' },
+  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12, src: 'guide' },
+  { category: 'spark_plug', name: '점화플러그', km: 75000, months: 0, note: '차에 따라 75,000~160,000km', src: 'check' },
+  BRAKE_FLUID,
+  BRAKE_PAD,
+  WIPER,
+  TIRE,
+  BATTERY,
+  COOLANT,
+];
+const HYBRID: SchedItem[] = GAS.map((x) => (x.category === 'engine_oil' ? { ...x, note: '차에 따라 10,000~15,000km·12개월' } : x));
+const EV: SchedItem[] = [
+  { category: 'aircon_filter', name: '에어컨 필터', km: 15000, months: 12, src: 'guide' },
+  { category: 'tire_rotation', name: '타이어 위치교환', km: 10000, months: 12, note: '전기차는 무거워 타이어가 빨리 닳아요', src: 'guide' },
+  BRAKE_FLUID,
+  { ...BRAKE_PAD, km: 50000, months: 36, note: '회생제동 덕에 덜 닳지만 녹·고착 점검' },
+  WIPER,
+  TIRE,
+  { ...BATTERY, name: '12V 보조 배터리' },
+  { ...COOLANT, name: '냉각수(구동 배터리·전장)', note: '전기차 냉각수는 설명서 주기 확인', src: 'check' },
+];
+
+const isStaria = (v: Vehicle) => /스타리아|staria/i.test(`${v.name} ${(v as { maker?: string }).maker ?? ''} ${(v as { model?: string }).model ?? ''}`);
+const isPorter = (v: Vehicle) => /포터|봉고|porter|bongo/i.test(`${v.name} ${(v as { model?: string }).model ?? ''}`);
 export function isStariaLpg(v?: Vehicle) {
-  return Boolean(v && v.fuelType === 'lpg' && /스타리아|staria/i.test(`${v.name} ${(v as { maker?: string }).maker ?? ''} ${(v as { model?: string }).model ?? ''}`));
+  return Boolean(v && v.fuelType === 'lpg' && isStaria(v));
+}
+const FUEL_KO: Record<string, string> = { gasoline: '휘발유', diesel: '경유', lpg: 'LPG', hybrid: '하이브리드', electric: '전기' };
+export function scheduleOf(v?: Vehicle): Schedule {
+  if (!v) return { key: 'gas', basis: '휘발유 일반 기준', items: GAS };
+  const f = v.fuelType;
+  if (f === 'lpg' && isStaria(v)) return { key: 'staria-lpg', basis: '현대 스타리아 LPG 3.5 공식 정비표', items: STARIA_LPG };
+  if (f === 'lpg' && isPorter(v)) return { key: 'porter-lpg', basis: '스마트스트림 LPG 2.5 터보 공식 정비표 (포터Ⅱ와 같은 엔진인 봉고Ⅲ 설명서)', items: PORTER_LPG };
+  if (f === 'diesel' && isPorter(v)) return { key: 'porter-diesel', basis: '포터Ⅱ·봉고Ⅲ 2.5 디젤 (일부 항목은 설명서 확인 필요)', items: PORTER_DIESEL };
+  const items = f === 'diesel' ? DIESEL : f === 'lpg' ? LPG : f === 'hybrid' ? HYBRID : f === 'electric' ? EV : GAS;
+  return { key: `gen-${f}`, basis: `${FUEL_KO[f] ?? "휘발유"}차 일반 기준 (차종별 설명서와 다를 수 있어요)`, items };
 }
 export function scheduleFor(v?: Vehicle): SchedItem[] {
-  return isStariaLpg(v) ? STARIA_LPG : CONSUMABLES;
+  return scheduleOf(v).items;
 }
 
 /** '이미 했어요·넘기기' 표시 (차·항목별 마지막 표시 거리·날짜) */
 const MARK_KEY = 'smart_car_guide_marks';
-export function guideMarks(vid: string): Record<string, { km: number; date: string }> {
+export function guideMarks(vid: string): Record<string, { km: number; date: string; approx?: boolean }> {
   try {
-    return (JSON.parse(localStorage.getItem(MARK_KEY) || '{}')[vid] ?? {}) as Record<string, { km: number; date: string }>;
+    return (JSON.parse(localStorage.getItem(MARK_KEY) || '{}')[vid] ?? {}) as Record<string, { km: number; date: string; approx?: boolean }>;
   } catch {
     return {};
   }
 }
-export function setGuideMark(vid: string, category: string, km: number, date: string) {
+export function setGuideMark(vid: string, category: string, km: number, date: string, approx = false) {
   try {
     const all = JSON.parse(localStorage.getItem(MARK_KEY) || '{}');
-    all[vid] = { ...(all[vid] ?? {}), [category]: { km, date } };
+    all[vid] = { ...(all[vid] ?? {}), [category]: approx ? { km, date, approx } : { km, date } };
     localStorage.setItem(MARK_KEY, JSON.stringify(all));
   } catch {
     /* 무시 */
@@ -215,11 +329,13 @@ export function consumables(v: Vehicle | undefined, maint: MaintenanceLog[]): Co
   const cur = v.currentMileage || 0;
   const marks = guideMarks(v.id);
   return scheduleFor(v).map((c) => {
-    const rec = maint.filter((m) => m.vehicleId === v.id && m.category === c.category).sort((a, b) => b.date.localeCompare(a.date))[0];
-    const mk = marks[c.category];
+    // 예전엔 LPG 누설 점검을 '정기검사'로 저장했음 → 이름에 LPG가 들어간 정기검사 기록·표시도 인정
+    const legacy = (m: MaintenanceLog) => c.category === 'lpg_leak' && m.category === 'inspection' && /LPG|누설/.test(m.itemName || '');
+    const rec = maint.filter((m) => m.vehicleId === v.id && (m.category === c.category || legacy(m))).sort((a, b) => b.date.localeCompare(a.date))[0];
+    const mk = marks[c.category] ?? (c.category === 'lpg_leak' ? marks.inspection : undefined);
     const recBase = rec ? { km: rec.odometer || 0, date: rec.date } : undefined;
     const base = recBase && mk ? (mk.date > recBase.date || mk.km > recBase.km ? mk : recBase) : recBase ?? mk;
-    const basic = { category: c.category, name: c.name, everyKm: c.km, months: c.months, note: c.note };
+    const basic = { category: c.category, name: c.name, everyKm: c.km, months: c.months, note: c.note, src: c.src };
     if (!base) {
       if (c.first && cur < c.first) {
         const remainingKm = c.first - cur;
@@ -232,7 +348,7 @@ export function consumables(v: Vehicle | undefined, maint: MaintenanceLog[]): Co
     const remainingDays = c.months ? daysBetween(today, addMonthsTo(base.date, c.months)) : 99999;
     const life = Math.max(0, Math.min(1, Math.min(remainingKm / c.km, c.months ? remainingDays / (c.months * 30.4) : 1)));
     const status = remainingKm <= 0 || remainingDays <= 0 ? 'over' : remainingKm <= 3000 || remainingDays <= 30 ? 'soon' : 'ok';
-    return { ...basic, hasRecord: true, lastDate: base.date, lastKm: base.km, nextKm, remainingKm, remainingDays, life, status };
+    return { ...basic, hasRecord: true, lastDate: base.date, lastKm: base.km, approx: Boolean((base as { approx?: boolean }).approx), nextKm, remainingKm, remainingDays, life, status };
   });
 }
 

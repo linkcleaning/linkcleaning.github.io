@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Ledger } from '../store';
 import { uid } from '../store';
 import type { Vehicle } from '../types';
-import { consumables, daysBetween, fmt, isStariaLpg, setGuideMark, todayStr, type ConsumableState } from '../calc';
+import { consumables, daysBetween, fmt, scheduleOf, setGuideMark, todayStr, type ConsumableState } from '../calc';
 import { NumField, TextField } from './common';
 import { MaintIcon } from './icons';
 
@@ -13,7 +13,7 @@ const INFO: Record<string, { why: string; signs: string[]; self?: string }> = {
     signs: ['오일 경고등이 켜짐', '엔진 소리가 전보다 거칠고 커짐', '오일을 찍어 봤을 때 새까맣고 끈적함'],
     self: '평평한 곳에서 시동을 끄고 5분쯤 지나 오일 게이지(딥스틱)를 뽑아 닦고 다시 꽂았다 빼 보세요. 두 눈금(MIN·MAX) 사이면 괜찮아요.',
   },
-  inspection: {
+  lpg_leak: {
     why: 'LPG 연료 배관과 이음새에서 가스가 새지 않는지 장비로 확인하는 점검이에요. 새면 연비도 떨어지고 위험해요.',
     signs: ['차 안이나 주변에서 가스 냄새', '연비가 갑자기 나빠짐', '충전 주기가 확 짧아짐'],
     self: '가스 냄새가 나면 바로 시동을 끄고 창문을 연 뒤, 불씨를 멀리하고 정비소나 충전소에 점검을 맡기세요.',
@@ -52,6 +52,21 @@ const INFO: Record<string, { why: string; signs: string[]; self?: string }> = {
     why: '시동을 걸고 블랙박스 같은 전기 장치를 돌려요. 보통 3년쯤 지나면 힘이 약해져요.',
     signs: ['시동이 느리게 걸림', '주차 중 블랙박스가 자주 꺼짐', '추운 날 아침 방전'],
     self: '배터리 윗면 작은 창(인디케이터)이 초록이면 정상, 검정이면 충전 부족, 흰색이면 교체예요(창이 있는 배터리만).',
+  },
+  air_cleaner: {
+    why: '엔진으로 들어가는 공기의 먼지를 걸러요. 막히면 힘이 떨어지고 연비가 나빠져요.',
+    signs: ['가속할 때 힘이 없음', '연비가 조금씩 나빠짐', '먼지 많은 길을 자주 다님'],
+    self: '엔진룸의 큰 사각 상자(에어박스) 클립만 풀면 볼 수 있어요. 불빛에 비춰 빛이 잘 안 통하면 교체 시기예요.',
+  },
+  fuel_filter: {
+    why: '연료 속 찌꺼기와 물기를 걸러 엔진(인젝터)을 지켜요.',
+    signs: ['시동이 늦게 걸림', '주행 중 힘이 빠지거나 울컥거림', '디젤차: 연료필터(물) 경고등', 'LPG차: 충전이 유난히 오래 걸림'],
+    self: '디젤차는 연료필터 경고등이 켜지면 필터에 고인 물을 빼야 해요. 정비소에 가면 금방 해 줘요.',
+  },
+  diff_oil: {
+    why: '뒷바퀴 축(디퍼런셜) 속 기어를 감싸는 오일이에요. 짐을 많이 싣는 트럭은 부담이 커요.',
+    signs: ['뒤쪽에서 웅웅·윙 소리', '뒷바퀴 안쪽에 기름 자국'],
+    self: '엔진오일 갈 때 같이 봐 달라고 하면 편해요.',
   },
   transmission_oil: {
     why: '변속기 속 기어를 부드럽게 돌려요. 오래되면 변속이 거칠어져요.',
@@ -111,12 +126,15 @@ const dateAfter = (days: number) => {
 /* 내 차 정비 가이드 — 누적 거리에 맞춰 할 것만 보여 주고, 했으면 넘기기 */
 export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; toast: (m: string) => void }) {
   const [, force] = useState(0);
-  const [doing, setDoing] = useState<string | null>(null);
+  const [form, setForm] = useState<{ cat: string; mode: 'done' | 'skip' } | null>(null);
+  const [when, setWhen] = useState<'today' | 'date' | 'year'>('today');
+  const [dYear, setDYear] = useState(new Date().getFullYear());
   const [open, setOpen] = useState<string | null>(null);
   const [showOk, setShowOk] = useState(false);
   const [dDate, setDDate] = useState(todayStr());
   const [dKm, setDKm] = useState<number | ''>(v.currentMileage || '');
   const [dCost, setDCost] = useState<number | ''>('');
+  const sched = scheduleOf(v);
   const cons = consumables(v, ledger.maint);
   const cur = v.currentMileage || 0;
   const lpg = v.fuelType === 'lpg';
@@ -149,28 +167,44 @@ export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; to
   const season = seasonTip(Number(monthKey.slice(5)));
 
   const every = (c: ConsumableState) => `${fmt(c.everyKm)}km${c.months ? ` 또는 ${c.months >= 12 && c.months % 12 === 0 ? `${c.months / 12}년` : `${c.months}개월`}` : ''}마다`;
-  const when = (c: ConsumableState) => {
+  const whenText = (c: ConsumableState) => {
     if (c.unknown) return '언제 했는지 기록이 없어요';
     if (c.status === 'over') return c.nextKm ? `${fmt(c.nextKm)}km에 할 차례였어요` : '시기가 지났어요';
     const byKm = perDay > 0 ? c.remainingKm / perDay : Infinity;
     const days = Math.min(byKm, c.remainingDays);
     const est = Number.isFinite(days) && days < 3650 ? ` · ${dateAfter(days)}` : '';
-    return `${fmt(Math.max(0, c.remainingKm))}km 남음${est}${c.assumed ? ' · 첫 교체 전' : ''}`;
+    return `${fmt(Math.max(0, c.remainingKm))}km 남음${est}${c.assumed ? ' · 첫 교체 전' : ''}${c.approx ? ' · 어림' : ''}`;
   };
   const history = (cat: string) => ledger.maint.filter((m) => m.vehicleId === v.id && m.category === cat).sort((a, b) => b.date.localeCompare(a.date));
 
-  const skip = (c: ConsumableState) => {
-    setGuideMark(v.id, c.category, cur, todayStr());
-    force((x) => x + 1);
-    toast(`${c.name} 넘겼어요. 다음은 ${fmt(cur + c.everyKm)}km에 알려 드려요`);
-  };
-  const done = (c: ConsumableState) => {
-    const km = Number(dKm) || cur;
-    ledger.saveMaint({ id: uid('ml'), vehicleId: v.id, date: dDate, category: c.category, itemName: c.name, cost: Number(dCost) || 0, shopName: '', odometer: km, memo: '정비 가이드에서 기록', createdAt: new Date().toISOString() });
-    if (km > cur) ledger.saveVehicle({ ...v, currentMileage: km });
-    setDoing(null);
+  const openForm = (c: ConsumableState, mode: 'done' | 'skip') => {
+    setForm({ cat: c.category, mode });
+    setWhen(mode === 'done' ? 'today' : c.unknown ? 'year' : 'today');
+    setDDate(todayStr());
+    setDYear(new Date().getFullYear());
+    setDKm('');
     setDCost('');
-    toast(`${c.name} 기록했어요. 다음은 ${fmt(km + c.everyKm)}km예요`);
+  };
+  /** 고른 '언제'를 날짜·거리로 바꿈. 연도만이면 그해 1월 1일(알림이 늦지 않게)로, 거리는 하루 평균으로 어림 */
+  const resolve = () => {
+    const date = when === 'today' ? todayStr() : when === 'date' ? dDate : `${dYear}-01-01`;
+    const days = Math.max(0, daysBetween(date, todayStr()));
+    const per = perDay > 0 ? perDay : 15000 / 365;
+    const km = Number(dKm) || (when === 'today' ? cur : Math.max(0, Math.round(cur - per * days)));
+    const approx = when === 'year' || (when !== 'today' && !Number(dKm));
+    return { date, km, approx };
+  };
+  const save = (c: ConsumableState) => {
+    const { date, km, approx } = resolve();
+    if (form?.mode === 'done') {
+      ledger.saveMaint({ id: uid('ml'), vehicleId: v.id, date, category: c.category, itemName: c.name, cost: Number(dCost) || 0, shopName: '', odometer: km, memo: approx ? '정비 가이드에서 기록 · 날짜·거리 어림' : '정비 가이드에서 기록', createdAt: new Date().toISOString() });
+      if (km > cur) ledger.saveVehicle({ ...v, currentMileage: km });
+    } else {
+      setGuideMark(v.id, c.category, km, date, approx);
+      force((x) => x + 1);
+    }
+    setForm(null);
+    toast(`${c.name} ${form?.mode === 'done' ? '기록했어요' : '넘겼어요'}. 다음은 ${fmt(km + c.everyKm)}km쯤이에요`);
   };
 
   const Row = (c: ConsumableState, tone: 'over' | 'soon' | 'unknown' | 'ok') => {
@@ -184,7 +218,7 @@ export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; to
           <MaintIcon cat={c.category} size={36} />
           <div className="guide-txt">
             <b>{c.name}</b>
-            <small>{when(c)}</small>
+            <small>{whenText(c)}</small>
             {!c.unknown && (
               <span className={`guide-bar ${tone}`}>
                 <i style={{ width: `${Math.round(life * 100)}%` }} />
@@ -198,7 +232,9 @@ export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; to
             <p className="gd-every">
               <b>주기</b> {every(c)}
               {c.note ? ` · ${c.note}` : ''}
+              <span className={`src-tag ${c.src ?? 'guide'}`}>{c.src === 'official' ? '설명서 기준' : c.src === 'check' ? '설명서 확인 필요' : '일반 권장'}</span>
             </p>
+            {c.approx && <p className="gd-every">지난번 날짜·거리는 어림으로 넣은 값이에요. 정확히 알게 되면 [했어요]로 다시 넣어 주세요.</p>}
             {inf && (
               <>
                 <p>
@@ -238,22 +274,41 @@ export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; to
             </div>
           </div>
         )}
-        {(tone !== 'ok' || isOpen) && doing !== c.category && (
+        {(tone !== 'ok' || isOpen) && form?.cat !== c.category && (
           <div className="guide-btns">
-            <button className="btn primary small" onClick={() => { setDoing(c.category); setDDate(todayStr()); setDKm(cur || ''); }}>했어요</button>
-            <button className="btn ghost small" onClick={() => skip(c)}>{tone === 'unknown' ? '이미 했어요·넘기기' : '넘기기'}</button>
+            <button className="btn primary small" onClick={() => openForm(c, 'done')}>했어요</button>
+            <button className="btn ghost small" onClick={() => openForm(c, 'skip')}>{tone === 'unknown' ? '이미 했어요·넘기기' : '넘기기'}</button>
           </div>
         )}
-        {doing === c.category && (
+        {form?.cat === c.category && (
           <div className="guide-form">
-            <div className="pair">
-              <TextField label="한 날" type="date" value={dDate} onChange={setDDate} />
-              <NumField label="그때 누적 거리" unit="km" value={dKm} onChange={setDKm} />
+            <div className="gf-q">{form.mode === 'done' ? '언제 했어요?' : '마지막으로 한 게 언제쯤이에요?'}</div>
+            <div className="chips">
+              <button className={`chip${when === 'today' ? ' on' : ''}`} onClick={() => setWhen('today')}>{form.mode === 'done' ? '오늘' : '최근에 했어요'}</button>
+              <button className={`chip${when === 'date' ? ' on' : ''}`} onClick={() => setWhen('date')}>날짜 알아요</button>
+              <button className={`chip${when === 'year' ? ' on' : ''}`} onClick={() => setWhen('year')}>연도만 기억나요</button>
             </div>
-            <NumField label="비용 (몰라도 돼요)" unit="원" value={dCost} onChange={setDCost} placeholder="0" />
+            {when === 'date' && <TextField label="한 날" type="date" value={dDate} onChange={setDDate} />}
+            {when === 'year' && (
+              <div className="chips hscroll" style={{ flexWrap: 'nowrap', overflowX: 'auto' }}>
+                {Array.from({ length: 7 }, (_, i) => new Date().getFullYear() - i).map((y) => (
+                  <button key={y} className={`chip${dYear === y ? ' on' : ''}`} style={{ flex: 'none' }} onClick={() => setDYear(y)}>
+                    {y}년
+                  </button>
+                ))}
+              </div>
+            )}
+            <NumField label="그때 누적 거리 (몰라도 돼요)" unit="km" value={dKm} onChange={setDKm} placeholder={when === 'today' ? fmt(cur) : '비우면 어림잡아요'} />
+            {when !== 'today' && !Number(dKm) && (
+              <p className="gf-hint">
+                거리를 비우면 {perDay > 0 ? `하루 평균 ${fmt(perDay)}km` : '1년 15,000km'}로 어림잡아 약 {fmt(resolve().km)}km로 넣을게요.
+                {when === 'year' ? ` 날짜는 ${dYear}년 1월 1일로 잡아서 알림이 늦지 않게 해요.` : ''}
+              </p>
+            )}
+            {form.mode === 'done' && <NumField label="비용 (몰라도 돼요)" unit="원" value={dCost} onChange={setDCost} placeholder="0" />}
             <div className="guide-btns">
-              <button className="btn primary small" onClick={() => done(c)}>정비 기록 저장</button>
-              <button className="btn ghost small" onClick={() => setDoing(null)}>취소</button>
+              <button className="btn primary small" onClick={() => save(c)}>{form.mode === 'done' ? '정비 기록 저장' : '넘기기'}</button>
+              <button className="btn ghost small" onClick={() => setForm(null)}>취소</button>
             </div>
           </div>
         )}
@@ -261,10 +316,50 @@ export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; to
     );
   };
 
+  // 차종·유종이 바뀌면 기준이 바뀐 걸 알려 주고, 새로 생긴 항목·빠진 항목을 보여 줌
+  const basisKey = `scl-guide-basis-${v.id}`;
+  const curCats = sched.items.map((x) => x.category as string);
+  const [prevBasis, setPrevBasis] = useState<{ key: string; cats: string[]; basis: string }>(() => {
+    const now = { key: sched.key, cats: curCats, basis: sched.basis };
+    try {
+      const old = JSON.parse(localStorage.getItem(basisKey) || 'null');
+      if (old) return old;
+      localStorage.setItem(basisKey, JSON.stringify(now)); // 처음 본 기준을 기억
+    } catch {
+      /* 무시 */
+    }
+    return now;
+  });
+  const saveBasis = () => {
+    const b = { key: sched.key, cats: curCats, basis: sched.basis };
+    try {
+      localStorage.setItem(basisKey, JSON.stringify(b));
+    } catch {
+      /* 무시 */
+    }
+    setPrevBasis(b);
+  };
+  const changed = prevBasis.key !== sched.key ? prevBasis : null;
+  const label = (cat: string) => sched.items.find((x) => x.category === cat)?.name ?? cat;
+  const added = changed ? curCats.filter((x) => !changed.cats.includes(x)) : [];
+  const removed = changed ? changed.cats.filter((x) => !curCats.includes(x)) : [];
+
   return (
     <div className="grid guide-page">
+      {changed && (
+        <div className="card wide guide-changed">
+          <b>차종·유종이 바뀌어 정비 기준을 바꿨어요</b>
+          <small>
+            {changed.basis} → {sched.basis}
+          </small>
+          {added.length > 0 && <small>새로 생긴 항목: {added.map(label).join(', ')} — 언제 했는지 한 번씩 정리해 주세요.</small>}
+          {removed.length > 0 && <small>이 차엔 해당 없어 빠진 항목: {removed.length}개</small>}
+          <small>주기가 달라진 항목은 남은 거리가 새 기준으로 다시 계산됐어요.</small>
+          <button className="btn primary small" onClick={saveBasis}>확인했어요</button>
+        </div>
+      )}
       {/* 한눈에 */}
-      <div className={`card wide guide-hero ${now.length ? 'over' : soon.length ? 'soon' : 'ok'}`}>
+      <div className={`card wide guide-hero ${now.length ? 'over' : soon.length || unknown.length ? 'soon' : 'ok'}`}>
         <span className="label">
           {v.name} · {fmt(cur)}km 기준
         </span>
@@ -278,6 +373,11 @@ export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; to
             <>
               <b>곧 할 정비 {soon.length}개</b>
               <small>{soon.map((c) => c.name).join(', ')}</small>
+            </>
+          ) : unknown.length ? (
+            <>
+              <b>기록 정리가 먼저예요 · {unknown.length}개</b>
+              <small>언제 했는지 모르는 항목이 있어요. 아래에서 [이미 했어요·넘기기]로 연도만 골라도 돼요.</small>
             </>
           ) : (
             <>
@@ -296,7 +396,7 @@ export function GuideCard({ ledger, v, toast }: { ledger: Ledger; v: Vehicle; to
 
       <div className="card wide">
         <p className="sub" style={{ margin: '0 0 6px' }}>
-          {isStariaLpg(v) ? '현대 스타리아 LPG 공식 정비표 기준이에요.' : '일반 승용차 권장 기준이에요.'} 항목을 누르면 왜 필요한지, 어떤 증상이면 바로 점검할지 나와요.
+          <b>{sched.basis}</b> 기준이에요. 항목을 누르면 주기의 근거, 왜 필요한지, 어떤 증상이면 바로 점검할지 나와요.
         </p>
         {now.length > 0 && <div className="guide-h over">지금 할 것 {now.length}</div>}
         {now.map((c) => Row(c, 'over'))}

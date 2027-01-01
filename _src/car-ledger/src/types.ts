@@ -42,7 +42,8 @@ export interface FuelLog {
 
 export type MaintenanceCategory =
   | 'engine_oil' | 'aircon_filter' | 'tire_rotation' | 'tire_replace' | 'brake_pad' | 'brake_fluid'
-  | 'transmission_oil' | 'battery' | 'spark_plug' | 'wiper' | 'coolant' | 'wash_detail' | 'inspection' | 'other';
+  | 'transmission_oil' | 'battery' | 'spark_plug' | 'wiper' | 'coolant' | 'wash_detail' | 'inspection' | 'other'
+  | 'air_cleaner' | 'fuel_filter' | 'diff_oil' | 'lpg_leak';
 
 export interface MaintenanceLog {
   id: string;
@@ -96,6 +97,10 @@ export const MAINT_LABEL: Record<MaintenanceCategory, string> = {
   wash_detail: '광택·코팅', // 세차는 기타 지출에만. 예전 '세차·광택' 기록도 이 이름으로 보임
   inspection: '정기검사',
   other: '기타 수리',
+  air_cleaner: '에어클리너',
+  fuel_filter: '연료필터',
+  diff_oil: '디퍼런셜 오일',
+  lpg_leak: 'LPG 누설 점검',
 };
 
 export const OTHER_LABEL: Record<OtherExpenseCategory, string> = {

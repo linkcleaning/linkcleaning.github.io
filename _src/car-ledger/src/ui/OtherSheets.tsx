@@ -8,7 +8,7 @@ import { ICamera, ITrash, MaintIcon } from './icons';
 
 const MAINT_ORDER: MaintenanceCategory[] = [
   'engine_oil', 'aircon_filter', 'tire_rotation', 'tire_replace', 'brake_pad', 'wiper', 'battery', 'inspection',
-  'brake_fluid', 'transmission_oil', 'spark_plug', 'coolant', 'wash_detail', 'other',
+  'brake_fluid', 'transmission_oil', 'spark_plug', 'coolant', 'air_cleaner', 'fuel_filter', 'diff_oil', 'lpg_leak', 'wash_detail', 'other',
 ];
 
 export async function compressImage(file: File, max = 1100, q = 0.7): Promise<string> {

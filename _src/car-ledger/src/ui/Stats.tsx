@@ -40,7 +40,7 @@ export function Stats({ ledger, v, onOpenTrip, toast }: { ledger: Ledger; v: Veh
           정비 가이드
         </button>
       </div>
-      {mode === 'cost' ? <CostStats ledger={ledger} v={v} /> : mode === 'trip' ? <TripReport ledger={ledger} v={v} onOpenTrip={onOpenTrip} toast={toast} /> : <GuideCard ledger={ledger} v={v} toast={toast} />}
+      {mode === 'cost' ? <CostStats ledger={ledger} v={v} /> : mode === 'trip' ? <TripReport ledger={ledger} v={v} onOpenTrip={onOpenTrip} toast={toast} /> : <GuideCard key={v.id} ledger={ledger} v={v} toast={toast} />}
     </>
   );
 }
