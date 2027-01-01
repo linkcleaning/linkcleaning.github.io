@@ -82,7 +82,7 @@
   details > summary { list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
 </style>
-<script src="/v.js" data-v="v6" defer></script>
+<script src="/v.js" data-v="v7" defer></script>
 </head>
 <body class="bg-slate-50 text-slate-800">
 
@@ -557,6 +557,7 @@ function hubSummary() {
   return out;
 }
 function hubPush() {
+  if (!txs.some(function (t) { return !t.ng; })) { clearTimeout(hubTimer); return; }
   clearTimeout(hubTimer);
   hubTimer = setTimeout(function () {
     try {
@@ -1988,6 +1989,6 @@ if (meta.ng) { ngApply(); saveMeta(); }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) ngPull(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && runRecurring()) { renderAll(); toast('📌 고정비를 자동으로 입력했어요'); } });
 </script>
-<div style="position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));font-size:9px;color:#b8c2c4;pointer-events:none;z-index:60">v6</div>
+<div style="position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));font-size:9px;color:#b8c2c4;pointer-events:none;z-index:60">v7</div>
 </body>
 </html>
