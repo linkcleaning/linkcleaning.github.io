@@ -36,7 +36,16 @@ const own = async () => {
   const { purchases } = await NativePurchases.getPurchases({ productType: 'inapp' }), mine = purchases.filter(p => p.productIdentifier === PLUS);
   return mine.some(good) ? true : mine.some(p => p.revocationDate) ? false : null;
 };
+// 유료가 생기기 전 판을 앱스토어에서 받은 분인지. 애플은 처음 받은 판의 빌드 번호를 알려 줌(1.1.1 = 1070, 1.2.0은 1081부터).
+// 시험판(Sandbox)은 늘 '1.0'으로 나오므로 진짜 앱스토어일 때만 봄. iOS 15는 물어볼 수 없어 예전 비행 기록(had)이 있으면 인정. 확인 못 하면 오류를 내서 다음에 다시 물어봄
+const PAID_FROM = 1081;
+const early = async had => {
+  if (Capacitor.getPlatform() !== 'ios') return false;
+  try { const { appTransaction: t } = await NativePurchases.getAppTransaction(); return t.environment === 'Production' && parseInt(t.originalAppVersion, 10) < PAID_FROM }
+  catch (e) { if (/iOS 16/.test(e?.message || '')) return !!had; throw e }
+};
 window.YaongApp.store = {
+  early,
   ready: !!SELL[Capacitor.getPlatform()],
   async init(onChange){ await NativePurchases.addListener('transactionUpdated', () => own().then(onChange, () => {})); onChange(await own()) },
   async offers(){ // [{kind:'life', price:'₩9,900'}]
