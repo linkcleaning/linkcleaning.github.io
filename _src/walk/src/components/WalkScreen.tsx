@@ -17,8 +17,9 @@ import { haversine, offsetMeters } from '../lib/grid';
 import { itemOf } from '../lib/items';
 import { pawSvg } from '../lib/paws';
 import { Look, roleOf } from '../lib/types';
-import { CharacterSvg } from './CharacterAvatar';
-import { BaseTiles, GridLayer, SpotLayer, ViewWatcher } from './TerritoryMapScreen';
+import { AnimalDoll } from './AnimalDoll';
+import { withDoll } from '../lib/doll';
+import { BaseTiles, GridLayer, SpotLayer, ViewWatcher, mapAlive } from './TerritoryMapScreen';
 import { fmtDist, useNearestSpot } from './Treasure';
 import { WalkProgressLine } from './WalkCount';
 import { SpawnLayer, useSpawns } from './Dex';
@@ -28,7 +29,7 @@ const COIN_PICK_M = 25;
 const COIN_DAILY_MAX = 30;
 
 function walkerIcon(look: Look, walking: boolean, running = false) {
-  const svg = renderToStaticMarkup(<CharacterSvg look={look} walking={false} animate={false} />);
+  const svg = renderToStaticMarkup(<AnimalDoll look={withDoll(look)} />);
   return L.divIcon({
     className: 'bdj-walker',
     html: `<div class="bdj-walker-in ${walking ? (running ? 'go run' : 'go') : ''}">${svg}</div><span class="bdj-walker-shadow"></span>`,
@@ -47,10 +48,14 @@ const coinIcon = L.divIcon({
 function Follow({ lat, lng, on }: { lat: number; lng: number; on: boolean }) {
   const map = useMap();
   useEffect(() => {
-    if (on) map.panTo([lat, lng], { animate: true });
+    if (on && mapAlive(map)) map.panTo([lat, lng], { animate: true });
   }, [lat, lng, on, map]);
   useEffect(() => {
-    setTimeout(() => map.invalidateSize(), 60);
+    const t = setTimeout(() => mapAlive(map) && map.invalidateSize(), 60);
+    return () => {
+      clearTimeout(t);
+      if (mapAlive(map)) map.stop();
+    };
   }, [map]);
   return null;
 }

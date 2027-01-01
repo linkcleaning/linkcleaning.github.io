@@ -2,7 +2,7 @@
 // 레벨·배지 시트 + 알림함 (v25)
 // ───────────────────────────────────────────────
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useFamily } from '../hooks/useFamily';
 import { formatEvent } from '../lib/game';
 import { badgeState, levelOf } from '../lib/progress';
@@ -31,12 +31,14 @@ export function ProgressSheet({ open, onClose, tiles }: { open: boolean; onClose
   const { snap, me, backend } = useFamily();
   const [busy, setBusy] = useState('');
   const [got, setGot] = useState('');
+  const claiming = useRef(new Set<string>());
   const m = snap?.members[me];
   if (!m || !backend) return null;
   const L = levelOf(m);
   const list = badgeState(m, tiles);
   const claim = async (id: string, coins: number) => {
-    if (busy) return;
+    if (busy || claiming.current.has(id) || (m.badges ?? []).includes(id)) return;
+    claiming.current.add(id);
     setBusy(id);
     try {
       await backend.updateMember(me, { badges: [...(m.badges ?? []), id] });

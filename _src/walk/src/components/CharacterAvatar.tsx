@@ -21,6 +21,7 @@ export const INK = '#2B2522'; // 손그림 펜 선 색
 // ── PNG 자동 탐색 (가족별 통째 이미지) ──
 const cache = new Map<string, string | null>();
 const BASE = import.meta.env.BASE_URL;
+const USE_PNG = false as boolean;
 function probe(url: string) {
   return new Promise<boolean>((res) => {
     const img = new Image();
@@ -34,6 +35,7 @@ function useCharacterImage(member: RoleId, state: AvatarState) {
   const [src, setSrc] = useState<string | null>(() => cache.get(key) ?? null);
   useEffect(() => {
     let alive = true;
+    if (!USE_PNG) return; // 그림 파일 캐릭터는 안 씀 (동물 종이인형) → 없는 파일 요청 안 하기
     if (cache.has(key)) {
       setSrc(cache.get(key)!);
       return;
