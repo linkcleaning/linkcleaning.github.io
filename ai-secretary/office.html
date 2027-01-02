@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="/v.js" data-v="v79" defer></script>
+<script src="/v.js" data-v="v80" defer></script>
 <style>
   /* 비서실 화면 — 앱 안에서 열림 (Claude 앱으로 넘어가지 않음). 대화만 Claude에서. */
   :root {
@@ -315,14 +315,15 @@ body { font-weight: 500; }
 
 <script>
 (function () {
-  // 뒤로: 앱에서 들어왔으면 그대로 되돌아가기(스크롤 위치 유지), 아니면 브리핑으로
+  // 뒤로: 브리핑(첫 화면)에서 들어왔을 때만 그대로 되돌아가기(스크롤 위치 유지), 사옥 등 다른 화면에서 왔으면 브리핑으로 바로 (1/2 대표님 "첫화면으로 안간다")
+  function fromBrief() { if (history.length < 2 || !document.referrer) return false; try { var u = new URL(document.referrer); return u.origin === location.origin && /^\/ai-secretary\/(index\.html)?$/.test(u.pathname); } catch (e) { return false; } }
   (function () { var fb = document.getElementById('fback'), bk = document.getElementById('back');
     var sb = document.querySelector('.sbar'); function chk() { var r = bk.getBoundingClientRect(), lim = (sb ? sb.offsetHeight : 0) + 6; fb.classList.toggle('show', r.top < lim); bk.style.visibility = r.top < lim ? 'hidden' : ''; }
     window.addEventListener('scroll', chk, { passive: true }); chk();
-    fb.addEventListener('click', function (ev) { if (history.length > 1 && document.referrer && document.referrer.indexOf(location.origin + '/ai-secretary') === 0) { ev.preventDefault(); history.back(); } });
+    fb.addEventListener('click', function (ev) { if (fromBrief()) { ev.preventDefault(); history.back(); } });
   })();
   document.getElementById('back').addEventListener('click', function (ev) {
-    if (history.length > 1 && document.referrer && document.referrer.indexOf(location.origin + '/ai-secretary') === 0) { ev.preventDefault(); history.back(); }
+    if (fromBrief()) { ev.preventDefault(); history.back(); }
   });
 
   // 2026-11-21 전면 개편 (ORG.md): 수석은 그대로, 수석실마다 팀. 대표실 = 나·가족

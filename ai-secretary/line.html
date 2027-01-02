@@ -97,7 +97,7 @@ h2{font-size:17px;font-weight:900;margin:18px 0 8px}
 </head>
 <body>
 <div class="wrap">
-  <div class="nav"><a href="./office.html">‹ 비서실</a><span class="live">전 층 가동 중</span></div>
+  <div class="nav"><a href="./office.html" id="toOffice">‹ 비서실</a><span class="live">전 층 가동 중</span></div>
   <div class="head"><small>EK GROUP HQ</small><h1>이케이그룹 사옥</h1><p>12/18 개편 · 2027년 6월까지 고정 · 네이버 50 : 구글 30 : SNS 20<br>모든 글은 아래층 본부에서 위로 올라가며 관문을 거쳐 발행</p></div>
   <div class="trial">📒 회사마다 <b>주문장</b> 한 권 — 각 본부와 관문의 그 회사 담당은 자기 회사 주문장만 보고 일합니다.<br>🍰 크림어스는 보류 · 계정을 받으면 층을 엽니다.</div>
   <div class="bld" id="bld">
@@ -207,5 +207,7 @@ function startLift(FN){
   })();
 }
 </script>
+<script>/* 1/2: 비서실에서 왔으면 새 기록을 쌓지 않고 되돌아가기 — 비서실↔사옥 빙글빙글 방지 */
+(function(){var a=document.getElementById('toOffice');if(!a)return;a.addEventListener('click',function(e){try{var u=new URL(document.referrer);if(history.length>1&&u.origin===location.origin&&/\/ai-secretary\/office\.html$/.test(u.pathname)){e.preventDefault();history.back();}}catch(x){}});})();</script>
 </body>
 </html>
