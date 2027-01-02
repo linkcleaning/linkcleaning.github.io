@@ -49,6 +49,7 @@ import {
   ClipboardCheck,
   type LucideIcon,
 } from 'lucide-react';
+import BuildingView from './office3d/BuildingView';
 
 /* =========================================================
  *  타입 정의
@@ -6225,6 +6226,15 @@ export default function App() {
   }, []);
   /* ✅ 결재함 (12/21) */
   const kj = useKyeol({ today, placeNews, ek: ekData, dayRep, status: agentStatus, hubPin, toast });
+  // 🏢 AI 오피스(EK GROUP 사옥) — 1/2 대표님 "올려". 지시는 결재함 허브에 order-… 로 남겨 낮 근무가 처리
+  const [officeOpen, setOfficeOpen] = useState(false);
+  const [officeTop, setOfficeTop] = useState(false);
+  const sendOrder = useCallback(async (text: string, zone: string) => {
+    if (!hubPin) { toast('설정(⚙️)에서 허브 비밀번호를 넣으면 지시가 비서실에 전달돼요.'); return; }
+    const r = await fetch(`${HUB_BASE}/decide`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Hub-Pin': hubPin }, body: JSON.stringify({ id: `order-${Date.now()}`, kind: 'order', title: `[AI 오피스·${zone}] ${text}`.slice(0, 200), decision: 'ok' }) });
+    if (!r.ok) { toast('지시를 보내지 못했어요. 잠시 뒤 다시 해 주세요.'); return; }
+    toast('지시를 비서실에 전달했어요. 낮 근무가 처리해요.');
+  }, [hubPin, toast]);
 
   /* ---------- 자정 자동 초기화 ---------- */
   useEffect(() => {
@@ -6831,15 +6841,10 @@ export default function App() {
           </p>
 
           <div className="mt-3 grid grid-cols-[auto_1fr] items-stretch gap-2">
-            <button
-              onClick={toggleSpeak}
-              className={`flex items-center justify-center gap-1.5 rounded-full px-4 py-3 text-[14px] font-extrabold active:scale-[0.98] ${
-                speaking ? 'bg-[#F04438] text-white' : 'bg-[#191919] text-white'
-              }`}
-            >
-              {speaking ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-cw" />}
-              {speaking ? '멈추기' : '음성 브리핑'}
-            </button>
+            <div className="flex min-w-[118px] flex-col justify-center rounded-[18px] bg-[#191919] px-3.5 py-2 leading-tight text-white" aria-label="오늘 날짜와 날씨">
+              <span className="text-[14px] font-extrabold">{(() => { const d = new Date(); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`; })()}</span>
+              <span className="mt-0.5 truncate text-[12px] font-bold text-[#FFD9B0]">{weather ? `${weather.placeName || '제주'} ${weatherInfo(weather.code).label} ${Math.round(weather.temp)}°` : '날씨 불러오는 중'}</span>
+            </div>
             <a
               href="./office.html"
               className="group relative flex items-center gap-3 overflow-hidden rounded-[18px] border-2 border-[#191919] bg-[#191919] px-3 py-2 text-left shadow-[0_4px_0_#7a5c00] active:translate-y-[2px] active:shadow-[0_2px_0_#7a5c00]"
@@ -6853,6 +6858,9 @@ export default function App() {
               </span>
               <span className="text-[18px] font-black text-cw">›</span>
             </a>
+          </div>
+          <div className="mt-3">
+            <BuildingView imgBase="./assets/office/" mode="card" onExpand={() => { setOfficeOpen(true); window.scrollTo({ top: 0 }); }} />
           </div>
           </>
           )}
@@ -7025,6 +7033,16 @@ export default function App() {
           </footer>
         )}
       </main>
+      {officeOpen && (
+        <div className="ao-overlay" onScroll={(e) => setOfficeTop((e.currentTarget as HTMLDivElement).scrollTop > 400)}>
+          <div className="mx-auto max-w-md">
+            <BuildingView imgBase="./assets/office/" mode="full" pending={kj.pending} onOrder={sendOrder}
+              onBack={() => setOfficeOpen(false)}
+              onOpenKyeol={() => { setOfficeOpen(false); setTab('approve'); window.scrollTo({ top: 0 }); }} />
+          </div>
+          {officeTop && <button className="ao-overlay-top" aria-label="맨 위로" onClick={(e) => (e.currentTarget.parentElement as HTMLDivElement).scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>}
+        </div>
+      )}
 
       {/* 맨 위로 */}
       {showTop && (
